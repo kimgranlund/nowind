@@ -408,7 +408,7 @@ export class Surface {
         if (dom === "code" || dom === "day") continue;  // drawn from the value itself
         if (MARKS[dom]) {  // options marked by their state: press, select or make current the one whose value is chosen
           const chosen = node[prop] === undefined ? undefined : this.resolve(node[prop]);
-          for (const b of this.#options(id, prop)) mark(b, dom, b.dataset.value === String(chosen));
+          for (const b of this.#options(id, prop)) mark(b, dom, chosen !== undefined && typeof chosen !== "object" && b.dataset.value === String(chosen));
           continue;
         }
         if (dom === "group") {  // a choice group: check the inputs whose value is chosen
@@ -419,7 +419,7 @@ export class Surface {
         const field = this.#field(id, prop);
         if (dom === "tags") continue;  // tags draw from the bound list itself
         const value = node[prop] === undefined ? undefined : this.resolve(node[prop]);
-        if (field && value !== undefined) field[dom] = value;
+        if (field && value !== undefined) field[dom] = typeof value === "object" ? this.contracts[node.component].props[prop].default ?? "" : value;
         else if (field && isPath(node[prop])) { setAt(this.data, node[prop].path, field[dom]); this.onData(this.data); }  // an unset binding takes the field's own start (a select's first option)
       }
       this.#compose(this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`));
@@ -583,7 +583,7 @@ export class Surface {
   #tagList(wrap) {
     const node = this.nodes.get(wrap.dataset.a2uiNode);
     if (this.contracts[node?.component]?.behaviour !== "tags") return null;
-    const list = [].concat(this.resolve(node.tags) ?? []);
+    const list = [].concat(this.resolve(node.tags) ?? []).filter((v) => typeof v !== "object");
     const save = (next) => { if (isPath(node.tags)) { setAt(this.data, node.tags.path, next); this.onData(this.data); } else node.tags = next; this.draw(); };
     return { list, save, id: wrap.dataset.a2uiNode };
   }

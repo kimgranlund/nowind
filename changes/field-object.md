@@ -1,0 +1,1 @@
+- **A2UI fields keep drawing when a binding holds an object.** The field shows its empty or default state, live and in static HTML. A later valid update restores its value. An empty Rating now shows zero filled stars.
