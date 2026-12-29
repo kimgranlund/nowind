@@ -1,0 +1,1 @@
+- **The design studio's chat no longer keeps a note under the message box while it's live.** How often it answers and where your words go is in the tooltip on its Live badge. Limits and errors still show under the box.
