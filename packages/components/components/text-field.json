@@ -8,7 +8,8 @@
     "name": "TextField",
     "bind": {
       "value": "value"
-    }
+    },
+    "action": "enter"
   },
   "description": "A labelled field: the label, a box (the control) around a bare input with an optional leading icon, and help or an error under it.",
   "props": {

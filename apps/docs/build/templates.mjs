@@ -448,6 +448,33 @@ ${bottom(path)}</body>
 
 // ================================================================ pages
 
+const GUIDE_SECTION = `<section class="grid grid-cols-12 gap-x-3 gap-y-2 py-4 border-t border-neutral-5">
+  <h2 class="col-span-12 md:col-span-3 text-lg font-semibold tracking-tight">Saturday</h2>
+  <div class="col-span-12 md:col-span-9 min-w-0">
+    <p>Matinee at 2 pm</p>
+    <p>Evening show at 7 pm</p>
+  </div>
+</section>`;
+
+const TIER_CONTENT = `  <h2 class="text-lg font-semibold tracking-tight">Saturday shows</h2>
+  <p>Doors open 30 minutes before each performance.</p>`;
+
+const PRICE_EXAMPLE = `<div class="flex flex-col gap-1">
+  <p class="text-3xl font-display font-extrabold tracking-tight">$24</p>
+  <span class="text-sm fg-neutral-11">Per month</span>
+  <p class="text-base">Includes three seats.</p>
+</div>`;
+
+const COLOR_BUTTONS = [
+  ["Neutral", '<button type="button" class="inline-flex items-center justify-center h-8 px-4 rounded-sm border border-transparent text-base font-medium bg-neutral-12 fg-neutral-1 state">Save</button>'],
+  ["Accent", '<button type="button" class="inline-flex items-center justify-center h-8 px-4 rounded-sm border border-transparent text-base font-medium bg-accent-1-9 fg-accent-1-contrast state">Save</button>'],
+];
+
+const RESET_BUTTONS = [
+  ["Default", '<button type="submit">Save</button>'],
+  ["rounded-none", '<button type="submit" class="rounded-none">Save</button>'],
+];
+
 export function guide() {
   const art = [
         readingHead("Guide", "Page layout", "Build a page like this one. Start with a header and a reading column, then add sections that stack on a phone.",
@@ -474,17 +501,11 @@ export function guide() {
           p("The Nowind header keeps the menu, search, display settings and GitHub together. Section links belong to each page. Previous and next links follow the article.")),
         section("grid", "Sections",
           p("Add this section after the introduction. At 768px the label takes three columns and the content takes nine. On smaller screens the label moves above the text."),
-          ...live("section.html", `<section class="grid grid-cols-12 gap-x-3 gap-y-2 py-4 border-t border-neutral-5">
-  <h2 class="col-span-12 md:col-span-3 text-xl font-bold tracking-tight">Saturday</h2>
-  <div class="col-span-12 md:col-span-9 min-w-0">
-    <p>Matinee at 2 pm</p>
-    <p>Evening show at 7 pm</p>
-  </div>
-</section>`)),
+          ...live("section.html", GUIDE_SECTION)),
         section("measure", "Line length", p("Use <code>max-w-text</code> to limit a paragraph to 68ch. Tables and examples can still use the full width. Try changing the base size in Display settings."), callout("tip", 'See <a href="reference.html#tiers">Tiers</a> to adjust the spacing and type size for a whole region.')),
         section("type", "Type hierarchy", p("Use the page title to name the topic. Section headings help readers scan, and smaller text identifies supporting details."), table(["Size", "Classes", "Used for"], [
                 ["Display", "<code>text-4xl font-extrabold font-display tracking-tight</code>", "The page title, once per page"],
-                ["Heading", "<code>text-xl font-bold font-display tracking-tight</code>", "Section headings, each under a rule"],
+                ["Heading", "<code>text-lg font-semibold tracking-tight</code>", "Section headings in the example above"],
                 ["Base", "<code>text-base</code>, with <code>font-medium</code> or <code>font-semibold</code>", "Prose, subheadings, navigation and buttons"],
                 ["Small", "<code>text-sm</code>; kickers <code>text-xs font-mono font-medium uppercase tracking-widest</code>; code <code>text-sm font-mono</code>", "Metadata, table heads, kickers and code"],
             ]), p("Use <code>text-base font-semibold</code> for a subheading within a section.")),
@@ -562,8 +583,7 @@ export function reference() {
                 ["<code>tier-brand</code>", "+ 4px", "× 2"],
             ]), code("tier.html", "HTML", `
 <article class="tier-content flex flex-col gap-6 py-8 max-w-text">
-  <h2 class="text-xl font-bold">Saturday shows</h2>
-  <p>Doors open 30 minutes before each performance.</p>
+${TIER_CONTENT}
 </article>`)),
         radius_section(),
         lengths_section(),
@@ -709,12 +729,12 @@ function optionalLink(label, file, link) {
           </details>`;
 }
 
-function comparison(filename, items) {
+function comparison(filename, items, { frame = false } = {}) {
   const cells = items.map(([label, markup], i) => `<div class="flex flex-col items-center gap-3 py-6 min-w-0 bg-neutral-1${i ? " border-s border-neutral-3" : ""}">
               <span class="font-mono text-sm fg-neutral-11">${label}</span>
               ${markup}
             </div>`);
-  return [`<div class="grid grid-cols-2 rounded-md overflow-hidden">${cells.join("")}</div>`,
+  return [`<div${frame ? " data-example" : ""} class="grid grid-cols-2 rounded-md overflow-hidden">${cells.join("")}</div>`,
           code(filename, "HTML", items.map(([, markup]) => markup).join("\n"))];
 }
 
@@ -824,6 +844,9 @@ ${tpl_list}
 // ---------------------------------------------------------------- class list
 
 export function class_id(name) {
+  // Keep the original decimal targets and every unambiguous link. Only fifths
+  // collided with a decimal when both the slash and dot became underscores.
+  if (/^w-[1-4]\/5$/.test(name)) return "class-" + name.replace("/", "-of-");
   return "class-" + name.replace(/[^a-z0-9-]/g, "_");
 }
 
@@ -1115,10 +1138,7 @@ export function colour_page() {
           [["solid", "Button colors"], ["palettes", "Palettes"], ["roles", "Roles"], ["classes", "Classes"], ["modes", "Light and dark"]]),
         section("solid", "Button colors",
           p('A primary button uses a neutral fill. For a button in your brand color, pair the accent fill with its matching text color.'),
-          ...comparison("solid.html", [
-            ["Neutral", '<button type="button" class="bg-neutral-12 fg-neutral-1 state">Save</button>'],
-            ["Accent", '<button type="button" class="bg-accent-1-9 fg-accent-1-contrast state">Save</button>'],
-          ]),
+          ...comparison("solid.html", COLOR_BUTTONS),
           p('Step 9 is the solid fill in each accent palette. The circle marks it below. See <a href="c-button.html#accent">accent buttons</a> for the full example.')),
         section("palettes", "Palettes", p(`${Object.keys(cm["palettes"]).length} palettes. Use steps 1–2 for backgrounds, 3–5 for fills, 6–8 for borders, 9–10 for solid colors and 11–12 for text. Each palette also has 12 alpha steps for transparency.`), ...ramps),
         section("roles", "Roles", p("A role gives a step a name. Reassign the role and every element using it changes. Elements that use a step directly keep their color."), table(["Neutral", "Per palette", "Step", "Use"], rows)),
@@ -1143,11 +1163,7 @@ export function type_space_page() {
         section("sizes", "Type sizes", p("Each <code>text-*</code> size includes a line height. Compare the samples here with the same page at a different width."), table(["Class", "Sample", "Size", "Line height"], sizes)),
         section("contract", "Where each size goes",
           p("Keep the amount easy to spot. Use a smaller line for the billing period and regular text for the details."),
-          ...live("price.html", `<div class="flex flex-col gap-1">
-  <p class="text-3xl font-display font-extrabold tracking-tight">$24</p>
-  <p class="text-sm fg-neutral-11">Per month</p>
-  <p class="text-base">Includes three seats.</p>
-</div>`),
+          ...live("price.html", PRICE_EXAMPLE),
           table(["Kind", "Identified by", "Size", "Icon"], tr["sizeContract"]["kinds"].filter((k) => k["status"] === "decided").map((k) => [E(k["kind"]), E(k["identify"]), E(k["size"]), E(k["icon"])])), p(tr["sizeContract"]["rules"].map((r) => E(r)).join(" "))),
         section("roles", "Type roles", p('A type role sets size, weight, font and line height together. <a href="roles.html#filter">Link the roles pack</a> after Nowind to use these classes.'), table(["Class", "Size", "Weight", "Use"], roles)),
         section("faces", "Faces", faces),
@@ -1438,10 +1454,7 @@ export function resets_page() {
           [["reset", "Reset"], ["override", "Overrides"], ["defaults", "Defaults"], ["page", "Pages"], ["dialog", "Dialogs"], ["layers", "Layers"], ["tokens", "Tokens"]]),
         section("reset", "The reset",
           p("Start with a plain submit button. Add <code>rounded-none</code> to square its corners."),
-          ...comparison("buttons.html", [
-            ["Default", '<button type="submit">Save</button>'],
-            ["rounded-none", '<button type="submit" class="rounded-none">Save</button>'],
-          ]),
+          ...comparison("buttons.html", RESET_BUTTONS, { frame: true }),
           p('The reset removes the browser’s button padding and background. The defaults give both buttons their primary fill. Only the corners change. <a href="c-button.html">See all button styles</a>.')),
         section("override", "Override a default",
           p("For rounder corners on all buttons, set <code>--button-radius</code> on the root. Move the same rule to a form to change only its buttons."),
@@ -1887,13 +1900,28 @@ function showcase_sections() {
   return out;
 }
 
-// (where, html) for every component snippet and every showcase block that is not a role demo.
+// Audit the same snippets that readers can copy.
+const GUIDE_EXAMPLES = [
+  ["guide section", GUIDE_SECTION],
+  ["reference tier", TIER_CONTENT],
+  ["type price", PRICE_EXAMPLE],
+  ...COLOR_BUTTONS.map(([label, html]) => [`color ${label}`, html]),
+].map(([name, html]) => [`apps/docs/build/templates.mjs ${name}`, html]);
+
+// The resets teach what the browser draws without utility geometry. Lint the
+// authored markup and classes, then check the rendered defaults in the browser.
+const RESET_EXAMPLES = [
+  ...RESET_BUTTONS,
+  ["bare", BARE_DEMO], ["defaults", DEFAULTS_DEMO], ["dialog", DIALOG_DEMO],
+].map(([name, html]) => [`apps/docs/build/templates.mjs resets ${name}`, html]);
+
+// (where, html) for examples that specify their own geometry and type.
 export function example_sources() {
   const out = ITEMS.flatMap(([c, _, src]) => [{ id: "example", html: c["html"] }, ...(c["examples"] ?? [])].map((x) => [`${src} ${c["slug"]} ${x["id"]}`, x["html"]]));
   out.push(...["breakpoints", "containers"].map((k) => [`apps/docs/build/templates.mjs states ${k}`, STATE_DEMOS[k]]));
   out.push(...RECIPE_DEMOS.map(([k, _, __, html_]) => [`apps/docs/build/templates.mjs recipes ${k}`, expandRecipes(html_)]));
   out.push(...Object.entries(LAYOUT_DEMOS).map(([k, v]) => [`apps/docs/build/templates.mjs layouts ${k}`, v]));
-  out.push(...showcase_sections());
+  out.push(...GUIDE_EXAMPLES, ...showcase_sections());
   return out;
 }
 
@@ -1918,7 +1946,7 @@ export function lint_examples() {
     }
     for (const [k, _, __, h] of RECIPE_DEMOS) errors.push(...markupRules(expandRecipes(h), `apps/docs/build/templates.mjs recipes ${k}`, { examples: true }));
     for (const [k, h] of Object.entries(LAYOUT_DEMOS)) errors.push(...markupRules(h, `apps/docs/build/templates.mjs layouts ${k}`, { examples: true }));
-    for (const [w, h] of showcase_sections()) errors.push(...markupRules(h, w, { examples: true }));
+    for (const [w, h] of [...GUIDE_EXAMPLES, ...RESET_EXAMPLES, ...showcase_sections()]) errors.push(...markupRules(h, w, { examples: true }));
   }
   const sources = example_sources();
   errors.push(...geometryAudit(sources).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. Fix: the contract's classes (geometryContract in nowind-ui/manifests/theme.geometry.manifest.json). ${lab}`));
@@ -1929,7 +1957,7 @@ export function lint_examples() {
   hand.push(...Object.entries(MATERIAL_DEMOS).map(([k, v]) => [`apps/docs/docs/materials.html ${k}`, v])); // role demos: only the class names are checked here
   // The recipes page links that pack, so its demos may name any recipe, but only one that exists (an unknown one stays
   // unexpanded, and fails here).
-  for (const [w, h] of [...sources, ...hand]) {
+  for (const [w, h] of [...sources, ...RESET_EXAMPLES, ...hand]) {
     for (const t of sorted(new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => split(m[1]))))) {
       const pk = classHome(t);
       if (pk === null) continue;

@@ -291,6 +291,9 @@ export function check(root, { until } = {}) {
     }
   }
 
+  // 2f. The reset colours a field's placeholder from a neutral step at full opacity, or each browser draws its own grey.
+  if (!/::placeholder \{ color: var\(--neutral-\d+\); opacity: 1; \}/.test(readFileSync(join(root, "packages/core/generated/reset.css"), "utf8")))
+    errors.push("packages/core/generated/reset.css: ::placeholder takes no neutral step at opacity 1, so each browser draws its own grey. Fix: set it beside ::selection in tooling/build/utilities.mjs.");
   // 2g. --field-border reaches a field drawn with classes, at rest and on hover, and what sits on an accent band takes a
   // focus ring other than the accent's, which a neutral ground or an overlay on the band puts back.
   {
@@ -421,6 +424,7 @@ export const BREAKS = [
   ["a token deprecated in the release that removes it", "packages/core/src/theme/tokens.lock.json", deprecating({ token: "--F", since: "2.0.0", use: "--G", removeIn: "2.0.0" }), "so no release warns of it"],
   ["comment in theme CSS", "packages/core/src/theme/theme.colors.css", (s) => s.replace("--neutral-surface:", "/* note */ --neutral-surface:"), "has a comment"],
   ["a utility colour that reads no token", "packages/core/generated/nowind.css", (s) => s.replace(".appearance-none { appearance: none; }", ".appearance-none { appearance: none; color: #336699; }"), "sets a colour, #336699, that reads no token"],
+  ["a placeholder left to the browser", "packages/core/generated/reset.css", (s) => s.replace(/::placeholder \{[^}]*\}/, ""), "::placeholder takes no neutral step"],
   ["a field's edge that stops at bare fields", "packages/core/generated/nowind.css", (s) => s.replaceAll("var(--field-border, transparent)", "transparent"), "--field-border doesn't reach"],
   ["an accent ring on an accent band", "packages/core/generated/reset.css", (s) => s.replace(".bg-accent-2-9, ", ""), "the focus ring keeps the accent on .bg-accent-2-9"],
   ["a pill the corner shape squares", "packages/core/generated/nowind.css", (s) => s.replace("; corner-start-start-shape: round", "; corner-start-start-shape: var(--corner-shape)"), "without corner-shape: round"],
