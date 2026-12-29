@@ -1,0 +1,1 @@
+- **The Playground's posters and demo cards share their edges.** Both grids use the same gap, the cards in a row are as tall as each other, and their padding is smaller.
