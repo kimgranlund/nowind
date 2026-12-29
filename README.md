@@ -56,11 +56,11 @@ That is the core: the theme, reset, element defaults, every utility and the scop
 
 | File | Link it for | Size (gzip) |
 |---|---|---|
-| `dist/nowind.min.css` | The core, always | 71 KiB |
-| `dist/nowind.classless.min.css` | Plain HTML with no classes: the theme, reset and element defaults, without the utilities, in place of `nowind.min.css` | 24 KiB |
-| `dist/nowind.roles.min.css` | Role classes: colour roles (`bg-component-accent-1`, `fg-weak`), type roles (`text-heading-md`), container levels (`p-surface`, `gap-row`), the shell (`w-sidebar`, `h-header`) | 6.2 KiB |
-| `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.4 KiB |
-| `dist/nowind.all.min.css` | The core, the role classes and the recipes in one file, for a demo or a CodePen | 81 KiB |
+| `dist/nowind.min.css` | The core, always | 67 KiB |
+| `dist/nowind.classless.min.css` | Plain HTML with no classes: the theme, reset and element defaults, without the utilities, in place of `nowind.min.css` | 19 KiB |
+| `dist/nowind.roles.min.css` | Role classes: colour roles (`bg-component-accent-1`, `fg-weak`), type roles (`text-heading-md`), container levels (`p-surface`, `gap-row`), the shell (`w-sidebar`, `h-header`) | 6.3 KiB |
+| `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.7 KiB |
+| `dist/nowind.all.min.css` | The core, the role classes and the recipes in one file, for a demo or a CodePen | 76 KiB |
 
 Link the packs after the core, in any order among themselves: every file declares the same layers and sublayers, so they cascade as one file would.
 
@@ -71,7 +71,7 @@ The links pin release `v1.11.0`. Or copy `dist/nowind.min.css` (and `dist/nowind
 Most pages want those two links. Nowind also ships each layer on its own, for pages that need only some:
 
 ```html
-<!-- Classless: plain HTML looks finished (theme, reset, element defaults in one file; about 24 KiB gzipped) -->
+<!-- Classless: plain HTML looks finished (theme, reset, element defaults in one file; about 19 KiB gzipped) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@1.11.0/dist/nowind.fonts.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@1.11.0/dist/nowind.classless.min.css">
 
@@ -595,7 +595,7 @@ It covers HTML files and base classes; type a variant's prefix (`hover:`, `md:`)
 
 ## Purge
 
-The core is 71 KiB gzipped because it holds every class. A site uses a few hundred, so cut the stylesheet to them before you ship:
+The core is 67 KiB gzipped because it holds every class. A site uses a few hundred, so cut the stylesheet to them before you ship:
 
 ```bash
 node dist/js/nowind.purge.mjs dist/nowind.min.css src/ --out public/nowind.css
@@ -603,11 +603,11 @@ node dist/js/nowind.purge.mjs dist/nowind.min.css src/ --out public/nowind.css
 
 With the npm package installed, the same command is `npx nowind-purge nowind-ui/core.css src/ --out public/nowind.css`: a stylesheet or a content folder may be named as a package path, resolved as an import would be.
 
-Give it the stylesheet, then the files or folders your classes are in (HTML, JS and TS, JSX, Vue, Svelte, Astro, templates, Markdown, JSON). It reads every file whole, so a class written in a script string counts, and a class a template fills in (`fg-{tone}-12`, `` `bg-${tone}-9` ``) keeps every class it could make. A Nowind docs page comes to 25 to 30 KiB gzipped, the theme's 18 KiB of it. The theme, the reset and the element defaults stay whole; a rule goes only when a class it needs is nowhere in your files.
+Give it the stylesheet, then the files or folders your classes are in (HTML, JS and TS, JSX, Vue, Svelte, Astro, templates, Markdown, JSON). It reads every file whole, so a class written in a script string counts, and a class a template fills in (`fg-{tone}-12`, `` `bg-${tone}-9` ``) keeps every class it could make. A Nowind docs page comes to about 21 KiB gzipped, the theme's 12.5 KiB of it. The theme, the reset and the element defaults stay whole; a rule goes only when a class it needs is nowhere in your files.
 
 - **Names put together at run time** that no file spells out: keep them by pattern, `--keep 'tier-*,material-*,relief-*'`.
 - **Pages drawn by the A2UI runtime** take their classes from the catalog and the runtime: pass `@nowind-ui/a2ui` as content too.
-- **Tokens too**: add `--tokens` to drop every theme token no kept rule reads (a token that reads another keeps it). A docs page then comes to 12 to 16 KiB gzipped. A token your own CSS reads stays only if that CSS is passed as content, so pass your stylesheets too, or keep tokens by pattern (`--keep '--brand-*'`).
+- **Tokens too**: add `--tokens` to drop every theme token no kept rule reads (a token that reads another keeps it). A docs page then comes to 12 to 15 KiB gzipped. A token your own CSS reads stays only if that CSS is passed as content, so pass your stylesheets too, or keep tokens by pattern (`--keep '--brand-*'`).
 - **Packs and recipes** purge the same way: `node dist/js/nowind.purge.mjs dist/nowind.all.min.css src/`.
 
 It keeps a rule's text as it was, so a purged file is the same CSS with rules missing, in the same order and layers.
