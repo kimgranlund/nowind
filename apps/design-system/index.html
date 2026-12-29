@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Design System · Nowind guide</title>
 <link rel="icon" type="image/svg+xml" href="../nowind.svg">
-<meta name="description" content="Measure the icon, gap, padding and margin of a Send invite button, then inspect the gutter in a responsive staff row.">
+<meta name="description" content="Measure a button and its place in a staff row. Switch themes on a Night Shift ticket and inspect the CSS and artwork.">
 <link rel="stylesheet" href="../packages/core/dist/nowind.fonts.local.css">
 <link rel="stylesheet" href="../packages/core/dist/nowind.min.css">
 <link rel="stylesheet" href="../packages/core/dist/nowind.recipes.css">
@@ -35,6 +35,29 @@
 <h2>Where the button sits</h2>
 <p>Here we added a margin on each side of the button. The staff row adds a separate gutter between the name and the button’s margin. On narrow screens, the button moves below the name and the gutter runs vertically.</p>
 <div class="anatomy" id="row-detail" data-item="gutter"></div>
+</section>
+<section id="ticket" data-nav="Ticket anatomy" data-terms="Night Shift poster ticket seat stub illustration SVG CSS override Catnap Signal Moonpool Playground">
+<h2>What stays put on a ticket?</h2>
+<p>Choose a seat. Now switch organizers. The top of the ticket changes. Gate B, row E and your seat stay in the same place.</p>
+<div class="frame work night">
+<div class="part-bar"><div id="organizers"></div><div id="seats" class="switch" role="group" aria-label="Choose a seat in row E"></div></div>
+<div class="ticket-layout">
+<div class="grid-paper"><div class="ticket-print"><img width="840" height="550" id="ticket-print" alt=""><span aria-hidden="true"></span></div></div>
+<div class="ticket-notes">
+<div id="ticket-parts"></div>
+<div aria-live="polite" aria-atomic="true"><p id="ticket-facts"></p><p id="ticket-detail"></p></div>
+<a id="open-ticket" href="../site/playground/night-shift/catnap/tickets.html">Open in Playground ↗</a>
+</div>
+</div>
+<div class="ticket-test"><h3 class="tag">One lineup button, three stylesheets</h3>
+<p>The theme changes the colors and corners. Press any sample to change its label. Only the site stylesheet adds an outline and fills the saved button. Your lineup stays the same.</p>
+<div id="ticket-comparison" class="control-comparison"></div></div>
+<div class="ticket-files">
+<div><h3 class="tag">Site theme · CSS</h3><pre id="ticket-css"></pre><a id="open-tokens" href="../site/playground/night-shift/catnap/design-system.html#tokens">Copy the theme tokens ↗</a></div>
+<div><h3 class="tag">Ticket artwork · SVG</h3><div class="art-samples"><img width="548" height="310" id="ticket-lettering" alt="Night Shift"><img width="560" height="394" id="ticket-art" alt=""></div><a id="save-art" download>Download the illustration ↓</a></div>
+</div>
+</div>
+<p>The website reads its colors and type from <code>theme.css</code>. The ticket carries its own colors, lettering and illustration in the SVG so you can open it without the stylesheet. <a href="../brand-system/#posters">Match a one-ink reprint to its poster →</a></p>
 </section>
 <section id="starter" data-nav="Starter theme" data-terms="agent manifest agents.json prompt accent class theme.css CSS generated HTML fill type corners radius inspect">
 <h2>Try the homepage button</h2>

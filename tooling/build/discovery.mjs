@@ -5,6 +5,7 @@ import { join } from "node:path";
 
 export const examples = ["app-frame", "dashboard", "form", "report", "settings"]
   .map(name => "packages/nowind-ui/examples/" + name + ".html");
+import { base as nightPath, themes, pages } from "../../apps/night-shift/themes.mjs";
 import { guideFolders } from "./guides.mjs";
 
 const canvas = "site/playground/studio/canvas.html";
@@ -39,6 +40,11 @@ export function discoveryPlan(root) {
     throw Error("Expected the HTTPS product root in home.json");
   const routes = new Map([["index.html", url], ["site/index.html", url], [canvas, null], ...examples.map(f => [f, null])]);
   for (const folder of guideFolders) routes.set(folder + "/index.html", new URL(folder + "/", url).href);
+  // These are alternate fictional editions of the same event. Index Playground once.
+  routes.set(nightPath + "/index.html", null);
+  for (const id of Object.keys(themes)) {
+    for (const page of Object.keys(pages)) routes.set(nightPath + "/" + id + "/" + page + ".html", null);
+  }
   const rows = read("apps/docs/shared/search.json");
   for (const row of rows) {
     const [, path, kind] = row;

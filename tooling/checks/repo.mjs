@@ -726,7 +726,7 @@ export const BREAKS = [
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],
 ];
 
-const OWN = [...CHECKERS, "tooling/build/pages.mjs", "tooling/build/site-home.mjs", "tooling/build/discovery.mjs", "tooling/build/guides.mjs", "tooling/checks/links.mjs", "tooling/build/home.test.mjs", "apps/docs/build/home.mjs", "tooling/build/surfaces.test.mjs"];
+const OWN = [...CHECKERS, "tooling/build/pages.mjs", "tooling/build/site-home.mjs", "tooling/build/discovery.mjs", "tooling/build/guides.mjs", "tooling/build/night-shift.mjs", "tooling/build/night-art.mjs", "apps/night-shift/templates.mjs", "apps/night-shift/themes.mjs", "tooling/checks/links.mjs", "tooling/build/home.test.mjs", "apps/docs/build/home.mjs", "tooling/build/surfaces.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "repo", file: join(repo, "tooling/checks/repo.mjs"), check, BREAKS, CHECKERS: OWN };
 

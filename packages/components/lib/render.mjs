@@ -37,18 +37,23 @@ const set = (v) => v !== undefined && v !== null && v !== "" && v !== false;
 // A dotted name reads a field of an object in scope: item (this repeat's item), prev (the one before it), row (the
 // outer repeat, inside a nested one: row.last) or column (the matching entry of the list a nested repeat runs along).
 export const get = (props, name) => { const i = name.indexOf("."); return i < 0 ? props[name] : props[name.slice(0, i)]?.[name.slice(i + 1)]; };
-const operand = (props, v) => (v.startsWith("@") ? String(get(props, v.slice(1))) : v);
+const plain = (v) => v !== null && typeof v !== "object";  // an object from the data is no word, and may not turn into one
+const word = (v) => { try { return String(v); } catch { return "[object Object]"; } };  // one whose toString is data can't turn into one
+const operand = (props, v) => (v.startsWith("@") ? word(get(props, v.slice(1))) : v);
 
 export function holds(cond, props) {
   if (!cond) return true;
   return cond.split("&").every((t) => {
     t = t.trim();
     let m;
-    if ((m = t.match(/^([\w.-]+)~(.*)$/))) return [].concat(get(props, m[1]) ?? []).map(String).includes(operand(props, m[2]));
-    if ((m = t.match(/^([\w.-]+)!=(.*)$/))) return String(get(props, m[1])) !== operand(props, m[2]);
+    if ((m = t.match(/^([\w.-]+)~(.*)$/))) {
+      const want = m[2].startsWith("@") ? get(props, m[2].slice(1)) : m[2];
+      return [].concat(get(props, m[1]) ?? []).some((v) => plain(v) && plain(want) && String(v) === String(want));
+    }
+    if ((m = t.match(/^([\w.-]+)!=(.*)$/))) return word(get(props, m[1])) !== operand(props, m[2]);
     if ((m = t.match(/^([\w.-]+)([=<>])(.*)$/))) {
-      const a = get(props, m[1]), b = operand(props, m[3]);
-      return m[2] === "=" ? String(a) === b : m[2] === "<" ? Number(a) < Number(b) : Number(a) > Number(b);
+      const a = get(props, m[1]), b = operand(props, m[3]), n = Number(a !== null && typeof a === "object" ? word(a) : a);
+      return m[2] === "=" ? word(a) === b : m[2] === "<" ? n < Number(b) : n > Number(b);
     }
     if (t.startsWith("!")) return !set(get(props, t.slice(1)));
     return set(get(props, t));

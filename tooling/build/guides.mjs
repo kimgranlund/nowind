@@ -1,5 +1,7 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { comparison } from "../../apps/night-shift/templates.mjs";
+import { base, themes } from "../../apps/night-shift/themes.mjs";
 import { render, renderTree } from "../../packages/components/lib/render.mjs";
 import { inlineIcons } from "../../packages/components/lib/icons.mjs";
 
@@ -52,7 +54,11 @@ export function stageGuides(out, root) {
   });
   const colors = data("core/dist/manifests/tokens.registry.json").tokens.filter(t => /^--(neutral|accent-1|accent-4)-\d+$/.test(t.token));
   const scopedCSS = read("packages/core/examples/brand.css").replace(":root", '#sample[data-theme="customer"]');
-  const guide = { topics, nowind, colors, scopedCSS, gull: read("brand-system/gull.svg") };
+  const nightShift = Object.fromEntries(["catnap", "signal", "moonpool"].map(id => [id, {
+    comparison: comparison(id, "../packages/core/dist/", "../"+base+"/"+id+"/theme.css", "../"+base+"/site.css"),
+    name: themes[id].name, paper: themes[id].paper, css: read(base + "/" + id + "/theme.css"), ticket: read(base + "/assets/" + id + "-admit.svg")
+  }]));
+  const guide = { nightShift, topics, nowind, colors, scopedCSS, gull: read("brand-system/gull.svg") };
   writeFileSync(join(out, "design-system/examples.js"), "window.nowindGuide = " + JSON.stringify(guide) + ";\n");
   writeFileSync(join(out, "design-system/example-css.js"), "window.nowindExampleCSS = " + JSON.stringify(read("packages/core/dist/nowind.min.css")) + ";\n");
   return count + 2;

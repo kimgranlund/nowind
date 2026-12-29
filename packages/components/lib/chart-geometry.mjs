@@ -321,13 +321,23 @@ export function menubar({ options = [] } = {}) {
 // A one-time code's cells, a digit in each; with no code, the cells as given.
 /** @param {{ value?: string, cells?: string[] }} [props] */
 export function digits({ value, cells = [] } = {}) {
-  return value === undefined || value === null ? cells : cells.map((_, i) => String(value)[i] || "");
+  return !Array.isArray(cells) || !said(value) ? cells : cells.map((_, i) => String(value)[i] || "");
 }
+// A value the data gives as text or a number; a list or an object is neither.
+const said = (v) => ["string", "number"].includes(typeof v);
+// What the browser reads from an <option>'s text: outer spaces off, inner ones single.
+const optionValue = (o) => String(o).replace(/[\t\n\f\r ]+/g, " ").replace(/^ | $/g, "");
+// The place of a select's chosen option, the first that says the value; none, when none does.
+/** @param {{ value?: string, options?: string[] }} [props] */
+export const chosenOption = ({ value, options } = {}) => { const at = Array.isArray(options) && said(value) ? options.findIndex((o) => said(o) && optionValue(o) === String(value)) : -1; return at < 0 ? "" : at; };
+// Whether a message box holds more than space, which is what Send waits for.
+/** @param {{ value?: string }} [props] */
+export const written = ({ value } = {}) => said(value) && String(value).trim() !== "";
 
 // A calendar month (YYYY-MM): its title and its days, blanks first so the 1st sits under its weekday (weeks start Monday).
 function monthOf(ym) {
   const now = new Date();
-  const [y, m] = /^\d{4}-(0[1-9]|1[0-2])$/.test(String(ym)) ? String(ym).split("-").map(Number) : [now.getFullYear(), now.getMonth() + 1];  // a month the catalog would refuse draws this month, not nothing
+  const [y, m] = /^\d{4}-(0[1-9]|1[0-2])$/.test(said(ym) ? String(ym) : "") ? String(ym).split("-").map(Number) : [now.getFullYear(), now.getMonth() + 1];  // a month the catalog would refuse draws this month, not nothing
   const first = new Date(y, m - 1, 1), count = new Date(y, m, 0).getDate();
   const blanks = (first.getDay() + 6) % 7;
   return { title: first.toLocaleDateString("en", { month: "long", year: "numeric" }), days: [...Array(blanks).fill(""), ...Array.from({ length: count }, (_, i) => String(i + 1))] };
@@ -338,6 +348,6 @@ export const monthTitle = ({ month, title } = {}) => title ?? monthOf(month).tit
 /** @param {{ month?: string, days?: string[] }} [props] */
 export const monthDays = ({ month, days } = {}) => days ?? monthOf(month).days;
 /** @param {{ month?: string, value?: string }} [props] */
-export const chosenDay = ({ month, value } = {}) => (/^\d{4}-\d\d-\d\d$/.test(String(value)) && String(value).slice(0, 7) === month ? String(Number(String(value).slice(8))) : "");
+export const chosenDay = ({ month, value } = {}) => (typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value) && value.slice(0, 7) === month ? String(Number(value.slice(8))) : "");
 
-export const DERIVE = { chart, dots, steps, trace, tableBars, activeItem, menu, menubar, span, digits, monthTitle, monthDays, chosenDay };
+export const DERIVE = { chart, dots, steps, trace, tableBars, activeItem, menu, menubar, span, digits, monthTitle, monthDays, chosenDay, chosenOption, written };

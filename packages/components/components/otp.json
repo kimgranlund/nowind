@@ -44,7 +44,7 @@
         ""
       ],
       "a2ui": "omit",
-      "description": "One entry per digit; the runtime fills them from the value."
+      "description": "One entry per digit, filled from the value when there is one."
     }
   },
   "derive": {
