@@ -445,7 +445,7 @@ export function check(root, { twice = false, until } = {}) {
   }
 
   // The lane gate (AGENTS.md, Lanes and merging): tooling/checks/lane.mjs decides each of its CASES as it says, and every
-  // check the ruleset requires is a job a workflow runs on pull_request, so the ruleset never waits on a check that never reports.
+  // check the ruleset requires is a job a workflow runs on pull_request, or a status it posts there, so the ruleset never waits on a check that never reports.
   {
     {
       const r = spawnSync("node", [join(root, "tooling/checks/lane.mjs"), "--self-test"], { encoding: "utf8" });
@@ -459,7 +459,9 @@ export function check(root, { twice = false, until } = {}) {
     const laneSrc = readFileSync(join(root, "tooling/checks/lane.mjs"), "utf8");
     for (const m of laneSrc.matchAll(/^import .* from "([^"]+)";$/gm)) if (!m[1].startsWith("node:")) errors.push(`tooling/checks/lane.mjs: imports ${m[1]}, so a change there, outside the deep lane, can stop the lane gate from deciding. Fix: node: modules only.`);
     const wf = join(root, ".github/workflows");
-    const jobs = new Set(readdirSync(wf).filter((f) => f.endsWith(".yml")).map((f) => readFileSync(join(wf, f), "utf8")).filter((t) => /^ {2}pull_request(_target)?:/m.test(t)).flatMap((t) => [...(t.split(/^jobs:\n/m)[1] || "").matchAll(/^ {2}([\w-]+):/gm)].map((m) => m[1])));
+    const jobs = new Set(readdirSync(wf).filter((f) => f.endsWith(".yml")).map((f) => readFileSync(join(wf, f), "utf8")).filter((t) => /^ {2}pull_request(_target)?:/m.test(t)).flatMap((t) => [...(t.split(/^jobs:\n/m)[1] || "").matchAll(/^ {2}([\w-]+):|\/statuses\/.* -f context=([\w-]+)/gm)].map((m) => m[1] || m[2])));
+    // The lane is a status, pending while a PR waits. A job of that name would be a second, green check beside it.
+    for (const f of readdirSync(wf).filter((f) => f.endsWith(".yml"))) if (/^ {2}lane:/m.test(readFileSync(join(wf, f), "utf8").split(/^jobs:.*\n/m)[1] || "")) errors.push(`.github/workflows/${f}: has a job named lane, whose green would read as the lane gate's while the status lane is pending. Fix: another job id.`);
     // The type check needs TypeScript, so a job that runs it installs first: a tag's publish job would fail with nothing
     // published. A step that may be skipped or fail (soft) installs nothing the job can count on, nor does npm ci without
     // the development dependencies. A package's own suite (npm test -w) reads no types.
@@ -716,6 +718,9 @@ export const BREAKS = [
   ["a release that keeps the entry files", "tooling/release/changes.mjs", (s) => s.replace("  for (const f of files) rmSync(join(root, f));\n", ""), "tooling/release/changes.mjs: foldChanges writes"],
   ["a stopped release that leaves its changes staged", "tooling/release/restore.mjs", (s) => s.replace('git("reset", "-q", "--hard");', 'git("checkout", "--", ".");'), "tooling/release/restore.mjs: restore leaves"],
   ["a stopped release that says a failed restore worked", "tooling/release/restore.mjs", (s) => s.replace("catch { return false; }", "catch { return true; }"), "tooling/release/restore.mjs: restore leaves"],
+  ["a lane job that reads as the lane gate", ".github/workflows/lane.yml", (s) => s.replace("  decide:\n", "  lane:\n"), "has a job named lane"],
+  ["a lane gate that passes a PR waiting for its review", "tooling/checks/lane.mjs", (s) => s.replace('waits.length ? "pending" : "success"', '"success"'), 'case "standard without review" should be pending'],
+  ["a lane gate that posts no status", ".github/workflows/lane.yml", (s) => s.replaceAll("context=lane", "context=lint"), "requires the check lane"],
   ["a required check no workflow runs", ".github/rulesets/main.json", (s) => s.replace('"context": "lane"', '"context": "lint"'), "requires the check lint"],
   ["a wrong name in a script beside its own types", "packages/a2ui/src/kernel.js", (s) => s.replace("this.undone.push(t);", "this.undoen.push(t);"), "Property 'undoen' does not exist"],
   ["a wrong argument in a tools script", "packages/tools/src/lint.browser.mjs", (s) => s.replace("start(tag, attrs, rest === \"/>\");", "start(attrs, tag, rest === \"/>\");"), "types: packages/tools/src/lint.browser.mjs"],

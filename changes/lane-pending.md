@@ -1,0 +1,1 @@
+- **A PR that waits for its review no longer shows as a failed run.** The required check `lane` is now a status: pending while the PR waits for its review, on the `hold` label or as a draft, and failed only when the PR has something to fix. Nothing merges sooner than before.
