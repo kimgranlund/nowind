@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.9.0 (2026-12-28)
+
+- **Component examples work as A2UI data.** Use the root node in `example` with its `exampleChildren` in one components array. The index reports Phosphor use across components, patterns, blocks and widget sizes.
+- **Agent setup distinguishes core utilities from optional packs.** Follow a class to its theme input through the registries. The lookup explains how the page and panel differ, and the Dashboard and Report examples describe the controls they show.
+- **Package listings and examples.** Each package explains what it includes and where agents can start. The sign-up, settings and app frame examples have descriptive tab titles and page summaries.
+- **Nowind has a new home.** Package links, editor hints and CLI results now point to [nowind.nonoun.io](https://nowind.nonoun.io/).
+- **Try Nowind with an agent.** The homepage shows generated button HTML next to a working accent switch. Download a `theme.css` file with the selected accent, system type, roomier controls and smaller corner radii and link it after the core stylesheet. The invite, code samples and destination links share a tighter inset. The link icons sit in softly rounded squares. Each arrow aligns with the first line of its heading, and the card changes shade slightly on hover. Existing docs links still work. The sitemap lists standalone pages. The embedded canvas and raw examples remain available and ask search engines to omit them.
+- **Calendar and Calendar widget** have distinct browser titles. The date example identifies the static selection. Dashboard describes the sample invoice controls.
+- **NOWIND Studio and Agent chat** have updated page titles and summaries.
+- **Sign-in and sign-up examples** use Divider for the labeled rules around the providers.
+- **Find the right example.** Docs, the component showcase and the playground have clearer browser titles and descriptions. The textarea example explains its static hint. The agent catalog keeps component summaries separate from page descriptions and no longer promises a countdown for Textarea.
+- **The design studio's chat can answer on the public site.** Where it had only its sample to play, it now asks a small server that holds the key: three answers a day for each visitor, within a daily budget for everyone. At the limit, or before the server is up, it says so and plays the sample as before.
+- **The playground reads its key from `NOWIND_ANTHROPIC_API_KEY`.** Add it to your `.env` to keep the local chats live; `ANTHROPIC_API_KEY` there is now only the studio judge's.
+- **The studio and the agent chat draw with Claude Sonnet 5.6.** It always thinks first, so its thinking menu starts at Low and has no Off.
+- **You can type in the playground chats at any time.** While the sample plays, its next prompt waits in the box and your own words replace it. Sending them looks for a live agent again, and keeps them in the box, with the reason, when none answers.
+- **The chat's opening text starts at the edge,** like the messages after it, instead of being centred.
+
 ## 1.8.1 (2026-12-28)
 
 - **A border on one side wins over a border on all sides.** `border-0 border-t` draws the top border and `border-2 border-b-0` leaves the bottom one out, however you order the classes, as in Tailwind. Before, a width for all four sides could win: `border-0 border-t` drew nothing. A page changes only where one element carries both.
