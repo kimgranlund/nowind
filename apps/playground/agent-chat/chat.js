@@ -11,6 +11,19 @@
   const scroller = root.querySelector("[data-feed]");
   const slot = root.querySelector("[data-composer-slot]");
   const note = document.querySelector("[data-note]");
+  // The day's limit, over the composer for as long as it holds: what is a line under the box is easily missed.
+  const limit = document.createElement("div");
+  limit.setAttribute("role", "status");
+  slot.before(limit);
+  const showLimit = (text) => {
+    if (limit.dataset.text === text) return;
+    limit.dataset.text = text;
+    limit.className = text ? "px-3 pt-3" : "";
+    limit.innerHTML = text ? `<div class="flex flex-col gap-1 p-3 rounded-md border border-warning-6 bg-warning-3">
+      <div class="flex items-center gap-3"><i class="icon ph ph-warning fg-warning-11 size-6" aria-hidden="true"></i><span class="text-base font-semibold fg-warning-12">No live answers left today</span></div>
+      <p class="ps-9 text-base fg-warning-12">${esc(text)}</p>
+    </div>` : "";
+  };
   const here = new URL(".", document.currentScript?.src || location.href);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -320,7 +333,7 @@
     const known = !!config;
     try { await connect(); } finally { reaching = false; }
     if (config?.hasKey) {
-      standing = ["", config.note || ""];
+      standing = lively();
       setMode("live", ...standing);
       if (known && !config.note) return true;
       if (!known) { const kept = slot.querySelector("[data-input]").value; composer(); const input = slot.querySelector("[data-input]"); input.value = kept; syncComposer(); input.focus(); }
@@ -328,7 +341,7 @@
       return false;
     }
     standing = resting();
-    own("replay", `${config ? config.note || session.labels.noKey : "No live agent answered."} Your message is still in the box.${replay[turn] ? " Clear it to play the sample." : ""}`);
+    own("replay", `${config ? (config.note ? "" : `${session.labels.noKey} `) : "No live agent answered. "}Your message is still in the box.${replay[turn] ? " Clear it to play the sample." : ""}`);
     return false;
   }
 
@@ -452,13 +465,13 @@
     history.push({ role: "user", content: text });
     const form = slot.querySelector("[data-form]");
     const res = await fetch(api("chat"), {
-      method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json" },
+      method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json", ...passed() },
       // The page's context rides on the newest message only: an older one's is stale, and would be paid for again.
       body: JSON.stringify({ model: form.chosen?.model, thinking: form.chosen?.thinking, context: { sources: attached },
         messages: history.map((m, i) => (m.role === "user" && i < history.length - 1 ? { ...m, content: m.content.replace(/\n\n\[Canvas:[\s\S]*$/, "") } : m)),
         surfaces: document.querySelector("[data-canvas]")?.canvasSurfaces?.(t.id), ...(fix ? { repair: true } : {}) }),
     });
-    if (!res.ok) { const j = await res.json().catch(() => ({})); history.pop(); if (j.code === "limit") await spent(j.error); throw new Error(j.code === "no-key" ? session.labels.noKey : j.error || `Gateway answered ${res.status}`); }
+    if (!res.ok) { const j = await res.json().catch(() => ({})); history.pop(); if (j.code === "limit") await spent(j.error); throw new Error(j.code === "limit" ? "This message wasn't answered." : j.code === "no-key" ? session.labels.noKey : j.error || `Gateway answered ${res.status}`); }
     await stream(res.body, view, ctrl);
     if (view.text) history.push({ role: "assistant", content: view.text }); else history.pop();
   }
@@ -467,7 +480,8 @@
   async function spent(message) {
     await loadReplay();
     for (const t of threads.values()) t.pending = null;
-    setMode("replay", ...(standing = [message, ""]));
+    showLimit(message);
+    setMode("replay", ...(standing = ["", message]));
   }
 
   async function stream(body, view) {
@@ -491,7 +505,7 @@
     else if (e.type === "delta") view.delta(e.text);
     else if (e.type === "ui") view.ui(e);
     else if (e.type === "complete") view.finish(e.duration), view.done([e.duration && `${e.duration.toFixed(1)} s`, e.tokens && `${e.tokens.toLocaleString("en")} tokens`].filter(Boolean).join(" · "));
-    else if (e.type === "error") { view.error(e.message); if (e.code === "limit") return spent(e.message); }
+    else if (e.type === "error") { view.error(e.code === "limit" ? "The answer stopped at today's limit." : e.message); if (e.code === "limit") return spent(e.message); }
   };
 
   async function play(view, ctrl) {
@@ -513,7 +527,7 @@
     const live = mode === "live";
     modeBadge.title = modeHint;
     modeBadge.className = `inline-flex items-center h-6 ps-0 pe-2.5 rounded-full border text-sm font-mono font-medium ${live ? "border-success-6 bg-success-3 fg-success-11" : "border-neutral-6 bg-neutral-3 fg-neutral-11"}`;
-    modeBadge.innerHTML = `<i class="icon size-6 p-1.5 -ms-px ph-bold ${live ? "ph-lightning" : "ph-play"}"></i><span>${esc(live ? session.labels.live : session.labels.replay)}</span>`;
+    modeBadge.innerHTML = `<i class="icon size-6 p-1.5 -ms-px ph-bold ${live ? "ph-lightning" : "ph-play"}"></i><span>${esc(live ? (config?.pass ? "No limits" : session.labels.live) : session.labels.replay)}</span>`;
   };
   // message goes under the composer; hint is only the badge's tooltip.
   // While the chat is live, the server's note (how often it answers, where the words go) is that hint.
@@ -521,7 +535,9 @@
   const OVER = "The sample has ended. Reload the page to play it again.";
   let standing = ["", ""];
   const own = (m, message) => { setMode(m, message, standing[1]); note.dataset.own = "1"; };
-  const resting = () => (config ? [config.note || "", config.note || session.labels.noKey] : [session.labels.replayNote, ""]);
+  const wrong = () => (config?.pass === false ? "The pass in your link isn't the server's, so the daily limits hold. Open your link again, or add #pass= to this address to forget the pass." : "");
+  const lively = () => [wrong(), config.note || ""];
+  const resting = () => (config ? [wrong(), config.note || session.labels.noKey] : [session.labels.replayNote, ""]);
   const setMode = (m, message, hint = "") => {
     delete note.dataset.own;
     mode = m;
@@ -589,13 +605,29 @@
     try { await navigator.clipboard.writeText(text); b.setAttribute("aria-label", "Copied"); setTimeout(() => b.setAttribute("aria-label", b.hasAttribute("data-copy") ? "Copy code" : "Copy answer"), 1500); } catch {}
   });
 
+  // The owner's own link ends in #pass= and the server's pass, which lifts the day's limits. This browser keeps it and
+  // sends it to the public server alone. It leaves the address at once, so a copied address or a screenshot doesn't hold
+  // it; a fragment never reaches a server's log. #pass= with nothing after it forgets it.
+  const PASS = "nowind-studio-pass";
+  const takePass = () => {
+    const m = location.hash.match(/^#pass=(.*)$/);
+    if (!m) return false;
+    try { if (/^[!-~]+$/.test(m[1])) localStorage.setItem(PASS, m[1]); else localStorage.removeItem(PASS); } catch {}
+    history.replaceState(history.state, "", location.pathname + location.search);
+    return true;
+  };
+  const passed = () => { let p = ""; try { p = localStorage.getItem(PASS) || ""; } catch {} return p && server && server === session.connection.server ? { "x-studio-pass": p } : {}; };
+  takePass();
+  window.addEventListener("hashchange", () => { if (takePass()) location.reload(); });
+
   // This machine's gateway first, then the public server, which answers only the published site.
   async function connect() {
     config = null;
     for (const base of ["", session.connection.server].filter((b) => b !== undefined)) {
       server = base;
-      try { const r = await fetch(api("config")); if (r.ok) { config = await r.json(); return; } } catch {}
+      try { const r = await fetch(api("config"), { headers: passed() }); if (r.ok) { config = await r.json(); break; } } catch {}
     }
+    showLimit(config && !config.hasKey && config.note ? config.note : "");
   }
 
   async function loadReplay() {
@@ -610,7 +642,7 @@
     contextFile = await (await fetch(new URL(session.connection.context, new URL(root.dataset.session, here)))).json();
     attached = [...session.context.sources];
     await connect();
-    standing = config?.hasKey ? ["", config.note || ""] : resting();
+    standing = config?.hasKey ? lively() : resting();
     setMode(config?.hasKey ? "live" : "replay", ...standing);
     if (mode === "replay") await loadReplay();
     for (const t of threads.values()) if (!t.el.children.length) empty(t);
