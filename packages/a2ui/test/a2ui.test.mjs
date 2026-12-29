@@ -241,14 +241,15 @@ function fieldsOn(component, tags, props = {}, type = "text") {
   const make = () => tags.map((tag) => ({ localName: tag, tagName: tag.toUpperCase(), type, value: "Ada Love", selectionStart: 0, selectionEnd: 0, selectionDirection: "none", dataset: {}, matches: () => true, attributes: [], replaceWith(old) { fields[fields.indexOf(this)] = old; },
     closest: (s) => (s === "[data-a2ui-node]" ? wrap : s.split(", ").includes(tag) ? wrap : null),
     getRootNode: () => root, focus() { if (!this.disabled) root.activeElement = this; }, setSelectionRange(a, b, d) { Object.assign(this, { selectionStart: a, selectionEnd: b, selectionDirection: d }); } }));
-  const el = { addEventListener(t, f) { (on[t] ||= []).push(f); }, getRootNode: () => root, contains: (e) => fields.includes(e), querySelector: (s) => (s.startsWith("[data-a2ui-node=") ? wrap : null), querySelectorAll: () => [], get innerHTML() { return ""; }, set innerHTML(_) { if (root.activeElement) fire("change", root.activeElement); fields = gone ? [] : make(); root.activeElement = null; },
+  const el = { addEventListener(t, f) { (on[t] ||= []).push(f); }, getRootNode: () => root, contains: (e) => e === el || fields.includes(e), querySelector: (s) => (s.startsWith("[data-a2ui-node=") ? wrap : null), querySelectorAll: () => [], get innerHTML() { return ""; }, set innerHTML(_) { const was = root.activeElement; if (was && was !== el) { if (was.commit) { was.value = was.commit; fire("input", was); } fire("change", was); } fields = gone ? [] : make(); if (was !== el) root.activeElement = null; },
+    style: { outline: "" }, removeEventListener(t, f) { on[t] = on[t].filter((g) => g !== f); }, removeAttribute(k) { delete attrs[k]; }, closest: () => ({ dataset: { a2uiNode: "outer" } }),
     hasAttribute: (k) => k in attrs, setAttribute(k, v) { attrs[k] = v; }, focus() { if ("tabindex" in attrs) root.activeElement = this; } };
   const s = new R.Surface(/** @type {any} */ (el), { catalog, contracts: lean.contracts }, { onAction: (a) => sent.push([a.name, a.context]), onError: (e) => assert.fail(e.join()) });
   s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
   s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value: "Ada" } });
   s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component, label: "Name", value: { path: "/v" }, ...props }] } });
   const key = (i, more) => { for (const f of on.keydown) f({ key: "Enter", target: fields[i], preventDefault() {}, ...more }); return sent.splice(0); };
-  return { root, key, el, attrs, data: s.data, type: (i, value) => { fields[i].value = value; fire("input", fields[i]); }, set: (value) => s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value } }), lose() { gone = true; }, press: (i) => { for (const f of on.click) f({ target: fields[i], preventDefault() {} }); return sent.splice(0); }, at: (i) => fields[i], redraw: () => s.apply({ updateDataModel: { surfaceId: "s", path: "/other", value: 1 } }) };
+  return { root, key, el, attrs, blur: () => fire("blur", el),  data: s.data, type: (i, value) => { fields[i].value = value; fire("input", fields[i]); }, set: (value) => s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value } }), lose() { gone = true; }, press: (i) => { for (const f of on.click) f({ target: fields[i], preventDefault() {} }); return sent.splice(0); }, at: (i) => fields[i], redraw: () => s.apply({ updateDataModel: { surfaceId: "s", path: "/other", value: 1 } }) };
 }
 test("a redraw keeps the focus on the same field, with its caret, and takes none it didn't have", () => {
   const f = fieldsOn("TextField", ["input", "input"]), old = f.at(1);
@@ -260,7 +261,16 @@ test("a redraw keeps the focus on the same field, with its caret, and takes none
 test("a redraw that takes the focused field away gives the focus to the surface", () => {
   const f = fieldsOn("TextField", ["input"]);
   f.at(0).focus(); f.lose(); f.redraw();
+  same([f.root.activeElement === f.el, f.attrs.tabindex, f.el.style.outline], [true, "-1", "none"]);
+  f.redraw(); f.blur();  // another redraw, then the window loses the focus: the surface still has it
   same([f.root.activeElement === f.el, f.attrs.tabindex], [true, "-1"]);
+  f.root.activeElement = null; f.blur();
+  same([f.attrs, f.el.style.outline], [{}, ""]);
+});
+test("a date half typed when a redraw removes its field keeps the value the browser sends", () => {
+  const f = fieldsOn("TextField", ["input"], {}, "date");
+  f.at(0).focus(); f.type(0, ""); f.at(0).commit = "2027-01-15"; f.redraw();
+  same(f.data.v, "2027-01-15");
 });
 test("a value set while its field has the focus stays, though removing the field ends its edit", () => {
   const f = fieldsOn("TextField", ["input"]);
@@ -269,7 +279,7 @@ test("a value set while its field has the focus stays, though removing the field
 });
 test("a redraw keeps a number being typed, takes a number the data changed, and gives a date's focus to the surface", () => {
   const typing = (type, was, more, now) => { const f = fieldsOn("TextField", ["input"], {}, type), old = f.at(0); old.focus(); Object.assign(old, { value: was, selectionStart: null, ...more }); if (now === undefined) f.redraw(); else f.set(now); return [f.root.activeElement === old, f.root.activeElement === f.at(0), f.root.activeElement === f.el]; };
-  same([typing("number", "Ada", { value: "", validity: { badInput: true } }), typing("number", "12"), typing("date", ""), typing("number", "1.50", {}, 1.5), typing("number", "0", {}, "")], [[true, true, false], [false, true, false], [false, false, true], [true, true, false], [false, true, false]]);
+  same([typing("number", "Ada", { value: "", validity: { badInput: true } }), typing("number", "12"), typing("date", ""), typing("number", "1.50", {}, 1.5), typing("number", "0", {}, ""), typing("number", "", {}, "0")], [[true, true, false], [false, true, false], [false, false, true], [true, true, false], [false, true, false], [false, true, false]]);
 });
 test("Enter in a field sends its action with the value typed, and not while a word is composed, in a text area or without an action", () => {
   const action = { name: "go", context: { name: { path: "/v" } } }, went = [["go", { name: "Ada" }]];
