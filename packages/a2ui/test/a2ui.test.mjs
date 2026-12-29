@@ -47,14 +47,14 @@ test("table cells sort by what they say: durations by length, figures by size", 
 const EVIL = "<img src=x onerror=alert(1)>", COLUMNS = [{ label: "A" }];
 const contractOf = (name) => read(`components/components/${name}.json`);
 const LOOSE = { catalog: { ...catalog, components: { ...catalog.components, Table: {} } }, contracts: { Table: contractOf("table"), Badge: contractOf("badge") } };
-function tableOn(library, props, data, badge = "badge") {
+function tableOn(library, props, data, badge = "badge", more = []) {
   const el = { innerHTML: "", addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] }, errors = [];
   globalThis.CSS = { escape: String };
   const s = new R.Surface(/** @type {any} */ (el), library, { onError: (e) => errors.push(...e) });
   s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
   s.apply({ updateDataModel: { surfaceId: "s", path: "/d", value: data ?? {} } });
   errors.length = 0;
-  s.apply({ updateComponents: { surfaceId: "s", components: [{ id: badge, component: "Badge", label: "Paid" }, { id: "root", component: "Table", label: "T", columns: COLUMNS, rows: [["x"]], ...props }] } });
+  s.apply({ updateComponents: { surfaceId: "s", components: [{ id: badge, component: "Badge", label: "Paid" }, { id: "root", component: "Table", label: "T", columns: COLUMNS, rows: [["x"]], ...props }, ...more] } });
   return { html: el.innerHTML, errors };
 }
 const HOSTILE = [["rows", [[{ html: EVIL }]]], ["rows", [[{ html: [EVIL] }]]], ["rows", { html: EVIL }], ["rows", [{ html: EVIL }]], ["columns", [{ label: "A", html: EVIL }]]];
@@ -86,6 +86,27 @@ test("the catalog refuses an html in a cell and bound rows, and a component in a
   same([cell.html.includes("<span>Paid</span>"), cell.errors], [true, []]);
   const bar = tableOn(library, { columns: [{ label: "A", bar: true }], rows: [["38%"]] }).html;
   same([bar.includes("--w: 100%"), bar.includes(">38%</span>")], [true, true]);
+});
+// Names every object has from its prototype: none is a component, or a prop.
+const INHERITED = ["constructor", "__proto__", "toString"];
+test("a component named after an object's own workings is refused, and the rest still draws", () => {
+  for (const name of [...INHERITED, "Nope"]) {
+    const { html, errors } = tableOn({ ...LOOSE, catalog }, {}, {}, "badge", [{ id: "odd", component: name }]);
+    same([html.includes(">x</td>"), errors], [true, [`component odd: ${name} isn't in the catalog`]]);
+    assert.throws(() => renderTree([{ id: "root", component: name }], { table: contractOf("table") }), { message: `no contract ${name}` });
+    same(K.schemaErrors({ surfaceId: "s", components: [{ id: "odd", component: name }], data: {} }, catalog), [`#odd: ${name} isn't in the catalog`]);
+  }
+});
+test("a bound value or path named after an object's own workings draws as any other text does", () => {
+  const at = (props, data) => tableOn({ ...LOOSE, catalog }, props, data);
+  for (const name of INHERITED) same([at({ stack: { path: "/d" } }, name), at({ label: { path: "/d" } }, name).html.includes(`aria-label="${name}"`)], [at({ stack: { path: "/d" } }, "nope"), true]);
+  for (const name of ["toString", "valueOf", "nope"]) same([R.getAt({}, `/${name}`), R.getAt({ [name]: 1 }, `/${name}`), at({ label: { path: `/${name}` } }).html.includes("<table class=\"w-full\"><")], [undefined, 1, true]);
+});
+test("a prop named after an object's own workings is refused as any unknown prop is", () => {
+  for (const name of [...INHERITED, "nope"]) {
+    const node = JSON.parse(`{"id":"odd","component":"Badge","label":"x","${name}":1}`);
+    same(K.schemaErrors({ surfaceId: "s", components: [node], data: {} }, catalog), [`#odd: ${name} isn't in the schema.`]);
+  }
 });
 test("a sorted table orders its component cells by their text", () => {
   const html = tableOn({ ...LOOSE, catalog }, { sortable: true, sort: "A", rows: [["Zed"], [{ child: "badge" }], ["Ada"]] }).html;
@@ -314,6 +335,13 @@ test("the bridge registers its four tools, and dispose takes them back", () => {
   same(tools.size, 0);
 });
 test("the bridge does nothing with no model context", () => same(bridge(bridged().s, { context: null }).tools.length, 0));
+test("act refuses a component named after an object's own workings", async () => {
+  for (const name of INHERITED) {
+    const { s, call } = bridged();
+    const r = await call("act", { messages: [{ updateComponents: { surfaceId: "s", components: [{ id: "odd", component: name }] } }] });
+    same([JSON.stringify(r).includes(`${name} isn't in the catalog`), s.nodes.size], [true, 0]);
+  }
+});
 test("act applies a message the catalog accepts, and query finds it", async () => {
   const { s, call } = bridged();
   same([(await call("act", { messages: [send] })).applied, s.nodes.size, (await call("query", { component: "Button" })).components.length], [true, 1, 1]);
@@ -435,6 +463,24 @@ test("a why is one line of the script", () => {
   const s = new K.Session(surface());
   s.run('add Text #t in #root text="x"', { why: "one\ntwo" });
   same([s.script().split("\n").length, s.history[0].why], [1, "one two"]);
+});
+test("set, add and put refuse a prop named after an object's own workings, and the diff names it", () => {
+  const start = surface({ b: button("Send") });
+  for (const name of [...INHERITED, "nope"]) for (const step of [`set #b ${name}=1`, `add Button #c in #root label="x" ${name}=1`, `put {"id":"b","component":"Button","label":"Send","${name}":1}`]) {
+    const r = K.run(start, step, { catalog }), id = step.startsWith("add") ? "c" : "b";
+    same([r.status, r.errors, r.doc], ["refused", [`step 1 (${K.print(K.parse(step))}): #${id}: ${name} isn't in the schema.`], start], step);
+  }
+  for (const name of [...INHERITED, "nope"]) {  // with no catalog nothing refuses it, and the undo takes it away
+    const r = K.run(start, `set #b ${name}=1`);
+    same([r.status, Object.entries(r.diff.changed[0].props), K.run(r.doc, r.inverse).doc], ["applied", [[name, [null, 1]]], start], name);
+  }
+});
+test("a command named after an object's own workings is refused as unknown", () => {
+  for (const name of [...INHERITED, "nope"]) { const r = K.run(surface(), `${name} #b`); same([r.status, String(r.errors[0]).includes(`unknown command ${name}`)], ["refused", true]); }
+});
+test("an icon named after an object's own workings keeps its font classes", () => {
+  const tag = (n) => `<i class="icon ph ph-${n}"></i>`, icons = { check: "<svg></svg>" };
+  same([R.inlineIcons(tag("constructor"), icons), R.inlineIcons(tag("check"), icons).includes("<svg")], [tag("constructor"), true]);
 });
 test("a children that isn't a list is refused, not thrown", () => same(K.run(surface(), 'put {"id":"root","component":"Column","children":5}').status, "refused"));
 

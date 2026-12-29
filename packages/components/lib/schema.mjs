@@ -31,7 +31,7 @@ export function validate(value, sch, where, errors, path = "", rootSchema = sch,
   if (kind === "object") {
     for (const r of sch.required ?? []) if (!(r in value)) errors.push(`${at}: needs ${r}.`);
     for (const [k, x] of Object.entries(value)) {
-      const p = sch.properties?.[k];
+      const p = entryOf(sch.properties, k);
       if (p) validate(x, p, where, errors, `${path}.${k}`, rootSchema, registry);
       else if (sch.additionalProperties === false) errors.push(`${at}: ${k} isn't in the schema.`);
       else if (typeof sch.additionalProperties === "object") validate(x, sch.additionalProperties, where, errors, `${path}.${k}`, rootSchema, registry);
@@ -39,3 +39,7 @@ export function validate(value, sch, where, errors, path = "", rootSchema = sch,
   }
 }
 
+// What an object holds under a name that came with the data: its own entry only, so a name every object has from its
+// prototype (constructor, toString, __proto__) finds nothing.
+/** @param {Record<string, any> | undefined} table @param {string} name */
+export const entryOf = (table, name) => (table && Object.hasOwn(table, name) ? table[name] : undefined);
