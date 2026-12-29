@@ -199,8 +199,9 @@ function menus(el) {
     const cancel = () => pending.abort();
     // A button pressed while another is held sends mousedown but no pointerdown.
     for (const type of ["pointercancel", "pointerdown", "mousedown"]) doc.addEventListener(type, cancel, options);
+    // A repeat is no new press: the opening key's own does nothing, and a key held through a right-click cancels nothing.
     doc.addEventListener("keydown", (key) => {
-      if (key.repeat && key.key === e.key) key.preventDefault(); else cancel();
+      if (!key.repeat) cancel(); else if (key.key === e.key) key.preventDefault();
     }, options);
     doc.defaultView.addEventListener("blur", cancel, { signal: pending.signal });
     if (e.type === "keydown") {
