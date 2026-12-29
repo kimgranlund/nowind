@@ -1,8 +1,10 @@
-@import "./theme/theme.colors.css";
-@import "./theme/theme.geometry.css";
-@import "../generated/theme/theme.shadows.css";
-@import "../generated/theme/theme.motion.css";
-@import "../generated/theme/theme.materials.css";
-@import "../generated/theme/theme.space.css";
-@import "../generated/theme/theme.typography.css";
-@import "./theme/theme.type-roles.css";
+@layer nowind.theme, nowind.packs, nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities;
+@layer nowind.utilities.base, nowind.utilities.bp-sm, nowind.utilities.bp-md, nowind.utilities.bp-lg, nowind.utilities.bp-xl, nowind.utilities.bp-2xl, nowind.utilities.cq-sm, nowind.utilities.cq-md, nowind.utilities.cq-lg, nowind.utilities.cq-xl, nowind.utilities.cq-2xl, nowind.utilities.scroll, nowind.utilities.state;
+@import "./theme/theme.colors.css" layer(nowind.theme);
+@import "./theme/theme.geometry.css" layer(nowind.theme);
+@import "../generated/theme/theme.shadows.css" layer(nowind.theme);
+@import "../generated/theme/theme.motion.css" layer(nowind.theme);
+@import "../generated/theme/theme.materials.css" layer(nowind.theme);
+@import "../generated/theme/theme.space.css" layer(nowind.theme);
+@import "../generated/theme/theme.typography.css" layer(nowind.theme);
+@import "./theme/theme.type-roles.css" layer(nowind.theme);

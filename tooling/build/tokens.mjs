@@ -26,7 +26,7 @@ const BASE = { "--fluid": "0", "--vw": "0px" };
 // The theme CSS, its imports inlined in order, comments dropped.
 function load(file) {
   const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  return css.replace(/@import\s+"([^"]+)"\s*;/g, (_, p) => load(join(dirname(file), p)));
+  return css.replace(/@import\s+"([^"]+)"(?:\s+layer\([\w.]+\))?\s*;/g, (_, p) => load(join(dirname(file), p)));
 }
 
 // The end of a balanced run starting at i (a block or an argument list), skipping strings.
