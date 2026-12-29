@@ -15,7 +15,7 @@
 // proposal, the surface unchanged, which a person accepts by running its steps. Every applied transaction keeps its
 // inverse, so a Session undoes and redoes whole transactions, labelled with their why. lint adds the studio's
 // composition rules (composition): a transaction that adds a problem is refused.
-import { validate } from "../../components/lib/schema.mjs";
+import { validate, entryOf } from "../../components/lib/schema.mjs";
 import { childIds } from "../../components/lib/render.mjs";
 // A component's child ids, read as the runtime does, with a children that isn't a list read as none (checkDoc names it).
 const childrenOf = (c) => childIds(c.children === undefined || Array.isArray(c.children) ? c : { ...c, children: undefined });
@@ -404,7 +404,7 @@ export function schemaErrors(doc, catalog, ids = doc.components.map((c) => c.id)
   for (const cid of new Set(ids)) {
     const c = doc.components.find((x) => x.id === cid);
     if (!c) continue;
-    const schema = catalog.components[c.component];
+    const schema = entryOf(catalog.components, c.component);
     if (!schema) errors.push(`#${c.id}: ${c.component} isn't in the catalog`);
     else validate(c, schema, `#${c.id}`, errors, "", catalog);
   }

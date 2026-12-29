@@ -47,14 +47,14 @@ test("table cells sort by what they say: durations by length, figures by size", 
 const EVIL = "<img src=x onerror=alert(1)>", COLUMNS = [{ label: "A" }];
 const contractOf = (name) => read(`components/components/${name}.json`);
 const LOOSE = { catalog: { ...catalog, components: { ...catalog.components, Table: {} } }, contracts: { Table: contractOf("table"), Badge: contractOf("badge") } };
-function tableOn(library, props, data, badge = "badge") {
+function tableOn(library, props, data, badge = "badge", more = []) {
   const el = { innerHTML: "", addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] }, errors = [];
   globalThis.CSS = { escape: String };
   const s = new R.Surface(/** @type {any} */ (el), library, { onError: (e) => errors.push(...e) });
   s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
   s.apply({ updateDataModel: { surfaceId: "s", path: "/d", value: data ?? {} } });
   errors.length = 0;
-  s.apply({ updateComponents: { surfaceId: "s", components: [{ id: badge, component: "Badge", label: "Paid" }, { id: "root", component: "Table", label: "T", columns: COLUMNS, rows: [["x"]], ...props }] } });
+  s.apply({ updateComponents: { surfaceId: "s", components: [{ id: badge, component: "Badge", label: "Paid" }, { id: "root", component: "Table", label: "T", columns: COLUMNS, rows: [["x"]], ...props }, ...more] } });
   return { html: el.innerHTML, errors };
 }
 const HOSTILE = [["rows", [[{ html: EVIL }]]], ["rows", [[{ html: [EVIL] }]]], ["rows", { html: EVIL }], ["rows", [{ html: EVIL }]], ["columns", [{ label: "A", html: EVIL }]]];
@@ -86,6 +86,22 @@ test("the catalog refuses an html in a cell and bound rows, and a component in a
   same([cell.html.includes("<span>Paid</span>"), cell.errors], [true, []]);
   const bar = tableOn(library, { columns: [{ label: "A", bar: true }], rows: [["38%"]] }).html;
   same([bar.includes("--w: 100%"), bar.includes(">38%</span>")], [true, true]);
+});
+// Names every object has from its prototype: none is a component, or a prop.
+const INHERITED = ["constructor", "__proto__", "toString"];
+test("a component named after an object's own workings is refused, and the rest still draws", () => {
+  for (const name of [...INHERITED, "Nope"]) {
+    const { html, errors } = tableOn({ ...LOOSE, catalog }, {}, {}, "badge", [{ id: "odd", component: name }]);
+    same([html.includes(">x</td>"), errors], [true, [`component odd: ${name} isn't in the catalog`]]);
+    assert.throws(() => renderTree([{ id: "root", component: name }], { table: contractOf("table") }), { message: `no contract ${name}` });
+    same(K.schemaErrors({ surfaceId: "s", components: [{ id: "odd", component: name }], data: {} }, catalog), [`#odd: ${name} isn't in the catalog`]);
+  }
+});
+test("a prop named after an object's own workings is refused as any unknown prop is", () => {
+  for (const name of [...INHERITED, "nope"]) {
+    const node = JSON.parse(`{"id":"odd","component":"Badge","label":"x","${name}":1}`);
+    same(K.schemaErrors({ surfaceId: "s", components: [node], data: {} }, catalog), [`#odd: ${name} isn't in the schema.`]);
+  }
 });
 test("a sorted table orders its component cells by their text", () => {
   const html = tableOn({ ...LOOSE, catalog }, { sortable: true, sort: "A", rows: [["Zed"], [{ child: "badge" }], ["Ada"]] }).html;
@@ -314,6 +330,13 @@ test("the bridge registers its four tools, and dispose takes them back", () => {
   same(tools.size, 0);
 });
 test("the bridge does nothing with no model context", () => same(bridge(bridged().s, { context: null }).tools.length, 0));
+test("act refuses a component named after an object's own workings", async () => {
+  for (const name of INHERITED) {
+    const { s, call } = bridged();
+    const r = await call("act", { messages: [{ updateComponents: { surfaceId: "s", components: [{ id: "odd", component: name }] } }] });
+    same([JSON.stringify(r).includes(`${name} isn't in the catalog`), s.nodes.size], [true, 0]);
+  }
+});
 test("act applies a message the catalog accepts, and query finds it", async () => {
   const { s, call } = bridged();
   same([(await call("act", { messages: [send] })).applied, s.nodes.size, (await call("query", { component: "Button" })).components.length], [true, 1, 1]);

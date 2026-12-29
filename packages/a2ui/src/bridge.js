@@ -8,7 +8,7 @@
 //   {prefix}subscribe  what changed since a cursor: data edits, actions and errors, in order
 // The model context is navigator.modelContext or document.modelContext (drafts differ), or one passed as context, so a
 // test can stand in for it. Every tool returns {content: [{type: "text", text}], structuredContent}, the MCP shape.
-import { validate } from "../../components/lib/schema.mjs";
+import { validate, entryOf } from "../../components/lib/schema.mjs";
 import { dataUpdateErrors } from "../../components/lib/render.mjs";
 
 const LOG = 200;  // the events subscribe keeps
@@ -32,7 +32,7 @@ export function bridge(surface, { context = globalThis.navigator?.modelContext ?
     validate(message, surface.catalog.$defs.Message, "message", errors, "", surface.catalog);
     if (errors.length) return errors;
     for (const node of message.updateComponents?.components || []) {
-      const schema = surface.catalog.components[node.component];
+      const schema = entryOf(surface.catalog.components, node.component);
       if (!schema) errors.push(`component ${node.id}: ${node.component} isn't in the catalog`);
       else validate(node, schema, `component ${node.id}`, errors, "", surface.catalog);
     }

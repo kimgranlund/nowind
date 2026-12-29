@@ -10,7 +10,7 @@
 // values resolved from the data model. Every message and component is checked against the catalog first; problems go
 // to onError and the rest still draws.
 import { render, withChildren, esc, pathKeys, safePath, getAt, rootValue, dataUpdateErrors } from "../../components/lib/render.mjs";
-import { validate } from "../../components/lib/schema.mjs";
+import { validate, entryOf } from "../../components/lib/schema.mjs";
 import { compareCells, Markup } from "../../components/lib/chart-geometry.mjs";
 import { inlineIcons } from "../../components/lib/icons.mjs";
 
@@ -292,7 +292,7 @@ export class Surface {
     else if (message.deleteSurface) { this.nodes.clear(); this._toasts.clear(); this.data = {}; this.el.innerHTML = ""; this.#toasts(); return; }
     else if (message.updateComponents) {
       for (const node of message.updateComponents.components) {
-        const schema = this.catalog.components[node.component];
+        const schema = entryOf(this.catalog.components, node.component);
         if (!schema) { errors.push(`component ${node.id}: ${node.component} isn't in the catalog`); continue; }
         const e = [];
         validate(node, schema, `component ${node.id}`, e, "", this.catalog);

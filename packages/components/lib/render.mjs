@@ -174,7 +174,7 @@ export function renderTree(nodes, contracts, { prefix = "", data = {} } = {}) {
   const draw = (id, trail = new Set()) => {
     const node = byId.get(id);
     if (!node || trail.has(id)) return "";
-    const contract = contracts[node.component];
+    const contract = Object.hasOwn(contracts, node.component) ? contracts[node.component] : undefined;
     if (!contract) throw new Error(`no contract ${node.component}`);
     const { id: _id, component: _c, action: _a, ...props } = node;
     for (const [k, v] of Object.entries(props)) if (v && typeof v === "object" && !Array.isArray(v) && typeof v.path === "string") props[k] = at(v.path);
