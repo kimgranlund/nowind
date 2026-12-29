@@ -1,3 +1,0 @@
-- **Menus close and keep the focus as people expect.** Tab closes an open menu and goes on from the button that opened it. Right-clicking a second area while the first one's menu is open leaves the focus in the new menu. A Space or Enter held down since before a menu opened no longer presses its first item, an Enter held on an item chooses it once, and the Menu key on an open menu's item no longer brings the browser's own menu.
-- **A button can open an area's context menu under itself.** After a right-click the menu stayed at the pointer's place; it now goes where its classes put it, `anchor-bottom` in the Context menu page's example.
-- **A menu option whose `check` is neither `checkbox` nor `radio`** draws as a plain item.
