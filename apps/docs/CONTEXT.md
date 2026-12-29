@@ -26,4 +26,6 @@ For a generated page, edit the browser description and any title override in [pa
 
 Each file's row is in [`INDEX.md`, Builder](INDEX.md#builder).
 
+Check every built Docs page, including those without reviewed metadata. Hand-authored pages with “On this page” navigation follow the same unique-target rule. Each class has one target shared by the row, search, example links and the classes manifest. Keep the decimal width anchors when a slash and a dot would both become an underscore. Use `-of-` for the four width fractions in fifths.
+
 Every generated Docs page opens with a topic, a short introduction and links to its sections. Keep the example next to its source. Include the core stylesheet and the Phosphor weights used by the example in Setup on detail pages. Load those weights in the preview too. Preview local modules and give readers versioned public imports. Account examples must work as previews without submitting any credentials, including with scripts disabled. Keep existing fragment IDs when reordering topics. Each “On this page” link has one target, a section or the class filter. Give the main element a different ID if a topic already owns `content`. The Color page keeps its original URL.
