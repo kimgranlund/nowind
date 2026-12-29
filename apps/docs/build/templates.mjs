@@ -250,7 +250,7 @@ export function top(path) {
   return `<div class="sticky top-0 z-30">
 <header data-home-header class="bg-page border-b border-neutral-5 px-3 sm:px-8 lg:px-10 xl:px-12">
   <div data-home-wrap class="flex items-center py-4 mx-auto max-w-7xl">
-    <a data-home-brand href="${rel("index.html", path)}" class="inline-flex items-center gap-1 sm:gap-2 fg-neutral-12 hover:fg-neutral-11 transition-colors no-underline" aria-label="${brand}">${mark}<span class="font-display font-extrabold text-lg tracking-tight">${brand}</span></a>
+    <a data-home-brand href="${rel("index.html", path)}" class="inline-flex items-center gap-1 sm:gap-2 fg-neutral-12 hover:fg-accent-1-11 transition-colors no-underline" aria-label="${brand}">${mark}<span class="font-display font-extrabold text-lg tracking-tight">${brand}</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-center gap-6 ms-8">${sections}</nav>
     <div class="flex items-center ms-auto gap-1.5 sm:gap-1">
       ${actions}
@@ -1031,7 +1031,7 @@ ${rows_html.join("\n")}
   const search = `<div id="filter" class="col-span-12 flex flex-col gap-3 pb-5">
           ${role ? optionalLink("Link the roles pack", "roles.html", `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.roles.min.css">`) : ""}
           <div class="flex flex-wrap items-center gap-2">
-            <input id="class-filter" type="search" placeholder="Class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-neutral-6 hover:border-neutral-9 bg-neutral-2 text-base transition-colors">
+            <input id="class-filter" type="search" placeholder="Class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-neutral-5 hover:border-neutral-7 bg-neutral-2 text-base transition-colors">
             <button type="button" hidden id="clear-filter" class="h-8 px-4 border border-transparent rounded-sm bg-neutral-3 state text-base font-medium">Clear</button>
             <span id="class-count" data-all="${total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">${total} classes</span>
           </div>
@@ -1600,9 +1600,10 @@ const directories = {
   b: ["blocks-index.html", "Blocks"], w: ["widgets-index.html", "Widgets"],
 };
 
-function readerIntro(file) {
-  const record = pageMetadata[file];
-  return record.intro ?? E(record.description);
+// A new example can ship with its authored summary before it has reviewed search copy.
+function readerSummary(file, item) {
+  const description = pageMetadata[file]?.description;
+  return description ? E(description) : item.summary;
 }
 
 const coreLink = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">`;
@@ -1657,17 +1658,19 @@ export function component_page(c, prefix = "c") {
     // One module initializes the whole preview. Each menu must also work when copied alone.
     const standalone = sid !== "example" && ["context-menu", "action-menu"].includes(c.slug)
       ? html_ + "\n" + CONTROLS_SCRIPT : html_;
+    // Horizontal scrolling also clips vertical overflow. Leave room for the floating label.
+    const frame = html_.includes('role="tooltip"') ? "pb-10" : "overflow-x-auto";
     return section(sid, label, ...(summary ? [p(summary)] : []),
           ...(button && sid === "example" ? [p('These buttons show styles only. Export and Delete use Phosphor icons.')] : []),
-          ...requirements(standalone, sid === "example"), `<div data-example class="${ground(html_)} overflow-x-auto">
+          ...requirements(standalone, sid === "example"), `<div data-example class="${ground(html_)} ${frame}">
 ${html_}
           </div>`, code((sid !== "example" ? `${c["slug"]}-${sid}.html` : `${c["slug"]}.html`), "HTML", standalone));
   }
   const use = c["use"].map((t) => `            <li class="flex items-first-line gap-1"><i class="icon ph ph-check fg-success-11"></i><span>${t}</span></li>`).join("\n");
   const avoid = c["avoid"].map((t) => `            <li class="flex items-first-line gap-1"><i class="icon ph ph-x fg-danger-11"></i><span>${t}</span></li>`).join("\n");
   const art = [
-        readingHead(c.group, c.name, readerIntro(name), sections, directories[prefix]),
-        example("example", "Example", c.html, c.exampleNote ?? pageMetadata[name].exampleNote),
+        readingHead(c.group, c.name, pageMetadata[name]?.intro ?? readerSummary(name, c), sections, directories[prefix]),
+        example("example", "Example", c.html, c.exampleNote ?? pageMetadata[name]?.exampleNote),
         ...extras.map((x) => example(x["id"], x["label"], x["html"], x["summary"])),
         section("usage", "Usage", `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="flex flex-col gap-1"><span class="text-sm font-semibold fg-success-11">Use</span><ul role="list" class="flex flex-col gap-3 text-base max-w-text">
@@ -1713,7 +1716,7 @@ export function kind_index(items, prefix, name, intro) {
   const entries = groups.map(([id, group]) => {
     const cards = items.filter(item => item.group === group).map(item => {
       const file = `${prefix}-${item.slug}.html`;
-      return directoryCard(file, item.icon, item.name, E(pageMetadata[file].description));
+      return directoryCard(file, item.icon, item.name, readerSummary(file, item));
     });
     return section(id, group, `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">${cards.join("\n")}</div>`);
   });

@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { publicationErrors } from "../checks/links.mjs";
 import { stage } from "./pages.mjs";
+import { component_page, kind_index } from "../../apps/docs/build/templates.mjs";
 import { loadContracts } from "../checks/contracts.mjs";
 import { render, renderTree } from "../../packages/components/lib/render.mjs";
 
@@ -177,4 +178,13 @@ test("account examples and their copies cannot submit credentials", () => {
     assert.ok(sample.includes("<input ") && sample.includes("&lt;input "), slug);
     assert.doesNotMatch(sample, /(?:<|&lt;)form\b|type=(?:"|&quot;)submit/, slug);
   }
+});
+
+test("a new example uses its summary before it has a metadata entry", () => {
+  const item = { slug: "sample-without-metadata", icon: "ph-star", name: "Sample", group: "Inputs",
+    summary: "Read the <code>value</code>.", html: "<input>", use: [], avoid: [] };
+  const page = component_page(item);
+  assert.ok(page.includes(item.summary));
+  assert.ok(page.includes('<meta name="description" content="Read the value.">'));
+  assert.ok(kind_index([item], "c", "Components", "Pick a component.").includes(item.summary));
 });

@@ -19,7 +19,7 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 | Path | What it is | Edit by hand? |
 |---|---|---|
 | `apps/docs/build/page-metadata.json` | Browser descriptions, optional title and introduction overrides and notes on what the examples do keyed by the generated docs filename. The template adds the Nowind suffix. | yes |
-| `apps/docs/build/home.mjs` | Shares the settings and GitHub controls with the docs builder. Builds the product and card from the site shell, local fonts, utility CSS, and the approved record | yes |
+| `apps/docs/build/home.mjs` | Supplies `brandMark` and the shared site map, search, display settings and GitHub controls. Builds the product and card from the site shell, local fonts, utility CSS, and the approved record | yes |
 | `apps/docs/build/home.json` | Approved product, social and identity values, starter theme inputs, sample prompt and the agent's returned HTML | yes |
 | `apps/docs/build/home.html`, `apps/docs/build/home.css`, `apps/docs/build/home.js` | Product template with Search Console verification, layout, theme switch, code views and copy actions | yes |
 | `apps/docs/build/share.html`, `apps/docs/build/nowind.svg` | Card template and the cut N master derived from the owner's sketch | yes |
