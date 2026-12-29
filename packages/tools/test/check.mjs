@@ -70,7 +70,7 @@ export const BREAKS = [
   ["lint that misses a removed class under a variant", "packages/tools/src/lint.browser.mjs", (s) => s.replace("name = t.slice(variant.length);", "name = t;"), "the lint says what to write for the removed class md:px-control"],
   ["purge that keeps an unused class", "packages/tools/src/purge.browser.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "the purge passes its self-test"],
   ["build plugin that forgets keep", "packages/tools/src/plugins.mjs", (s) => s.replace("return { content: options.content || DEFAULT_CONTENT, keep, tokens", "return { content: options.content || DEFAULT_CONTENT, keep: [], tokens"), "the build plugins pass their self-test"],
-  ["build plugin that misses Nowind's renamed layers", "packages/tools/src/plugins.mjs", (s) => s.replace("|nowind\\.reset\\b)/", ")/"), "the build plugins pass their self-test"],
+  ["build plugin that misses Nowind's renamed layers", "packages/tools/src/plugins.mjs", (s) => s.replace("|nowind\\.(?:theme|reset)\\b)/", ")/"), "the build plugins pass their self-test"],
   ["token purge that drops a token another reads", "packages/tools/src/purge.browser.mjs", (s) => s.replace("for (const r of graph.get(n) || []) todo.push(r);", ""), "the purge passes its self-test"],
   ["lint that takes a pack class's variant for no class", "packages/tools/src/lint.mjs", (s) => s.replace(', roles: sheet("nowind.roles.min.css")', ""), "every class of a pack is that pack's, under each of its variants"],
   ["lint that takes a layer's name for a class", "packages/tools/src/lint.browser.mjs", (s) => s.replace('@layer[^{;]*|', ""), "the lint knows no core class the name lock doesn't have"],
