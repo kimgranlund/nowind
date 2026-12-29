@@ -6,8 +6,8 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileS
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { headerActions } from "./home.mjs";
-import { COMPONENTS } from "./component_docs.mjs";
+import { brandMark, headerActions } from "./home.mjs";
+import { COMPONENTS, CONTROLS_SCRIPT } from "./component_docs.mjs";
 import { PATTERNS } from "./pattern_docs.mjs";
 import { BLOCKS } from "./block_docs.mjs";
 import { WIDGETS } from "./widget_docs.mjs";
@@ -53,6 +53,8 @@ const isLower = (c) => c !== c.toUpperCase() && c === c.toLowerCase();
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(HERE, "..", "..", "..");
+const mark = brandMark(readFileSync(join(HERE, "nowind.svg"), "utf8"));
+const brand = escape(JSON.parse(readFileSync(join(HERE, "home.json"), "utf8")).identity.home);
 const actions = headerActions(JSON.parse(readFileSync(join(ROOT, "packages/components/icons/phosphor.json"), "utf8")).icons);
 const pageMetadata = JSON.parse(readFileSync(join(HERE, "page-metadata.json"), "utf8"));
 
@@ -60,11 +62,11 @@ export const OUT = process.argv.length > 2 && !process.argv[2].startsWith("--") 
 export const E = escape;
 
 // ---------------------------------------------------------------- site map
-// Every page of the site in four sections, docs and hand-written alike. Paths are relative to site/ (the URL; on disk, site_file).
+// Every page of the site by section, docs and hand-written alike. Paths are relative to site/ (the URL; on disk, site_file).
 export const GROUP_ORDER = [...new Set(COMPONENTS.map((c) => c["group"]))];
 export const BY_GROUP = sorted(COMPONENTS, (c) => GROUP_ORDER.indexOf(c["group"]));
 export const SECTIONS = [
-    ["Docs", [["docs/docs-home.html", "Overview"], ["docs/guide.html", "Guide"], ["docs/colour.html", "Colour"],
+    ["Docs", [["docs/docs-home.html", "Overview"], ["docs/guide.html", "Guide"], ["docs/colour.html", "Color"],
               ["docs/type-space.html", "Type and space"], ["docs/control-layouts.html", "Control layouts"], ["docs/states.html", "States and variants"],
               ["docs/materials.html", "Materials"], ["docs/reference.html", "Reference"], ["docs/resets.html", "Resets"], ["docs/recipes.html", "Recipes"],
               ["docs/changelog.html", "Changelog"], ["docs/index.html", "Templates"]]],
@@ -85,7 +87,7 @@ export function site_file(path) {
 }
 export const ORDER = SECTIONS.flatMap(([_, pages]) => pages.map(([path, _]) => path));
 export const LABELS = Object.fromEntries(SECTIONS.flatMap(([_, pages]) => [...pages]));
-export const TITLES = {"docs/colour.html": "Colour", "docs/type-space.html": "Type and space", "docs/control-layouts.html": "Control layouts", "docs/states.html": "States and variants",
+export const TITLES = {"docs/colour.html": "Color", "docs/type-space.html": "Type and space", "docs/control-layouts.html": "Control layouts", "docs/states.html": "States and variants",
           "docs/materials.html": "Materials", "docs/recipes.html": "Recipes", "docs/resets.html": "Resets", "docs/docs-home.html": "Overview", "docs/guide.html": "Page layout", "docs/reference.html": "Page grid and shell",
           "docs/changelog.html": "Changelog", "docs/index.html": "About these templates", "docs/components-index.html": "Components",
           "components.html": "Showcase", "specimen.html": "Specimen", "utilities.html": "Utilities demo",
@@ -137,8 +139,19 @@ export function section_of(path) {
 }
 
 // ---------------------------------------------------------------- shared parts
+const siteWeights = ["regular", "bold", "fill"];
+const extraWeights = ["light", "thin", "duotone"];
+function iconLink(weight) {
+  return `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/${weight}/style.css">`;
+}
+
+function iconLinks(html, weights = [...siteWeights, ...extraWeights]) {
+  const classes = classesIn(html);
+  return weights.filter(weight => classes.has(weight === "regular" ? "ph" : `ph-${weight}`)).map(iconLink);
+}
+
 export const HEAD = `<!doctype html>
-<html lang="en" class="scroll-pt-32">
+<html lang="en" class="scroll-pt-32{scroll}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -150,9 +163,7 @@ export const HEAD = `<!doctype html>
 <link rel="stylesheet" href="../../packages/core/generated/reset.css">
 <link rel="stylesheet" href="../../packages/core/generated/defaults.css">
 <link rel="stylesheet" href="../../packages/core/generated/nowind.css">
-{packs}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
+{packs}${siteWeights.map(iconLink).join("\n")}
 </head>
 <body class="bg-page fg-neutral-12">
 `;
@@ -172,8 +183,8 @@ export const CUR_SEC = ` aria-current="true"`;
 export const CUR_PAGE = ` aria-current="page"`;
 export const TAB_OFF = ` tabindex="-1"`;
 
-// The full-screen dialog behind the bar's text trigger: the sections stay (a strip on a phone, a rail from sm) while
-// one section's pages change beside them, in groups. It opens on this page's section, on this page. Its text is the
+// The full-screen dialog behind the menu button: the sections stay (a strip on a phone, a rail from sm) while
+// one section's pages change beside them, in groups. It opens with focus on the current section tab. Its text is the
 // page's own tier, so nothing in it is smaller than the body. shared/site.js shows one section's panel at a time.
 export function site_map(path) {
   const cur = (section_of(path) || SECTIONS[0][0]);
@@ -184,7 +195,7 @@ export function site_map(path) {
   function link(page) {
     const [pp, label] = page;
     const on = pp === path;
-    return `<li class="flex"><a href="${rel(pp, path)}"${(on ? CUR_PAGE + " autofocus" : "")} class="${row} no-underline ${(on ? "fg-accent-1-11 border-accent-1-7 font-semibold" : "fg-neutral-11 hover:fg-neutral-12 hover:border-neutral-7 transition-colors")}">${label}</a></li>`.replaceAll((on ? "border-transparent" : "\u0000"), "");
+    return `<li class="flex"><a href="${rel(pp, path)}"${(on ? CUR_PAGE : "")} class="${row} no-underline ${(on ? "fg-accent-1-11 border-accent-1-7 font-semibold" : "fg-neutral-11 hover:fg-neutral-12 hover:border-neutral-7 transition-colors")}">${label}</a></li>`.replaceAll((on ? "border-transparent" : "\u0000"), "");
   }
   function ul(pages) {
     return `<ul role="list" class="flex flex-col list-none p-0">${pages.map((x) => link(x)).join("")}</ul>`;
@@ -201,7 +212,7 @@ export function site_map(path) {
     }
     return [["", pages]];
   }
-  const tabs = SECTIONS.map(([n, _]) => `<button type="button" role="tab" id="site-map-tab-${n.toLowerCase()}" aria-controls="site-map-${n.toLowerCase()}" aria-selected="${(n === cur ? "true" : "false")}"${(n === cur ? "" : TAB_OFF)} class="${row} justify-start shrink-0 min-h-0 px-0 rounded-none border-x-0 border-t-0 selected:border-accent-1-7 bg-transparent fg-neutral-11 hover:fg-accent-1-11 hover:border-neutral-7 selected:fg-neutral-12 font-semibold cursor-pointer transition-colors">${n}</button>`).join("");
+  const tabs = SECTIONS.map(([n, _]) => `<button type="button" role="tab" id="site-map-tab-${n.toLowerCase()}" aria-controls="site-map-${n.toLowerCase()}" aria-selected="${(n === cur ? "true" : "false")}"${(n === cur ? " autofocus" : TAB_OFF)} class="${row} justify-start shrink-0 min-h-0 px-0 rounded-none border-x-0 border-t-0 selected:border-accent-1-7 bg-transparent fg-neutral-11 hover:fg-accent-1-11 hover:border-neutral-7 selected:fg-neutral-12 font-semibold cursor-pointer transition-colors">${n}</button>`).join("");
   function panel(n, pages) {
     let size, total, cols, at, run;
     const gs = groups(n, pages);
@@ -239,28 +250,19 @@ export function site_map(path) {
 `;
 }
 
-// The band (wordmark, sections, GitHub) and the bar under it: where you are with the site map, search, previous and next.
+// The product page reuses the index page's full header, settings popover and site map.
 export function top(path) {
-  let i, arrow, prev_a, next_a;
-  const cur = section_of(path);
-  const band_on = "inline-flex items-center border-b-2 border-accent-1-7 no-underline fg-neutral-12 text-base font-medium";
-  const band_off = "inline-flex items-center border-b-2 border-transparent no-underline fg-neutral-11 hover:fg-neutral-12 hover:border-neutral-6 text-base font-medium transition-colors";
-  const secs = SECTIONS.map(([name, pages]) => `<a href="${rel(pages[0][0], path)}"${(name === cur ? CUR_SEC : "")} class="${(name === cur ? band_on : band_off)}">${name}</a>`).join("");
-  const where = (cur ? `<span class="hidden sm:inline fg-neutral-11">${cur}</span><span class="hidden sm:inline fg-neutral-8">/</span><span class="truncate">${LABELS[path]}</span>` : "<span>Site map</span>");
-  let step = "";
-  if (cur) {
-    i = ORDER.indexOf(path);
-    arrow = "inline-flex items-center justify-center size-8 p-0 rounded-sm state border border-transparent bg-neutral-4 no-underline fg-neutral-12 transition-colors";
-    prev_a = (i > 0 ? `<a href="${rel(ORDER[i - 1], path)}" class="${arrow}" aria-label="Previous: ${(TITLES[ORDER[i - 1]] ?? LABELS[ORDER[i - 1]])}"><i class="icon ph ph-arrow-left"></i></a>` : "");
-    next_a = (i < ORDER.length - 1 ? `<a href="${rel(ORDER[i + 1], path)}" class="${arrow}" aria-label="Next: ${(TITLES[ORDER[i + 1]] ?? LABELS[ORDER[i + 1]])}"><i class="icon ph ph-arrow-right"></i></a>` : "");
-    step = `<span class="hidden sm:flex items-center gap-1">${prev_a}${next_a}</span>`;
-  }
+  const current = section_of(path);
+  const sections = SECTIONS.filter(([name]) => ["Docs", "Components", "Patterns", "Playground"].includes(name))
+    .map(([name, pages]) => `<a class="${name === current ? "fg-neutral-12" : "fg-neutral-11 hover:fg-neutral-12"} no-underline font-medium" href="${rel(pages[0][0], path)}"${name === current ? CUR_SEC : ""}>${name}</a>`).join("");
   return `<div class="sticky top-0 z-30">
-<header class="bg-page fg-neutral-12">
-  <div class="flex items-stretch gap-8 px-6 py-2">
-    <a href="${rel("index.html", path)}" class="inline-flex items-center gap-0.5 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">__VERSION__</span></a>
-    <nav aria-label="Sections" class="hidden lg:flex items-stretch gap-8">${secs}</nav>
-    <span class="flex items-center gap-1 ms-auto">${actions}</span>
+<header data-home-header class="bg-page border-b border-neutral-5 px-3 sm:px-8 lg:px-10 xl:px-12">
+  <div data-home-wrap class="flex items-center py-4 mx-auto max-w-7xl">
+    <a data-home-brand href="${rel("index.html", path)}" class="inline-flex items-center gap-1 sm:gap-2 fg-neutral-12 hover:fg-accent-1-11 transition-colors no-underline" aria-label="${brand}">${mark}<span class="font-display font-extrabold text-lg tracking-tight">${brand}</span></a>
+    <nav aria-label="Sections" class="hidden lg:flex items-center gap-6 ms-8">${sections}</nav>
+    <div class="flex items-center ms-auto gap-1.5 sm:gap-1">
+      ${actions}
+    </div>
   </div>
 </header>
 <div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-6 rounded-md bg-neutral-1 fg-neutral-12 border border-neutral-3 shadow-lg">
@@ -282,12 +284,6 @@ export function top(path) {
     <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Tier"><button type="button" data-setting="tier" data-value="product" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Product</span></button><button type="button" data-setting="tier" data-value="content" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Content</span></button><button type="button" data-setting="tier" data-value="brand" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Brand</span></button></div>
   </div>
   </div>
-</div>
-<div class="flex items-center gap-3 px-6 py-2 border-b border-neutral-5 bg-page">
-  <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-0.5 min-w-0 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base font-medium cursor-pointer transition-colors">${where}<span class="sr-only">, site map</span><i class="icon caret p-0.5" aria-hidden="true"></i></button>
-  <button type="button" data-search-open aria-label="Search" class="inline-flex sm:hidden items-center justify-center ms-auto size-8 p-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-11 hover:fg-neutral-12 cursor-pointer transition-colors"><i class="icon ph ph-magnifying-glass"></i></button>
-  <button type="button" data-search-open class="hidden sm:inline-flex items-center gap-1 grow min-w-0 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 fg-neutral-8 text-base font-medium cursor-text transition-colors"><i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px -me-1"></i><span class="grow truncate text-start">Search pages, components and classes</span><kbd class="text-base font-medium">⌘+K</kbd></button>
-  ${step}
 </div>
 </div>
 ${site_map(path)}`;
@@ -348,7 +344,9 @@ export function callout(kind, body_html) {
 }
 
 export function code(filename, lang, src) {
-  return `<figure class="flex flex-col min-w-0 rounded-md border border-neutral-3 bg-neutral-2 overflow-hidden">
+  // A copied example runs outside this repository. The preview keeps the local development build.
+  if (lang === "HTML") src = src.replaceAll('from "../../packages/a2ui/src/a2ui.js"', 'from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@__VERSION__/dist/js/a2ui.bundle.js"');
+  return `<figure data-doc-code class="flex flex-col min-w-0 rounded-md border border-neutral-3 bg-neutral-2 overflow-hidden">
             <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-3">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">${E(filename)}</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">${lang}</span>
             </figcaption>
@@ -384,16 +382,6 @@ ${trs.join("\n")}
           </div>`;
 }
 
-export function page_head(kicker, title, intro, meta = null) {
-  const m = (meta ? `
-            <span class="text-sm fg-neutral-11">${meta}</span>` : "");
-  return `<header class="col-span-12 flex flex-col gap-1 pt-8 pb-12">
-            <span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">${kicker}</span>
-            <h1 class="text-4xl font-extrabold font-display tracking-tight text-balance">${title}</h1>
-            <p class="text-base fg-neutral-11 max-w-text">${intro}</p>${m}
-          </header>`;
-}
-
 // One block of a page: its label in the first three of twelve columns, its content in the other nine.
 export function block(sid, label, ...parts) {
   const { attrs = "" } = typeof parts.at(-1) === "object" ? parts.pop() : {};
@@ -427,8 +415,8 @@ ${lis}
 }
 
 // packs: links to opt-in pack stylesheets, written after the core, as a page that uses them must.
-export function doc_page(current, title, article_html, { toc_items = null, wide = false, sidebar_on = true, head_extra = "", packs = "" } = {}) {
-  // Every generated page: band and section row, the twelve-column grid of blocks, previous and next, footer.
+export function doc_page(current, title, article_html, { head_extra = "", packs = "" } = {}) {
+  // Every generated page shares the site header, twelve-column grid, previous and next links and footer.
   const path = "docs/" + current;
   // Reviewed search copy is independent of the article and navigation labels.
   // Pages without an entry keep the introductory paragraph as their default.
@@ -442,8 +430,12 @@ export function doc_page(current, title, article_html, { toc_items = null, wide 
       desc = desc.slice(0, 157).slice(0, desc.slice(0, 157).lastIndexOf(" ")) + "…";
     }
   }
-  return format(HEAD, { title: E(meta?.title ?? title), description: E(desc), head_extra: HEAD_EXTRA + head_extra, packs: packs }) + top(path) + `<div class="px-6">
-<main id="content" class="tier-product">
+  // Keep existing fragment and search links to the Content group on Patterns.
+  const mainId = article_html.includes(' id="content"') ? "docs-content" : "content";
+  const scroll = current === "classes.html" || current === "roles.html" ? " scroll-auto" : "";
+  for (const link of iconLinks(article_html, extraWeights)) packs += link + "\n";
+  return format(HEAD, { scroll, title: E(meta?.title ?? title), description: E(desc), head_extra: HEAD_EXTRA + head_extra, packs }) + top(path) + `<div class="px-6 lg:px-10 xl:px-12">
+<main id="${mainId}" class="tier-product mx-auto max-w-7xl" data-reading>
   <div class="grid grid-cols-12 gap-x-3">
         ${article_html}
         ${prev_next(path)}  </div>
@@ -457,49 +449,55 @@ ${bottom(path)}</body>
 // ================================================================ pages
 
 export function guide() {
-  const toc_items = [];
   const art = [
-        page_head("Guide", "Page layout", "Build a documentation page from Nowind's space scale, its 12-column grid and four type sizes, in raw utilities only. Every part on this page is the template you can copy.", "Applies to Nowind __VERSION__"),
-        section("frame", "The frame", p("Every page on the site has the same three parts, after Vignelli's Unigrid: a band on the page's colour with the four sections, a bar over a thin rule with where you are, search and the next page, and the page itself, a stack of blocks. The band and the bar stick to the top together; the page scrolls under them."), code("frame.html", "HTML", `
-<html class="scroll-pt-32">
-<div class="sticky top-0 z-30">
-<header class="bg-page fg-neutral-12">
-  <div class="flex items-stretch gap-8 px-6 py-2">…wordmark, sections, settings and GitHub…</div>
-</header>
-<div class="flex items-center gap-3 px-6 py-2 border-b border-neutral-5 bg-page">…site map button, search, previous and next…</div>
-</div>
-<div class="px-6">
-<main class="tier-product">
-  <div class="grid grid-cols-12 gap-x-3">…page head, blocks…</div>
-</main>
-</div>`), p("Settings and GitHub use <code>size-8</code> controls. The wordmark and section links stretch to the same height. Both rows use <code>py-2</code> for vertical padding. <code>scroll-pt-32</code> on <code>html</code> keeps a linked block clear of the band and the bar."), callout("note", "Keep one scroller: the page. Don't make <code>main</code> a scroll box; browsers paint very tall nested scrollers badly, and in-page links, find and the back button work against the window.")),
-        section("grid", "The block", p("Every block hangs from a label column: its label in the first three of twelve columns, its content in the other nine. A component's example, a palette and a release in the changelog all have this one shape. Below 768px the label sits above the content."), code("block.html", "HTML", `
-<section class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-5">
-  <div class="col-span-12 md:col-span-3"><h2 class="text-xl font-bold font-display tracking-tight">Example</h2></div>
-  <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">…</div>
-</section>`), table(["Width", "Sections", "Label"], [
-                ["Under 768px", "In the site map", "Above the content"],
-                ["768px (<code>md:</code>) and up", "In the site map", "Columns 1–3, content 4–12"],
-                ["1024px (<code>lg:</code>) and up", "In the band", "Columns 1–3, content 4–12"],
-            ])),
-        section("measure", "The reading column", p("Prose stops at <code>max-w-text</code>, 68 characters of its own font. The main region is <code>tier-product</code>, so the body text is the base size you choose; the display settings switch it to <code>tier-content</code> or <code>tier-brand</code>, and its spacing and measure grow with the tier's larger base size."), callout("tip", "Put the tier on <code>main</code> only. The band and the section row stay in the product tier, so they look the same on every page.")),
-        section("type", "Four type sizes", p("A docs page needs four sizes and no more. Contrast between them is the hierarchy, so they sit far apart: a display size for the page title, a heading size for sections, the base size for reading and controls, and a small size for labels and code."), table(["Size", "Classes", "Used for"], [
+        readingHead("Guide", "Page layout", "Build a page like this one. Start with a header and a reading column, then add sections that stack on a phone.",
+          [["frame","Page frame"], ["grid","Sections"], ["measure","Line length"], ["type","Type"], ["parts","Examples"], ["menu","Search"]]),
+        section("frame", "Page frame",
+          p("Keep the header in view while the reader scrolls. Give anchor links enough space to land below it."),
+          code("page.html", "HTML", `<!doctype html>
+<html lang="en" class="scroll-pt-32">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Box office</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">
+</head>
+<body class="bg-page fg-neutral-12">
+  <header class="sticky top-0 z-30 bg-page border-b border-neutral-5 px-6 py-4">
+    <a href="#shows">Box office</a>
+  </header>
+  <main id="shows" class="tier-product px-6 py-8">
+    <h1 class="text-4xl font-extrabold tracking-tight">This week</h1>
+    <p class="max-w-text">Two performances on Saturday.</p>
+  </main>
+</body>
+</html>`),
+          p("The Nowind header keeps the menu, search, display settings and GitHub together. Section links belong to each page. Previous and next links follow the article.")),
+        section("grid", "Sections",
+          p("Add this section after the introduction. At 768px the label takes three columns and the content takes nine. On smaller screens the label moves above the text."),
+          ...live("section.html", `<section class="grid grid-cols-12 gap-x-3 gap-y-2 py-4 border-t border-neutral-5">
+  <h2 class="col-span-12 md:col-span-3 text-xl font-bold tracking-tight">Saturday</h2>
+  <div class="col-span-12 md:col-span-9 min-w-0">
+    <p>Matinee at 2 pm</p>
+    <p>Evening show at 7 pm</p>
+  </div>
+</section>`)),
+        section("measure", "Line length", p("Use <code>max-w-text</code> to limit a paragraph to 68ch. Tables and examples can still use the full width. Try changing the base size in Display settings."), callout("tip", 'See <a href="reference.html#tiers">Tiers</a> to adjust the spacing and type size for a whole region.')),
+        section("type", "Type hierarchy", p("Use the page title to name the topic. Section headings help readers scan, and smaller text identifies supporting details."), table(["Size", "Classes", "Used for"], [
                 ["Display", "<code>text-4xl font-extrabold font-display tracking-tight</code>", "The page title, once per page"],
                 ["Heading", "<code>text-xl font-bold font-display tracking-tight</code>", "Section headings, each under a rule"],
                 ["Base", "<code>text-base</code>, with <code>font-medium</code> or <code>font-semibold</code>", "Prose, subheadings, navigation and buttons"],
                 ["Small", "<code>text-sm</code>; kickers <code>text-xs font-mono font-medium uppercase tracking-widest</code>; code <code>text-sm font-mono</code>", "Metadata, table heads, kickers and code"],
-            ]), p("Weight, not size, separates a subheading from prose: <code>text-base font-semibold</code>.")),
-        section("parts", "Callouts, code and tables", p("A callout is a coloured rule on the left, a word and a sentence. The colour codes the kind and the word says it, so the meaning never depends on colour alone."), callout("warning", "A callout interrupts the reader. Use at most one per section."), p("A code block is a figure: the file name and language in a caption, the code in a <code>pre</code> that scrolls sideways rather than wrapping. Tables wrap their cells instead of scrolling, so the code block is the only thing on the page that scrolls sideways."), code("callout.html", "HTML", `
+            ]), p("Use <code>text-base font-semibold</code> for a subheading within a section.")),
+        section("parts", "Callouts, code and tables", p("Use a callout for advice that changes what the reader should do. Label the advice in words so its meaning survives without color."), callout("note", "Keep a code sample close to the result it produces."), code("callout.html", "HTML", `
 <aside role="note" class="flex gap-1 p-6 border-s-4 border-info-7 bg-info-3">
-  <i class="icon ph ph-info fg-info-11"></i>
   <div class="flex flex-col gap-1">
     <span class="text-sm font-medium fg-info-12">Note</span>
-    <p class="text-base">One sentence the reader must not miss.</p>
+    <p class="text-base">Doors open 30 minutes before the show.</p>
   </div>
 </aside>`)),
-        section("menu", "Search", p("Press ⌘K or Ctrl+K, or <code>/</code>, on any page to search every page, block heading, component and class. The index, <code>search.json</code>, is written with the pages, so it never falls behind."), callout("note", "The search script is the only script every page loads. Without it the band, the section row and every link still work.")),
+        section("menu", "Search", p("Open Search in the header or press <kbd>⌘K</kbd>, <kbd>Ctrl+K</kbd> or <kbd>/</kbd>. Type a page name, heading or class. Use the arrow keys to choose a result and Enter to open it.")),
     ].join("\n        ");
-  return doc_page("guide.html", "Page layout", art, { toc_items: toc_items });
+  return doc_page("guide.html", "Page layout", art);
 }
 
 export function radius_section() {
@@ -519,25 +517,24 @@ export function radius_section() {
     }
   }
   const rows = find(gm).filter((x) => ((x["token"] ?? "").startsWith("--radius-") && x["token"].length <= 11)).map((x) => [`<code>rounded-${x["token"].slice(9)}</code>`, E(x["formula"]), E(x["use"])]);
-  return section("radius", "Radius and nesting", p(E(gm["nesting"])), table(["Class", "Value", "Use"], rows), code("nest.html", "HTML", `<div popover class="rounded-md p-inset border border-transparent … bg-neutral-0">
-  <a class="rounded-sm …">Rename</a>   <!-- concentric: md − corner-factor × (inset + border) = sm -->
+  return section("radius", "Radius and nesting", p(E(gm["nesting"])), table(["Class", "Value", "Use"], rows), code("nest.html", "HTML", `<div class="rounded-md p-inset border border-neutral-5 bg-neutral-1">
+  <button type="button" class="rounded-sm px-4 h-8 bg-neutral-3">Rename</button>
 </div>
-<div class="rounded-lg p-4 border border-transparent bg-neutral-0">
-  <div class="rounded-inner …">…</div>   <!-- any other padding -->
+<div class="rounded-lg p-4 border border-transparent bg-neutral-1">
+  <div class="rounded-inner bg-neutral-2 p-3">Project notes</div>
 </div>`));
 }
 
 export function lengths_section() {
   const gc = _m("packages/core/src/theme/theme.geometry.manifest.json")["geometryContract"];
   const rows = gc["kinds"].map((k) => [E(k["kind"]), E(k["identify"]), `<code>${E(k["height"])}</code>`, `<code>${E(k["padding"])}</code>`, E(k["gap"]), `<code>${E(k["corner"])}</code>`]);
-  return section("lengths", "Where each length goes", p(E(gc["description"].split(" A lint")[0]) + " The examples lint enforces it, and <code>?audit=geometry</code> on any page measures the rules below."), table(["Part", "Identified by", "Height", "Padding", "Gap", "Corner"], rows), p(gc["rules"].map((r) => E(r)).join(" ")));
+  return section("lengths", "Where each length goes", p("Choose the part you’re building, then read across for its height, padding, gap and corner radius."), table(["Part", "Identified by", "Height", "Padding", "Gap", "Corner"], rows), p(gc["rules"].map((r) => E(r)).join(" ")));
 }
 
 export function reference() {
-  const toc_items = [["grid", "Page grid"], ["shell", "Shell lengths"], ["levels", "Container levels"],
-                 ["tiers", "Tiers"], ["radius", "Radius and nesting"], ["lengths", "Where each length goes"], ["breakpoints", "Breakpoints"]];
   const art = [
-        page_head("Reference", "Page grid and shell", `The classes that place a page: the column gutter and edge padding, the shell's sidebar, header and reading measure, the container levels and the tiers. Each length is derived from the base size <code class="whitespace-nowrap">--F</code>.`, "Nowind __VERSION__ · from packages/core/generated/classes.md"),
+        readingHead("Reference", "Page grid and shell", 'Set the width of a column, the gap between controls or the padding around a page. For a complete example, start with <a href="guide.html">Page layout</a>.',
+          [["grid","Grid"], ["spacing","Spacing"], ["tiers","Tiers"], ["radius","Corners"], ["lengths","Lengths"], ["breakpoints","Breakpoints"]]),
         section("grid", "Page grid", p("Grid columns are <code>grid-cols-1</code> to <code>grid-cols-12</code> with <code>col-span-*</code>. These classes set the space between and around them."), table(["Class", "Declaration", "Derived from"], [
                 ["<code>gap-grid</code>", "<code>gap: var(--grid-gutter)</code>", "2 × margin"],
                 ["<code>gap-x-grid</code>", "<code>column-gap: var(--grid-gutter)</code>", "2 × margin"],
@@ -553,7 +550,7 @@ export function reference() {
                 ["<code>p-6</code>", "Card, panel or sidebar", "24px"],
                 ["<code>p-8</code>", "Dialog or page content area", "32px"],
                 ["<code>gap-1</code>", "Label to control, control to help", "4px"],
-                ["<code>gap-3</code>", "Controls side by side; the grid's gutter", "12px"],
+                ["<code>gap-3</code>", "Controls side by side; the gutter between columns", "12px"],
                 ["<code>gap-4</code>", "Field to field", "16px"],
                 ["<code>gap-6</code>", "Before a new section", "24px"],
                 ["<code>w-1/4</code>", "An app shell's sidebar", "a quarter"],
@@ -564,18 +561,21 @@ export function reference() {
                 ["<code>tier-content</code>", "+ 2px", "× 1.5"],
                 ["<code>tier-brand</code>", "+ 4px", "× 2"],
             ]), code("tier.html", "HTML", `
-<article class="tier-content flex flex-col gap-6 py-8 max-w-text">…</article>`)),
+<article class="tier-content flex flex-col gap-6 py-8 max-w-text">
+  <h2 class="text-xl font-bold">Saturday shows</h2>
+  <p>Doors open 30 minutes before each performance.</p>
+</article>`)),
         radius_section(),
         lengths_section(),
         section("breakpoints", "Breakpoints", table(["Prefix", "Min width", "In these templates"], [
-                ["<code>sm:</code>", "640px", "Previous and next appear; the search button becomes a field that shows ⌘K"],
+                ["<code>sm:</code>", "640px", "Previous and next links sit side by side"],
                 ["<code>md:</code>", "768px", "Block labels take three columns"],
-                ["<code>lg:</code>", "1024px", "Sections appear in the band"],
-                ["<code>xl:</code>", "1280px", "Not used"],
+                ["<code>lg:</code>", "1024px", "The header shows section links"],
+                ["<code>xl:</code>", "1280px", "The header and Docs use wider side margins"],
                 ["<code>2xl:</code>", "1536px", "Not used"],
             ], ["left", "right", "left"])),
     ].join("\n        ");
-  return doc_page("reference.html", "Page grid and shell", art, { toc_items: toc_items });
+  return doc_page("reference.html", "Page grid and shell", art);
 }
 
 // ---------------------------------------------------------------- releases, read from CHANGELOG.md
@@ -652,10 +652,9 @@ export const VERSION = (RELEASES.length ? RELEASES[0][0] : "0.0.0");
 export function changelog() {
   let badge, body, lis, label;
   const toc_items = RELEASES.map(([v, ..._]) => ["v" + v.replaceAll(".", "-"), v]);
-  const blocks = [page_head("Changelog", "Release notes", "What changed in each release of Nowind, newest first. Pin a release in the CDN link and your site changes only when you change the version.")];
-  blocks.push(section("pin", "Pin a release", code("index.html", "HTML", `
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.fonts.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">`)));
+  const blocks = [readingHead("Changelog", "Release notes", "Check what changed before you update. A version in your stylesheet link keeps your page on that release until you change it.", [["pin", "Pin a release"], ...toc_items])];
+  blocks.push(section("pin", "Pin a release", code("index.html", "HTML", coreLink),
+    p('For optional fonts, see <a href="docs-home.html#start">Get started</a>.')));
   for (const [v, date, latest, intro, groups] of RELEASES) {
     badge = (latest ? `
  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span>` : "");
@@ -684,55 +683,88 @@ export function changelog() {
   return doc_page("changelog.html", "Changelog", art);
 }
 
+// Each topic links to its own sections. The site menu still moves between pages.
+function readingHead(kicker, title, intro, sections, parent = null) {
+  const trail = parent ? `<a class="fg-neutral-11 hover:fg-accent-1-11 no-underline" href="${parent[0]}">${parent[1]}</a> / ${kicker}` : kicker;
+  const links = sections.map(([id, label]) => `<a href="#${id}" class="inline-flex items-center py-2 fg-neutral-11 hover:fg-accent-1-11 no-underline transition-colors">${label}</a>`);
+  return `<header class="col-span-12 flex flex-col gap-2 pt-8 pb-5">
+          <span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">${trail}</span>
+          <h1 class="text-4xl font-extrabold font-display tracking-tight text-balance break-words">${title}</h1>
+          <p class="text-lg fg-neutral-11 max-w-text break-words">${intro}</p>
+          <nav aria-label="On this page" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-mono">
+            <span class="inline-flex items-center gap-1"><i aria-hidden="true" class="icon ph ph-arrow-down fg-accent-1-11"></i>On this page</span>
+            ${links.slice(0, 8).join("\n            ")}
+            ${links.length > 8 ? `<details class="group w-full">
+              <summary class="inline-flex items-center gap-1 py-2 cursor-pointer hover:fg-accent-1-11"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${links.length - 8} more</summary>
+              <div class="flex flex-wrap gap-x-5 gap-y-2">${links.slice(8).join("\n")}</div>
+            </details>` : ""}
+          </nav>
+        </header>`;
+}
+
+function optionalLink(label, file, link) {
+  return `<details class="group">
+            <summary class="flex items-center gap-1 w-fit text-sm font-mono fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${label}</summary>
+            <div class="pt-2 flex flex-col gap-2">${file === "head.html" ? '<p class="text-base">Add these styles to the <code>&lt;head&gt;</code> once. Paste the example into the body. <a href="docs-home.html#start">Get started</a></p>' : ""}${code(file, "HTML", link)}</div>
+          </details>`;
+}
+
+function comparison(filename, items) {
+  const cells = items.map(([label, markup], i) => `<div class="flex flex-col items-center gap-3 py-6 min-w-0 bg-neutral-1${i ? " border-s border-neutral-3" : ""}">
+              <span class="font-mono text-sm fg-neutral-11">${label}</span>
+              ${markup}
+            </div>`);
+  return [`<div class="grid grid-cols-2 rounded-md overflow-hidden">${cells.join("")}</div>`,
+          code(filename, "HTML", items.map(([, markup]) => markup).join("\n"))];
+}
+
 export function docs_home() {
   const entries = [
-        ["guide.html", "ph-book-open", "Guide", "How a docs page is laid out: the band, the grid, the label column and four type sizes."],
-        ["reference.html", "ph-grid-four", "Reference", "Every grid, shell, level and tier class with its declaration and where it comes from."],
-        ["classes.html", "ph-list-bullets", "Classes", "Every class and what it declares, regular and role, with a filter."],
-        ["components-index.html", "ph-squares-four", "Components", "Buttons, forms, tables and dialogs built only from utility classes."],
-        ["patterns-index.html", "ph-stack", "Patterns", "Tasks put together from the components: sign in, settings, filtering, confirming."],
-        ["blocks-index.html", "ph-layout", "Blocks", "Whole sections of a page: heroes, headers, footers, app shells and dashboards."],
+        ["resets.html", "ph-magic-wand", "Resets and defaults", "See what plain HTML looks like and change one button."],
+        ["colour.html", "ph-swatches", "Color", "Pick a fill and the text color that goes with it."],
+        ["components-index.html", "ph-squares-four", "Components", "Find a button, field, table or dialog."],
+        ["classes.html", "ph-list-bullets", "Classes", "Look up a utility and the CSS it applies."],
+        ["patterns-index.html", "ph-stack", "Patterns", "Put components together in a sign-in form or filter."],
+        ["blocks-index.html", "ph-layout", "Blocks", "Start with a header, a dashboard or a whole page."],
+        ["guide.html", "ph-book-open", "Page layout", "Build a page like this one on a 12-column grid."],
+        ["reference.html", "ph-grid-four", "Layout reference", "Check the grid, shell, level and tier classes."],
     ];
-  const cards = entries.map(([h, i, t, d]) => `            <a href="${h}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-5 state hover:border-neutral-7 no-underline fg-neutral-12 transition-colors">
-              <i class="icon ph ${i} fg-accent-1-11"></i>
-              <span class="text-base font-semibold">${t}</span>
-              <span class="text-base fg-neutral-11">${d}</span>
-            </a>`).join("\n");
+  const cards = entries.map(entry => directoryCard(...entry)).join("\n");
   const counts = JSON.parse(readFileSync(join(ROOT, "packages/core/generated/nowind.manifest.json"), "utf8"))["counts"];
   const roles = JSON.parse(readFileSync(join(ROOT, "packages/core/src", "theme", "theme.type-roles.manifest.json"), "utf8"))["roles"];
   const palettes = JSON.parse(readFileSync(join(ROOT, "packages/core/src", "theme", "theme.colors.manifest.json"), "utf8"))["palettes"];
   const figures = [[`${thousands(counts["classes"])}`, "utility classes"], [`${thousands(counts["hover"])}`, "hover variants"],
                [`${thousands(counts["state"])}`, "state variants"], [`${thousands(counts["group"])}`, "group variants"],
-               [`${thousands(counts["responsive"])}`, "breakpoint variants"], [String(roles.length), "type roles"], [String(Object.keys(palettes).length), "colour palettes"]];
+               [`${thousands(counts["responsive"])}`, "breakpoint variants"], [String(roles.length), "type roles"], [String(Object.keys(palettes).length), "color palettes"]];
   const figs = figures.map(([n, l]) => `            <div class="flex items-baseline justify-between gap-3 py-3 border-b border-neutral-5">
               <dt class="text-base fg-neutral-11">${l}</dt><dd class="text-xl font-bold font-display tracking-tight tabular-nums">${n}</dd>
             </div>`).join("\n");
   const art = [
-        page_head("Documentation · __VERSION__", "Nowind documentation", "Theme tokens and utility classes in plain CSS. Link one file and every class already exists, so it works in any HTML, including what a CMS writes. Press ⌘K on any page to search every page, component and class."),
-        section("sections", "Where to go", `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        readingHead("Nowind · __VERSION__", "Documentation", "Link one stylesheet. The same classes work in HTML you write, a template renders or an agent generates.", [["start", "Get started"], ["sections", "Browse Docs"], ["inside", "What’s included"]]),
+        section("start", "Get started",
+          p("Paste this link into the <code>&lt;head&gt;</code> of your page. It pins Nowind to version __VERSION__."),
+          code("index.html", "HTML", coreLink),
+          optionalLink("Optional fonts", "fonts.html", `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.fonts.css">`),
+          p('Copy a <a href="c-button.html">button example</a> into the body. Open the page in your browser. No build step required.'),
+          p('For generated UI, give your agent <a href="../../packages/nowind-ui/agents.json">agents.json</a>. It points to the available classes and theme tokens.')),
+        section("sections", "Browse Docs", `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
 ${cards}
           </div>`),
-        section("start", "Start in one line", p("Link the minified bundle from the CDN. The link pins release __VERSION__, so your site won't change until you change the version."), code("index.html", "HTML", `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.fonts.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">`), callout("note", "Put your own CSS in <code>@layer nowind.styles</code>, so a utility class always wins over it.")),
-        section("inside", "In the box", `<dl class="flex flex-col max-w-text">
+        section("inside", "What’s included", `<dl class="flex flex-col max-w-text">
 ${figs}
-          </dl>`, `<p class="text-sm fg-neutral-11">Read from <code>packages/core/generated/nowind.manifest.json</code>, the type-role manifest and the colour manifest when the pages are built.</p>`),
+          </dl>`, `<p class="text-sm fg-neutral-11">These counts come from the class, type and color manifests for this release.</p>`),
     ].join("\n        ");
   return doc_page("docs-home.html", "Overview", art);
 }
 
 export function index() {
-  const toc_items = [["purpose", "Purpose"], ["frame", "The frame"], ["grid", "The grid"], ["type", "Type scale"],
-                 ["colour", "Colour and form"], ["parts", "Which classes make which part"],
-                 ["templates", "The templates"], ["limits", "Known limits"]];
   // live grid strip
   const cols = range(1, 13).map((n) => ` <div class="col-span-1 py-3 bg-accent-1-3 fg-accent-1-11 text-sm font-semibold text-center">` + String(n) + "</div>").join("\n");
   const grid_strip = `<div class="grid grid-cols-4 md:grid-cols-12 gap-3" aria-hidden="true">
 ${cols}
           </div>`;
-  const frame_diagram = `<div class="flex flex-col border" role="img" aria-label="Diagram of the frame: a band with the sections, a bar with the site map and search over a thin rule, then blocks with a label column of three and content of nine">
-            <div class="flex items-center px-4 py-3 bg-page fg-neutral-12 text-sm font-semibold">band · sections · settings</div>
-            <div class="px-4 py-3 border-b border-neutral-5 text-sm font-semibold fg-neutral-11">site map · search · previous, next</div>
+  const frame_diagram = `<div class="rounded-md overflow-hidden border border-neutral-5" role="img" aria-label="One header above two sections. Labels use three columns and content uses nine.">
+            <div class="flex flex-wrap justify-between gap-2 px-4 py-3 border-b border-neutral-5 text-sm font-semibold"><span>NOWIND</span><span>Menu · Search · Settings · GitHub</span></div>
             <div class="grid grid-cols-12 border-b border-neutral-5">
               <div class="col-span-3 p-4 text-sm font-semibold">label · 3</div>
               <div class="col-span-9 p-4 text-sm font-semibold fg-neutral-11">content · 9</div>
@@ -749,13 +781,11 @@ ${cols}
         [`<span class="text-sm">Aa</span>`, "Small", "<code>text-caption</code> · <code>text-label</code> · <code>text-kicker</code> · <code>text-mono-sm</code>", "<code>--text-sm</code>", "Metadata, labels, code"],
     ];
   const parts = [
-        ["Band", "Inside a <code>sticky top-0 z-30</code> wrapper with the bar: <code>bg-page fg-neutral-12</code>; inner <code>flex items-stretch gap-8 px-6 py-2</code>"],
-        ["Section link", "<code>inline-flex items-center border-b-2 border-transparent fg-neutral-11 text-base font-medium</code>; current: <code>border-accent-1-7 fg-neutral-12</code>"],
-        ["Site map", "A <code>commandfor</code> button naming the section and page; a full-screen <code>dialog</code>, <code>w-full h-dvh max-w-none max-h-none rounded-none</code>"],
-        ["Search field", "A button that looks like a field: <code>grow min-w-0 h-8 ps-0 pe-4 border border-transparent bg-neutral-a2 cursor-text</code> with <code>data-search-open</code>"],
-        ["Bar", "<code>flex items-center gap-3 px-6 py-2 border-b border-neutral-5</code>; previous and next <code>size-8 p-0 border border-transparent bg-neutral-4</code>"],
-        ["Main grid", "<code>px-6</code> around a <code>tier-product</code> main, inner <code>grid grid-cols-12 gap-x-3</code>"],
-        ["Page head", "<code>col-span-12 flex flex-col gap-1 pt-8 pb-12</code>; title <code>text-4xl font-extrabold font-display tracking-tight</code>"],
+        ["Header", "A sticky wrapper with <code>top-0 z-30</code> keeps navigation in view."],
+        ["Menu", "A <code>commandfor</code> button opens the site map dialog."],
+        ["Search", "A <code>size-8</code> icon button opens the search dialog."],
+        ["Main grid", "<code>px-6 lg:px-10 xl:px-12</code> around a <code>tier-product mx-auto max-w-7xl</code> main, inner <code>grid grid-cols-12 gap-x-3</code>"],
+        ["Page head", "The title uses <code>text-4xl font-extrabold font-display tracking-tight</code>. Section links follow the introduction."],
         ["Block", "<code>col-span-12 grid grid-cols-12 gap-x-3 pt-4 pb-12 border-t border-neutral-5</code>; label <code>md:col-span-3</code>, content <code>md:col-span-9</code>"],
         ["Callout", "<code>flex gap-1 px-2 md:px-4 py-3 border-s-4 border-info-7 bg-info-3</code>"],
         ["Code block", "<code>figure</code> with <code>rounded-md border border-neutral-3 bg-neutral-2</code>; <code>pre</code> with <code>px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums</code>"],
@@ -764,35 +794,31 @@ ${cols}
         ["Footer", "<code>flex flex-col md:flex-row gap-1 px-6 py-6 border-t border-neutral-5</code>, its text <code>text-sm fg-neutral-11</code>"],
     ];
   const tpls = [
-        ["docs-home.html", "Docs home", "A landing page: title, two actions, four entry points on the grid, an install snippet and the figures."],
-        ["guide.html", "Guide", "The band, the bar with the site map and search, and the block with its label column."],
-        ["reference.html", "Reference", "Tables of classes and declarations, with code."],
-        ["changelog.html", "Changelog", "Releases as rows on a 1 + 3 grid, with a release index in place of the contents."],
+        ["docs-home.html", "Overview", "Start with the stylesheet, then choose a topic."],
+        ["guide.html", "Guide", "Build a page with sections that stack on a phone."],
+        ["reference.html", "Reference", "Find the classes for a layout and see what each one sets."],
+        ["c-button.html", "Component", "Compare examples, copy the markup and look up the classes."],
+        ["changelog.html", "Release notes", "Choose a version and review its changes."],
     ];
   const tpl_list = tpls.map(([h, t, d]) => `            <li><a href="${h}" class="group flex items-center justify-between gap-3 py-4 border-b border-neutral-5 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors"><span class="flex flex-col gap-1"><span class="text-base font-semibold">${t}</span><span class="text-base fg-neutral-11 group-hover:fg-neutral-12 transition-colors">${d}</span></span><i class="icon ph ph-arrow-right fg-neutral-11 group-hover:fg-neutral-12 transition-colors"></i></a></li>`).join("\n");
   const art = [
-        page_head("Templates", "A documentation system for Nowind", "Four page templates for a docs site, built only from Nowind's utility classes. One frame, one grid, four type sizes, one accent. Copy a page and replace the words.", "No style element, no style attribute, no script"),
-        section("purpose", "Purpose", p("A documentation reader is looking for one thing and wants to find it fast. These templates keep every part in the same place on every page, so after one visit the reader stops looking at the frame and reads the content.")),
-        section("frame", "The frame", frame_diagram, p("A band on the page's colour with the four sections, then a bar over a thin rule with the site map, search and the next page, then the page as a stack of blocks. The band and the bar stick together; the page scrolls under them. Below 1024px the sections are reached through the site map.")),
-        section("grid", "The grid", grid_strip, p("Twelve columns, spaced by <code>gap-grid</code> and held off the edge by <code>px-grid</code>. Every block puts its label in three columns and its content in nine; below 768px the two stack. Prose inside a block stops at <code>max-w-text</code>.")),
-        section("type", "Type scale", p("Four sizes, far apart. Weight separates roles that share a size."), table(["Sample", "Size and use", "Classes"], type_rows.map(([smp, size, cls, tok, use]) => [smp, `${size}<br><span class="text-sm fg-neutral-11">${use}, ${tok}</span>`, cls])), p("Three faces carry everything: Inter for text, Inter Tight for display and headings, Paper Mono for controls, code and kickers. Nowind has no serif, so these pages have none.")),
-        section("colour", "Colour and form", ul([
-                "Neutral roles for everything: <code>bg</code>, <code>bg-strong</code>, <code>fg</code>, <code>fg-weak</code>, <code>border-weak</code>.",
-                "One accent, <code>accent-1</code>, for links, the current page, entry icons and the Latest release badge.",
-                "Status colours only in callouts, each paired with its word: Note, Tip, Warning.",
-                "Squarish corners, and no shadows on the page itself. Rules and white space do the separating.",
-                "Every colour is a role class, so the pages follow light and dark mode by themselves.",
-            ])),
-        section("parts", "Which classes make which part", table(["Part", "Classes"], parts)),
+        readingHead("Docs", "About these templates", "Choose a layout for a guide, a reference page or a working example. These pages use the same utilities as the examples they show.",
+          [["templates","Templates"], ["purpose","Purpose"], ["frame","Page frame"], ["grid","Grid"], ["type","Type"], ["colour","Color"], ["parts","Classes"], ["limits","Limits"]]),
         section("templates", "The templates", `<ul role="list" class="flex flex-col border-t border-neutral-5">
 ${tpl_list}
           </ul>`),
+        section("purpose", "Purpose", p("A guide should leave you with something you can try. A reference should take you to a specific class or token. A component page shows what the HTML produces.")),
+        section("frame", "Page frame", frame_diagram, p("The header takes you anywhere on the site. The links under the introduction jump to sections on the current page.")),
+        section("grid", "The grid", grid_strip, p("At 768px and above, the section title spans three of twelve columns. Its content takes the other nine. On narrower screens, each takes the full row.")),
+        section("type", "Type scale", p("Compare the title, section heading, body and supporting text."), table(["Sample", "Size and use", "Classes"], type_rows.map(([smp, size, cls, tok, use]) => [smp, `${size}<br><span class="text-sm fg-neutral-11">${use}, ${tok}</span>`, cls])), p("Three faces carry everything: Inter for text, Inter Tight for display and headings, Paper Mono for controls, code and kickers. Nowind has no serif, so these pages have none.")),
+        section("colour", "Color and form", p('One accent draws attention to links and focus. Thin rules separate sections. See <a href="colour.html">Color</a> for the palette and role names.')),
+        section("parts", "Which classes make which part", table(["Part", "Classes"], parts)),
         section("limits", "Known limits", ul([
-                "Margins and type have no breakpoint variants; padding, position, overflow, widths and gaps do. The templates rely on the fluid type scale.",
-                "Search needs a web server: browsers block loading the index from a file.",
+                "Long examples scroll inside their code frames. Copy includes the full snippet.",
+                "Serve these pages over HTTP so Search can load its index.",
             ])),
     ].join("\n        ");
-  return doc_page("index.html", "About these templates", art, { toc_items: toc_items });
+  return doc_page("index.html", "About these templates", art);
 }
 
 // ---------------------------------------------------------------- class list
@@ -826,20 +852,19 @@ export function read_classes() {
 
 export const PREVIEW = {
     "Text color": (k) => `<span class="${k} text-lg font-semibold">Aa</span>`,
-    "Background color": (k) => `<span class="block size-8 p-0 rounded-xs border border-neutral-6 ${k}"></span>`,
     "Border color": (k) => `<span class="block size-8 p-0 rounded-xs border-2 bg-neutral-1 ${k}"></span>`,
     "Borders, radius, shadow": (k) => `<span class="block size-8 p-0 bg-neutral-2 border border-neutral-6 ${k}"></span>`,
 };
 
-// A shell length drawn as a bar along its axis, clipped to the preview cell.
+// Keep large shell dimensions at their real size in a scrollable sample.
 function _length_preview(k) {
   if (k.match(/^(max-)?w-/)) {
-    return `<span class="block overflow-hidden"><span class="block h-2 rounded-xs bg-neutral-12 ${k}"></span></span>`;
+    return `<span class="block overflow-x-auto"><span class="block h-2 rounded-xs bg-neutral-12 ${k}"></span></span>`;
   }
   if (k.startsWith("top-")) {
-    return `<span class="relative block h-8 overflow-hidden"><span class="absolute start-0 ${k} size-2 p-0 rounded-xs bg-neutral-12"></span></span>`;
+    return `<span class="relative block h-24"><span class="absolute start-0 ${k} size-2 p-0 rounded-xs bg-neutral-12"></span></span>`;
   }
-  return `<span class="block h-8 overflow-hidden"><span class="block w-2 rounded-xs bg-neutral-12 ${k}"></span></span>`;
+  return `<span class="block max-h-24 overflow-y-auto"><span class="block w-2 rounded-xs bg-neutral-12 ${k}"></span></span>`;
 }
 
 function _space_preview(k) {
@@ -868,20 +893,55 @@ export const CLASS_FILTER = `<script>
 {
   const input = document.getElementById("class-filter"), count = document.getElementById("class-count");
   const sections = [...document.querySelectorAll("[data-classes]")];
-  input.addEventListener("input", () => {
+  const groups = document.getElementById("groups");
+  const clear = document.getElementById("clear-filter");
+  const empty = document.getElementById("no-matches");
+  function filter() {
     const q = input.value.trim().toLowerCase();
     let shown = 0;
-    for (const s of sections) {
+    for (const section of sections) {
       let n = 0;
-      for (const r of s.querySelectorAll("[data-row]")) {
-        const hit = !q || r.textContent.toLowerCase().includes(q);
-        r.hidden = !hit;
-        n += hit;
+      for (const row of section.querySelectorAll("[data-row]")) {
+        row.hidden = !!q && !row.firstElementChild.textContent.toLowerCase().includes(q) && !row.children[1].textContent.toLowerCase().includes(q);
+        if (!row.hidden) n++;
       }
-      s.hidden = n === 0;
+      section.hidden = !n;
+      section.querySelector("[data-group-count]").textContent = n + (n === 1 ? " class" : " classes");
       shown += n;
     }
-    count.textContent = q ? \`\${shown} matching\` : count.dataset.all;
+    groups.hidden = !!q;
+    clear.hidden = !q;
+    empty.hidden = !!shown;
+    count.textContent = q ? shown + (shown === 1 ? " match" : " matches") : count.dataset.all;
+  }
+  input.addEventListener("input", filter);
+  clear.addEventListener("click", () => {
+    input.value = "";
+    filter();
+    input.focus();
+  });
+  const back = document.createElement("a");
+  back.href = "#class-filter";
+  back.className = "col-span-12 text-sm fg-accent-1-11";
+  back.textContent = "Back to filter";
+  function revealTarget() {
+    back.parentElement?.classList.remove("bg-accent-1-3");
+    back.remove();
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.closest("[hidden]")) {
+      input.value = "";
+      filter();
+      target.scrollIntoView();
+    }
+    if (target?.hasAttribute("data-row")) {
+      target.classList.add("bg-accent-1-3");
+      target.append(back);
+    }
+  }
+  window.addEventListener("hashchange", revealTarget);
+  window.addEventListener("pageshow", () => {
+    if (input.value) filter();
+    revealTarget();
   });
 }
 </script>
@@ -921,11 +981,11 @@ export function is_role(cat, k) {
 }
 
 export const CLASS_PAGES = {
-    false: ["classes.html", "Classes", "Regular classes",
-            "name a step on a scale or a property value, as in Tailwind and Prewind: <code>p-6</code>, <code>text-lg</code>, <code>border-warning-7</code>, <code>flex</code>.",
+    false: ["classes.html", "Classes", "Reference",
+            "Find a utility by name or CSS declaration. Try <code>p-6</code> for padding or <code>display: flex</code> for layout.",
             ["roles.html", "Role classes"]],
-    true: ["roles.html", "Role classes", "Role classes",
-           "name a role in the design rather than a value: a container level (<code>p-surface</code>, <code>gap-field</code>), a colour role (<code>fg-weak</code>, <code>bg-solid-accent-1</code>), a type role (<code>text-heading-md</code>), a control length, a material or a tier. Their values follow the theme.",
+    true: ["roles.html", "Role classes", "Reference",
+           "Choose a class by what it does. For example, <code>p-surface</code> uses your theme’s padding for a container. Link the roles pack after Nowind for classes marked “roles pack”.",
            ["classes.html", "Regular classes"]],
 };
 
@@ -938,6 +998,26 @@ export function class_page_of(k) {
   return "classes.html";
 }
 
+// Reserve the first 14 steps for the swatch and its two gaps. The first two
+// children remain the searchable name and declaration, even at phone widths.
+function backgroundRows(rows) {
+  const items = rows.map(([k, decl], index) => {
+    const pack = pack_of(k);
+    const label = pack === "core" ? "" : ` <span class="inline-block font-sans fg-neutral-11">· ${pack} pack</span>`;
+    // A midtone rim separates solid fills in both modes. Show alpha on the page.
+    const backing = /-a\d+$/.test(k) || k === "bg-transparent" || k === "bg-scrim" ? "" : " bg-neutral-6";
+    const value = E(decl).replace(/^background-color: (.+)$/, 'background-color: <span class="inline-block max-w-full">$1</span>');
+    return `            <li id="${class_id(k)}" data-row class="relative scroll-mt-24 grid grid-cols-12 items-center gap-x-3 min-h-12 ps-14 pe-3 py-2${index ? " border-t border-neutral-5" : ""}">
+              <code class="col-span-12 @xl:col-span-5 whitespace-normal wrap-anywhere text-sm font-mono tabular-nums fg-neutral-12">.${E(k)}${label}</code>
+              <span class="col-span-12 @xl:col-span-7 wrap-anywhere text-sm font-mono tabular-nums fg-neutral-11">${value}</span>
+              <span aria-hidden="true" class="absolute start-3 top-0 bottom-0 my-auto size-8 rounded-xs border border-neutral-6 overflow-hidden${backing}"><span class="block w-full h-full ${k}"></span></span>
+            </li>`;
+  });
+  return `<ul role="list" class="@container rounded-xs border border-neutral-5 overflow-hidden">
+${items.join("\n")}
+          </ul>`;
+}
+
 export function classes_page(role = false) {
   let sid, prev, span, heads, head_row, rows_html, pk, tag, cells, note;
   const [fname, title_, kicker_name, what, [other, other_title]] = CLASS_PAGES[role];
@@ -948,6 +1028,11 @@ export function classes_page(role = false) {
   for (const [title, rows] of cats) {
     sid = strip(title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), "-");
     toc_items.push([sid, title]);
+    const heading = `<h2 class="text-base font-semibold">${title}</h2><span data-group-count class="text-sm fg-neutral-11">${rows.length} classes</span>`;
+    if (title === "Background color") {
+      sections.push(block(sid, heading, backgroundRows(rows), { attrs: " data-classes" }));
+      continue;
+    }
     prev = ((role ? ROLE_PREVIEW[title] : null) || PREVIEW[title]);
     span = (prev ? ["md:col-span-4", "md:col-span-6", "md:col-span-2"] : ["md:col-span-4", "md:col-span-8", ""]);
     heads = [...["Class", "Declarations"], ...(prev ? ["Preview"] : [])];
@@ -967,26 +1052,32 @@ export function classes_page(role = false) {
       }
       rows_html.push(`            <li id="${class_id(k)}" data-row class="scroll-mt-24 grid grid-cols-12 gap-x-3 gap-y-1 px-4 py-3 border-t border-neutral-5">${cells.join("")}</li>`);
     }
-    sections.push(block(sid, `<h2 class="text-base font-semibold">${title}</h2><span class="text-sm fg-neutral-11">${rows.length} classes</span>`, `<ul role="list" class="rounded-md border border-neutral-5 overflow-hidden">
+    sections.push(block(sid, heading, `<ul role="list" class="rounded-md border border-neutral-5 overflow-hidden">
             <li aria-hidden="true" class="grid grid-cols-12 gap-x-3 px-4 py-3 bg-neutral-2">${head_row}</li>
 ${rows_html.join("\n")}
           </ul>`, { attrs: " data-classes" }));
   }
-  const head = page_head("Reference", title_, `${kicker_name} ${what} ${total} of them, with what each declares, read from <code>packages/core/generated/classes.md</code>. The rest are in <a href="${other}">${other_title}</a>. Colour, opacity and cursor classes also take <code>hover:</code> and the state variants; layout classes take <code>sm:</code> to <code>2xl:</code>. ` + (role ? "Every role class but the scopes (<code>tier-*</code>, <code>material-*</code>, <code>relief-*</code>, <code>text-chrome</code>, <code>caret</code>, <code>scope</code>, <code>light</code>, <code>dark</code>, <code>prose</code>) ships in its own file, <code>dist/nowind.roles.min.css</code>: link it after <code>nowind.min.css</code> to use them." : ""), "Nowind __VERSION__ · generated from packages/core/generated/classes.md");
-  const search = `<div class="col-span-12 flex items-center gap-3 py-3 bg-neutral-1">
-          <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base font-medium transition-colors">
-          <span id="class-count" data-all="${total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">${total} classes</span>
+  const head = readingHead(kicker_name, title_, `${what} See also <a href="${other}">${other_title}</a>.`,
+    [["filter", "Filter"], ["groups", "Class groups"]]);
+  const search = `<div id="filter" class="col-span-12 flex flex-col gap-3 pb-5">
+          ${role ? optionalLink("Link the roles pack", "roles.html", `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.roles.min.css">`) : ""}
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="class-filter" type="search" placeholder="Class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-neutral-5 hover:border-neutral-7 bg-neutral-2 text-base transition-colors">
+            <button type="button" hidden id="clear-filter" class="h-8 px-4 border border-transparent rounded-sm bg-neutral-3 state text-base font-medium">Clear</button>
+            <span id="class-count" data-all="${total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">${total} classes</span>
+          </div>
+          <p id="no-matches" hidden class="text-base">Try a shorter name or clear the filter to browse all groups.</p>
         </div>`;
-  const cards = toc_items.map((x, i) => [x, cats[i]]).map(([[sid, title], [_, rows]]) => `            <a href="#${sid}" class="flex items-baseline justify-between gap-3 p-6 rounded-md border border-neutral-5 state hover:border-neutral-7 no-underline fg-neutral-12 transition-colors">
-              <span class="text-base font-semibold">${title}</span><span class="text-sm fg-neutral-11 whitespace-nowrap">${rows.length}</span>
+  const cards = toc_items.map(([sid, title], i) => `            <a href="#${sid}" class="flex items-baseline justify-between gap-3 px-3 py-2 rounded-md bg-neutral-2 state no-underline fg-neutral-12 transition-colors">
+              <span class="text-base font-semibold">${title}</span><span class="text-sm fg-neutral-11 whitespace-nowrap">${cats[i][1].length}</span>
             </a>`).join("\n");
-  const groups = section("groups", "Groups", `<nav aria-label="Class groups" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+  const groups = section("groups", "Class groups", `<nav aria-label="Class groups" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
 ${cards}
           </nav>`);
-  const art = [...[head, groups, search], ...sections].join("\n        ");
+  const art = [head, search, groups, ...sections].join("\n        ");
   const packs = (role ? `<link rel="stylesheet" href="../../packages/core/generated/roles.css">
 ` : "");
-  return doc_page(fname, title_, art, { toc_items: toc_items, wide: true, packs: packs }).replace("</body>", () => CLASS_FILTER + "</body>");
+  return doc_page(fname, title_, art, { packs }).replace("</body>", () => CLASS_FILTER + "</body>");
 }
 
 // ---------------------------------------------------------------- system pages, read from the manifests
@@ -1009,7 +1100,7 @@ export function colour_page() {
     ramps.push(`<div class="flex flex-col gap-1">
             <div class="flex flex-wrap items-baseline justify-between gap-3"><span class="text-base font-semibold"><code>${name}</code> · ${E(pal["family"])}</span><span class="text-sm fg-neutral-11">${E(pal["use"])}</span></div>
             <div class="grid grid-cols-12 gap-1 p-inset rounded-md border border-transparent bg-neutral-0" aria-hidden="true">${sw}</div>
-            <span class="text-sm fg-neutral-11">Text on its solid: ${(light ? "light in both modes" : "light, then dark")} (<code>fg-${name}-contrast</code>)</span>
+            <span class="text-sm fg-neutral-11">Text on step 9: ${(light ? "light in both modes" : "light, then dark")} (<code>fg-${name}-contrast</code>)</span>
           </div>`);
   }
   const rows = [];
@@ -1019,17 +1110,22 @@ export function colour_page() {
       rows.push([`<code>${E(neutral)}</code>`, `<code>${E(accent)}</code>`, String((t["step"] ?? "")), E((t["use"] ?? ""))]);
     }
   }
-  const toc = [["palettes", "Palettes"], ["roles", "Roles"], ["classes", "Class names"], ["solid", "Text on a solid"], ["modes", "Light and dark"]];
   const art = [
-        page_head("Docs", "Colour", "Two layers: palettes of twelve steps, and roles that name what a step is for. Use roles where the meaning matters (a page background, a hover fill, an error border) and steps where you want a specific value. Every value is a <code>light-dark()</code> pair, so both modes come from one class."),
-        section("palettes", "Palettes", p(`${Object.keys(cm["palettes"]).length} palettes, each a radix-hct family of twelve steps (1–2 backgrounds, 3–5 component fills, 6–8 borders, 9–10 solids, 11–12 text) and twelve alpha steps for transparency.`), ...ramps),
-        section("roles", "Roles", p("A role is a step chosen for a use. Moving a role moves every part that uses it, and nothing that names a step."), table(["Neutral", "Per palette", "Step", "Use"], rows)),
+        readingHead("Docs", "Color", "Pick a palette step for a specific shade. Use a role when the color should follow a purpose, like a link or an error message.",
+          [["solid", "Button colors"], ["palettes", "Palettes"], ["roles", "Roles"], ["classes", "Classes"], ["modes", "Light and dark"]]),
+        section("solid", "Button colors",
+          p('A primary button uses a neutral fill. For a button in your brand color, pair the accent fill with its matching text color.'),
+          ...comparison("solid.html", [
+            ["Neutral", '<button type="button" class="bg-neutral-12 fg-neutral-1 state">Save</button>'],
+            ["Accent", '<button type="button" class="bg-accent-1-9 fg-accent-1-contrast state">Save</button>'],
+          ]),
+          p('Step 9 is the solid fill in each accent palette. The circle marks it below. See <a href="c-button.html#accent">accent buttons</a> for the full example.')),
+        section("palettes", "Palettes", p(`${Object.keys(cm["palettes"]).length} palettes. Use steps 1–2 for backgrounds, 3–5 for fills, 6–8 for borders, 9–10 for solid colors and 11–12 for text. Each palette also has 12 alpha steps for transparency.`), ...ramps),
+        section("roles", "Roles", p("A role gives a step a name. Reassign the role and every element using it changes. Elements that use a step directly keep their color."), table(["Neutral", "Per palette", "Step", "Use"], rows)),
         section("classes", "Class names", p(_plain(nm["categories"]["colors"]))),
-        section("solid", "Text on a solid", p("Text on a step-9 fill takes that palette's contrast colour: <code>fg-accent-1-contrast</code> in primitives, <code>fg-on-solid-accent-1</code> as a role. A main button's charcoal is step 12, whose text is <code>fg-neutral-1</code>. The accents and every status take light text in both modes; neutral is light, then dark."), code("solid.html", "HTML", `<button class="py-3 px-4 rounded-sm border border-transparent bg-accent-1-9 hover:bg-accent-1-10 fg-accent-1-contrast">Sign up</button>
-<button class="py-3 px-4 rounded-sm border border-transparent bg-neutral-12 hover:bg-neutral-11 fg-neutral-1">Save</button>`)),
-        section("modes", "Light and dark", p("Colours follow the reader's system setting. <code>.light</code> and <code>.dark</code> (or <code>data-color-mode</code>) force a scheme on any subtree. The toggle in this site's band sets <code>data-color-mode</code> on the root and remembers it; a script in the head applies it before the page paints. There is no <code>dark:</code> variant.")),
+        section("modes", "Light and dark", p("Open Display settings to try both modes. Each color uses <code>light-dark()</code>, so one class covers both. To set a mode for part of a page, give its container <code>light</code> or <code>dark</code>. You can also set <code>data-color-mode</code> on the container.")),
     ].join("\n        ");
-  return doc_page("colour.html", "Colour", art);
+  return doc_page("colour.html", "Color", art);
 }
 
 export function type_space_page() {
@@ -1043,10 +1139,17 @@ export function type_space_page() {
   const faces = ul(ty["faces"].map((f) => `<code>${E(f["token"])}</code>: ${E(f["use"])}`));
   const toc = [["sizes", "Type sizes"], ["contract", "Where each size goes"], ["roles", "Type roles"], ["faces", "Faces"], ["space", "Space"]];
   const art = [
-        page_head("Docs", "Type and space", "One fluid scale for each: sizes grow with the viewport between a phone and a wide screen, and every space step is a multiple of the base size, F. Sizes are the primitives; roles name a size, weight and face for a use."),
-        section("sizes", "Type sizes", p("Each <code>text-*</code> class sets the size and its line height, as Tailwind v4 does. Sizes are measured at the smallest and largest viewport."), table(["Class", "Sample", "Size", "Line height"], sizes)),
-        section("contract", "Where each size goes", p(E(tr["sizeContract"]["description"].split(". Every row")[0]) + ". The examples lint enforces it, and <code>?audit=type</code> on any page checks the rendered rules below."), table(["Kind", "Identified by", "Size", "Icon"], tr["sizeContract"]["kinds"].filter((k) => k["status"] === "decided").map((k) => [E(k["kind"]), E(k["identify"]), E(k["size"]), E(k["icon"])])), p(tr["sizeContract"]["rules"].map((r) => E(r)).join(" "))),
-        section("roles", "Type roles", p(`${tr["roles"].length} roles, each a size with its weight, face and leading, for a use. A role names a use; in examples, write the size and weight instead.`), table(["Class", "Size", "Weight", "Use"], roles)),
+        readingHead("Docs", "Type and space", "Resize the window to see type and spacing change together. Use a size for a single element or a role to share a style across a page.", toc),
+        section("sizes", "Type sizes", p("Each <code>text-*</code> size includes a line height. Compare the samples here with the same page at a different width."), table(["Class", "Sample", "Size", "Line height"], sizes)),
+        section("contract", "Where each size goes",
+          p("Keep the amount easy to spot. Use a smaller line for the billing period and regular text for the details."),
+          ...live("price.html", `<div class="flex flex-col gap-1">
+  <p class="text-3xl font-display font-extrabold tracking-tight">$24</p>
+  <p class="text-sm fg-neutral-11">Per month</p>
+  <p class="text-base">Includes three seats.</p>
+</div>`),
+          table(["Kind", "Identified by", "Size", "Icon"], tr["sizeContract"]["kinds"].filter((k) => k["status"] === "decided").map((k) => [E(k["kind"]), E(k["identify"]), E(k["size"]), E(k["icon"])])), p(tr["sizeContract"]["rules"].map((r) => E(r)).join(" "))),
+        section("roles", "Type roles", p('A type role sets size, weight, font and line height together. <a href="roles.html#filter">Link the roles pack</a> after Nowind to use these classes.'), table(["Class", "Size", "Weight", "Use"], roles)),
         section("faces", "Faces", faces),
         section("space", "Space", p("Space steps are a multiple of F, the base size: fluid at the page's root, and 1em inside a <code>.scope</code> or a tier, so a region with its own font size spaces itself to match. Every padding, margin and gap class takes these steps, by number: <code>--spacing</code> is a quarter of F, so <code>p-6</code> is 6 × <code>--spacing</code>, Tailwind's unit. The named classes (<code>p-md</code>) stay as aliases; the examples use the numbers."), table(["Step", "Classes", "Value", "Size"], space)),
     ].join("\n        ");
@@ -1093,7 +1196,7 @@ export function ground(html_) {
 // A rendered example and its code. role_demo marks a demo built on role classes (materials), which the examples
 // lint leaves alone; frame adds classes to the example's frame (relative overflow-hidden for a full-bleed backdrop).
 export function live(name, html_, { role_demo = false, frame = "" } = {}) {
-  return [`<div data-example${(role_demo ? " data-role-demo" : "")} class="${ground(html_)}${(frame ? " " + frame : "")}">
+  return [...requirements(html_), `<div data-example${(role_demo ? " data-role-demo" : "")} class="${ground(html_)}${(frame ? " " + frame : "")}">
 ${html_}
           </div>`, code(name, "HTML", html_)];
 }
@@ -1101,9 +1204,9 @@ ${html_}
 // A whole classless page, rendered in its own document (a page's main can't sit inside the docs page's main),
 // linking the same stylesheets and following the docs page's colour mode and root size.
 export function live_page(name, html_, height) {
-  const doc = `<!doctype html><html><head><meta charset="utf-8">` + ["packages/core/src/fonts.css", "packages/core/src/theme.css", "packages/core/generated/reset.css", "packages/core/generated/defaults.css"].map((f) => `<link rel="stylesheet" href="../../${f}">`).join("") + `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">` + `<script>(function(){try{var p=parent.document.documentElement,d=document.documentElement;function s(){if(p.dataset.colorMode)d.dataset.colorMode=p.dataset.colorMode;else delete d.dataset.colorMode;d.style.fontSize=p.style.fontSize;d.style.setProperty("--fluid",p.style.getPropertyValue("--fluid"))}s();new MutationObserver(s).observe(p,{attributes:true})}catch(e){}})()</script>` + "</head><body>" + html_ + "</body></html>";
+  const doc = `<!doctype html><html><head><meta charset="utf-8">` + ["packages/core/src/fonts.css", "packages/core/src/theme.css", "packages/core/generated/reset.css", "packages/core/generated/defaults.css"].map((f) => `<link rel="stylesheet" href="../../${f}">`).join("") + iconLinks(html_).join("") + `<script>(function(){try{var p=parent.document.documentElement,d=document.documentElement;function s(){if(p.dataset.colorMode)d.dataset.colorMode=p.dataset.colorMode;else delete d.dataset.colorMode;d.style.fontSize=p.style.fontSize;d.style.setProperty("--fluid",p.style.getPropertyValue("--fluid"))}s();new MutationObserver(s).observe(p,{attributes:true})}catch(e){}})()</script>` + "</head><body>" + html_ + "</body></html>";
   const srcdoc = doc.replaceAll("&", "&amp;").replaceAll(`"`, "&quot;");
-  return [`<div class="rounded-md border border-neutral-5 overflow-hidden">
+  return [...requirements(html_), `<div class="rounded-md border border-neutral-5 overflow-hidden">
 <iframe title="${name}" class="block w-full border-0" height="${height}" srcdoc="${srcdoc}"></iframe>
           </div>`, code(name, "HTML", html_)];
 }
@@ -1331,18 +1434,38 @@ export function resets_page() {
   const dm = _m("packages/core/generated/nowind.defaults.manifest.json");
   const rows = dm["tokens"].map((t) => [`<code>${E(t["token"])}</code>`, `<code>${E(t["fallback"])}</code>`, E(t["use"])]);
   const art = [
-        page_head("Docs", "Resets", "Nowind starts from a reset that clears the browser's styles, then a layer of element defaults that gives bare buttons, fields and tables a finished look. Both sit in early layers, under <code>:where()</code>, so your CSS and any class win."),
-        section("reset", "The reset", p("Every element gets <code>box-sizing: border-box</code> and zero-width solid borders, so a <code>border</code> class sets only the width. Headings take the heading roles unless a <code>text-*</code> class sizes them. Links keep their underline, and text wraps with balanced headings and pretty paragraphs. Checkboxes, radios, switches, sliders, progress and meter are drawn from the theme. Buttons start transparent and unpadded; the element defaults below then style them. Focus draws a ring, interactive elements transition, and reduced motion turns that off."), p("The example below has no classes: it is what the reset and the element defaults give you together."), ...live("bare.html", BARE_DEMO, { role_demo: true })),
-        section("defaults", "Element defaults", p(`The <code>nowind.defaults</code> layer gives bare elements a finished look: buttons, text fields, selects, textareas, checkboxes, radios, switches, sliders, links, labels and table cells. Structure does the rest, with no class anywhere: a <code>form</code> stacks its parts; a <code>div</code> of buttons becomes a row; <code>small</code> after a field is its help text; <code>role="status"</code>, <code>"alert"</code> and <code>"note"</code> become info, danger and neutral notes; a <code>role="group"</code> of <code>aria-pressed</code> buttons becomes a segmented control; and a classless <code>main</code> centres the page. <code>data-tone</code> (danger, accent, success, warning, info) tints a button or a note. A button with <code>type="submit"</code> takes the primary fill. Nothing below carries a class.`), p("The defaults fill only what an element's classes leave unset, so a utility class still wins, and a utility-built control picks up a default for any property it doesn't set."), ...live("defaults.html", DEFAULTS_DEMO)),
-        section("page", "Pages", p("A classless <code>main</code> centres the page and spaces its sections; a <code>header</code> in it is a row, title at the start and actions at the end; a <code>div</code> holding only a table scrolls sideways when narrow; and a button with an <code>aria-label</code> holding only an icon is square."), ...live_page("page.html", PAGE_DEMO, 520)),
-        section("dialog", "Dialogs", p("A bare <code>dialog</code> takes the dialog padding, corner, width and shadow, its heading takes the dialog title size, and its row of buttons sits at the end. Open this one."), ...live("dialog.html", DIALOG_DEMO)),
-        section("tokens", "Default tokens", p("No token is declared, so each one is free to set. Its fallback resolves at the element, so it follows the element's scope and tier."), table(["Token", "Fallback", "Use"], rows)),
-        section("override", "Override a default", p("Four ways, from widest to narrowest. A token on <code>:root</code> changes every element; on a region, only that region; a rule in <code>@layer nowind.styles</code> beats the defaults outright; a utility class changes one element."), code("override.css", "CSS", `:root { --button-radius: 9999px; }               /* everywhere */
-.settings { --field-border: var(--border); }       /* one region */
-@layer nowind.styles { button { font-weight: 600; } }  /* beats the defaults layer */`), code("override.html", "HTML", `<button class="rounded-none">Square</button>      <!-- one element: the class wins -->`)),
-        section("layers", "Layers", p("Nowind declares <code>@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities</code>, all under one <code>nowind</code> layer, so your own <code>reset</code> or <code>styles</code> layer (or Tailwind's) never merges with one of Nowind's. The reset sits in <code>nowind.reset</code> and the element defaults in <code>nowind.defaults</code>; put your own CSS in <code>nowind.styles</code>, where it beats both; the optional recipes fill <code>nowind.recipes</code>; the utilities in <code>nowind.utilities</code> win over all of them. CSS outside any layer beats every layer."), code("layers.css", "CSS", `@layer nowind.styles {
-  .site-nav { display: flex; gap: var(--space-md); }
-}`)),
+        readingHead("Docs", "Resets", "Nowind resets the browser’s styles, then gives plain HTML elements like buttons and fields a shape, spacing and color.",
+          [["reset", "Reset"], ["override", "Overrides"], ["defaults", "Defaults"], ["page", "Pages"], ["dialog", "Dialogs"], ["layers", "Layers"], ["tokens", "Tokens"]]),
+        section("reset", "The reset",
+          p("Start with a plain submit button. Add <code>rounded-none</code> to square its corners."),
+          ...comparison("buttons.html", [
+            ["Default", '<button type="submit">Save</button>'],
+            ["rounded-none", '<button type="submit" class="rounded-none">Save</button>'],
+          ]),
+          p('The reset removes the browser’s button padding and background. The defaults give both buttons their primary fill. Only the corners change. <a href="c-button.html">See all button styles</a>.')),
+        section("override", "Override a default",
+          p("For rounder corners on all buttons, set <code>--button-radius</code> on the root. Move the same rule to a form to change only its buttons."),
+          code("theme.css", "CSS", `:root {
+  --button-radius: var(--radius-lg);
+}`),
+          p("The button with <code>rounded-none</code> stays square. Its utility takes precedence over the default that reads this token.")),
+        section("defaults", "Element defaults",
+          p("These examples use plain HTML. Headings, links, tables and inputs pick up your theme without any classes."),
+          ...live("bare.html", BARE_DEMO, { role_demo: true }),
+          subhead("Forms and messages"),
+          p("A form stacks its fields. A <code>small</code> element after a field becomes help text. Group buttons with <code>role=&quot;group&quot;</code> and use <code>aria-pressed</code> to show a selection."),
+          p("Use <code>role=&quot;status&quot;</code> for an update and <code>role=&quot;alert&quot;</code> for an urgent message. Set <code>data-tone</code> on a button or note to change its color."),
+          ...live("defaults.html", DEFAULTS_DEMO)),
+        section("page", "Pages", p("A plain <code>main</code> centers the page and spaces its sections. A header places the title and actions at opposite ends. Wrap a table in its own <code>div</code> so it can scroll on narrow screens."), ...live_page("page.html", PAGE_DEMO, 520)),
+        section("dialog", "Dialogs", p("Open the dialog to see its default width, padding and shadow. The actions sit at the end of the row."), ...live("dialog.html", DIALOG_DEMO)),
+        section("layers", "Layers",
+          p("Put your own rules in <code>nowind.styles</code> to override the element defaults and still let utilities win."),
+          code("layers.css", "CSS", `@layer nowind.styles {
+  button { font-weight: 600; }
+}`),
+          p("For normal declarations, later layers win. Within <code>nowind</code> the order is <code>reset</code>, <code>defaults</code>, <code>styles</code>, <code>recipes</code>, then <code>utilities</code>. Unlayered author rules take precedence over all five."),
+          p("The reset sets <code>box-sizing: border-box</code> and a zero-width solid border. A <code>border</code> utility only needs to set the width. The reset also supplies focus rings and respects reduced motion.")),
+        section("tokens", "Default tokens", p("Set a token to change its default. If you leave it unset, the browser resolves the fallback on each element using the surrounding theme."), table(["Token", "Fallback", "Use"], rows)),
     ].join("\n        ");
   return doc_page("resets.html", "Resets", art);
 }
@@ -1350,13 +1473,11 @@ export function resets_page() {
 export function recipes_page() {
   const m = _m("packages/core/generated/nowind.recipes.manifest.json");
   const rows = m["classes"].map((c) => [`<code>${E(c["class"])}</code>`, `<code>${E(c["recipe"])}</code>`, E(c["use"])]);
-  const demos = RECIPE_DEMOS.map(([sid, label, intro, html_]) => section(sid, label, p(intro), `<div data-example class="${ground(html_)}">
-${html_}
-          </div>`, code(`${sid}.html`, "HTML", html_)));
+  const demos = RECIPE_DEMOS.map(([sid, label, intro, html_]) => section(sid, label, p(intro), ...live(`${sid}.html`, html_)));
   const art = [
-        page_head("Docs", "Recipes", "The stacks that repeat most in the examples, as single classes in an optional second file. Each is written from its utility recipe and checked to render the same in every state, and any utility you add still wins. The rest of these docs show the utilities, so you can always see what a class is made of."),
-        section("link", "Link it", p("After the main stylesheet. The classes sit in the <code>nowind.recipes</code> layer, which comes before the utilities."), code("index.html", "HTML", `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.fonts.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">
+        readingHead("Docs", "Recipes", "Use a recipe when you repeat the same set of utilities. Add a utility to change one detail, such as the radius of a button.",
+          [["link","Setup"], ...RECIPE_DEMOS.map(([id, label]) => [id, label]), ["defaults","Defaults"], ["all","All recipes"]]),
+        section("link", "Load recipes", p('Link the recipes pack after the <a href="docs-home.html#start">core stylesheet</a>. The examples below use both files.'), code("index.html", "HTML", `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.recipes.min.css">`)),
         ...demos,
         section("defaults", "Element defaults", p(`For markup with no classes at all, the <a href="resets.html#defaults">Resets</a> page shows the <code>defaults</code> layer, which styles bare buttons, fields and tables from overridable tokens.`)),
@@ -1374,18 +1495,18 @@ export function states_page() {
   const nm = _m("packages/core/generated/nowind.manifest.json");
   const rows = STATE_DOCS.map(([v, sel, what]) => [`<code>${v}</code>`, `<code>${E(sel)}</code>`, E(what), String(count(v))]);
   const grows = GROUP_DOCS.map(([v, when]) => [`<code>${v}</code>`, E(when), String(count(v))]);
-  const toc = [["states", "State variants"], ["groups", "Group variants"], ["breakpoints", "Breakpoints"], ["containers", "Container queries"], ["layer", "State layer"], ["motion", "Transitions and focus"], ["indicators", "Indicators"]];
   const art = [
-        page_head("Docs", "States and variants", "A variant applies a class only in a state: <code>hover:bg-neutral-4</code>, <code>selected:border-neutral-8</code>, <code>md:flex</code>. Each variant covers a fixed set of classes, mostly colours, so the stylesheet stays one file. The markup drives the look: set the ARIA attribute and the class follows."),
-        section("states", "State variants", table(["Variant", "Matches", "Applies to", "Classes"], rows)),
+        readingHead("Docs", "States and variants", "A variant applies a utility when a condition is true. Check a box or resize an example to see which class takes effect.",
+          [["native","Native controls"], ["selected","ARIA states"], ["groups","Groups"], ["breakpoints","Breakpoints"], ["containers","Containers"], ["layer","State layer"], ["motion","Motion"], ["indicators","Indicators"], ["states","Reference"]]),
+        section("native", "Checked, invalid and disabled", p("Check the box or change the switch. The browser updates the state, and the matching variant styles the control."), ...live("native.html", STATE_DEMOS["native"])),
         section("selected", "Selected, pressed and current", p("Tabs read <code>aria-selected</code>, segments <code>aria-pressed</code>, the current page <code>aria-current</code>. Hover any of them: a chosen item never looks hovered."), ...live("selected.html", STATE_DEMOS["selected"])),
-        section("native", "Checked, invalid and disabled", p("These follow the browser's own state: tick a box, flip the switch, or leave a field invalid and move on (<code>:user-invalid</code>)."), ...live("native.html", STATE_DEMOS["native"])),
         section("groups", "Group variants", p("Put <code>group</code> on a parent; a child reacts to its state. These cover opacity, visibility, rotation and the text roles. Hover or focus the link for its tooltip; open the menu and its caret turns."), table(["Variant", "When", "Classes"], grows), ...live("groups.html", STATE_DEMOS["groups"])),
         section("breakpoints", "Breakpoints", p(_plain(nm["variants"]["responsive"])), p("Resize the window: one column, two from 640px, four from 1536px."), ...live("breakpoints.html", STATE_DEMOS["breakpoints"])),
         section("containers", "Container queries", p(_plain(nm["variants"]["container"])), p("The same card in two equal columns. Each reads its own column's width, not the window's: in two columns they stack, and in one wide column, on a narrower window, they turn into rows."), ...live("containers.html", STATE_DEMOS["containers"])),
         section("layer", "State layer", p(_plain(nm["categories"]["state"])), p("Hover and press each: one layer tints every fill, in its own text colour."), ...live("layer.html", STATE_DEMOS["layer"])),
         section("motion", "Transitions and focus", p("Every interactive element (links, buttons, summaries, fields, labels, and the button, tab, option, menuitem and switch roles) transitions its colours, opacity, shadow and transforms by default, at the motion duration and easing. Reduced motion cuts it. Anything else that changes with state names <code>transition</code>."), p("Focus: buttons, links and checkable controls get a 2px accent ring on <code>:focus-visible</code>. A text field draws the ring over its own border, so a border class can't hide it, and a field box (<code>cursor-text</code>) draws it on the box while its bare input draws none."), p("Hover to see the fade, then press Tab to walk the ring along the toolbar."), ...live("motion.html", STATE_DEMOS["motion"])),
         section("indicators", "Indicators", p("An indicator follows the state it shows. A caret turns over when its disclosure or menu opens: put <code>group</code> on the <code>details</code> or on the wrapper holding the button and its popover."), p("Open each row: its caret turns with it."), ...live("indicators.html", STATE_DEMOS["indicators"])),
+        section("states", "State variants", table(["Variant", "Matches", "Applies to", "Classes"], rows)),
     ].join("\n        ");
   return doc_page("states.html", "States and variants", art);
 }
@@ -1461,14 +1582,15 @@ export function control_layouts_page() {
   ];
   const settings = PATTERNS.find((x) => x["slug"] === "settings-section")["html"];
   const art = [
-        page_head("Docs", "Control layouts", "Where a control sits beside its label and beside other controls. There is no layout class or attribute: each layout is a few flex or grid utilities around the same control. Start with the label above, and change it only for a reason below."),
-        section("choose", "Which to use", table(["Layout", "When", "Key class"], rows), p("Use one layout within a form. A form that mixes labels above and labels beside gives the eye no line to follow. Checkboxes and switches keep their inline label in any of them.")),
+        readingHead("Docs", "Control layouts", "Start with the label above its field. Compare other arrangements when the form needs to fit a single row or a narrow settings panel.",
+          [["stacked","Above"], ["beside","Beside"], ["inline","Inline"], ["settings","Settings"], ["row","Row"], ["columns","Columns"], ["choose","Choosing a layout"]]),
         section("stacked", "Label above", p(`The default. The label, the control and its help text read down one edge, long labels and translations fit, and nothing changes on a phone. <code>gap-2</code> holds a field together and <code>gap-6</code> separates it from the next. More in ${link("c-text-field.html", "Text field")}.`), ...live("stacked.html", LAYOUT_DEMOS["stacked"])),
         section("beside", "Label beside", p("The same two fields, with the labels in a column of their own from 640px up. It takes less height, but short labels leave a gap to cross and long ones wrap. <code>sm:items-baseline</code> lines each label up with the text in its control, even with help text underneath. Below 640px the label moves back above."), ...live("beside.html", LAYOUT_DEMOS["beside"])),
         section("inline", "Inline", p(`The label and the control share one line. A checkbox, radio or switch goes inside its <code>label</code>, so the text is part of the target. A short select in a bar takes its label before it. More in ${link("c-form-controls.html", "Checkbox, radio and switch")} and ${link("c-choice-group.html", "Choice group")}.`), ...live("inline.html", LAYOUT_DEMOS["inline"])),
         section("settings", "Text and control at opposite ends", p(`Each row says what a setting does at the start and holds its control at the end, with a rule between rows. On a phone the row stacks. The text is not a <code>label</code> here, so name each control with <code>aria-label</code>. More in ${link("p-settings-section.html", "Settings section")}.`), ...live("settings.html", settings)),
         section("row", "Controls in a row", p(`Controls side by side with no visible label. The search takes the free width (<code>grow min-w-0</code>), the rest keep their own, and <code>flex-wrap</code> moves them to a second line when they run out of room. A placeholder is not a name: give each field and select an <code>aria-label</code>. More in ${link("p-filter-bar.html", "Filter bar")}.`), ...live("row.html", LAYOUT_DEMOS["row"])),
         section("columns", "Fields in columns", p("Two short fields that are read as one thing, such as a postcode and a city, share a row from 640px up. Each keeps its label above. Keep unrelated fields in one column, so nobody misses one."), ...live("columns.html", LAYOUT_DEMOS["columns"])),
+        section("choose", "Which to use", table(["Layout", "When", "Key class"], rows), p("Use one layout within a form. A form that mixes labels above and labels beside gives the eye no line to follow. Checkboxes and switches keep their inline label in any of them.")),
     ].join("\n        ");
   return doc_page("control-layouts.html", "Control layouts", art);
 }
@@ -1478,12 +1600,12 @@ export function materials_page() {
   const rows = Object.entries(mm["materials"]).map(([k, v]) => [`<code>material-${k}</code>`, E(v)]);
   const toc = [["materials", "Materials"], ["reliefs", "Parts"], ["glass", "Glass and the lens"], ["backdrops", "Backdrops"]];
   const art = [
-        page_head("Docs", "Materials", "A material is how a region is painted: flat, lit, frosted, clear glass or outlined. It never changes a length, so switching material moves nothing. Set it once on a region; every part inside paints itself by what it is."),
-        section("materials", "Materials", table(["Class", "What it does"], rows), p("The same form in each material, over a dot grid so you can see what each does with what is behind it. Hover and press the buttons."), ...live("materials.html", MATERIAL_DEMOS["materials"], { role_demo: true, frame: "relative overflow-hidden" })),
-        section("reliefs", "Parts", p(_plain(mm["usage"])), p("One physical panel, each part labelled with its relief."), ...live("reliefs.html", MATERIAL_DEMOS["reliefs"], { role_demo: true })),
-        section("glass", "Glass and the lens", p(_plain(mm["materials"]["glass"])), p(_plain(mm["glass"]["lens"])), ...live("glass.html", MATERIAL_DEMOS["glass"], { role_demo: true }), code("lens.html", "HTML", `<div class="material-glass relief-ground lens rounded-md">…</div>
-<!-- the page provides the filter and sets data-lens="on" on <html> where the engine can draw it;
-     on this site, site.js does both -->`), callout("note", "Only Chromium applies an SVG filter behind an element. Elsewhere glass keeps its blur, so text over it must read without the lens.")),
+        readingHead("Docs", "Materials", "Compare the same form on flat, frosted and glass surfaces. The background and edges change while the form keeps its dimensions.", toc),
+        section("materials", "Compare materials", p("Look through each panel at the dots behind it. Hover over a button to see how its surface responds."), ...live("materials.html", MATERIAL_DEMOS["materials"], { role_demo: true, frame: "relative overflow-hidden" }), table(["Class", "What it does"], rows)),
+        section("reliefs", "Parts", p(_plain(mm["usage"])), p("Each label identifies the relief applied to that part of the panel."), ...live("reliefs.html", MATERIAL_DEMOS["reliefs"], { role_demo: true })),
+        section("glass", "Glass and the lens", p(_plain(mm["materials"]["glass"])), p(_plain(mm["glass"]["lens"])), ...live("glass.html", MATERIAL_DEMOS["glass"], { role_demo: true }), p("For refraction, include the lens script once and add the lens class to a glass panel. The panel keeps its blur when refraction is unavailable."),
+          code("lens.html", "HTML", `<script src="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/js/nowind.lens.js" defer></script>
+<div class="material-glass relief-ground lens rounded-md p-6">Project notes</div>`)),
         section("backdrops", "Backdrops", p("Glass needs something behind it to bend. <code>bg-dots</code> paints a dot grid in <code>currentColor</code>, spaced by <code>bg-dots-xs</code>, <code>-sm</code>, <code>-md</code> or <code>-lg</code>: the showcase sets its materials on one."), ...live("backdrops.html", MATERIAL_DEMOS["backdrops"], { role_demo: true })),
     ].join("\n        ");
   return doc_page("materials.html", "Materials", art);
@@ -1504,24 +1626,76 @@ export function ALT_NAME(slug) {
   return ([...COMPONENTS, ...PATTERNS].filter((x) => x["slug"] === slug).map((x) => x["name"])[0] ?? slug);
 }
 
+const directories = {
+  c: ["components-index.html", "Components"], p: ["patterns-index.html", "Patterns"],
+  b: ["blocks-index.html", "Blocks"], w: ["widgets-index.html", "Widgets"],
+};
+
+// A new example can ship with its authored summary before it has reviewed search copy.
+function readerSummary(file, item) {
+  const description = pageMetadata[file]?.description;
+  return description ? E(description) : item.summary;
+}
+
+const coreLink = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">`;
+
+function requirements(html, setup = false) {
+  const icons = iconLinks(html);
+  const deps = [];
+  if (setup) {
+    const title = icons.length ? "Setup · Nowind and Phosphor icons" : "Setup · Nowind stylesheet";
+    deps.push(optionalLink(title, "head.html", [coreLink, ...icons].join("\n")));
+  } else if (icons.length) deps.push(optionalLink(icons.length === 1 ? "Phosphor icon stylesheet" : "Phosphor icon stylesheets", "icons.html", icons.join("\n")));
+  if (html.includes("../../packages/a2ui/src/a2ui.js")) {
+    deps.push(p("Keep the module script with this example. It loads the Nowind controls from the CDN."));
+  } else if (html.includes("<script")) {
+    deps.push(p("The script at the end of the example handles the interaction. Copy it with the HTML."));
+  }
+  return deps;
+}
+
+function classesIn(html) {
+  return new Set(findall(/class="([^"]*)"/g, html).flatMap(value => split(value)));
+}
+
 export function component_page(c, prefix = "c") {
-  const name = `${prefix}-${c["slug"]}.html`;
-  const built = (c["components"] ?? []).length ? c["components"] : (c["patterns"] ?? []);
-  const cx = (prefix === "c" ? contract_extras(c["slug"]) : {"alternatives": [], "donts": []});
-  const toc_items = [...[...[...[...[["example", "Example"], ["usage", "Usage"]], ...(cx["alternatives"].length ? [["instead", "Use instead"]] : [])], ...(cx["donts"].length ? [["donts", "Don't"]] : [])], ...(built.length ? [["built-from", "Built from"]] : [])], ...[["classes", "Classes"]]];
+  const name = `${prefix}-${c.slug}.html`;
+  const built = c.components?.length ? c.components : (c.patterns ?? []);
+  const cx = prefix === "c" ? contract_extras(c.slug) : { alternatives: [], donts: [] };
   const extras = (c["examples"] ?? []);
   const all_html = c["html"] + extras.map((x) => x["html"]).join("");
   const chips = classes_of(all_html).map((k) => `<a href="${class_page_of(k.split(":").at(-1))}#${class_id(k.split(":").at(-1))}" class="inline-flex items-center w-fit h-6 px-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm font-mono tabular-nums whitespace-nowrap transition-colors">${E(k)}</a>`).join(" ");
+  const button = name === "c-button.html";
+  const sections = [
+    ["example", "Example"],
+    ...extras.map(({ id, label }) => [id, button && id === "accent" ? "Accent color" : E(label)]),
+    ["usage", "Usage"],
+    ...(cx.alternatives.length ? [["instead", "Alternatives"]] : []),
+    ...(cx.donts.length ? [["donts", "Common mistakes"]] : []),
+    ...(built.length ? [["built-from", "Built from"]] : []),
+    ["classes", "Classes"],
+  ];
   function example(sid, label, html_, summary = null) {
-    return section(sid, label, ...(summary ? [p(summary)] : []), `<div data-example class="${ground(html_)}">
+    if (button && sid === "accent") {
+      label = "Accent color";
+      summary = 'Use <code>bg-accent-1-9</code> with <code>fg-accent-1-contrast</code> for an action that follows your theme. See <a href="colour.html">Color</a> for the palette. In a component, set <code>tone</code> to <code>accent</code>.';
+    }
+    // One module initializes the whole preview. Each menu must also work when copied alone.
+    const standalone = sid !== "example" && ["context-menu", "action-menu"].includes(c.slug)
+      ? html_ + "\n" + CONTROLS_SCRIPT : html_;
+    // Horizontal scrolling also clips vertical overflow. Leave room for the floating label.
+    const frame = html_.includes('role="tooltip"') ? "pb-10" : "overflow-x-auto";
+    return section(sid, label, ...(summary ? [p(summary)] : []),
+          ...(button && sid === "example" ? [p('These buttons show styles only. Export and Delete use Phosphor icons.')] : []),
+          ...requirements(standalone, sid === "example"), `<div data-example class="${ground(html_)} ${frame}">
 ${html_}
-          </div>`, code((sid !== "example" ? `${c["slug"]}-${sid}.html` : `${c["slug"]}.html`), "HTML", html_));
+          </div>`, code((sid !== "example" ? `${c["slug"]}-${sid}.html` : `${c["slug"]}.html`), "HTML", standalone));
   }
   const use = c["use"].map((t) => `            <li class="flex items-first-line gap-1"><i class="icon ph ph-check fg-success-11"></i><span>${t}</span></li>`).join("\n");
   const avoid = c["avoid"].map((t) => `            <li class="flex items-first-line gap-1"><i class="icon ph ph-x fg-danger-11"></i><span>${t}</span></li>`).join("\n");
   const art = [
-        page_head(c["group"], c["name"], pageMetadata[name]?.intro ?? c["summary"]),
-        example("example", "Example", c["html"], c.exampleNote),
+        readingHead(c.group, c.name, pageMetadata[name]?.intro ?? readerSummary(name, c), sections, directories[prefix]),
+        example("example", "Example", c.html, c.exampleNote ?? pageMetadata[name]?.exampleNote),
         ...extras.map((x) => example(x["id"], x["label"], x["html"], x["summary"])),
         section("usage", "Usage", `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="flex flex-col gap-1"><span class="text-sm font-semibold fg-success-11">Use</span><ul role="list" class="flex flex-col gap-3 text-base max-w-text">
@@ -1531,15 +1705,15 @@ ${use}
 ${avoid}
             </ul></div>
           </div>`),
-        ...(cx["alternatives"].length ? [section("instead", "Use instead", p("When one of these fits better, use it instead."), `<ul role="list" class="flex flex-col gap-3 max-w-text">` + cx["alternatives"].map((a) => `<li class="flex flex-col gap-1"><a href="${ALT_PAGE(a["use"])}" class="inline-flex items-center gap-0.5 w-fit text-base font-medium no-underline fg-accent-1-11 hover:fg-neutral-12 transition-colors"><span>${ALT_NAME(a["use"])}</span><i class="icon ph-bold ph-arrow-right p-0.5"></i></a><span class="text-sm fg-neutral-11">When ${E(a["when"])}.${(a["why"] ? " " + E(a["why"]) : "")}</span></li>`).join("") + "</ul>")] : []),
-        ...(cx["donts"].length ? [section("donts", "Don't", p("Each is drawn as it would render, with why it's wrong and what to use instead."), cx["donts"].map((d) => `<div data-dont class="flex flex-col gap-3">
+        ...(cx["alternatives"].length ? [section("instead", "Alternatives", `<ul role="list" class="flex flex-col gap-3 max-w-text">` + cx["alternatives"].map((a) => `<li class="flex flex-col gap-1"><a href="${ALT_PAGE(a["use"])}" class="inline-flex items-center gap-0.5 w-fit text-base font-medium no-underline fg-accent-1-11 hover:fg-neutral-12 transition-colors"><span>${ALT_NAME(a["use"])}</span><i class="icon ph-bold ph-arrow-right p-0.5"></i></a><span class="text-sm fg-neutral-11">When ${E(a["when"])}.${(a["why"] ? " " + E(a["why"]) : "")}</span></li>`).join("") + "</ul>")] : []),
+        ...(cx["donts"].length ? [section("donts", "Common mistakes", cx["donts"].map((d) => `<div data-dont class="flex flex-col gap-3">
             <div class="tier-product p-6 rounded-md border border-dashed border-danger-6 bg-neutral-2">${d["html"]}</div>
             <div class="flex items-first-line gap-1 text-base"><i class="icon ph-bold ph-x-circle fg-danger-11"></i><div class="flex flex-col gap-1"><span class="text-base font-medium">${E(d["label"])}</span><span class="text-sm fg-neutral-11">${E(d["why"])}${(d["instead"] ? ` Use <a href="${ALT_PAGE(d["instead"])}">${ALT_NAME(d["instead"])}</a> instead.` : "")}</span></div></div>
           </div>`).join("\n"))] : []),
-        ...(built.length ? [section("built-from", "Built from", p(`The components${(c["patterns"]?.length ? " and patterns" : "")} this ${({"b": "block", "w": "widget"}[prefix] ?? "pattern")} puts together. Each page has the parts on their own, with what to use them for.`), `<div class="flex flex-wrap gap-2">` + (c["components"] ?? []).flatMap((s) => COMPONENTS.filter((cc) => cc["slug"] === s).map((cc) => `<a href="c-${s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon ph ${cc["icon"]} fg-accent-1-11 size-6 p-1.5 -ms-px"></i><span>${cc["name"]}</span></a>`)).join(" ") + (c["patterns"] ?? []).flatMap((s) => PATTERNS.filter((pp) => pp["slug"] === s).map((pp) => `<a href="p-${s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon ph ${pp["icon"]} fg-accent-1-11 size-6 p-1.5 -ms-px"></i><span>${pp["name"]}</span></a>`)).join(" ") + "</div>")] : []),
-        section("classes", "Classes", p(`Every class in the examples, ${classes_of(all_html).length} in all. Each one links to its declarations in <a href="classes.html">Classes</a> or <a href="roles.html">Role classes</a>.`), `<div class="flex flex-wrap gap-2">${chips}</div>`),
+        ...(built.length ? [section("built-from", "Built from", `<div class="flex flex-wrap gap-2">` + (c["components"] ?? []).flatMap((s) => COMPONENTS.filter((cc) => cc["slug"] === s).map((cc) => `<a href="c-${s}.html" class="inline-flex items-center w-fit max-w-full min-h-6 ps-0 pe-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm transition-colors"><i class="icon ph ${cc["icon"]} fg-accent-1-11 shrink-0 size-6 p-1.5 -ms-px"></i><span>${cc["name"]}</span></a>`)).join(" ") + (c["patterns"] ?? []).flatMap((s) => PATTERNS.filter((pp) => pp["slug"] === s).map((pp) => `<a href="p-${s}.html" class="inline-flex items-center w-fit max-w-full min-h-6 ps-0 pe-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm transition-colors"><i class="icon ph ${pp["icon"]} fg-accent-1-11 shrink-0 size-6 p-1.5 -ms-px"></i><span>${pp["name"]}</span></a>`)).join(" ") + "</div>")] : []),
+        section("classes", "Classes", p("Select a class to see its CSS declaration."), `<div class="flex flex-wrap gap-3.5">${chips}</div>`),
     ].join("\n        ");
-  return doc_page(name, c["name"], art, { toc_items: toc_items });
+  return doc_page(name, c.name, art);
 }
 
 // What a registry entry records beyond its prose: the release it shipped in, whether its examples carry a script,
@@ -1552,51 +1726,43 @@ export function entry_extras(x) {
             "recipes": sorted(Object.entries(recipes).filter(([k, r]) => stacks.some((st) => [...r].every((x) => st.has(x)))).map(([k, r]) => k))};
 }
 
+function directoryCard(href, icon, title, description) {
+  return `<a href="${href}" class="flex items-start gap-3 min-w-0 p-3 rounded-lg border border-transparent bg-neutral-1 state no-underline fg-neutral-12">
+            <span class="size-10 shrink-0 flex items-center justify-center bg-neutral-a3 rounded-inner"><i aria-hidden="true" class="icon ph ${icon}"></i></span>
+            <span class="flex flex-col grow min-w-0 gap-1">
+              <span class="flex items-center justify-between gap-2 text-lg font-semibold break-words"><span class="min-w-0">${title}</span><i aria-hidden="true" class="icon ph ph-arrow-right shrink-0"></i></span>
+              <span class="text-sm fg-neutral-11 break-words">${description}</span>
+            </span>
+          </a>`;
+}
+
 export function kind_index(items, prefix, name, intro) {
-  let cards, sid;
-  const groups = [];
-  for (const g of [...new Set(items.map((x) => x["group"]))]) {
-    cards = items.filter((x) => x["group"] === g).map((x) => `            <a href="${prefix}-${x["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-5 state hover:border-neutral-7 no-underline fg-neutral-12 transition-colors">
-              <span class="inline-flex items-center gap-1 text-base font-semibold"><i class="icon ph ${x["icon"]} fg-accent-1-11"></i><span>${x["name"]}</span></span>
-              <span class="text-sm fg-neutral-11 break-words">${x["summary"]}</span>
-            </a>`).join("\n");
-    sid = g.toLowerCase().replaceAll(" ", "-");
-    groups.push([sid, g, `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-${cards}
-          </div>`]);
-  }
-  const page = `${name.toLowerCase()}-index.html`;
-  const art = [...[page_head(name, name, intro)], ...groups.map(([sid, g, body]) => section(sid, g, body))].join("\n        ");
-  return doc_page(page, name, art, { toc_items: groups.map(([sid, g, _]) => [sid, g]), wide: true });
+  const groups = [...new Set(items.map(item => item.group))].map(group => [group.toLowerCase().replaceAll(" ", "-"), group]);
+  const entries = groups.map(([id, group]) => {
+    const cards = items.filter(item => item.group === group).map(item => {
+      const file = `${prefix}-${item.slug}.html`;
+      return directoryCard(file, item.icon, item.name, readerSummary(file, item));
+    });
+    return section(id, group, `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">${cards.join("\n")}</div>`);
+  });
+  const head = readingHead("Docs", name, intro, groups);
+  return doc_page(directories[prefix][0], name, [head, ...entries].join("\n"));
 }
 
 export function patterns_index() {
-  return kind_index(PATTERNS, "p", "Patterns", `${PATTERNS.length} patterns, each a task (sign in, change a setting, filter a list) put together from the components, in one snippet of HTML built only from Nowind utility classes. Every page links the components it uses.`);
+  return kind_index(PATTERNS, "p", "Patterns", "Start with a task like signing in or filtering a list. Each pattern shows the parts together and links to the individual components.");
 }
 
 export function blocks_index() {
-  return kind_index(BLOCKS, "b", "Blocks", `${BLOCKS.length} blocks, each a whole section of a page (a hero, a footer, an app shell) built from the components and patterns, in one snippet of HTML built only from Nowind utility classes. Every page links what it is built from.`);
+  return kind_index(BLOCKS, "b", "Blocks", "Choose a section for a marketing page or an application. Copy the layout, then replace the sample content with your own.");
 }
 
 export function widgets_index() {
-  return kind_index(WIDGETS, "w", "Widgets", `${WIDGETS.length} widgets, each a glanceable card (the weather, a metric, a calendar) at three sizes, small, medium and large, drawn from its component trees in packages/patterns/widgets/. Every page shows the three sizes and links the components it uses.`);
+  return kind_index(WIDGETS, "w", "Widgets", "Compare the same widget at three sizes. See which details fit on a small card and what you can add with more room.");
 }
 
 export function components_index() {
-  let cards, sid;
-  const groups = [];
-  for (const g of [...new Set(COMPONENTS.map((c) => c["group"]))]) {
-    cards = COMPONENTS.filter((c) => c["group"] === g).map((c) => `            <a href="c-${c["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-5 state hover:border-neutral-7 no-underline fg-neutral-12 transition-colors">
-              <span class="inline-flex items-center gap-1 text-base font-semibold"><i class="icon ph ${c["icon"]} fg-accent-1-11"></i><span>${c["name"]}</span></span>
-              <span class="text-sm fg-neutral-11 break-words">${c["summary"]}</span>
-            </a>`).join("\n");
-    sid = g.toLowerCase().replaceAll(" ", "-");
-    groups.push([sid, g, `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-${cards}
-          </div>`]);
-  }
-  const art = [...[page_head("Components", "Components", `${COMPONENTS.length} components, each a single snippet of HTML built only from Nowind utility classes. Every page shows the component live, its code to copy, when to use it and the classes it uses.`)], ...groups.map(([sid, g, body]) => section(sid, g, body))].join("\n        ");
-  return doc_page("components-index.html", "Components", art, { toc_items: groups.map(([sid, g, _]) => [sid, g]), wide: true });
+  return kind_index(COMPONENTS, "c", "Components", `Find the control or content you need. Each of the ${COMPONENTS.length} examples includes the HTML, guidance on when to use it and links to the CSS.`);
 }
 
 // Inline code keeps each class whole (the reset sets it nowrap), but a stack of classes may wrap between them, and a
@@ -1625,7 +1791,7 @@ export function main() {
     writeFileSync(join(OUT, name), text);
     console.log("wrote", name, text.length);
   }
-  // Hand-written pages keep their content; the band, section row, footer and search script between the markers are stamped here.
+  // Stamp the shared header, footer and search script inside the markers on hand-written pages.
   for (let path of HAND_PAGES) {
     fp = site_file(path);
     text = readFileSync(fp, "utf8");

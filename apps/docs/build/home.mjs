@@ -13,11 +13,15 @@ const block = (html, start, end) => {
 
 const iconRenderer = (icons) => (key, size = "size-5") => icons[key].replace("<svg ", `<svg aria-hidden="true" class="${size} shrink-0" `);
 
+export const brandMark = (logo) => logo.trim().replace('role="img" aria-label="Nowind"', 'aria-hidden="true" class="size-5"');
+
 export function headerActions(icons) {
   const icon = iconRenderer(icons);
   const control = "inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer";
-  return `<button type="button" popovertarget="site-settings" class="${control}" aria-label="Display settings">${icon("sliders-horizontal-bold")}</button>
-        <a href="https://github.com/kimgranlund/nowind" class="${control} no-underline" aria-label="Nowind on GitHub">${icon("github-logo")}</a>`;
+  return `<button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" aria-label="Site map" class="${control}">${icon("list-bold")}</button>
+      <button type="button" data-search-open aria-label="Search" class="${control}">${icon("magnifying-glass")}</button>
+      <button type="button" popovertarget="site-settings" class="${control}" aria-label="Display settings">${icon("sliders-horizontal-bold")}</button>
+      <a href="https://github.com/kimgranlund/nowind" class="${control} no-underline" aria-label="Nowind on GitHub">${icon("github-logo")}</a>`;
 }
 
 export function homeSources(root) {
@@ -27,7 +31,7 @@ export function homeSources(root) {
   const version = JSON.parse(text("packages/nowind-ui/package.json")).version;
   const { icons } = JSON.parse(text("packages/components/icons/phosphor.json"));
   const logo = source("nowind.svg").trim();
-  const mark = logo.replace('role="img" aria-label="Nowind"', 'aria-hidden="true" class="size-5"');
+  const mark = brandMark(logo);
   const icon = iconRenderer(icons);
   const page = text("apps/docs/index.html")
     .replace(/((?:href|src)=)"([^"]*)"/g, (full, a, ref) => {
@@ -52,11 +56,9 @@ ${inputs}
     markup: attr(example.html).replace("bg-accent-1-9", "<mark>bg-accent-1-9</mark>"),
     theme: escape(themes.orange).replace(accent, "<span>" + accent + "</span>"),
     themeMarkup: `:root {\n  --accent-1-9: <mark>${accent}</mark>;\n}`,
-    headerActions: headerActions(icons),
+    siteHeader: block(page, "<!--nowind:top-->", "<!--/nowind:top-->"),
     iconFonts: page.split("\n").filter(line => line.startsWith('<link rel="stylesheet"') && line.includes("@phosphor-icons/web")).join("\n"),
     settingsScript: block(page, "<!--nowind:head-->", '<link rel="stylesheet"'),
-    settings: block(page, '<div id="site-settings"', '<div class="flex items-center gap-3 px-6 py-2 border-b'),
-    siteMap: block(page, '<dialog id="site-map"', "<!--/nowind:top-->"),
     destinations: block(page, '<section id="go"', "</main>")
       .replaceAll('class="flex items-first-line gap-3 p-6 rounded-md', 'class="flex h-full items-first-line gap-3 p-3 rounded-lg')
       .replaceAll("state hover:border-neutral-7", "state")

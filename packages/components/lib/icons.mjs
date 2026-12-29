@@ -22,7 +22,7 @@ export function names(html) {
 }
 
 export function inlineIcons(html, lookup) {
-  const get = typeof lookup === "function" ? lookup : (n, w) => lookup?.[iconKey(n, w)];
+  const get = typeof lookup === "function" ? lookup : (n, w) => (lookup && Object.hasOwn(lookup, iconKey(n, w)) ? lookup[iconKey(n, w)] : undefined);  // a name every object has (constructor) is no icon
   return String(html).replace(ICON, (tag, pre, cls, post) => {
     const p = parse(cls);
     const svg = p && get(p.name, p.weight);

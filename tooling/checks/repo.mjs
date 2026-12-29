@@ -583,6 +583,13 @@ export const BREAKS = [
     return JSON.stringify(rows);
   }, "calendar browser titles stay out of navigation and the agent chooser"],
   ["undersized docs header actions", "apps/docs/docs/colour.html", (s) => s.replace('popovertarget="site-settings" class="inline-flex items-center justify-center size-8', 'popovertarget="site-settings" class="inline-flex items-center justify-center size-6'), "docs share the product header actions and one control row"],
+  ["docs section link with no target", "apps/docs/docs/colour.html", (s) => s.replace('href="#solid"', 'href="#missing-section"'), "every docs page has working section links and portable examples"],
+  ["a password example that submits", "apps/docs/docs/p-sign-in-password.html", (s) => s.replace('<section class="max-w-form', '<form class="max-w-form'), "account examples and their copies cannot submit credentials"],
+  ["Media card Setup without its icon stylesheet", "apps/docs/docs/c-media-card.html", (s) => s.replace("/src/light/style.css&quot;", "/src/regular/style.css&quot;"), "Setup and preview load the icon weights used by each example"],
+  ["Media card preview without its icon stylesheet", "apps/docs/docs/c-media-card.html", (s) => s.replace('/src/light/style.css"', '/src/regular/style.css"'), "Setup and preview load the icon weights used by each example"],
+  ["background class with the wrong swatch", "apps/docs/docs/classes.html", (s) => s.replace(' h-full bg-accent-2-4"></span>', ' h-full bg-accent-2-5"></span>'), "background swatches match the searchable name and declaration in both lists"],
+  ["Patterns link shadowed by the main element", "apps/docs/docs/patterns-index.html", (s) => s.replace('<main id="docs-content"', '<main id="content"'), "every docs page has working section links and portable examples"],
+  ["copied controls without a versioned bundle", "apps/docs/docs/c-action-menu.html", (s) => s.replace("a2ui.bundle.js", "missing.js"), "every docs page has working section links and portable examples"],
   ["a class gone without a deprecation", "packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-7-x"'), "class h-7 (core) disappeared without a deprecation entry"],
   ["a variant gone without a deprecation", "packages/core/dist/nowind.min.css", (s) => s.replaceAll(".hover\\:bg-neutral-4", ".hover\\:bg-neutral-4x"), "class hover:bg-neutral-4 disappeared without a deprecation entry"],
   ["an export gone without a deprecation", "packages/nowind-ui/package.json", (s) => s.replace('    "./all.css": "./dist/nowind.all.min.css",\n', ""), "export nowind-ui ./all.css disappeared without a deprecation entry"],

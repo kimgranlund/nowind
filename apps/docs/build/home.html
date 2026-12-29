@@ -31,21 +31,7 @@
 <script defer src="home.js"></script>
 </head>
 <body class="bg-page fg-neutral-12">
-<!--nowind:top-->
-<div class="sticky top-0 z-30">
-<header class="bg-page border-b border-neutral-5">
-    <div data-home-wrap class="flex items-center py-4">
-      <a data-home-brand class="inline-flex items-center gap-2 fg-neutral-12 no-underline" href="./" aria-label="{{name}}">{{mark}}<span class="font-display font-extrabold text-lg tracking-tight">{{name}}</span></a>
-      <nav aria-label="Sections" class="hidden lg:flex items-center gap-6 ms-8"><a class="fg-neutral-11 hover:fg-neutral-12 no-underline font-medium" href="site/docs/docs-home.html">Docs</a><a class="fg-neutral-11 hover:fg-neutral-12 no-underline font-medium" href="site/docs/components-index.html">Components</a><a class="fg-neutral-11 hover:fg-neutral-12 no-underline font-medium" href="site/docs/patterns-index.html">Patterns</a><a class="fg-neutral-11 hover:fg-neutral-12 no-underline font-medium" href="site/playground/index.html">Playground</a></nav>
-      <div class="flex items-center ms-auto gap-1">
-        <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" aria-label="Site map" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer">{{icon:list-bold:size-5}}</button>
-        <button type="button" data-search-open aria-label="Search" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer">{{icon:magnifying-glass:size-5}}</button>
-        {{headerActions}}
-      </div>
-    </div>
-    </header>{{settings}}
-</div>
-{{siteMap}}
+{{siteHeader}}
 <!--/nowind:top-->
 <div data-home-wrap>
 <main id="content" class="tier-product">

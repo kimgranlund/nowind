@@ -70,7 +70,7 @@ export function partClasses(part, props) {
   for (const [key, values] of Object.entries(part.variants || {})) {
     const [prop, cond] = key.split("|");
     if (!holds(cond, props)) continue;
-    const v = values[String(get(props, prop))];
+    const value = String(get(props, prop)), v = Object.hasOwn(values, value) ? values[value] : "";  // a value from the data may be constructor
     if (v) out.push(...v.split(/\s+/).filter(Boolean));
   }
   return [...new Set(out)];
@@ -155,10 +155,11 @@ export function withChildren(value, draw) {
 // tilde, an empty segment an empty key), and "/" alone the root (A2UI's whole-model update), which has none.
 export const pathKeys = (path) => (path === "/" ? [] : path.split("/").slice(1)).map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~"));
 // A path whose keys are the data's own: none names an object's prototype (__proto__, constructor, prototype), which set
-// through would change every object on the page, not the surface's data. getAt reads nothing at one.
+// through would change every object on the page, not the surface's data. getAt reads nothing at one, nor at any key the
+// data doesn't hold itself (toString).
 const UNSAFE = new Set(["__proto__", "constructor", "prototype"]);
 export const safePath = (path) => typeof path === "string" && !pathKeys(path).some((k) => UNSAFE.has(k));
-export const getAt = (data, path) => (safePath(path) ? pathKeys(path).reduce((o, k) => (o == null ? undefined : o[k]), data) : undefined);
+export const getAt = (data, path) => (safePath(path) ? pathKeys(path).reduce((o, k) => (o == null || !Object.hasOwn(o, k) ? undefined : o[k]), data) : undefined);
 // A value the root can take: an object whose keys are the data's own (none empty, none a prototype's name).
 export const rootValue = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value) && !Object.keys(value).some((k) => k === "" || UNSAFE.has(k));
 // Why an updateDataModel ({path, value}) can't apply, or nothing: the runtime's Surface and the WebMCP bridge both ask,
@@ -181,7 +182,7 @@ export function renderTree(nodes, contracts, { prefix = "", data = {} } = {}) {
   const draw = (id, trail = new Set()) => {
     const node = byId.get(id);
     if (!node || trail.has(id)) return "";
-    const contract = contracts[node.component];
+    const contract = Object.hasOwn(contracts, node.component) ? contracts[node.component] : undefined;
     if (!contract) throw new Error(`no contract ${node.component}`);
     const { id: _id, component: _c, action: _a, ...props } = node;
     for (const [k, v] of Object.entries(props)) if (v && typeof v === "object" && !Array.isArray(v) && typeof v.path === "string") props[k] = at(v.path);

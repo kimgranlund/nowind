@@ -1,7 +1,7 @@
 // The playground agent: one chat answer, from the page's messages to the events it streams back. It reads no file, no
 // environment and no request, so the two servers that hold a key run the same agent: the playground gateway on this machine
 // (playground-gateway.mjs) and the studio's public server on Cloudflare (server/server.mjs).
-import { validate } from "../../packages/components/lib/schema.mjs";
+import { validate, entryOf } from "../../packages/components/lib/schema.mjs";
 import { childIds } from "../../packages/components/lib/render.mjs";
 import { applyStep, escapeKey, composition } from "../../packages/a2ui/src/kernel.js";
 
@@ -119,7 +119,7 @@ export function checkSurface(input, catalog) {
   for (const c of input.components) {
     if (ids.has(c.id)) problems.push(`id ${c.id} is used twice`);
     ids.add(c.id);
-    const schema = catalog.components[c.component];
+    const schema = entryOf(catalog.components, c.component);
     if (!schema) { problems.push(`${c.id}: ${c.component} isn't in the catalog (use one of ${Object.keys(catalog.components).join(", ")})`); continue; }
     validate(c, schema, c.id, problems, "", catalog);
   }

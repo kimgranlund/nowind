@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // How a chat answer ends (apps/playground/playground-gateway.mjs), one named case each, with the provider's stream played
-// back: nothing is sent to a provider. Usage:
+// back: nothing is sent to a provider. Beside them, a name the studio's check (playground-agent.mjs) refuses. Usage:
 //   node tooling/checks/gateway.test.mjs   (tooling/checks/apps.mjs runs it)
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { createPlaygroundGateway } from "../../apps/playground/playground-gateway.mjs";
+import { checkSurface } from "../../apps/playground/playground-agent.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const gateway = JSON.parse(readFileSync(join(root, "apps/playground/agent-chat/gateway.json"), "utf8"));
@@ -38,6 +39,14 @@ async function turns(rounds, sent = []) {
 }
 const ending = (events) => events.filter((e) => e.type === "complete" || e.type === "error").map((e) => (e.type === "error" ? e.message : e.type));
 const step = (events) => events.filter((e) => e.type === "step").at(-1).status;
+
+test("the studio's check refuses a component named after an object's own workings", () => {
+  const catalog = JSON.parse(readFileSync(join(root, "packages/catalogs/dist/a2ui.catalog.json"), "utf8"));
+  for (const name of ["constructor", "__proto__", "toString"]) {
+    const problems = checkSurface({ surfaceId: "s", components: [{ id: "root", component: name }] }, catalog);
+    assert.equal(problems.filter((p) => p.startsWith(`root: ${name} isn't in the catalog`)).length, 1);
+  }
+});
 
 test("a finished answer ends as complete", async () => {
   const got = await answer(start, text("Hello"), stop("end_turn"));
