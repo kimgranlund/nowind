@@ -174,20 +174,58 @@ function menus(el) {
     if (!e.target.matches?.("[popover]")) return;
     openerOf(e.target)?.setAttribute("aria-expanded", String(e.newState === "open"));
   }, true);
-  el.addEventListener("contextmenu", (e) => {
+  const contextMenu = (e) => {
     const area = e.target.closest?.("[data-context-menu]"), popup = area?.ownerDocument.getElementById(area.dataset.contextMenu);
     if (!popup) return;
     e.preventDefault();
-    const r = area.getBoundingClientRect(), keyboard = e.button !== 2 && e.clientX === 0 && e.clientY === 0;  // Shift+F10 or the menu key: no pointer to open at
-    const x = keyboard ? r.left + r.width / 2 : e.clientX, y = keyboard ? r.top + r.height / 2 : e.clientY;
-    Object.assign(popup.style, { margin: "0", inset: "auto" });
-    popup.showPopover();
-    popup.style.left = `${Math.min(x, innerWidth - popup.offsetWidth - 8)}px`;
-    popup.style.top = `${Math.min(y, innerHeight - popup.offsetHeight - 8)}px`;
-    popup.querySelector(ITEM)?.focus();
-    const back = (t) => { if (t.target !== popup || t.newState !== "closed") return; popup.removeEventListener("toggle", back); area.focus(); };  // the open's own toggle passes by
-    popup.removeEventListener("toggle", popup._nwBack || back); popup._nwBack = back;
-    popup.addEventListener("toggle", back);
+    const doc = area.ownerDocument;
+    const open = () => {
+      const r = area.getBoundingClientRect(), keyboard = e.type === "keydown" || (e.button !== 2 && e.clientX === 0 && e.clientY === 0);
+      const x = keyboard ? r.left + r.width / 2 : e.clientX, y = keyboard ? r.top + r.height / 2 : e.clientY;
+      const { innerWidth, innerHeight } = doc.defaultView;
+      Object.assign(popup.style, { margin: "0", inset: "auto" });
+      popup.showPopover();
+      popup.style.left = `${Math.min(x, innerWidth - popup.offsetWidth - 8)}px`;
+      popup.style.top = `${Math.min(y, innerHeight - popup.offsetHeight - 8)}px`;
+      popup.querySelector(ITEM)?.focus();
+      const back = (t) => { if (t.target !== popup || t.newState !== "closed") return; popup.removeEventListener("toggle", back); area.focus(); };  // the open's own toggle passes by
+      popup.removeEventListener("toggle", popup._nwBack || back); popup._nwBack = back;
+      popup.addEventListener("toggle", back);
+    };
+    // An event delivered after release can open immediately. WebKit dismisses an
+    // automatic popover on release if we show it while the button is still down.
+    if (e.type === "contextmenu" && !e.buttons) return open();
+    const pending = new AbortController(), options = { capture: true, signal: pending.signal };
+    const cancel = () => pending.abort();
+    // A button pressed while another is held sends mousedown but no pointerdown.
+    for (const type of ["pointercancel", "pointerdown", "mousedown"]) doc.addEventListener(type, cancel, options);
+    // A repeat is no new press: the opening key's own does nothing, and a key held through a right-click cancels nothing.
+    doc.addEventListener("keydown", (key) => {
+      if (!key.repeat) cancel(); else if (key.key === e.key) key.preventDefault();
+    }, options);
+    doc.defaultView.addEventListener("blur", cancel, { signal: pending.signal });
+    if (e.type === "keydown") {
+      open();
+      // The Menu key can also send contextmenu on key-up to the newly focused
+      // item, outside the area. Consume it only until the next gesture or close.
+      popup.addEventListener("contextmenu", (next) => { cancel(); next.preventDefault(); }, options);
+      popup.addEventListener("beforetoggle", cancel, options);
+      return;
+    }
+    doc.addEventListener("contextmenu", cancel, options);
+    doc.addEventListener("pointerup", (up) => {
+      // Some engines also send an intermediate pointerup during a chord.
+      if (up.buttons) return;
+      cancel();
+      // The last button up may be any that was down at the press, and a
+      // Control-click can report a secondary menu on a primary press.
+      const held = e.buttons & [1, 4, 2, 8, 16][up.button], primary = up.button === 0 && e.ctrlKey;
+      if ((up.button === e.button || held || primary) && area.isConnected && popup.isConnected) open();
+    }, options);
+  };
+  el.addEventListener("contextmenu", contextMenu);
+  el.addEventListener("keydown", (e) => {
+    if (!e.repeat && (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) contextMenu(e);
   });
 }
 const rove = (items, on) => { for (const x of items) x.setAttribute("tabindex", x === on ? "0" : "-1"); };
