@@ -320,7 +320,7 @@
     const known = !!config;
     try { await connect(); } finally { reaching = false; }
     if (config?.hasKey) {
-      standing = [config.note || "", ""];
+      standing = ["", config.note || ""];
       setMode("live", ...standing);
       if (known && !config.note) return true;
       if (!known) { const kept = slot.querySelector("[data-input]").value; composer(); const input = slot.querySelector("[data-input]"); input.value = kept; syncComposer(); input.focus(); }
@@ -516,6 +516,7 @@
     modeBadge.innerHTML = `<i class="icon size-6 p-1.5 -ms-px ph-bold ${live ? "ph-lightning" : "ph-play"}"></i><span>${esc(live ? session.labels.live : session.labels.replay)}</span>`;
   };
   // message goes under the composer; hint is only the badge's tooltip.
+  // While the chat is live, the server's note (how often it answers, where the words go) is that hint.
   // standing is the page's own message and hint, which come back after one about the reader's words (own).
   const OVER = "The sample has ended. Reload the page to play it again.";
   let standing = ["", ""];
@@ -609,7 +610,7 @@
     contextFile = await (await fetch(new URL(session.connection.context, new URL(root.dataset.session, here)))).json();
     attached = [...session.context.sources];
     await connect();
-    standing = config?.hasKey ? [config.note || "", ""] : resting();
+    standing = config?.hasKey ? ["", config.note || ""] : resting();
     setMode(config?.hasKey ? "live" : "replay", ...standing);
     if (mode === "replay") await loadReplay();
     for (const t of threads.values()) if (!t.el.children.length) empty(t);
