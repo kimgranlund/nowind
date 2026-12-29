@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import * as K from "../src/kernel.js";
 import * as R from "../src/a2ui.js";
 import { render, renderTree, withChildren } from "../../components/lib/render.mjs";
-import { menu, span } from "../../components/lib/chart-geometry.mjs";
+import { cellValue, dots, menu, parts, span, tableBars } from "../../components/lib/chart-geometry.mjs";
 import { bridge } from "../src/bridge.js";
 import { serve } from "../src/mcp.mjs";
 
@@ -41,6 +41,13 @@ test("table cells sort by what they say: durations by length, figures by size", 
   same(["48 min", "2 h 40 min", "31 min", "1 h 05 min"].sort(R.compareCells), ["31 min", "48 min", "1 h 05 min", "2 h 40 min"]);
   same(["€1.2M", "€950k", "9", "1,284"].sort(R.compareCells), ["9", "1,284", "€950k", "€1.2M"]);
   same(["99.98%", "100%", "−3.5%"].sort(R.compareCells), ["−3.5%", "99.98%", "100%"]);
+});
+test("a cell whose word every object has, or a tone or dot state with that name, reads as any unknown word", () => {
+  same(["2 constructor", "2 widgets", "2 h"].map(cellValue), [null, null, 7200]);
+  same(["9", "2 constructor", "5"].sort(R.compareCells), ["5", "9", "2 constructor"]);
+  const bars = tableBars({ columns: [{ label: "A", bar: true }], rows: [["10"], ["2 constructor"], ["5"]] });
+  same(bars.map(([c]) => /--w: ([\d.]+)%/.exec(c.html.html)?.[1]), ["100", "0", "50"]);
+  same([parts("constructor"), dots({ items: [{ state: "constructor" }] })], [parts("nope"), dots({ items: [{ state: "nope" }] })].map((x, i) => (i ? JSON.parse(JSON.stringify(x).replace("nope", "constructor")) : x)));
 });
 // Markup only the renderer may write. The catalog refuses an html in a cell and a bound rows or columns, so the Surface runs
 // on one that lets a Table take anything, as an app's own might.
@@ -291,6 +298,106 @@ test("a choice clears the others between the same rules, and no other check", ()
   const two = drawn("action-menu", { id: "m", label: "Sort", options: [{ label: "Name", check: "radio", checked: true }, { label: "Date", check: "radio" }, { label: "Up", check: "radio", checked: true, group: true }, { label: "Down", check: "radio" }] });
   R.controls(two.doc); two.item("Date").click(); same(two.checks(), ["false", "true", "true", "false"]); });
 test("a press on an item whose submenu is open keeps it open", () => { const m = menubar(); m.press("ArrowDown", "End", "ArrowRight"); m.fire("click", m.item("Export"), { isTrusted: true }); same(m.now()[1], 2); });
+
+// Separate event targets let the pointer finish outside the area. Use real listener cancellation.
+function contextArea() {
+  const doc = new EventTarget(), area = new EventTarget(), popup = new EventTarget(), opened = [];
+  doc.defaultView = Object.assign(new EventTarget(), { innerWidth: 800, innerHeight: 600 });
+  doc.getElementById = (id) => id === "actions" ? popup : null;
+  Object.assign(area, { ownerDocument: doc, isConnected: true, dataset: { contextMenu: "actions" },
+    closest: (s) => s === "[data-context-menu]" ? area : null, getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 80 }) });
+  Object.assign(popup, { style: {}, isConnected: true, offsetWidth: 80, offsetHeight: 80, showPopover() { opened.push("show"); },
+    querySelector: () => ({ focus() { opened.push([popup.style.left, popup.style.top]); } }) });
+  R.controls(area);
+  const send = (target, type, props) => target.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), props));
+  const press = (button = 2, buttons = 2) => send(area, "contextmenu", { button, buttons, clientX: 34, clientY: 56 });
+  const release = (button = 2, buttons = 0) => send(doc, "pointerup", { button, buttons });
+  return { doc, area, popup, opened, send, press, release };
+}
+test("a context menu waits for release and opens just once at the press", () => {
+  for (const [button, buttons] of [[2, 2], [0, 1]]) {
+    const { opened, press, release } = contextArea();
+    assert.equal(press(button, buttons), false);
+    assert.deepEqual(opened, []);
+    release(button); release(button);
+    assert.deepEqual(opened, ["show", ["34px", "56px"]]);
+  }
+});
+test("a cancelled press or a removed area leaves no context menu waiting", () => {
+  for (const type of ["pointercancel", "pointerdown", "mousedown", "contextmenu", "keydown", "blur", "removed", "other button"]) {
+    const { doc, area, opened, press, release, send } = contextArea();
+    press();
+    if (type === "removed") area.isConnected = false;
+    else if (type === "other button") release(0);
+    else send(type === "blur" ? doc.defaultView : doc, type);
+    release();
+    assert.deepEqual(opened, [], type);
+  }
+});
+test("a released pointer opens immediately and context keys open at the centre", () => {
+  const { opened, press, send } = contextArea();
+  press(2, 0);
+  assert.deepEqual(opened, ["show", ["34px", "56px"]]);
+  for (const key of ["ContextMenu", "F10"]) {
+    const m = contextArea();
+    assert.equal(send(m.area, "keydown", { key, shiftKey: key === "F10" }), false);
+    assert.deepEqual(m.opened, ["show", ["60px", "60px"]]);
+  }
+});
+
+test("the Menu key consumes a follow-up contextmenu in its popup until the next gesture", () => {
+  for (const end of ["contextmenu", "beforetoggle", "pointerdown", "keydown", "blur"]) {
+    const { area, doc, popup, send, opened } = contextArea();
+    send(area, "keydown", { key: "ContextMenu" });
+    if (end === "beforetoggle") send(popup, end);
+    else if (end !== "contextmenu") send(end === "blur" ? doc.defaultView : doc, end);
+    assert.equal(send(popup, "contextmenu"), end !== "contextmenu", end);
+    assert.equal(send(popup, "contextmenu"), true);
+    assert.deepEqual(opened, ["show", ["60px", "60px"]]);
+  }
+});
+test("a Control-click releases the primary button even when the menu reports a secondary click", () => {
+  const { area, opened, send, release } = contextArea();
+  send(area, "contextmenu", { button: 2, buttons: 1, ctrlKey: true, clientX: 11, clientY: 22 });
+  release(0);
+  assert.deepEqual(opened, ["show", ["11px", "22px"]]);
+});
+
+test("holding the Menu key keeps its follow-up event covered", () => {
+  const { area, doc, popup, send } = contextArea();
+  send(area, "keydown", { key: "ContextMenu" });
+  send(doc, "keydown", { key: "ContextMenu", repeat: true });
+  assert.equal(send(popup, "contextmenu"), false);
+});
+test("a held context key opens its menu once, and its repeats do nothing else", () => {
+  for (const key of ["ContextMenu", "F10"]) {
+    const { area, doc, popup, opened, send } = contextArea(), props = { key, shiftKey: key === "F10" };
+    send(area, "keydown", props);
+    for (let i = 0; i < 3; i++) { assert.equal(send(doc, "keydown", { ...props, repeat: true }), false); send(area, "keydown", { ...props, repeat: true }); }
+    assert.deepEqual(opened, ["show", ["60px", "60px"]]);
+    assert.equal(send(popup, "contextmenu"), false);
+  }
+});
+test("a right-click while holding another button opens after the last release, in any order", () => {
+  for (const [other, bit] of [[0, 1], [1, 4], [3, 8], [4, 16]]) for (const [first, left, last] of [[2, bit, other], [other, 2, 2]]) for (const between of [true, false]) {
+    const { opened, press, release } = contextArea(), name = `${other}: ${last} last, ${between ? "with" : "no"} pointerup between`;
+    press(2, 2 | bit);
+    if (between) release(first, left);
+    assert.deepEqual(opened, [], name);
+    release(last); release(last);
+    assert.deepEqual(opened, ["show", ["34px", "56px"]], name);
+  }
+});
+test("a button pressed after the right one cancels the menu, with Control held too", () => {
+  for (const ctrlKey of [false, true]) {
+    const { area, doc, opened, send, release } = contextArea();
+    send(area, "contextmenu", { button: 2, buttons: 2, ctrlKey, clientX: 34, clientY: 56 });
+    send(doc, "mousedown", { button: 0, buttons: 3 });
+    release(2, 1); release(0);
+    assert.deepEqual(opened, []);
+  }
+});
+
 test("a Surface's menu keeps a check in its options and sends it with the action, and opening a submenu sends nothing", () => {
   const options = [{ label: "Grid", check: "checkbox" }, { label: "Export" }, { label: "PNG", under: "Export" }], sent = [];
   const m = drawn("action-menu", { id: "m", label: "More", options });

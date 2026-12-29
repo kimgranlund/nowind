@@ -110,6 +110,8 @@ function emit(nodes, tokens, name, keep = () => true, base = null) {
   for (const n of nodes) {
     if (n.type === "at") { const kids = emit(n.kids, tokens, name, keep, base); if (kids.length) out.push(`${n.head} {\n${kids.map((k) => "  " + k.replace(/\n/g, "\n  ")).join("\n")}\n}`); continue; }
     if (n.type !== "rule") continue;
+    // The rules for a field's edge (FIELD in utilities.mjs) match border-transparent on a field only, so only a field's recipe copies them.
+    if (n.head.startsWith(":where(:is(input:not(") && !/^(field|select|textarea)(-|$)/.test(name)) continue;
     // A compound of two classes of the stack (.select-base.h-7) holds on the recipe's one class (.select-sm).
     // A size recipe's compound with its base's class (.select-base.h-7) holds on the pair (.select.select-sm).
     const compound = (p) => {
