@@ -109,7 +109,8 @@
           "aria-label": "Message",
           "placeholder": "{placeholder}",
           "data-bind": "value"
-        }
+        },
+        "text": "{value}"
       },
       {
         "part": "actions",
@@ -320,7 +321,8 @@
               "type": "button",
               "aria-label": "Dictate",
               "data-when": "empty",
-              "data-action": "dictate"
+              "data-action": "dictate",
+              "hidden": "{?value:hidden:}"
             },
             "children": [
               {
@@ -339,7 +341,7 @@
               "aria-label": "Send",
               "data-when": "text",
               "data-action": "send",
-              "hidden": true
+              "hidden": "{?value::hidden}"
             },
             "children": [
               {

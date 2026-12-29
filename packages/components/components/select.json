@@ -90,6 +90,9 @@
             "part": "option",
             "element": "option",
             "each": "options",
+            "attrs": {
+              "selected": "{?value~@item:selected:}"
+            },
             "text": "{item}"
           }
         ],

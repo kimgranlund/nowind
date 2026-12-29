@@ -42,6 +42,24 @@ test("table cells sort by what they say: durations by length, figures by size", 
   same(["€1.2M", "€950k", "9", "1,284"].sort(R.compareCells), ["9", "1,284", "€950k", "€1.2M"]);
   same(["99.98%", "100%", "−3.5%"].sort(R.compareCells), ["−3.5%", "99.98%", "100%"]);
 });
+test("a component drawn without the runtime shows its value", () => {
+  const { contracts } = read("catalogs/dist/nowind.catalog.runtime.json"), draw = (component, props) => renderTree([{ id: "root", component, label: "L", ...props }], contracts);
+  const VALUES = { Calendar: { month: "2027-03", value: "2027-03-02" }, ColorPicker: { value: "#112233" }, OneTimeCode: { value: "123" }, ChoicePicker: { options: ["1", "2"], value: "2" }, Select: { options: ["1", "2"], value: "2" } };
+  for (const [name, contract] of Object.entries(contracts)) for (const prop of Object.keys(contract.a2ui?.bind || {})) {
+    const { [prop]: value, ...rest } = VALUES[name] || {};
+    if (value !== undefined) assert.notEqual(draw(name, { ...rest, [prop]: value }), draw(name, rest), `${name} ${prop}`);
+  }
+  const marks = (html, mark) => [...html.matchAll(/<(?:option|input)[^>]*>/g)].map(([t]) => t.includes(mark));
+  same(marks(draw("Select", { options: ["Oslo", "Rome", "constructor"], value: "Rome" }), "selected"), [false, true, false]);
+  same(marks(draw("Select", { options: ["undefined", "null"] }), "selected"), [false, false]);
+  same(marks(draw("ChoicePicker", { options: ["a", "b", "c"], multiple: true, value: ["a", "c"] }), "checked"), [true, false, true]);
+  same(marks(draw("ChoicePicker", { display: "cards", choices: [{ label: "a" }, { label: "b" }], value: "b" }), "checked"), [false, true]);
+  same([...draw("OneTimeCode", { value: "123" }).matchAll(/<input[^>]*>/g)].map(([t]) => (t.match(/ value="(\d)"/) || [])[1]), ["1", "2", "3", undefined, undefined, undefined]);
+  const month = draw("Calendar", { month: "2027-02", value: "2027-02-09" });
+  same([month.match(/data-day="\d+"/g).length, month.match(/data-day="(\d+)" aria-pressed="true"/)[1], month.includes("February 2027"), draw("Calendar", { month: "2027-03", value: "2027-02-09" }).includes('aria-pressed="true"')], [28, "9", true, false]);
+  const box = (value) => { const h = draw("Composer", { value }); return [h.match(/>([^<]*)<\/textarea>/)[1], /data-action="dictate" hidden/.test(h), /data-action="send" hidden/.test(h)]; };
+  same([box("Hi"), box()], [["Hi", true, false], ["", false, true]]);
+});
 test("a cell whose word every object has, or a tone or dot state with that name, reads as any unknown word", () => {
   same(["2 constructor", "2 widgets", "2 h"].map(cellValue), [null, null, 7200]);
   same(["9", "2 constructor", "5"].sort(R.compareCells), ["5", "9", "2 constructor"]);

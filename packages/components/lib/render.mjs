@@ -12,7 +12,8 @@
 //   {item.field}       a field of the item (and prev.field, the item before; row.last, column.align in a nested repeat), when the prop is a list of items (type items: an icon and a label)
 // A part's when (and cond above) is one or more tests joined by &: prop (set), !prop (unset), prop=value, prop!=value,
 // and prop<value, prop>value for numbers. A name may be item.field, index or last (true on a repeat's last item), and
-// a value @prop compares with another prop (item.value=@value: this item is the chosen one).
+// a value @prop compares with another prop (item.value=@value: this item is the chosen one). prop~value holds when the
+// prop is that value or a list with it in it (value~@item: this option is chosen, or one of those chosen).
 // An attribute whose template is exactly {prop} for a boolean prop is present only when the prop is true, and any
 // attribute that comes out empty is left out. A variants key may carry a condition, prop|cond: the class set applies
 // only when cond holds (inheritSize|size!=icon). A part with a slot holds the children prop it names: an array of
@@ -43,6 +44,7 @@ export function holds(cond, props) {
   return cond.split("&").every((t) => {
     t = t.trim();
     let m;
+    if ((m = t.match(/^([\w.-]+)~(.*)$/))) return [].concat(get(props, m[1]) ?? []).map(String).includes(operand(props, m[2]));
     if ((m = t.match(/^([\w.-]+)!=(.*)$/))) return String(get(props, m[1])) !== operand(props, m[2]);
     if ((m = t.match(/^([\w.-]+)([=<>])(.*)$/))) {
       const a = get(props, m[1]), b = operand(props, m[3]);

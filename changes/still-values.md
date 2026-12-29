@@ -1,0 +1,1 @@
+- **A component drawn without the A2UI runtime shows its value.** `render` and `renderTree` drew a Select, a ChoicePicker, a OneTimeCode, a Composer and a Calendar as if nothing were set, so a Select on its second option showed the first. A Calendar also draws its month's name and days from `month` alone. (`@nowind-ui/components`)

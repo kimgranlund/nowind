@@ -47,6 +47,9 @@
       "description": "One entry per digit; the runtime fills them from the value."
     }
   },
+  "derive": {
+    "cells": "digits"
+  },
   "root": {
     "part": "root",
     "element": "div",

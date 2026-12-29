@@ -41,6 +41,11 @@
       "description": "The month's day numbers, blanks first for the week's start; the runtime writes them from month."
     }
   },
+  "derive": {
+    "title": "monthTitle",
+    "days": "monthDays",
+    "chosen": "chosenDay"
+  },
   "root": {
     "part": "root",
     "element": "div",
@@ -161,7 +166,7 @@
             "attrs": {
               "type": "button",
               "data-day": "{item}",
-              "aria-pressed": "false",
+              "aria-pressed": "{?chosen=@item:true:false}",
               "aria-label": "{item} {title}"
             },
             "children": [

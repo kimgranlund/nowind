@@ -69,7 +69,11 @@
           "activeItem",
           "menu",
           "menubar",
-          "span"
+          "span",
+          "digits",
+          "monthTitle",
+          "monthDays",
+          "chosenDay"
         ]
       }
     },

@@ -317,4 +317,26 @@ export function menubar({ options = [] } = {}) {
   });
 }
 
-export const DERIVE = { chart, dots, steps, trace, tableBars, activeItem, menu, menubar, span };
+// A one-time code's cells, a digit in each; with no code, the cells as given.
+/** @param {{ value?: string, cells?: string[] }} [props] */
+export function digits({ value, cells = [] } = {}) {
+  return value === undefined || value === null ? cells : cells.map((_, i) => String(value)[i] || "");
+}
+
+// A calendar month (YYYY-MM): its title and its days, blanks first so the 1st sits under its weekday (weeks start Monday).
+function monthOf(ym) {
+  const now = new Date();
+  const [y, m] = /^\d{4}-(0[1-9]|1[0-2])$/.test(String(ym)) ? String(ym).split("-").map(Number) : [now.getFullYear(), now.getMonth() + 1];  // a month the catalog would refuse draws this month, not nothing
+  const first = new Date(y, m - 1, 1), count = new Date(y, m, 0).getDate();
+  const blanks = (first.getDay() + 6) % 7;
+  return { title: first.toLocaleDateString("en", { month: "long", year: "numeric" }), days: [...Array(blanks).fill(""), ...Array.from({ length: count }, (_, i) => String(i + 1))] };
+}
+// The month's title and days, unless they are given, and the number of the chosen day when it is in the month.
+/** @param {{ month?: string, title?: string }} [props] */
+export const monthTitle = ({ month, title } = {}) => title ?? monthOf(month).title;
+/** @param {{ month?: string, days?: string[] }} [props] */
+export const monthDays = ({ month, days } = {}) => days ?? monthOf(month).days;
+/** @param {{ month?: string, value?: string }} [props] */
+export const chosenDay = ({ month, value } = {}) => (/^\d{4}-\d\d-\d\d$/.test(String(value)) && String(value).slice(0, 7) === month ? String(Number(String(value).slice(8))) : "");
+
+export const DERIVE = { chart, dots, steps, trace, tableBars, activeItem, menu, menubar, span, digits, monthTitle, monthDays, chosenDay };
