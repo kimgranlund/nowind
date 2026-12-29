@@ -48,6 +48,9 @@
       "description": "The chosen option."
     }
   },
+  "derive": {
+    "picked": "chosenOption"
+  },
   "root": {
     "part": "root",
     "element": "div",
@@ -91,7 +94,7 @@
             "element": "option",
             "each": "options",
             "attrs": {
-              "selected": "{?value~@item:selected:}"
+              "selected": "{?index=@picked:selected:}"
             },
             "text": "{item}"
           }

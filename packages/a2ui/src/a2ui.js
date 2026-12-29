@@ -383,7 +383,7 @@ export class Surface {
         }
         if (dom === "group") {  // a choice group: check the inputs whose value is chosen
           const chosen = [].concat(node[prop] === undefined ? [] : this.resolve(node[prop]) ?? []);
-          for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] input`))) input.checked = chosen.includes(input.value);
+          for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] input`))) input.checked = chosen.some((v) => typeof v !== "object" && String(v) === input.value);
           continue;
         }
         const field = this.#field(id, prop);

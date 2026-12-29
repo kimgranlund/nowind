@@ -73,7 +73,9 @@
           "digits",
           "monthTitle",
           "monthDays",
-          "chosenDay"
+          "chosenDay",
+          "chosenOption",
+          "written"
         ]
       }
     },

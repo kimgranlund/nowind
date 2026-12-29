@@ -322,7 +322,7 @@
               "aria-label": "Dictate",
               "data-when": "empty",
               "data-action": "dictate",
-              "hidden": "{?value:hidden:}"
+              "hidden": "{?written:hidden:}"
             },
             "children": [
               {
@@ -341,7 +341,7 @@
               "aria-label": "Send",
               "data-when": "text",
               "data-action": "send",
-              "hidden": "{?value::hidden}"
+              "hidden": "{?written::hidden}"
             },
             "children": [
               {
@@ -418,6 +418,7 @@
     }
   ],
   "derive": {
-    "step": "steps"
+    "step": "steps",
+    "written": "written"
   }
 }

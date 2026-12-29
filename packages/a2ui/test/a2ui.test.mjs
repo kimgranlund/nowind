@@ -44,11 +44,15 @@ test("table cells sort by what they say: durations by length, figures by size", 
 });
 test("a component drawn without the runtime shows its value", () => {
   const { contracts } = read("catalogs/dist/nowind.catalog.runtime.json"), draw = (component, props) => renderTree([{ id: "root", component, label: "L", ...props }], contracts);
-  const VALUES = { Calendar: { month: "2027-03", value: "2027-03-02" }, ColorPicker: { value: "#112233" }, OneTimeCode: { value: "123" }, ChoicePicker: { options: ["1", "2"], value: "2" }, Select: { options: ["1", "2"], value: "2" } };
-  for (const [name, contract] of Object.entries(contracts)) for (const prop of Object.keys(contract.a2ui?.bind || {})) {
-    const { [prop]: value, ...rest } = VALUES[name] || {};
-    if (value !== undefined) assert.notEqual(draw(name, { ...rest, [prop]: value }), draw(name, rest), `${name} ${prop}`);
+  const LISTS = { options: ["a", "b"], items: [{ label: "a" }, { label: "b" }] }, SAID = { string: "b", number: 2, boolean: true, options: ["b"] };
+  const VALUES = { Calendar: { month: "2027-03", value: "2027-03-02" }, OneTimeCode: { value: "123" }, ResponseActions: { rating: "up" } };
+  let drawn = 0;
+  for (const [name, { props, a2ui }] of Object.entries(contracts)) for (const prop of Object.keys(a2ui?.bind || {})) {
+    const { [prop]: value = SAID[props[prop].type], ...rest } = { ...Object.fromEntries(Object.entries(props).filter(([k, p]) => LISTS[p.type] && p.a2ui !== "omit" && k !== prop).map(([k, p]) => [k, LISTS[p.type]])), ...VALUES[name] };
+    assert.notEqual(draw(name, { ...rest, [prop]: value }), draw(name, rest), `${name} ${prop}`);
+    drawn++;
   }
+  assert.ok(drawn > 30, `${drawn} bound props`);
   const marks = (html, mark) => [...html.matchAll(/<(?:option|input)[^>]*>/g)].map(([t]) => t.includes(mark));
   same(marks(draw("Select", { options: ["Oslo", "Rome", "constructor"], value: "Rome" }), "selected"), [false, true, false]);
   same(marks(draw("Select", { options: ["undefined", "null"] }), "selected"), [false, false]);
@@ -59,6 +63,26 @@ test("a component drawn without the runtime shows its value", () => {
   same([month.match(/data-day="\d+"/g).length, month.match(/data-day="(\d+)" aria-pressed="true"/)[1], month.includes("February 2027"), draw("Calendar", { month: "2027-03", value: "2027-02-09" }).includes('aria-pressed="true"')], [28, "9", true, false]);
   const box = (value) => { const h = draw("Composer", { value }); return [h.match(/>([^<]*)<\/textarea>/)[1], /data-action="dictate" hidden/.test(h), /data-action="send" hidden/.test(h)]; };
   same([box("Hi"), box()], [["Hi", true, false], ["", false, true]]);
+  same(box(" "), [" ", false, true]);
+  same(marks(draw("Select", { options: ["a", "a"], value: "a" }), "selected"), [true, false]);
+  same(marks(draw("ChoicePicker", { options: ["1", "2"], value: 2 }), "checked"), [false, true]);
+});
+test("a value that is an object draws as none, live and still", () => {
+  const { contracts } = read("catalogs/dist/nowind.catalog.runtime.json"), bad = { toString: 1 };
+  for (const value of [bad, [bad]]) for (const [component, props] of Object.entries({ ChoicePicker: { options: ["a"] }, Calendar: { month: "2027-02" }, Select: { options: ["a"] }, OneTimeCode: {} })) {
+    const still = renderTree([{ id: "root", component, label: "L", ...props, value }], contracts);
+    assert.doesNotMatch(still, / (selected|checked)(?=[ >])|aria-pressed="true"| value="\d"/, component);
+  }
+  for (const [component, props] of Object.entries({ ChoicePicker: { label: "L", options: ["a"] }, Calendar: { month: "2027-02" } })) {
+    const el = { innerHTML: "", addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
+    globalThis.CSS = { escape: String };
+    const s = new R.Surface(/** @type {any} */ (el), { catalog, contracts }, { onError: (e) => assert.fail(e.join()) });
+    s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
+    s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value: bad } });
+    s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component, ...props, value: { path: "/v" } }] } });
+    assert.match(el.innerHTML, /data-a2ui-node="root"/, component);
+  }
+  same(renderTree([{ id: "root", component: "OneTimeCode", label: "L", cells: 5, value: "1" }], contracts).includes("L"), true);
 });
 test("a cell whose word every object has, or a tone or dot state with that name, reads as any unknown word", () => {
   same(["2 constructor", "2 widgets", "2 h"].map(cellValue), [null, null, 7200]);
