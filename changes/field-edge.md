@@ -1,0 +1,3 @@
+- **A page can give every field a visible edge in one place.** Set `--field-border: var(--neutral-9)` on the page or a region, and fields drawn with Nowind's classes take it, as bare fields already did. Fields stay flat unless you set it, and `--field-border: initial` takes it back in a region. People who ask their system for more contrast get the edge by themselves.
+- **A field with its own `--field-border` keeps that colour on hover.** It used to change to `neutral-7`. Set `--field-border-hover` for another.
+- **The focus ring shows on the accent colours.** What sits on an accent band (`bg-accent-1-9` and its kind) takes a near-black ring in place of the orange one, which hardly showed there.
