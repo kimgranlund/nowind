@@ -366,6 +366,15 @@ test("a held context key opens its menu once, and its repeats do nothing else", 
     assert.equal(send(popup, "contextmenu"), false);
   }
 });
+test("a key held through a right-click doesn't cancel the menu, and a new key press does", () => {
+  for (const repeat of [true, false]) {
+    const { doc, opened, press, release, send } = contextArea();
+    press();
+    assert.equal(send(doc, "keydown", { key: "a", repeat }), true);
+    release();
+    assert.deepEqual(opened, repeat ? ["show", ["34px", "56px"]] : []);
+  }
+});
 test("a right-click while holding another button opens after the last release, in any order", () => {
   for (const [other, bit] of [[0, 1], [1, 4], [3, 8], [4, 16]]) for (const [first, left, last] of [[2, bit, other], [other, 2, 2]]) for (const between of [true, false]) {
     const { opened, press, release } = contextArea(), name = `${other}: ${last} last, ${between ? "with" : "no"} pointerup between`;
