@@ -82,7 +82,7 @@
       "value": {
         "path": "/notes"
       },
-      "help": "Markdown: the tools insert its marks around the selection."
+      "help": "Write in Markdown. Use **bold** or *italic* for emphasis."
     }
   ]
 }

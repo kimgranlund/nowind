@@ -2,11 +2,12 @@
 // Run with node tooling/build/surfaces.test.mjs after npm run build.
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { publicationErrors } from "../checks/links.mjs";
 import { stage } from "./pages.mjs";
+import { component_page, kind_index } from "../../apps/docs/build/templates.mjs";
 import { loadContracts } from "../checks/contracts.mjs";
 import { render, renderTree } from "../../packages/components/lib/render.mjs";
 
@@ -131,20 +132,99 @@ test("publication checks reject altered pages, sitemap, agent files and share im
 });
 
 test("docs share the product header actions and one control row", () => {
-  function actions(header) {
-    const start = header.indexOf('<button type="button" popovertarget="site-settings"');
-    assert.ok(start >= 0);
-    const end = header.indexOf("</a>", start);
-    assert.ok(end > start);
-    return header.slice(start, end + 4);
-  }
-  const product = actions(read("index.html").split("</header>")[0]);
-  for (const path of ["site/docs/colour.html", "site/components.html", "site/playground/studio/index.html"]) {
-    const header = read(path).split("<header ")[1].split("</header>")[0];
-    assert.match(header, /items-stretch gap-8 px-6 py-2/);
-    assert.doesNotMatch(header, /\bpy-4\b/);
-    assert.equal(actions(header), product);
-    assert.equal(header.match(/\bsize-8 p-0 rounded-sm\b/g)?.length, 2);
+  const pages = ["index.html", "site/docs/colour.html", "site/components.html", "site/playground/studio/index.html"];
+  let actions;
+  for (const path of pages) {
+    const top = read(path).split("<!--nowind:top-->").at(-1).split("<!--/nowind:top-->")[0];
+    const header = top.match(/<header [^>]*>[\s\S]*?<\/header>/)?.[0];
+    assert.ok(header, path);
+    const home = header.match(/data-home-brand href="([^"]+)"/)?.[1];
+    assert.equal(home, "../".repeat(path.split("/").length - 1) || "./", path);
     assert.match(header, /aria-label="NOWIND"/);
+    assert.deepEqual([...header.matchAll(/>([^<]+)<\/a>/g)].map(m => m[1]), ["Docs", "Components", "Patterns", "Playground"]);
+    assert.equal(top.match(/data-search-open/g)?.length, 1, path);
+    assert.equal(top.match(/commandfor="site-map" command="show-modal"/g)?.length, 1, path);
+    const controls = header.split("</nav>")[1];
+    assert.deepEqual([...controls.matchAll(/aria-label="([^"]+)"/g)].map(m => m[1]), ["Site map", "Search", "Display settings", "Nowind on GitHub"]);
+    assert.equal(controls.match(/\bsize-8 p-0 rounded-sm\b/g)?.length, 4, path);
+    actions ??= controls;
+    assert.equal(controls, actions, path);
+  }
+});
+
+test("every docs page has working section links and portable examples", () => {
+  const pages = JSON.parse(readFileSync(new URL("../../apps/docs/build/page-metadata.json", import.meta.url), "utf8"));
+  for (const file of Object.keys(pages)) {
+    const html = read("site/docs/" + file);
+    assert.match(html, /<main [^>]*data-reading>/, file);
+    const nav = html.match(/<nav aria-label="On this page"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+    assert.ok(nav, file);
+    const targets = [...nav.matchAll(/href="#([^"]+)"/g)].map(m => m[1]);
+    assert.ok(targets.length > 0, file);
+    const ids = [...html.matchAll(/<([\w-]+)\b[^<>]*?\sid="([^"]+)"/g)];
+    for (const target of targets) {
+      const tags = ids.filter(([, , id]) => id === target).map(([, tag]) => tag);
+      const isFilter = target === "filter" && (file === "classes.html" || file === "roles.html");
+      assert.deepEqual(tags, [isFilter ? "div" : "section"], `${file}#${target}`);
+    }
+    if (!/^[bcpw]-/.test(file)) continue;
+    const example = html.split('<section id="example"')[1];
+    assert.ok(example?.includes('href="docs-home.html#start"'), file);
+    assert.match(example, /nowind-ui@[\d.]+\/dist\/nowind\.min\.css/, file);
+    for (const [, source] of example.matchAll(/<figure data-doc-code [^>]*>[\s\S]*?<pre [^>]*><code>([\s\S]*?)<\/code>/g)) {
+      assert.ok(!source.includes("../../packages/"), file);
+      if (source.includes("controls(document)")) assert.match(source, /@nowind-ui\/a2ui@[\d.]+\/dist\/js\/a2ui\.bundle\.js/, file);
+    }
+  }
+});
+
+test("account examples and their copies cannot submit credentials", () => {
+  for (const slug of ["sign-in", "sign-in-password", "account-details", "sign-up", "sign-in-code", "verify-email"]) {
+    const sample = docs("p-" + slug).split('<section id="example"')[1].split('<section id="usage"')[0];
+    assert.ok(sample.includes("<input ") && sample.includes("&lt;input "), slug);
+    assert.doesNotMatch(sample, /(?:<|&lt;)form\b|type=(?:"|&quot;)submit/, slug);
+  }
+});
+
+test("a new example uses its summary before it has a metadata entry", () => {
+  const item = { slug: "sample-without-metadata", icon: "ph-star", name: "Sample", group: "Inputs",
+    summary: "Read the <code>value</code>.", html: "<input>", use: [], avoid: [] };
+  const page = component_page(item);
+  assert.ok(page.includes(item.summary));
+  assert.ok(page.includes('<meta name="description" content="Read the value.">'));
+  assert.ok(kind_index([item], "c", "Components", "Pick a component.").includes(item.summary));
+});
+
+test("Setup and preview load the icon weights used by each example", () => {
+  const files = readdirSync(new URL("../../apps/docs/docs/", import.meta.url)).filter(f => /^[bcpw]-.*\.html$/.test(f));
+  assert.ok(files.includes("c-media-card.html"));
+  for (const file of files) {
+    const html = read("site/docs/" + file);
+    const section = html.split('<section id="example"')[1];
+    const setup = section.split("<div data-example")[0];
+    const preview = section.split("<div data-example")[1].split("<figure data-doc-code")[0];
+    const head = html.split("</head>")[0];
+    for (const [, classes] of preview.matchAll(/\bclass="([^"]*)"/g)) {
+      for (const token of classes.split(/\s+/)) {
+        if (!/^ph(?:-(?:thin|light|bold|fill|duotone))?$/.test(token)) continue;
+        const weight = token === "ph" ? "regular" : token.slice(3);
+        const link = `/src/${weight}/style.css`;
+        assert.ok(setup.includes(link), `${file} missing ${weight} in Setup`);
+        assert.ok(head.includes(link), `${file} missing ${weight} in the preview`);
+      }
+    }
+  }
+});
+
+test("background swatches match the searchable name and declaration in both lists", () => {
+  for (const page of ["classes", "roles"]) {
+    const section = docs(page).split('<section id="background-color"')[1].split("</section>")[0];
+    const rows = [...section.matchAll(/<li id="class-([^"]+)" data-row[^>]*>([\s\S]*?)<\/li>/g)];
+    assert.ok(rows.some(([, k]) => k === (page === "classes" ? "bg-accent-2-4" : "bg-component-accent-1-weak")));
+    for (const [, k, row] of rows) {
+      assert.ok(row.trimStart().startsWith("<code ") && row.includes(`>.${k}`), k);
+      assert.match(row, /<\/code>\s*<span [^>]*>background-color: /, k);
+      assert.ok(row.includes(` ${k}"></span>`), k);
+    }
   }
 });

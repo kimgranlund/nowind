@@ -134,12 +134,12 @@ export function detail(term, value) {
 
 export const LINK = "fg-accent-1-11 hover:fg-neutral-12";
 
-export function auth(fid, title, lead, body, { form = true } = {}) {
-  const tag = (form ? "form" : "div");
-  return `<${tag} class="max-w-form p-6 rounded-md bg-neutral-0 border border-transparent space-y-6" aria-labelledby="${fid}-title">
+// The sample has no authentication endpoint. Keep Enter and button clicks local, even without JavaScript.
+export function auth(fid, title, lead, body) {
+  return `<section class="max-w-form p-6 rounded-md bg-neutral-0 border border-transparent space-y-6" aria-labelledby="${fid}-title">
   <div class="flex flex-col gap-1"><h3 id="${fid}-title" class="text-lg font-semibold">${title}</h3><span class="text-sm fg-neutral-11">${lead}</span></div>
 ${body}
-</${tag}>`;
+</section>`;
 }
 
 export function providers(passkey = false) {
@@ -218,7 +218,7 @@ export const PATTERNS = [
         "summary": `The first step of signing in: a "Continue with" rule over the providers in a 2×2 grid, then an email field and Continue. A link to create an account sits in the lead, single sign-on at the foot.`,
         "html": auth("pat-in", "Sign in", `Welcome back. Don’t <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">have an account</a>?`, providers(true) + `
 ${field("pat-in-email", "Email", "ph-envelope-simple", `type="email" name="email" autocomplete="email" placeholder="ada@example.com"`, { visible: false })}
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="submit"><span>Continue</span></button>
+  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Continue</span></button>
   <span class="text-sm fg-neutral-11">Signing in through work? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Use single sign-on</a></span>`),
         "use": ["Ask for the email first; the next step depends on it (password, code or single sign-on).", "Set <code>autocomplete</code> on every field."],
         "avoid": ["Asking for the password on the same screen as the providers."],
@@ -230,7 +230,7 @@ ${field("pat-in-email", "Email", "ph-envelope-simple", `type="email" name="email
         "html": auth("pat-pw", "Enter your password", `Signing in as ada@example.com. <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Not you?</a>`, `  <div class="flex flex-col gap-2">
     <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition"><i class="icon ph ph-lock-key fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i><input id="pat-pw-input" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" aria-label="Password" type="password" name="password" autocomplete="current-password" placeholder="Your password"><button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 pressed:bg-neutral-12 pressed:fg-neutral-1 cursor-pointer" type="button" aria-pressed="false" aria-label="Show password" aria-controls="pat-pw-input" data-reveal><i class="icon ph ph-eye size-6 p-1.5 -m-px"></i></button></div>
   </div>
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="submit"><span>Sign in</span></button>
+  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Sign in</span></button>
   <span class="text-sm fg-neutral-11">No password? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Email me a code</a> instead. Forgot it? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Reset your password</a>.</span>`) + "\n" + CONTROLS_SCRIPT,
         "use": ["Show the email being signed in, with a link back to change it.", "A show key with <code>aria-pressed</code>, so people can check what they typed."],
         "avoid": ["Saying whether the email or the password was wrong; say they don't match."],
@@ -240,9 +240,9 @@ ${field("pat-in-email", "Email", "ph-envelope-simple", `type="email" name="email
         "components": ["card", "otp", "button"],
         "summary": "A code sent by email: six cells that the platform can fill from the message, the address it went to, and a way to send another.",
         "html": auth("pat-code", "Check your email", `We sent a six-digit code to ada@example.com. <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Not you?</a>`, code_field("pat-code-input", "Sign-in code") + `
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="submit"><span>Sign in</span></button>
+  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Sign in</span></button>
   <span class="text-sm fg-neutral-11">Didn’t get it? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Send another code</a>, or <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">use your password</a>.</span>`),
-        "use": [`The one-time code component: six cells, the first with <code>autocomplete="one-time-code"</code>, so phones offer the code from the message.`, "Pause the resend link for a while after each send, and say for how long."],
+        "use": [`The one-time code component: six cells, the first with <code class="whitespace-normal wrap-anywhere">autocomplete="one-time-code"</code>, so phones offer the code from the message.`, "Pause the resend link for a while after each send, and say for how long."],
         "avoid": ["Six cells without the script that spreads a paste across them."],
     },
     {
@@ -251,7 +251,7 @@ ${field("pat-in-email", "Email", "ph-envelope-simple", `type="email" name="email
         "summary": "The first step of signing up, built like sign-in: what the plan costs in the lead, the providers, then the work email and Continue.",
         "html": auth("pat-up", "Create your account", `Free for teams of up to three. No card needed. Already <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">have an account</a>?`, providers() + `
 ${field("pat-up-email", "Work email", "ph-envelope-simple", `type="email" name="email" autocomplete="email" placeholder="Your work email"`, { visible: false })}
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="submit"><span>Continue</span></button>`),
+  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Continue</span></button>`),
         "use": ["Say what it costs before anyone types."],
         "avoid": ["Asking for name and password before the email is checked."],
     },
@@ -265,17 +265,17 @@ ${field("pat-up-email", "Work email", "ph-envelope-simple", `type="email" name="
     <meter value="2" min="0" max="4" low="2" high="3" optimum="4" aria-label="Password strength">Fair</meter>
     <span id="pat-det-strength" class="text-sm fg-neutral-11">Fair. Add a number or a symbol.</span>
   </div>
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="submit"><span>Create account</span></button>
+  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Create account</span></button>
   <span class="text-sm fg-neutral-11">Rather not choose a password now? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Email me a sign-in link</a>. Creating an account means you agree to the <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">terms of service</a>.</span>`),
-        "use": [`<code>autocomplete="new-password"</code>, so password managers offer to make one.`, "Say what would make the password stronger, not only that it is weak."],
-        "avoid": ["A second field to repeat the password; the show key does the job."],
+        "use": [`<code class="whitespace-normal wrap-anywhere">autocomplete="new-password"</code>, so password managers offer to make one.`, "Say what would make the password stronger, not only that it is weak."],
+        "avoid": ["Asking people to repeat a password before explaining the requirements."],
     },
     {
         "slug": "verify-email", "since": "0.20.0", "name": "Verify email", "icon": "ph-envelope-simple-open", "group": "Account",
         "components": ["card", "otp", "button"],
         "summary": "The last step of signing up: the code sent to the new address, how long it lasts, and a way to change the address.",
         "html": auth("pat-ver", "Check your email", `We sent a six-digit code to ada@example.com. It expires in 10 minutes. Wrong address? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Change it</a>`, code_field("pat-ver-input", "Verification code") + `
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="submit"><span>Verify email</span></button>
+  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Verify email</span></button>
   <span class="text-sm fg-neutral-11">Didn’t get it? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Send another code</a></span>`),
         "use": ["Say when the code expires."],
         "avoid": ["Locking the account after one wrong code."],
@@ -291,7 +291,7 @@ ${field("pat-up-email", "Work email", "ph-envelope-simple", `type="email" name="
     <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full text-sm font-medium border-2 border-neutral-1 bg-neutral-4 fg-neutral-11 -ms-2 leading-none">+9</span>
   </div>
   <button class="inline-flex items-center justify-center h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Open Grid Systems Co.</span><i class="icon ph ph-arrow-right size-8 p-1.5 -me-px"></i></button>
-  <span class="text-sm fg-neutral-11">Not now? Your other workspaces stay as they were.</span>`, { form: false }),
+  <span class="text-sm fg-neutral-11">Not now? Your other workspaces stay as they were.</span>`),
         "use": ["Show who is already there; it says the invitation was real."],
         "avoid": ["A tour before people reach the workspace."],
     },

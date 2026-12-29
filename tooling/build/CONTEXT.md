@@ -16,7 +16,7 @@ Each package's index has a row for every file the scripts write into it, naming 
 
 ## Preview the published site
 
-The Pages tests span docs, playground and built packages. Run `node tooling/checks/repo.mjs` after the build. It runs `tooling/build/home.test.mjs` for the product, share image, theme and discovery URLs and `tooling/build/surfaces.test.mjs` for the staged page titles, descriptions, examples and shared header controls. Run `node tooling/checks/links.mjs --staged <dir>` on the artifact to compare every published route, canonical, indexing directive, sitemap entry and agent pointer with the build.
+The Pages tests span docs, playground and built packages. Run `node tooling/checks/repo.mjs` after the build. It runs `tooling/build/home.test.mjs` for the product, share image, theme and discovery URLs and `tooling/build/surfaces.test.mjs` for the staged page titles, descriptions, example setup, section links, account previews and shared header controls. Run `node tooling/checks/links.mjs --staged <dir>` on the artifact to compare every published route, canonical, indexing directive, sitemap entry and agent pointer with the build.
 
 The repository tests inject a deterministic stand-in for the card renderer so the ordinary check can run without a browser. Test the actual PNG before deployment. Run `node tooling/build/pages.mjs review/site` after building, with an empty destination. Run `node tooling/checks/links.mjs --staged review/site` to check the output. Both commands use NOWIND_CHROME, a cached Playwright headless shell or the system Chrome executable to draw the 1200 × 630 card from local assets. The stage omits private tool fixtures. Normal npm builds require no browser.
 

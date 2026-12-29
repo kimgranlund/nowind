@@ -241,7 +241,7 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
     if (on?.[0].replace(/\s+/g, " ").trim() !== "on: workflow_dispatch:") errors.push(`${file}: starts by something besides a person (workflow_dispatch alone); its answers are paid for.`);
     if (!/^    if: github\.ref == 'refs\/heads\/main'$/m.test(yml) || !/^    environment: cloudflare$/m.test(yml)) errors.push(`${file}: its job runs off main or outside the environment cloudflare.`);
   }
-  // 11. The home page, and the chrome every page has (the band, bar, site map and footer) as a page in the site map
+  // 11. The home page, and the chrome every page has (the header, site map and footer) as a page in the site map
   // has it, its own link marked, pass the page lint but for the choices below, each made on purpose and found once on
   // a page: any other finding fails, and so does a line here that no longer names one.
   {
@@ -252,8 +252,7 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
       ["<button> is sized by padding", "", "a site map tab is a row as the pages beside it are, and a row is padded so a name that wraps grows it"],
       ["tab: height min-h-0", "w-fit py-1", "a site map tab, for the same reason"],
       ["tab: padding py-1 px-0", "w-fit py-1", "a site map tab, for the same reason"],
-      ["keycap: no height class", "<kbd class=\"text-base font-medium\">", "the search field's shortcut reads as part of its text, not as a key"],
-      ["title text is text-base", "<span class=\"text-base font-semibold\">", "the wordmark shares its row's text size with the sections beside it"],
+      ["figure text is text-lg", "font-extrabold", "the wordmark fits one control row"],
       ["sets text-sm but has no kind", "<code class=\"block", "a code block takes the docs' code frames' size, which the size contract doesn't list"],
       ["title text is text-base", "<a class=\"inline-flex items-center w-fit py-1", "the current page's link in the site map is bold on a row as the others are"],
     ];
@@ -271,7 +270,6 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
       ["card: padding p-3", "shadow-md border border-neutral-3", "the small preview shares the code samples’ inset"],
       ["control: corner rounded-inner", "pressed:shadow-sm", "each swatch sits inside the segmented picker"],
       ["figure text is text-base", "<h1 ", "the responsive product heading sets its display size in home.css"],
-      ["figure text is text-lg", "font-extrabold", "the wordmark fits one control row"],
       ...["corner rounded-lg", "gap gap-3", "padding p-3"].map((step) =>
         ["item in a control box: " + step, "flex h-full items-first-line", "the destination cards are standalone links with a shared inset"]),
       ["tab: padding px-0", "h-8 cursor-pointer", "the underline spans the tab label, with spacing on the tablist"],
@@ -382,7 +380,7 @@ export const BREAKS = [
   ["text padding at an icon edge", "apps/docs/build/component_docs.mjs", (s) => s.replace("py-3 ps-3 pe-4 rounded-md bg-neutral-12", "py-3 px-4 rounded-md bg-neutral-12"), "pads its icon edge like a text edge"],
   ["page CSS reusing a Nowind class", "apps/docs/specimen.html", (s) => s.replace(".spec-grid {", ".grid {"), "redefines .grid"],
   ["text trigger off the geometry contract", "apps/docs/build/component_docs.mjs", (s) => s.replace('<button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent', '<button class="inline-flex items-center gap-4 h-8 px-0 rounded-xs border-0 bg-transparent'), "text trigger: gap gap-4"],
-  ["site text trigger without its corner", "apps/docs/specimen.html", (s) => s.replace("h-8 px-0 rounded-xs border-0", "h-8 px-0 rounded-sm border-0"), "lacks rounded-xs"],
+  ["site text trigger without its corner", "apps/docs/docs/c-text-trigger.html", (s) => s.replace("h-8 px-0 rounded-xs border-0", "h-8 px-0 rounded-sm border-0"), "lacks rounded-xs"],
   ["class that doesn't exist in a role demo", "apps/docs/components.html", (s) => s.replace('relief-ground bg-neutral-1 border border-transparent space-y-4">', 'relief-ground bg-neutral-1 border border-transparent space-y-nope">'), "class space-y-nope is not in the bundle"],
   ["frame border step on a control", "apps/docs/components.html", (s) => s.replace("border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8", "border border-neutral-2 hover:border-neutral-7 focus-within:border-accent-1-8"), "border border-neutral-2 (borders take"],
   ["quiet text inside a chosen row", "apps/docs/components.html", (s) => s.replace('<i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New document', '<i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow fg-neutral-11">New document'), "inside an element that turns solid when chosen"],
