@@ -340,6 +340,13 @@ export function check(root, { until } = {}) {
     }
   }
 
+  // 2e. The colour library ships only what is read: a step holds its light and dark values itself, and its 19-step tonal
+  // scale stays in the .json files. Copying the library in brings both back until tooling/build/alpha.mjs runs.
+  for (const file of walk(join(root, "packages/core/generated", "theme", "colors-raw")).filter((p) => p.endsWith(".css"))) {
+    const unread = readFileSync(file, "utf8").match(/(--(?:palette-[\w-]+|colors-[\w-]+-(?:light|dark)))\s*:/);
+    if (unread) errors.push(`${rel(file)}: declares ${unread[1]}, which nothing reads. Fix: node tooling/build/alpha.mjs, which trims the library.`);
+  }
+
   // 3. Every concrete token a manifest names is defined in the CSS.
   const defined = new Set();
   for (const file of [...ownCss(root), ...walk(join(root, "packages/core/generated", "theme", "colors-raw")).filter((p) => p.endsWith(".css"))]) {
@@ -455,6 +462,8 @@ export const BREAKS = [
   ["a hover wash rounder than its control", "packages/core/generated/nowind.css", (s) => s.replace("border-radius: inherit; corner-shape: inherit", "border-radius: inherit"), "without corner-shape: inherit"],
   ["a control-height link off the control face", "packages/core/generated/defaults.css", (s) => s.replace("a:is(.h-6,", "a:is(.h-60,"), "a link at a control's height doesn't take --font-control"],
   ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
+  ["a library step split into its two modes", "packages/core/generated/theme/colors-raw/blue.css", (s) => s.replace(":root {", ":root {\n  --colors-blue-1-light: oklch(0.9 0 0);"), "declares --colors-blue-1-light, which nothing reads"],
+  ["the library's tonal scale", "packages/core/generated/theme/colors-raw/blue.css", (s) => s.replace(":root {", ":root {\n  --palette-blue-050: oklch(0.9 0 0);"), "declares --palette-blue-050, which nothing reads"],
   ["token no manifest names", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
   ["manifest naming a missing token inside var()", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],
   ["manifest names an undefined token", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],

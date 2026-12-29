@@ -113,9 +113,8 @@ const trim = (nodes) => nodes.filter((n) => n.t !== "ws");
 const library = new Map();
 function libraryColor(name, mode) {
   let m, path;
-  if ((m = /^--colors-([a-z]+)-(\d+)(?:-(light|dark))?$/.exec(name))) path = [m[1], m[3] || mode, m[2]];
-  else if ((m = /^--colors-([a-z]+)-a(\d+)(?:-(light|dark))?$/.exec(name))) path = [m[1], "alpha", m[3] || mode, `a${m[2]}`];
-  else if ((m = /^--palette-([a-z]+)-(\d+)$/.exec(name))) path = [m[1], "tonal", m[2]];
+  if ((m = /^--colors-([a-z]+)-(\d+)$/.exec(name))) path = [m[1], mode, m[2]];
+  else if ((m = /^--colors-([a-z]+)-a(\d+)$/.exec(name))) path = [m[1], "alpha", mode, `a${m[2]}`];
   else return null;
   const file = `packages/core/generated/theme/colors-raw/${m[1]}.dtcg.json`;
   if (!library.has(file)) library.set(file, existsSync(join(root, file)) ? json(file) : null);

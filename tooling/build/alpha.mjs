@@ -3,7 +3,10 @@
 // radix-ui/website's generateRadixColors): the least alpha whose colour, composited over the backdrop, gives the solid
 // step. Light is solved over white, as Radix does; dark over the dark panel, neutral step 1 (sand-1 dark). The library
 // solves both over a grey, which leaves light a1..a4 of the chromatic families opaque. Rewrites the alpha entries of
-// each {family}.json, {family}.dtcg.json and {family}.css; the solid steps are untouched.
+// each {family}.json, {family}.dtcg.json and {family}.css; the solid steps are untouched. Then it trims every stylesheet to
+// what is read: the library writes each step as --x-light, --x-dark and a light-dark() of the two, and adds a 19-step tonal
+// scale (--palette-{family}-050..950); here a step holds its two values itself and the tonal scale goes. Both stay in the
+// .json and .dtcg.json files.
 // Usage: node tooling/build/alpha.mjs
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -44,13 +47,18 @@ const oklch = (rgb) => {
 const hex = (rgb) => "#" + rgb.map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("");
 const css = (rgb, a) => `color(srgb ${rgb.join(" ")} / ${a})`;
 
+const trim = (sheet) => sheet
+  .replace(/^  (--[\w-]+)-light: ([^;]+);\n  \1-dark: ([^;]+);\n  \1: light-dark\(var\(\1-light\), var\(\1-dark\)\);$/gm, "  $1: light-dark($2, $3);")
+  .replace(/^  \/\* tonal scale[^\n]*\n(?:  --palette-[^\n]+\n)+/m, "");
+
+writeFileSync(join(dir, "semantic.css"), trim(readFileSync(join(dir, "semantic.css"), "utf8")));
 for (const file of readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".dtcg.json")).sort()) {
   const fam = file.replace(/\.json$/, "");
   const data = JSON.parse(readFileSync(join(dir, file), "utf8"));
   if (!data.steps || !data.alpha) continue;
   const dtcgPath = join(dir, `${fam}.dtcg.json`);
   const dtcg = JSON.parse(readFileSync(dtcgPath, "utf8"));
-  let sheet = readFileSync(join(dir, `${fam}.css`), "utf8");
+  let sheet = trim(readFileSync(join(dir, `${fam}.css`), "utf8"));
   for (let i = 1; i <= 12; i++) {
     const token = `--colors-${fam}-a${i}`;
     const value = {};
@@ -60,16 +68,9 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".json") && !f.ends
       dtcg.colors[fam].alpha[mode][`a${i}`].$value = { colorSpace: "srgb", components: rgb, alpha: a, hex: hex(rgb) };
       value[mode] = css(rgb, a);
     }
-    const lines = [
-      `  ${token}-light: ${value.light};`,
-      `  ${token}-dark: ${value.dark};`,
-      `  ${token}: light-dark(var(${token}-light), var(${token}-dark));`,
-    ].join("\n");
-    const split = new RegExp(`^  ${token}-light: [^;]+;\\n  ${token}-dark: [^;]+;\\n  ${token}: [^;]+;$`, "m");
     const single = new RegExp(`^  ${token}: [^;]+;$`, "m");
-    if (split.test(sheet)) sheet = sheet.replace(split, lines);
-    else if (single.test(sheet)) sheet = sheet.replace(single, lines);
-    else throw new Error(`${fam}.css: no ${token}`);
+    if (!single.test(sheet)) throw new Error(`${fam}.css: no ${token}`);
+    sheet = sheet.replace(single, `  ${token}: ${value.light === value.dark ? value.light : `light-dark(${value.light}, ${value.dark})`};`);
   }
   sheet = sheet.replace(/\/\* alpha steps a1–a12 \([^)]*\) \*\//, "/* alpha steps a1–a12 (light over white, dark over sand step 1) */");
   writeFileSync(join(dir, file), JSON.stringify(data, null, 2) + "\n");
