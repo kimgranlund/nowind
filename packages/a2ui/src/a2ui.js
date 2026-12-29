@@ -192,17 +192,27 @@ function menus(el) {
       popup.removeEventListener("toggle", popup._nwBack || back); popup._nwBack = back;
       popup.addEventListener("toggle", back);
     };
-    // WebKit light-dismisses an auto popover on release if we open it while the button is down.
-    // A keyboard invocation or a contextmenu delivered after release has nothing to wait for.
-    if (!e.buttons) return open();
+    // An event delivered after release can open immediately. WebKit dismisses an
+    // automatic popover on release if we show it while the button is still down.
+    if (e.type === "contextmenu" && !e.buttons) return open();
     const pending = new AbortController(), options = { capture: true, signal: pending.signal };
     const cancel = () => pending.abort();
+    for (const type of ["pointercancel", "pointerdown", "keydown"]) doc.addEventListener(type, cancel, options);
+    doc.defaultView.addEventListener("blur", cancel, { signal: pending.signal });
+    if (e.type === "keydown") {
+      open();
+      // The Menu key can also send contextmenu on key-up to the newly focused
+      // item, outside the area. Consume it only until the next gesture or close.
+      popup.addEventListener("contextmenu", (next) => { cancel(); next.preventDefault(); }, options);
+      popup.addEventListener("beforetoggle", cancel, options);
+      return;
+    }
+    doc.addEventListener("contextmenu", cancel, options);
     doc.addEventListener("pointerup", (up) => {
       cancel();
-      if (up.button === e.button && area.isConnected && popup.isConnected) open();
+      const primary = e.ctrlKey && e.buttons === 1 && up.button === 0;
+      if ((up.button === e.button || primary) && area.isConnected && popup.isConnected) open();
     }, options);
-    for (const type of ["pointercancel", "pointerdown", "keydown", "contextmenu"]) doc.addEventListener(type, cancel, options);
-    doc.defaultView.addEventListener("blur", cancel, { signal: pending.signal });
   };
   el.addEventListener("contextmenu", contextMenu);
   el.addEventListener("keydown", (e) => {

@@ -1,1 +1,1 @@
-- **Context menus stay open in WebKit** when you release the mouse after a right-click or Control-click. On a focused menu area, press Shift+F10 or the Menu key to open it with the keyboard.
+- **Context menus stay open in WebKit** when you release the mouse after a right-click or a Control-click that triggers a context menu. On a focused menu area, press Shift+F10 or the Menu key to open it with the keyboard.

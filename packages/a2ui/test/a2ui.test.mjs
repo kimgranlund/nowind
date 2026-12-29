@@ -279,6 +279,24 @@ test("a released pointer opens immediately and context keys open at the centre",
   }
 });
 
+test("the Menu key consumes a follow-up contextmenu in its popup until the next gesture", () => {
+  for (const end of ["contextmenu", "beforetoggle", "pointerdown", "keydown", "blur"]) {
+    const { area, doc, popup, send, opened } = contextArea();
+    send(area, "keydown", { key: "ContextMenu" });
+    if (end === "beforetoggle") send(popup, end);
+    else if (end !== "contextmenu") send(end === "blur" ? doc.defaultView : doc, end);
+    assert.equal(send(popup, "contextmenu"), end !== "contextmenu", end);
+    assert.equal(send(popup, "contextmenu"), true);
+    assert.deepEqual(opened, ["show", ["60px", "60px"]]);
+  }
+});
+test("a Control-click releases the primary button even when the menu reports a secondary click", () => {
+  const { area, opened, send, release } = contextArea();
+  send(area, "contextmenu", { button: 2, buttons: 1, ctrlKey: true, clientX: 11, clientY: 22 });
+  release(0);
+  assert.deepEqual(opened, ["show", ["11px", "22px"]]);
+});
+
 test("a Surface's menu keeps a check in its options and sends it with the action, and opening a submenu sends nothing", () => {
   const options = [{ label: "Grid", check: "checkbox" }, { label: "Export" }, { label: "PNG", under: "Export" }], sent = [];
   const m = drawn("action-menu", { id: "m", label: "More", options });

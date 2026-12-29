@@ -20,4 +20,4 @@ What each file in `packages/a2ui/` is, and whether it is edited by hand. The rou
 
 ## Context menus
 
-In `packages/a2ui/src/a2ui.js`, `controls` waits for a held pointer to release before opening an area’s menu at the press. A context menu event after release opens immediately. Shift+F10 and the Menu key open it at the center of the area. `packages/a2ui/test/a2ui.test.mjs` covers both timings, cancellation and keyboard access.
+In `packages/a2ui/src/a2ui.js`, `controls` waits for a held pointer to release before opening an area's menu at the press. A context menu event after release opens immediately. Shift+F10 and the Menu key open it at the centre of the area. The popup consumes a second context menu event from the key until the next gesture or close. `packages/a2ui/test/a2ui.test.mjs` covers both timings, cancellation and keyboard access.
