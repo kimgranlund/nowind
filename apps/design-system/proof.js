@@ -241,10 +241,130 @@
     });
     new ResizeObserver(renderStarter).observe($('#agent-preview button'));
   }
+  const playground='../site/playground/night-shift/';
+  const clues={
+    catnap:['A cat at a turntable','A cat’s face','The paws and the heavy, rounded letters still belong to Catnap.'],
+    signal:['A lightning bolt in a burst of rays','A lightning bolt','The bolt leans into the same sharp angles as Signal’s letters.'],
+    moonpool:['A moon rising over water','A moon reflected in the water','Moonpool keeps the fine serifs on the title and just a few ripples under the moon.']
+  };
+  const organizers=Object.keys(clues);
+  const art=(id,part)=>playground+'assets/'+id+'-'+part+'.svg';
+
+  if(!design){
+    const step=$('#match-step');
+    const note=$('#match-note');
+    const ticket=$('#black-ticket');
+    const choices=organizers.map(id=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.innerHTML=`<img src="${art(id,'poster')}" width="600" height="840" alt="${clues[id][0]}"><span>${data.nightShift[id].name}</span>`;
+      button.onclick=()=>{
+        if(revealed) return;
+        if(id===current()) reveal('That’s right. ');
+        else note.textContent=data.nightShift[id].name+' uses a different mark. Try again.';
+      };
+      $('.bill-choices').append(button);
+      return button;
+    });
+    let order=['signal','moonpool','catnap'];
+    let index=0, revealed=false;
+    const current=()=>order[index];
+    function present(){
+      const id=current();
+      revealed=false;
+      $('#match-count').textContent='One ink · '+(index+1)+' of '+order.length;
+      ticket.src=art(id,'blind');
+      ticket.alt=clues[id][1]+' under the Night Shift title. Organizer’s name hidden.';
+      note.textContent='Which poster matches this reprint?';
+      step.textContent='Show answer';
+      for(const button of choices){
+        button.removeAttribute('aria-disabled');
+        button.classList.remove('matched');
+      }
+      $('#try-ticket').hidden=true;
+      $('#inspect-ticket').hidden=true;
+      $('#inspect-ticket').removeAttribute('href');
+    }
+    function reveal(prefix){
+      const id=current();
+      revealed=true;
+      ticket.src=art(id,'stub');
+      ticket.alt=data.nightShift[id].name+' reprint. '+clues[id][1]+' under the Night Shift title.';
+      note.textContent=prefix+clues[id][2];
+      step.textContent=index===order.length-1?'Play again':'Next ticket →';
+      for(const [i,button] of choices.entries()){
+        button.setAttribute('aria-disabled','true');
+        button.classList.toggle('matched',id===organizers[i]);
+      }
+      $('#try-ticket').href=playground+id+'/tickets.html?seat=12&kind=stub';
+      $('#try-ticket').hidden=false;
+      $('#inspect-ticket').textContent='Inspect '+data.nightShift[id].name+' · E12 →';
+      $('#inspect-ticket').hidden=false;
+      $('#inspect-ticket').href=data.editionLink('../design-system/?organizer='+id+'&seat=12#ticket');
+    }
+    step.onclick=()=>{
+      if(!revealed) return reveal('');
+      index=(index+1)%order.length;
+      if(!index) order.push(order.shift());
+      present();
+      choices[0].focus();
+    };
+    present();
+  }
+
+  const seats=['11','12','13','14'];
+  const regions={artwork:'Artwork',entry:'Entry details',stub:'Stub'};
+  if(design){
+    $('#organizers').innerHTML=controls('Night Shift organizer','organizer',
+      Object.fromEntries(organizers.map(id=>[id,data.nightShift[id].name])));
+    $('#ticket-parts').innerHTML=controls('Ticket anatomy','region',regions);
+    $('#seats').innerHTML=seats.map(n=>`<button type="button" data-seat="${n}">E${n}</button>`).join('');
+    all('[data-organizer],[data-seat],[data-region]').forEach(button=>button.onclick=()=>{
+      updateURL({...button.dataset});
+      renderTicket();
+    });
+  }
+  function renderTicket(){
+    const query=params();
+    const id=organizers.includes(query.get('organizer'))?query.get('organizer'):'catnap';
+    const seat=seats.includes(query.get('seat'))?query.get('seat'):'14';
+    const region=Object.hasOwn(regions,query.get('region'))?query.get('region'):'entry';
+    const theme=data.nightShift[id];
+    const folder=playground+id+'/';
+    for(const [key,value] of Object.entries({organizer:id,seat,region}))
+      all('[data-'+key+']').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset[key]===value)));
+    // Keep the seat in the entry panel and printed stub in sync with the downloadable ticket.
+    const front=theme.ticket.replaceAll('>12</text>','>'+seat+'</text>').replace('B   E12','B   E'+seat);
+    $('#ticket-print').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(front);
+    $('#ticket-print').alt=theme.name+' sample ticket. '+clues[id][0]+'. The Foundry, Bristol, October 16, 2027. Doors at 8 PM, Gate B, row E, seat '+seat+'.';
+    $('.ticket-print').dataset.highlight=region;
+    $('#ticket-facts').textContent=theme.name+' · Gate B · E'+seat;
+    $('#ticket-detail').textContent={
+      artwork:clues[id][0]+'. '+theme.name+' supplies the illustration and the lettering for the top panel.',
+      entry:'The venue prints the time, gate, row and seat along the bottom edge. Only the last number changes when you move seats.',
+      stub:'Tear along the dotted line. The stub repeats E'+seat+' beside the sample barcode, so staff can still identify the seat.'
+    }[region];
+    const comparison=$('#ticket-comparison');
+    if(comparison.dataset.theme!==id){
+      comparison.dataset.theme=id;
+      comparison.innerHTML=theme.comparison;
+    }
+    $('#open-ticket').textContent='Open '+theme.name+' · E'+seat+' in Playground ↗';
+    $('#open-tokens').textContent='View '+theme.name+'’s theme CSS ↗';
+    $('#open-ticket').href=folder+'tickets.html?seat='+seat+'&kind=admit';
+    $('#ticket-css').textContent=theme.css.split('\n').filter(line=>/^\s*--(bg-page|neutral-12|accent-1-9|button-radius):/.test(line)).map(line=>line.trim()).join('\n');
+    $('#open-tokens').href=folder+'design-system.html#tokens';
+    $('.art-samples').style.setProperty('--art-paper',theme.paper);
+    $('#ticket-lettering').src=art(id,'title');
+    $('#ticket-art').src=$('#save-art').href=art(id,'hero');
+    $('#ticket-art').alt=clues[id][0];
+  }
+
   function restore(){
     const id=params().get('edition');
     chooseEdition(Object.hasOwn(editions,id)?id:'crimson');
     if(design){
+      renderTicket();
       showIcon(params().get('icon')!=='off');
       renderStarter();
     }

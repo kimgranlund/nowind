@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Brand System · Nowind guide</title>
 <link rel="icon" type="image/svg+xml" href="../nowind.svg">
-<meta name="description" content="Try three looks for a theater’s playbill and staff page, then try a change to the weekend schedule.">
+<meta name="description" content="Try three looks for a theater’s playbill and staff page, then match a Night Shift poster to its one-ink ticket.">
 <link rel="stylesheet" href="../packages/core/dist/nowind.fonts.local.css">
 <link rel="stylesheet" href="../packages/core/dist/nowind.min.css">
 <link rel="stylesheet" href="../design-system/guide.css">
@@ -33,7 +33,7 @@
 <div class="intro">
 <div class="tag">Brand System · Working Proof</div>
 <h1>Agents generate the UI. You create the theme.</h1>
-<p>Imagine asking an agent to add “Send invite” to Harbor Theater’s staff page. Pick a look for <em>The Seagull</em>. Watch the sun and both buttons change together.</p>
+<p>Nowind is a CSS design system. Imagine an agent adds “Send invite” beside “Copy link” on Harbor Theater’s staff page. Pick a look for <em>The Seagull</em> and watch both buttons change.</p>
 </div>
 <div class="staff">
 <div class="edition-picker"></div>
@@ -46,8 +46,7 @@
 <p class="edition-description" aria-live="polite"></p>
 </div>
 </div>
-<p class="lead">Your team decides how the product looks.</p>
-<p>“Copy link” was already there. The new button uses the same accent and typeface. Change the theater’s theme and both buttons follow, without a change to their HTML. <a href="../design-system/#agent">Inspect the invitation button →</a></p>
+<p>Both buttons get their color and type from the theater’s theme. Their HTML stays the same. <a href="../design-system/#agent">Inspect the invitation button →</a></p>
 </section>
 <section id="idea" data-nav="The box office" data-terms="theater editor matinee listing Saturday Sunday returned seats editions box office">
 <h2>A second show at three</h2>
@@ -71,6 +70,22 @@
 <p class="lead">The designer chose how a link should look. The box office decided what it had to say.</p>
 <p>The editor types “Just added.” The template puts a class on the label. The browser already has the rule that rounds the corners. Look at the ticket link, too. It uses the same color, weight and underline as “Main stage.”</p>
 <p>With the full Nowind stylesheet in place, a template or an agent can use a class the page hasn’t needed yet. <a href="../design-system/#starter">Read the homepage prompt and button HTML →</a></p>
+</section>
+<section id="posters" data-nav="Poster match" data-terms="Night Shift poster ticket reprint one ink lettering identity Catnap Signal Moonpool recognition Playground">
+<h2>Whose ticket is this?</h2>
+<p>Three fictional organizers made posters for the same night at The Foundry. The box office prints in black. We’ve covered the name on each reprint. Pick the matching poster.</p>
+<div class="frame work night">
+<div class="bill-choices" role="group" aria-label="Match a poster to the ticket"></div>
+<div class="reprint">
+<div class="grid-paper"><img width="840" height="322" id="black-ticket" alt=""></div>
+<div class="match-copy">
+<div aria-live="polite" aria-atomic="true"><div id="match-count" class="tag"></div><p id="match-note"></p></div>
+<button type="button" id="match-step" class="plain">Show answer</button>
+</div>
+</div>
+<div class="caption"><a id="try-ticket" hidden>Open the one-ink ticket ↗</a><a href="../site/playground/night-shift/">See all eight posters ↗</a></div>
+</div>
+<p>When you commission a poster, ask for the smallest version too. Print it in one ink and cover the name. Which parts of the drawing and lettering still tell you who made it? <a id="inspect-ticket" hidden>Inspect the full-color ticket →</a></p>
 </section>
 <section id="pillars" data-nav="Brand pillars" data-terms="principles position practice origins Prewind choices house style">
 <h2>Brand pillars</h2>

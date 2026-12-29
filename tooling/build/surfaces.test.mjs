@@ -322,3 +322,46 @@ test("the two system guides share the current theme examples and only their publ
   for (const { chapter, id } of guide.topics) assert.ok(read(chapter + "-system/index.html").includes('id="' + id + '"'));
   assert.equal(read("design-system/example-css.js"), "window.nowindExampleCSS = " + JSON.stringify(read("packages/core/dist/nowind.min.css")) + ";\n");
 });
+
+test("Night Shift shares ticket artwork and copyable theme inputs with all eight sites", () => {
+  const base = "site/playground/night-shift/";
+  const landing = read("site/playground/index.html");
+  const gallery = read(base+"index.html");
+  assert.ok(landing.includes("custom layouts in site.css") && !landing.includes("utility classes only"));
+  assert.ok(read("brand-system/index.html").includes('id="inspect-ticket" hidden'));
+  const guide = JSON.parse(read("design-system/examples.js").split("window.nowindGuide = ")[1].trim().slice(0,-1));
+  const inputs = new Set(JSON.parse(read("packages/core/dist/manifests/tokens.registry.json")).tokens
+    .filter(t => t.kind==="input").map(t => t.token));
+  const ids = ["catnap","signal","moonpool","lunar-garden","moon-garden","hot-wax","relay-radio","relay"];
+  const plates = new Set();
+  for (const id of ids) {
+    const mono = read(base+"assets/"+id+"-mono.svg");
+    const plate = mono.match(/<mask id="([^"]+)"/)?.[1];
+    assert.ok(plate && !plates.has(plate) && mono.includes("url(#"+plate+")"),id);
+    plates.add(plate);
+    const css = read(base+id+"/theme.css");
+    assert.ok(landing.includes(`href="night-shift/${id}/"`));
+    assert.ok(gallery.includes(`href="${id}/design-system.html"`));
+    assert.ok(read(base+id+"/design-system.html").includes(`<code id="overrides">${css}</code>`));
+    for (const [,token] of css.matchAll(/^  (--[\w-]+):/gm)) assert.ok(token.startsWith("--night-") || inputs.has(token),token);
+    for (const page of ["index","lineup","visit","tickets","design-system"]) {
+      const html = read(base+id+"/"+page+".html");
+      assert.ok(html.includes('href="theme.css"') && html.includes('content="noindex"'));
+      assert.ok(html.includes('href="../'+id+'.zip"') && html.includes('href="design-system.html"'));
+    }
+    const archive = readFileSync(join(stagedRoot(),base,id+".zip"));
+    assert.equal(archive.readUInt32LE(-22 + archive.length),0x06054b50);
+    const system = read(base+id+"/design-system.html");
+    assert.equal((system.match(/<iframe /g)||[]).length,3);
+    assert.ok(system.includes('download the five-page site') && system.includes(id+"-mono.svg"));
+    assert.ok(archive.includes("assets/"+id+"-mono.svg"));
+    assert.ok(archive.includes("assets/grain.svg") && archive.includes("assets/sky.svg"));
+    assert.ok(archive.includes(id+"/design-system.html") && archive.includes(id+"/theme.css"));
+    assert.ok(!archive.includes("viewer.css"));
+    if (ids.indexOf(id)<3) {
+      assert.equal(guide.nightShift[id].css,css);
+      assert.equal(guide.nightShift[id].ticket,read(base+"assets/"+id+"-admit.svg"));
+      assert.ok(!read(base+"assets/"+id+"-blind.svg").toLowerCase().includes(id));
+    }
+  }
+});

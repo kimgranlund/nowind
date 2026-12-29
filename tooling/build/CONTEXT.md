@@ -54,3 +54,5 @@ node tooling/checks/check.mjs                # before every commit
 npm test                                     # check.mjs and its self-test, every suite (GitHub runs both before a merge); npm test -w <package> for one package's own
 node tooling/checks/review.mjs all           # before a PR that alters how something looks, and a release (release.mjs runs it): every review domain in strict mode, then its self-test
 ```
+
+Night Shift is a Pages example under the Playground URL. Stage the templates and art before the guides so the Design System can read the same ticket and CSS as the downloads. Discovery gives the gallery and its fictional pages noindex. The Playground entry stays discoverable. Inspect the copied tokens against each theme.css and open the unzipped sites offline.

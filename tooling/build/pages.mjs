@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { MOUNTS, UNSERVED } from "../../apps/mounts.mjs";
 
 import { stageDiscovery } from "./discovery.mjs";
+import { stageNightShift } from "./night-shift.mjs";
 import { stageGuides } from "./guides.mjs";
 import { stageHome } from "./site-home.mjs";
 
@@ -34,6 +35,7 @@ export function stage(out, root = repo, render) {
   };
   for (const [url, disk] of MOUNTS) copy(disk.replace(/\/$/, ""), url.replace(/\/$/, ""));
   n += stageHome(out, root, render);
+  n += stageNightShift(out, root);
   n += stageGuides(out, root);
   return n + stageDiscovery(out, root);
 }
