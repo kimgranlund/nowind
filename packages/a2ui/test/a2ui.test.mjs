@@ -201,6 +201,39 @@ test("a wrong code is tied to its cells, which count from 1", () => {
   const cells = (props) => [...render(read("components/components/otp.json"), { id: "x", label: "Code", cells: ["1", "2"], ...props }).matchAll(/<input[^>]*>/g)].map(([t]) => ["aria-label", "aria-invalid", "aria-describedby"].map((k) => new RegExp(`${k}="([^"]*)"`).exec(t)?.[1]));
   same([cells({}), cells({ error: "No match" })], [[["Digit 1", undefined, undefined], ["Digit 2", undefined, undefined]], [["Digit 1", "true", "x-error"], ["Digit 2", "true", undefined]]]);
 });
+// A surface of one component, on a stand-in that makes its fields anew at every draw, as innerHTML does.
+function fieldsOn(component, tags, props = {}, type = "text") {
+  globalThis.CSS = { escape: String };
+  const on = {}, sent = [], root = { activeElement: null };
+  let fields = [];
+  const wrap = { dataset: { a2uiNode: "root" }, querySelectorAll: (s) => fields.filter((f) => f.localName === s), querySelector: () => null };
+  const make = () => tags.map((tag) => ({ localName: tag, tagName: tag.toUpperCase(), type, value: "Ada Love", selectionStart: 0, selectionEnd: 0, selectionDirection: "none", dataset: {}, matches: () => true,
+    closest: (s) => (s === "[data-a2ui-node]" ? wrap : s.split(", ").includes(tag) ? wrap : null),
+    focus() { root.activeElement = this; }, setSelectionRange(a, b, d) { Object.assign(this, { selectionStart: a, selectionEnd: b, selectionDirection: d }); } }));
+  const el = { addEventListener(t, f) { (on[t] ||= []).push(f); }, getRootNode: () => root, contains: (e) => fields.includes(e), querySelector: (s) => (s.startsWith("[data-a2ui-node=") ? wrap : null), querySelectorAll: () => [], get innerHTML() { return ""; }, set innerHTML(_) { fields = make(); root.activeElement = null; } };
+  const s = new R.Surface(/** @type {any} */ (el), { catalog, contracts: { [component]: read(`components/components/${{ TextField: "text-field", TextArea: "textarea", PasswordField: "password-field" }[component]}.json`) } }, { onAction: (a) => sent.push([a.name, a.context]), onError: (e) => assert.fail(e.join()) });
+  s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
+  s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value: "Ada" } });
+  s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component, label: "Name", value: { path: "/v" }, ...props }] } });
+  const key = (i, more) => { for (const f of on.keydown) f({ key: "Enter", target: fields[i], preventDefault() {}, ...more }); return sent.splice(0); };
+  return { root, key, press: (i) => { for (const f of on.click) f({ target: fields[i], preventDefault() {} }); return sent.splice(0); }, at: (i) => fields[i], redraw: () => s.apply({ updateDataModel: { surfaceId: "s", path: "/other", value: 1 } }) };
+}
+test("a redraw keeps the focus on the same field, with its caret, and takes none it didn't have", () => {
+  const f = fieldsOn("TextField", ["input", "input"]), old = f.at(1);
+  f.redraw(); same(f.root.activeElement, null);
+  f.at(1).focus(); f.at(1).setSelectionRange(1, 3, "backward"); f.redraw();
+  const now = f.root.activeElement;
+  same([now === f.at(1), now === old, now.selectionStart, now.selectionEnd, now.selectionDirection], [true, false, 1, 3, "backward"]);
+});
+test("Enter in a field sends its action with the value typed, and not while a word is composed, in a text area or without an action", () => {
+  const action = { name: "go", context: { name: { path: "/v" } } }, went = [["go", { name: "Ada" }]];
+  const f = fieldsOn("TextField", ["input"], { action });
+  same([f.key(0), f.key(0, { isComposing: true }), f.key(0, { key: "a" }), fieldsOn("TextField", ["input"]).key(0), fieldsOn("TextArea", ["textarea"]).key(0)], [went, [], [], [], []]);
+});
+test("the key that shows a password doesn't send its field's action", () => {
+  const f = fieldsOn("PasswordField", ["input", "button"], { action: { name: "go" } });
+  same([f.press(1), f.key(1), f.key(0)], [[], [], [["go", {}]]]);
+});
 const FILES = [["New", {}], ["Export", {}], ["PNG", { under: "Export" }], ["PDF", { under: "Export" }]].map(([label, o]) => ({ menu: "File", label, ...o }));
 const VIEW = [["Grid", { check: "checkbox", checked: true }], ["Fit", { check: "radio", group: true }], ["Full", { check: "radio", checked: true }]].map(([label, o]) => ({ menu: "View", label, ...o }));
 function menubar(more) {

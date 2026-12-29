@@ -336,12 +336,13 @@
     }
   },
   "events": {
-    "change": "input"
+    "change": "input",
+    "submit": "keydown"
   },
   "a11y": {
     "role": "textbox",
     "name": "The label, by for and id.",
-    "keyboard": "Typing edits; Tab moves on."
+    "keyboard": "Typing edits; Tab moves on; Enter sends the field's action, when it has one."
   },
   "alternatives": [
     {

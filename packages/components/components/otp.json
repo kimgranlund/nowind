@@ -110,12 +110,13 @@
     }
   },
   "events": {
-    "change": "input"
+    "change": "input",
+    "submit": "keydown"
   },
   "a11y": {
     "role": "group of text fields",
     "name": "The label; each cell by its digit, from Digit 1.",
-    "keyboard": "Typing moves to the next cell; Backspace in an empty cell to the one before; arrow keys move."
+    "keyboard": "Typing moves to the next cell; Backspace in an empty cell to the one before; arrow keys move; Enter sends its action, when it has one."
   },
   "alternatives": [
     {
