@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homeSources } from "../../apps/docs/build/home.mjs";
+import { guideFolders } from "../build/guides.mjs";
 import { discoveryPlan, examples, htmlFiles, metadata, pageLinks } from "../build/discovery.mjs";
 import { PACKAGES } from "../build/packages.mjs";
 import { renderCard } from "../build/site-home.mjs";
@@ -80,10 +81,10 @@ export function mounted(root = repo) {
   return check(files, (url) => { const d = toDisk(url); return d !== null && isFile(join(root, d)); });
 }
 
-// A staged site (what Pages serves): <dir>/index.html and every file under <dir>/site/, with URLs as paths under <dir>.
+// The staged product, site and system guides, with URLs as paths under the output directory.
 export function staged(dir) {
-  const site = join(dir, URL_SITE);
-  const list = [join(dir, "index.html"), ...(existsSync(site) ? walk(site) : [])].filter(isFile);
+  const roots = [URL_SITE, ...guideFolders].map(folder => join(dir, folder));
+  const list = [join(dir, "index.html"), ...roots.filter(existsSync).flatMap(walk)].filter(isFile);
   const files = list.map((p) => {
     const rel = relative(dir, p).split(sep).join("/");
     return { path: rel, url: "/" + rel, text: readFileSync(p, "utf8") };
@@ -155,13 +156,14 @@ function report({ findings, n }) {
 function selfTest() {
   const page = (body) => `<!doctype html><html><body>${body}</body></html>`;
   const cases = [
-    ["missing file", false, { "site/index.html": page('<a href="gone.html">Gone</a>') }],
+    ["missing file", "gone.html", { "site/index.html": page('<a href="gone.html">Gone</a>') }],
     ["linked file", true, { "site/index.html": page('<link rel="stylesheet" href="../packages/core/dist/nowind.min.css"><a href="docs/a.html">A</a><script src="shared/site.js"></script>'), "site/docs/a.html": page('<a href="../index.html">Home</a>'), "site/shared/site.js": 'import { x } from "./x.mjs";\n', "site/shared/x.mjs": "export const x = 1;\n" }],
     ["escaped tag in a code sample", true, { "site/index.html": page('<pre><code>&lt;link href="nowind.min.css"&gt;</code></pre>') }],
+    ["broken guide script", "../design-system/missing.js", { "brand-system/index.html": page('<script src="../design-system/missing.js"></script>') }],
     ["allowed missing file", true, { "site/specimen.html": page('<img alt="Broken image" src="missing.png">') }],
   ];
   let ok = true;
-  for (const [name, accept, files] of cases) {
+  for (const [name, expected, files] of cases) {
     const dir = mkdtempSync(join(tmpdir(), "nowind-links-"));
     try {
       for (const [f, text] of Object.entries({ "index.html": '<a href="site/">Nowind</a>', "site/index.html": page(""), "packages/core/dist/nowind.min.css": "", ...files })) {
@@ -169,7 +171,8 @@ function selfTest() {
         writeFileSync(join(dir, f), text);
       }
       const { findings } = staged(dir);
-      const pass = accept ? findings.length === 0 : findings.some((x) => x.value === "gone.html");
+      const accept = expected === true;
+      const pass = accept ? findings.length === 0 : findings.length === 1 && findings[0].value === expected;
       ok &&= pass;
       const label = accept ? `control "${name}" is accepted` : `"${name}" is caught`;
       console.log(`${pass ? "PASS" : "FAIL"}  links self-test ${label}${pass ? "" : `: ${findings.map((x) => `${x.file} ${x.value}`).join(", ") || "nothing found"}`}`);

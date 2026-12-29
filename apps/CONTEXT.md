@@ -7,3 +7,4 @@
 | Change a docs page, the builder or the shared script | [`apps/docs/CONTEXT.md`](docs/CONTEXT.md) | Before any edit in `apps/docs/` |
 | Change a demo, the dev server or the gateway | [`apps/playground/CONTEXT.md`](playground/CONTEXT.md) | Before any edit in `apps/playground/` |
 | Move a folder the site serves, or add one | [Files](INDEX.md#files) | Before the move: the mount table changes with it |
+| Change the Brand System or Design System guide | [Guide files](INDEX.md#files) and [Pages preview](../tooling/build/CONTEXT.md#preview-the-published-site) | Stage and serve the Pages artifact. The two guides share assets and link to each other. Keep private review material outside the staged files. |
