@@ -139,7 +139,17 @@ export function section_of(path) {
 }
 
 // ---------------------------------------------------------------- shared parts
-const PHOSPHOR_REGULAR = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">`;
+const siteWeights = ["regular", "bold", "fill"];
+const extraWeights = ["light", "thin", "duotone"];
+function iconLink(weight) {
+  return `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/${weight}/style.css">`;
+}
+
+function iconLinks(html, weights = [...siteWeights, ...extraWeights]) {
+  const classes = classesIn(html);
+  return weights.filter(weight => classes.has(weight === "regular" ? "ph" : `ph-${weight}`)).map(iconLink);
+}
+
 export const HEAD = `<!doctype html>
 <html lang="en" class="scroll-pt-32{scroll}">
 <head>
@@ -153,9 +163,7 @@ export const HEAD = `<!doctype html>
 <link rel="stylesheet" href="../../packages/core/generated/reset.css">
 <link rel="stylesheet" href="../../packages/core/generated/defaults.css">
 <link rel="stylesheet" href="../../packages/core/generated/nowind.css">
-{packs}${PHOSPHOR_REGULAR}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
+{packs}${siteWeights.map(iconLink).join("\n")}
 </head>
 <body class="bg-page fg-neutral-12">
 `;
@@ -423,7 +431,8 @@ export function doc_page(current, title, article_html, { head_extra = "", packs 
     }
   }
   const scroll = current === "classes.html" || current === "roles.html" ? " scroll-auto" : "";
-  return format(HEAD, { scroll, title: E(meta?.title ?? title), description: E(desc), head_extra: HEAD_EXTRA + head_extra, packs: packs }) + top(path) + `<div class="px-6 lg:px-10 xl:px-12">
+  for (const link of iconLinks(article_html, extraWeights)) packs += link + "\n";
+  return format(HEAD, { scroll, title: E(meta?.title ?? title), description: E(desc), head_extra: HEAD_EXTRA + head_extra, packs }) + top(path) + `<div class="px-6 lg:px-10 xl:px-12">
 <main id="content" class="tier-product mx-auto max-w-7xl" data-reading>
   <div class="grid grid-cols-12 gap-x-3">
         ${article_html}
@@ -841,11 +850,6 @@ export function read_classes() {
 
 export const PREVIEW = {
     "Text color": (k) => `<span class="${k} text-lg font-semibold">Aa</span>`,
-    "Background color": (k) => {
-      // Show translucent fills on the page. A midtone rim keeps solid fills distinct in both modes.
-      const sample = `<span class="block size-8 p-0 border border-neutral-6 ${k}"></span>`;
-      return /-a\d+$/.test(k) ? sample : `<span class="inline-flex p-1 bg-neutral-6">${sample}</span>`;
-    },
     "Border color": (k) => `<span class="block size-8 p-0 rounded-xs border-2 bg-neutral-1 ${k}"></span>`,
     "Borders, radius, shadow": (k) => `<span class="block size-8 p-0 bg-neutral-2 border border-neutral-6 ${k}"></span>`,
 };
@@ -992,6 +996,26 @@ export function class_page_of(k) {
   return "classes.html";
 }
 
+// Reserve the first 14 steps for the swatch and its two gaps. The first two
+// children remain the searchable name and declaration, even at phone widths.
+function backgroundRows(rows) {
+  const items = rows.map(([k, decl], index) => {
+    const pack = pack_of(k);
+    const label = pack === "core" ? "" : ` <span class="inline-block font-sans fg-neutral-11">· ${pack} pack</span>`;
+    // A midtone rim separates solid fills in both modes. Show alpha on the page.
+    const backing = /-a\d+$/.test(k) || k === "bg-transparent" || k === "bg-scrim" ? "" : " bg-neutral-6";
+    const value = E(decl).replace(/^background-color: (.+)$/, 'background-color: <span class="inline-block max-w-full">$1</span>');
+    return `            <li id="${class_id(k)}" data-row class="relative scroll-mt-24 grid grid-cols-12 items-center gap-x-3 min-h-12 ps-14 pe-3 py-2${index ? " border-t border-neutral-5" : ""}">
+              <code class="col-span-12 @xl:col-span-5 whitespace-normal wrap-anywhere text-sm font-mono tabular-nums fg-neutral-12">.${E(k)}${label}</code>
+              <span class="col-span-12 @xl:col-span-7 wrap-anywhere text-sm font-mono tabular-nums fg-neutral-11">${value}</span>
+              <span aria-hidden="true" class="absolute start-3 top-0 bottom-0 my-auto size-8 rounded-xs border border-neutral-6 overflow-hidden${backing}"><span class="block w-full h-full ${k}"></span></span>
+            </li>`;
+  });
+  return `<ul role="list" class="@container rounded-xs border border-neutral-5 overflow-hidden">
+${items.join("\n")}
+          </ul>`;
+}
+
 export function classes_page(role = false) {
   let sid, prev, span, heads, head_row, rows_html, pk, tag, cells, note;
   const [fname, title_, kicker_name, what, [other, other_title]] = CLASS_PAGES[role];
@@ -1002,6 +1026,11 @@ export function classes_page(role = false) {
   for (const [title, rows] of cats) {
     sid = strip(title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), "-");
     toc_items.push([sid, title]);
+    const heading = `<h2 class="text-base font-semibold">${title}</h2><span data-group-count class="text-sm fg-neutral-11">${rows.length} classes</span>`;
+    if (title === "Background color") {
+      sections.push(block(sid, heading, backgroundRows(rows), { attrs: " data-classes" }));
+      continue;
+    }
     prev = ((role ? ROLE_PREVIEW[title] : null) || PREVIEW[title]);
     span = (prev ? ["md:col-span-4", "md:col-span-6", "md:col-span-2"] : ["md:col-span-4", "md:col-span-8", ""]);
     heads = [...["Class", "Declarations"], ...(prev ? ["Preview"] : [])];
@@ -1021,7 +1050,7 @@ export function classes_page(role = false) {
       }
       rows_html.push(`            <li id="${class_id(k)}" data-row class="scroll-mt-24 grid grid-cols-12 gap-x-3 gap-y-1 px-4 py-3 border-t border-neutral-5">${cells.join("")}</li>`);
     }
-    sections.push(block(sid, `<h2 class="text-base font-semibold">${title}</h2><span data-group-count class="text-sm fg-neutral-11">${rows.length} classes</span>`, `<ul role="list" class="rounded-md border border-neutral-5 overflow-hidden">
+    sections.push(block(sid, heading, `<ul role="list" class="rounded-md border border-neutral-5 overflow-hidden">
             <li aria-hidden="true" class="grid grid-cols-12 gap-x-3 px-4 py-3 bg-neutral-2">${head_row}</li>
 ${rows_html.join("\n")}
           </ul>`, { attrs: " data-classes" }));
@@ -1173,9 +1202,9 @@ ${html_}
 // A whole classless page, rendered in its own document (a page's main can't sit inside the docs page's main),
 // linking the same stylesheets and following the docs page's colour mode and root size.
 export function live_page(name, html_, height) {
-  const doc = `<!doctype html><html><head><meta charset="utf-8">` + ["packages/core/src/fonts.css", "packages/core/src/theme.css", "packages/core/generated/reset.css", "packages/core/generated/defaults.css"].map((f) => `<link rel="stylesheet" href="../../${f}">`).join("") + `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">` + `<script>(function(){try{var p=parent.document.documentElement,d=document.documentElement;function s(){if(p.dataset.colorMode)d.dataset.colorMode=p.dataset.colorMode;else delete d.dataset.colorMode;d.style.fontSize=p.style.fontSize;d.style.setProperty("--fluid",p.style.getPropertyValue("--fluid"))}s();new MutationObserver(s).observe(p,{attributes:true})}catch(e){}})()</script>` + "</head><body>" + html_ + "</body></html>";
+  const doc = `<!doctype html><html><head><meta charset="utf-8">` + ["packages/core/src/fonts.css", "packages/core/src/theme.css", "packages/core/generated/reset.css", "packages/core/generated/defaults.css"].map((f) => `<link rel="stylesheet" href="../../${f}">`).join("") + iconLinks(html_).join("") + `<script>(function(){try{var p=parent.document.documentElement,d=document.documentElement;function s(){if(p.dataset.colorMode)d.dataset.colorMode=p.dataset.colorMode;else delete d.dataset.colorMode;d.style.fontSize=p.style.fontSize;d.style.setProperty("--fluid",p.style.getPropertyValue("--fluid"))}s();new MutationObserver(s).observe(p,{attributes:true})}catch(e){}})()</script>` + "</head><body>" + html_ + "</body></html>";
   const srcdoc = doc.replaceAll("&", "&amp;").replaceAll(`"`, "&quot;");
-  return [`<div class="rounded-md border border-neutral-5 overflow-hidden">
+  return [...requirements(html_), `<div class="rounded-md border border-neutral-5 overflow-hidden">
 <iframe title="${name}" class="block w-full border-0" height="${height}" srcdoc="${srcdoc}"></iframe>
           </div>`, code(name, "HTML", html_)];
 }
@@ -1609,13 +1638,7 @@ function readerSummary(file, item) {
 const coreLink = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">`;
 
 function requirements(html, setup = false) {
-  const styles = [
-    ["ph", PHOSPHOR_REGULAR],
-    ["ph-bold", PHOSPHOR_REGULAR.replace("/regular/", "/bold/")],
-    ["ph-fill", PHOSPHOR_REGULAR.replace("/regular/", "/fill/")],
-  ];
-  const classes = classesIn(html);
-  const icons = styles.filter(([family]) => classes.has(family)).map(([, tag]) => tag);
+  const icons = iconLinks(html);
   const deps = [];
   if (setup) {
     const title = icons.length ? "Setup · Nowind and Phosphor icons" : "Setup · Nowind stylesheet";

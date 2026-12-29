@@ -26,4 +26,4 @@ For a generated page, edit the browser description and any title override in [pa
 
 Each file's row is in [`INDEX.md`, Builder](INDEX.md#builder).
 
-Every generated Docs page opens with a topic, a short introduction and links to its sections. Keep the example next to its source. Include the core stylesheet and any icon links in Setup on detail pages. Preview local modules and give readers versioned public imports. Account examples must work as previews without submitting any credentials, including with scripts disabled. Keep existing fragment IDs when reordering topics. The Color page keeps its original URL.
+Every generated Docs page opens with a topic, a short introduction and links to its sections. Keep the example next to its source. Include the core stylesheet and the Phosphor weights used by the example in Setup on detail pages. Load those weights in the preview too. Preview local modules and give readers versioned public imports. Account examples must work as previews without submitting any credentials, including with scripts disabled. Keep existing fragment IDs when reordering topics. The Color page keeps its original URL.

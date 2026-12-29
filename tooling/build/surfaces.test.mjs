@@ -2,7 +2,7 @@
 // Run with node tooling/build/surfaces.test.mjs after npm run build.
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { publicationErrors } from "../checks/links.mjs";
@@ -187,4 +187,38 @@ test("a new example uses its summary before it has a metadata entry", () => {
   assert.ok(page.includes(item.summary));
   assert.ok(page.includes('<meta name="description" content="Read the value.">'));
   assert.ok(kind_index([item], "c", "Components", "Pick a component.").includes(item.summary));
+});
+
+test("Setup and preview load the icon weights used by each example", () => {
+  const files = readdirSync(new URL("../../apps/docs/docs/", import.meta.url)).filter(f => /^[bcpw]-.*\.html$/.test(f));
+  assert.ok(files.includes("c-media-card.html"));
+  for (const file of files) {
+    const html = read("site/docs/" + file);
+    const section = html.split('<section id="example"')[1];
+    const setup = section.split("<div data-example")[0];
+    const preview = section.split("<div data-example")[1].split("<figure data-doc-code")[0];
+    const head = html.split("</head>")[0];
+    for (const [, classes] of preview.matchAll(/\bclass="([^"]*)"/g)) {
+      for (const token of classes.split(/\s+/)) {
+        if (!/^ph(?:-(?:thin|light|bold|fill|duotone))?$/.test(token)) continue;
+        const weight = token === "ph" ? "regular" : token.slice(3);
+        const link = `/src/${weight}/style.css`;
+        assert.ok(setup.includes(link), `${file} missing ${weight} in Setup`);
+        assert.ok(head.includes(link), `${file} missing ${weight} in the preview`);
+      }
+    }
+  }
+});
+
+test("background swatches match the searchable name and declaration in both lists", () => {
+  for (const page of ["classes", "roles"]) {
+    const section = docs(page).split('<section id="background-color"')[1].split("</section>")[0];
+    const rows = [...section.matchAll(/<li id="class-([^"]+)" data-row[^>]*>([\s\S]*?)<\/li>/g)];
+    assert.ok(rows.some(([, k]) => k === (page === "classes" ? "bg-accent-2-4" : "bg-component-accent-1-weak")));
+    for (const [, k, row] of rows) {
+      assert.ok(row.trimStart().startsWith("<code ") && row.includes(`>.${k}`), k);
+      assert.match(row, /<\/code>\s*<span [^>]*>background-color: /, k);
+      assert.ok(row.includes(` ${k}"></span>`), k);
+    }
+  }
 });

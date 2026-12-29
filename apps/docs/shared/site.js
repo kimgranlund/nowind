@@ -188,7 +188,7 @@ document.querySelectorAll("[data-glass-slider]").forEach((box) => {
   place();
 });
 
-// Display settings: the band's panel sets the theme (light, dark or the system's), the root font size (12 to 18px), whether the type scale
+// Display settings: the header panel sets the theme (light, dark or the system's), the root font size (12 to 18px), whether the type scale
 // follows the viewport (--fluid; off pins it to the root size) and the tier (until one is chosen each region keeps its own and the panel shows the main region's; product, content or
 // brand applies one to the main region and every example frame, the tiers demo excepted). A page may start from its own size
 // (style on the root, as the design studio does: a fixed 14px). Each is remembered; the head script applies the theme, size and fluid switch before paint.
