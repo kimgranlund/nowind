@@ -1,0 +1,21 @@
+# The design studio's public server (server.mjs), deployed by .github/workflows/studio-server.yml. No secret belongs here.
+name = "nowind-studio"
+main = "entry.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+# The published site's origin. Its old address, under kimgranlund.github.io, redirects there.
+ALLOWED_ORIGINS = "https://nowind.nonoun.io"
+# The owner's limits, for one UTC day: what every visitor together may spend, and the answers one visitor gets.
+DOLLARS_PER_DAY = "5"
+ANSWERS_PER_VISITOR = "3"
+
+[[durable_objects.bindings]]
+name = "DESK"
+class_name = "Desk"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Desk"]

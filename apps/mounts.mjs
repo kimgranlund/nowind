@@ -12,7 +12,7 @@ export const MOUNTS = [
 ];
 
 // Server-side files under a mount, which no URL serves.
-export const UNSERVED = ["apps/docs/build/", "apps/playground/serve.mjs", "apps/playground/playground-gateway.mjs"];
+export const UNSERVED = ["apps/docs/build/", "apps/playground/serve.mjs", "apps/playground/playground-gateway.mjs", "apps/playground/playground-agent.mjs", "apps/playground/server/"];
 
 const unserved = (disk) => UNSERVED.some((u) => (u.endsWith("/") ? disk.startsWith(u) : disk === u));
 
