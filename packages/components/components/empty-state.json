@@ -14,6 +14,16 @@
       "required": true,
       "description": "What's missing (No projects yet)."
     },
+    "level": {
+      "type": "enum",
+      "values": [
+        "2",
+        "3",
+        "4"
+      ],
+      "default": "3",
+      "description": "The title's heading level, from the page's outline: one under the heading it sits below. It never changes the look."
+    },
     "body": {
       "type": "string",
       "description": "Why it matters, or what to do."
@@ -51,7 +61,7 @@
       },
       {
         "part": "title",
-        "element": "h3",
+        "element": "h{level}",
         "class": "text-lg font-semibold",
         "text": "{title}"
       },

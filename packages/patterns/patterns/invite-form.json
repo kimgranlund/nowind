@@ -35,6 +35,7 @@
       "component": "text-field",
       "label": "Invite by email",
       "type": "email",
+      "autocomplete": "email",
       "icon": "envelope-simple",
       "placeholder": "name@example.com",
       "value": {

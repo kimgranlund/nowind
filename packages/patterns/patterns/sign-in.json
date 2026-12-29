@@ -130,6 +130,7 @@
       "component": "text-field",
       "label": "Email",
       "type": "email",
+      "autocomplete": "email",
       "icon": "envelope-simple",
       "placeholder": "ada@example.com",
       "value": {
