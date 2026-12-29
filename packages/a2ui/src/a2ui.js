@@ -83,7 +83,8 @@ export function controls(el) {
 // it; Right opens a submenu on its first item, and Left closes it. In a menubar Left and Right move between menus, and with
 // one open they, or the pointer, open the next. A checkable item changes its aria-checked and fires change; choosing an
 // item closes the menus, but Space on a checkable one leaves them open. A menu opened from the keyboard takes the focus.
-// An area with data-context-menu opens the menu it names at the pointer, or at its centre from the keyboard.
+// Tab closes the menus and goes on from what opened them. An area with data-context-menu opens the menu it names at the
+// pointer, or at its centre from the keyboard.
 const ITEM = "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]", MENU = "[role=menu], [role=menubar]";
 const menuItems = (menu) => [...menu.querySelectorAll(ITEM)].filter((i) => i.closest(MENU) === menu && !i.disabled);
 const popupOf = (button) => { const p = button?.getAttribute("popovertarget"); return p ? button.ownerDocument.getElementById(p) : null; };
@@ -91,12 +92,16 @@ const isOpen = (popup) => Boolean(popup?.matches(":popover-open"));
 // Opened through its button, so the popover is placed by it; a press of an open one would close it.
 const openMenu = (button, focus) => { const p = popupOf(button); if (!p) return; if (!isOpen(p)) button.click(); if (focus) menuItems(p.querySelector("[role=menu]") ?? p)[0]?.focus(); };
 const openerOf = (popup) => [...(popup?.ownerDocument.querySelectorAll("[aria-haspopup=menu]") ?? [])].find((b) => popupOf(b) === popup);
-// Closes a menu and gives the focus back to the button that opened it, unless what was chosen has moved it elsewhere.
+const PLACED = new WeakSet();  // context menus placed once, which already listen for their next opening
+const AREAS = new WeakMap();  // an open context menu, and the area that opened it: a button may open the same menu
+// Closes a menu and gives the focus back to what opened it, unless what was chosen has moved it elsewhere.
 const closeMenu = (popup) => {
   if (!isOpen(popup)) return;
-  const inside = popup.contains(popup.ownerDocument.activeElement);
+  const inside = popup.contains(popup.ownerDocument.activeElement), area = AREAS.get(popup);
   popup.hidePopover();
-  if (inside) openerOf(popup)?.focus();
+  if (!inside) return;  // WebKit focuses no button on a click: the area's own toggle listener, below, still gives it the focus
+  AREAS.delete(popup);
+  (area ?? openerOf(popup))?.focus();
 };
 const closeMenus = (item) => {
   let popup = item.closest(MENU)?.closest("[popover]"), up;
@@ -115,6 +120,7 @@ function check(item) {
 const show = (item, on) => { item.setAttribute("aria-checked", String(on)); item.querySelector("[data-check]")?.classList.toggle("invisible", !on); };
 function menus(el) {
   let keep = false, wait;
+  const pressed = new Map();  // Enter and Space, while down: the element each went down on
   el.addEventListener("click", (e) => {
     const item = e.target.closest?.(ITEM), button = item ?? e.target.closest?.("[aria-haspopup=menu]");
     if (button && popupOf(button)) {  // opens a menu; from the keyboard (a trusted click with no pointer) focus goes into it
@@ -124,10 +130,15 @@ function menus(el) {
     }
     if (!item) return;
     if (item.hasAttribute("aria-checked")) check(item);
-    if (!keep) closeMenus(item);
+    if (keep) return;
+    pressed.clear();  // a key still held presses nothing more, should it open the menu again
+    closeMenus(item);
   });
   el.addEventListener("keydown", (e) => {
     const item = e.target.closest?.(ITEM), menu = item?.closest(MENU);
+    const presses = e.key === "Enter" || e.key === " ";
+    if (presses && !e.repeat) pressed.set(e.key, e.target);
+    else if (presses && item && item !== pressed.get(e.key)) return e.preventDefault();  // held since before the menu opened: no press of its item
     if (!menu) {
       const button = e.target.closest?.("[aria-haspopup=menu]");
       if (button && e.key === "ArrowDown") { e.preventDefault(); openMenu(button, true); }
@@ -137,6 +148,7 @@ function menus(el) {
     const key = getComputedStyle(menu).direction === "rtl" ? ({ ArrowLeft: "ArrowRight", ArrowRight: "ArrowLeft" })[e.key] ?? e.key : e.key;
     const to = (n) => items[(n + items.length) % items.length];
     let next;
+    if (key === "Tab") { if (bar) closeMenu(popupOf(item)); else closeMenus(item); return; }  // the browser's own Tab goes on from there
     if (key === "Escape" && !bar) { const popup = menu.closest("[popover]"); if (popup) { e.preventDefault(); closeMenu(popup); } return; }  // one level at a time
     if (key === "Home") next = items[0];
     else if (key === "End") next = items.at(-1);
@@ -160,7 +172,11 @@ function menus(el) {
     rove(items, next); next.focus();
     if (was) { if (popupOf(next)) openMenu(next, true); else popupOf(item).hidePopover(); }
   });
-  el.addEventListener("keyup", (e) => { if (e.key === " " && e.target.closest?.(ITEM)?.hasAttribute("aria-checked")) e.preventDefault(); });  // Firefox presses a button as Space comes up
+  el.addEventListener("keyup", (e) => {  // Firefox presses a button as Space comes up
+    const item = e.target.closest?.(ITEM);
+    if (e.key === " " && item && (item !== pressed.get(e.key) || item.hasAttribute("aria-checked"))) e.preventDefault();
+    pressed.delete(e.key);
+  });
   el.addEventListener("pointerover", (e) => {  // a mouse over an item opens its submenu and closes another's; over a menubar with a menu open, the next menu
     const item = e.target.closest?.(ITEM), menu = item?.closest(MENU);
     if (!menu || e.pointerType === "touch") return;
@@ -175,7 +191,8 @@ function menus(el) {
     openerOf(e.target)?.setAttribute("aria-expanded", String(e.newState === "open"));
   }, true);
   const contextMenu = (e) => {
-    const area = e.target.closest?.("[data-context-menu]"), popup = area?.ownerDocument.getElementById(area.dataset.contextMenu);
+    const inside = e.type === "keydown" && e.target.closest?.(ITEM)?.closest("[popover]");  // the Menu key in an open menu: it stays, and the browser's own doesn't come
+    const area = inside || e.target.closest?.("[data-context-menu]"), popup = inside || area?.ownerDocument.getElementById(area.dataset.contextMenu);
     if (!popup) return;
     e.preventDefault();
     const doc = area.ownerDocument;
@@ -183,14 +200,27 @@ function menus(el) {
       const r = area.getBoundingClientRect(), keyboard = e.type === "keydown" || (e.button !== 2 && e.clientX === 0 && e.clientY === 0);
       const x = keyboard ? r.left + r.width / 2 : e.clientX, y = keyboard ? r.top + r.height / 2 : e.clientY;
       const { innerWidth, innerHeight } = doc.defaultView;
-      Object.assign(popup.style, { margin: "0", inset: "auto" });
+      if (!PLACED.has(popup)) {
+        PLACED.add(popup);
+        popup.addEventListener("beforetoggle", (t) => {  // opened by a button next, it goes where its own classes put it
+          if (t.target !== popup || t.newState !== "open") return;
+          AREAS.delete(popup);
+          for (const side of ["margin", "inset", "left", "top"]) popup.style[side] = "";
+        });
+        popup.addEventListener("toggle", (t) => {  // closed by a press outside: the area takes the focus, unless something else has it
+          const from = AREAS.get(popup), at = doc.activeElement;
+          if (t.target !== popup || t.newState !== "closed" || !from) return;
+          AREAS.delete(popup);
+          if (!at || at === doc.body || popup.contains(at)) from.focus();
+        });
+      }
+      if (isOpen(popup)) popup.hidePopover();  // a button's: shown again it leaves the button's side
       popup.showPopover();
+      AREAS.set(popup, area);
+      Object.assign(popup.style, { margin: "0", inset: "auto" });
       popup.style.left = `${Math.min(x, innerWidth - popup.offsetWidth - 8)}px`;
       popup.style.top = `${Math.min(y, innerHeight - popup.offsetHeight - 8)}px`;
       popup.querySelector(ITEM)?.focus();
-      const back = (t) => { if (t.target !== popup || t.newState !== "closed") return; popup.removeEventListener("toggle", back); area.focus(); };  // the open's own toggle passes by
-      popup.removeEventListener("toggle", popup._nwBack || back); popup._nwBack = back;
-      popup.addEventListener("toggle", back);
     };
     // An event delivered after release can open immediately. WebKit dismisses an
     // automatic popover on release if we show it while the button is still down.
@@ -205,7 +235,7 @@ function menus(el) {
     }, options);
     doc.defaultView.addEventListener("blur", cancel, { signal: pending.signal });
     if (e.type === "keydown") {
-      open();
+      if (!inside) open();
       // The Menu key can also send contextmenu on key-up to the newly focused
       // item, outside the area. Consume it only until the next gesture or close.
       popup.addEventListener("contextmenu", (next) => { cancel(); next.preventDefault(); }, options);

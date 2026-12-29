@@ -343,7 +343,7 @@
   "a11y": {
     "role": "menu",
     "name": "The area by its label; the menu by menuLabel.",
-    "keyboard": "Shift+F10 or the menu key opens it on the focused area; Up and Down move, Home and End go to the first and last, a letter to the next that starts with it; Right opens a submenu and Left closes it; Enter runs an action, Space checks one and leaves the menu open; Escape closes it. Focus returns to the area."
+    "keyboard": "Shift+F10 or the menu key opens it on the focused area; Up and Down move, Home and End go to the first and last, a letter to the next that starts with it; Right opens a submenu and Left closes it; Enter runs an action, Space checks one and leaves the menu open; Escape or Tab closes it. Focus returns to the area, and Tab goes on from there."
   },
   "alternatives": [
     {

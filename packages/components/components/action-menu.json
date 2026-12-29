@@ -320,7 +320,7 @@
   "a11y": {
     "role": "button and menu",
     "name": "Its label (aria-label).",
-    "keyboard": "Enter or Down opens it on its first item; up and Down move, Home and End go to the first and last, a letter to the next that starts with it; Right opens a submenu and Left closes it; Enter runs an action, Space checks one and leaves the menu open; Escape closes it."
+    "keyboard": "Enter or Down opens it on its first item; up and Down move, Home and End go to the first and last, a letter to the next that starts with it; Right opens a submenu and Left closes it; Enter runs an action, Space checks one and leaves the menu open; Escape or Tab closes it."
   },
   "alternatives": [
     {

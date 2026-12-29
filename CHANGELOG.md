@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.11.1 (2026-12-29)
+
+- **The token file is about a third smaller.** `nowind.theme.min.css` goes from 99 KiB to 63 KiB (17.7 KiB to 12.5 KiB gzipped), and `nowind.min.css` from 72 KiB to 67 KiB gzipped. Every colour keeps its value. Gone are 719 internal tokens no page was meant to read: the 19-step `--palette-{name}-050` to `-950` ramps, and the `--colors-{name}-{step}-light` and `-dark` halves, whose values now sit in `--colors-{name}-{step}` itself.
+- **The choices in the Brand System and Design System guides stand apart.** On a phone they were one typed space from each other and read as a phrase. The theater themes show their colors in both guides.
+- **Menus close and keep the focus as people expect.** Tab closes an open menu and goes on from the button that opened it. Right-clicking a second area while the first one's menu is open leaves the focus in the new menu. A Space or Enter held down since before a menu opened no longer presses its first item, an Enter held on an item chooses it once, and the Menu key on an open menu's item no longer brings the browser's own menu.
+- **A button can open an area's context menu under itself.** After a right-click the menu stayed at the pointer's place; it now goes where its classes put it, `anchor-bottom` in the Context menu page's example.
+- **A menu option whose `check` is neither `checkbox` nor `radio`** draws as a plain item.
+- **Night Shift** brings eight fictional concert sites to Playground. Match a poster to its one-ink ticket in the Brand System, inspect the seat and stub in the Design System, then compare the lineup button with and without the theme. Copy the current theme CSS, save a one-ink mark or download the five-page template.
+- **The design studio on the site answers without a daily limit.** Its chat no longer stops after three answers a day for each visitor, or at a day's total for everyone.
+- **The Playground's posters and demo cards share their edges.** Both grids use the same gap, the cards in a row are as tall as each other, and their padding is smaller.
+- **A component drawn without the A2UI runtime shows its value.** `render` and `renderTree` drew a Select, a ChoicePicker, a OneTimeCode, a Composer and a Calendar as if nothing were set, so a Select on its second option showed the first. A Calendar also draws its month's name and days from `month` alone. In a surface, a number in the data now checks the ChoicePicker option it names. (`@nowind-ui/components`, `@nowind-ui/a2ui`)
+- **A Select's value is no longer drawn as a dark bar in WebKit, Safari's engine.** WebKit 27 painted the value in the field with the picker's selected-option fill. (`@nowind-ui/core`)
+
 ## 1.11.0 (2026-12-29)
 
 - **A one-time code can say it is wrong.** `OneTimeCode` takes an `error`: a line under the cells, tied to them for screen readers. Its cells are named Digit 1 to Digit 6, not from 0.

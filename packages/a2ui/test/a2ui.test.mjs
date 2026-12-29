@@ -280,7 +280,7 @@ function drawn(id, props) {
   globalThis.document = doc;
   const item = (name) => all.find((e) => e.tag === "button" && (e.attrs["data-action"] ?? e.textContent) === name);
   const now = () => [doc.activeElement?.attrs["data-action"] ?? doc.activeElement?.textContent, all.filter((e) => e.open).length];
-  return { doc, item, fire, now, focus: (name) => item(name).focus(), press: (...keys) => { for (const key of keys) fire("keydown", doc.activeElement, { key }); return now(); }, checks: () => all.filter((e) => "aria-checked" in e.attrs).map((e) => e.attrs["aria-checked"]) };
+  return { doc, item, fire, now, focus: (name) => item(name).focus(), press: (...keys) => { for (const key of keys) fire("keydown", doc.activeElement, { key }); return now(); }, stops: (type, more) => { let stopped = false; fire(type, doc.activeElement, { ...more, preventDefault() { stopped = true; } }); return stopped; }, checks: () => all.filter((e) => "aria-checked" in e.attrs).map((e) => e.attrs["aria-checked"]) };
 }
 test("a heading level the enum doesn't list draws the default", () => {
   const level = (id, v) => /<(h[^ >]*)/.exec(render(read(`components/components/${id}.json`), { id: "x", label: "Open", title: "Sign in", children: [], level: v }))?.[1];
@@ -369,6 +369,30 @@ test("a choice clears the others between the same rules, and no other check", ()
   const two = drawn("action-menu", { id: "m", label: "Sort", options: [{ label: "Name", check: "radio", checked: true }, { label: "Date", check: "radio" }, { label: "Up", check: "radio", checked: true, group: true }, { label: "Down", check: "radio" }] });
   R.controls(two.doc); two.item("Date").click(); same(two.checks(), ["false", "true", "true", "false"]); });
 test("a press on an item whose submenu is open keeps it open", () => { const m = menubar(); m.press("ArrowDown", "End", "ArrowRight"); m.fire("click", m.item("Export"), { isTrusted: true }); same(m.now()[1], 2); });
+test("Tab closes the menus and goes on from the button that opened them", () => {
+  const m = menubar(); m.press("ArrowDown", "End", "ArrowRight");
+  same([m.stops("keydown", { key: "Tab" }), m.now()], [false, ["File", 0]]);
+  m.item("File").click(); same([m.now(), m.press("Tab")], [["File", 1], ["File", 0]]);
+});
+test("a key held since before its menu opened presses no item, and a new press does", () => {
+  for (const key of ["Enter", " "]) {
+    const m = menubar(), stops = (type, repeat) => m.stops(type, { key, repeat });
+    m.press("ArrowDown"); m.fire("keyup", m.item("New"), { key: "ArrowDown" });
+    same([stops("keydown", true), stops("keyup"), stops("keydown", false), stops("keydown", true), key === " " && stops("keyup")], [true, key === " ", false, false, false], key);
+  }
+});
+test("Space presses an item whatever other key comes up first", () => {
+  for (const other of ["ArrowDown", "n", "Enter", "Shift"]) {
+    const m = menubar(); m.press("ArrowDown");
+    same([m.stops("keydown", { key: " " }), m.stops("keyup", { key: other }), m.stops("keyup", { key: " " })], [false, false, false], other);
+  }
+});
+test("Enter held on an item chooses it once", () => {
+  const m = menubar(); m.press("ArrowDown", "Enter"); m.item("New").click();
+  m.press("ArrowDown");  // open again, on the same item
+  assert.equal(m.stops("keydown", { key: "Enter", repeat: true }), true);
+});
+test("an empty option draws a plain item", () => same(menu({ options: [null, undefined, { label: "A" }] }).map((o) => o.role), ["menuitem", "menuitem", "menuitem"]));
 
 // Separate event targets let the pointer finish outside the area. Use real listener cancellation.
 function contextArea() {
@@ -376,14 +400,16 @@ function contextArea() {
   doc.defaultView = Object.assign(new EventTarget(), { innerWidth: 800, innerHeight: 600 });
   doc.getElementById = (id) => id === "actions" ? popup : null;
   Object.assign(area, { ownerDocument: doc, isConnected: true, dataset: { contextMenu: "actions" },
-    closest: (s) => s === "[data-context-menu]" ? area : null, getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 80 }) });
-  Object.assign(popup, { style: {}, isConnected: true, offsetWidth: 80, offsetHeight: 80, showPopover() { opened.push("show"); },
-    querySelector: () => ({ focus() { opened.push([popup.style.left, popup.style.top]); } }) });
+    closest: (s) => s === "[data-context-menu]" ? area : null, getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 80 }), focus() { doc.activeElement = area; } });
+  const item = { focus() { doc.activeElement = item; opened.push([popup.style.left, popup.style.top]); } }, toggled = (type, newState) => popup.dispatchEvent(Object.assign(new Event(type), { newState }));
+  Object.assign(popup, { ownerDocument: doc, style: {}, isConnected: true, offsetWidth: 80, offsetHeight: 80, open: false, matches: () => popup.open, contains: (e) => e === item,
+    showPopover() { toggled("beforetoggle", "open"); popup.open = true; opened.push("show"); }, hidePopover() { popup.open = false; },
+    querySelector: () => item });
   R.controls(area);
   const send = (target, type, props) => target.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), props));
   const press = (button = 2, buttons = 2) => send(area, "contextmenu", { button, buttons, clientX: 34, clientY: 56 });
   const release = (button = 2, buttons = 0) => send(doc, "pointerup", { button, buttons });
-  return { doc, area, popup, opened, send, press, release };
+  return { doc, area, popup, opened, send, press, release, toggled };
 }
 test("a context menu waits for release and opens just once at the press", () => {
   for (const [button, buttons] of [[2, 2], [0, 1]]) {
@@ -393,6 +419,45 @@ test("a context menu waits for release and opens just once at the press", () => 
     release(button); release(button);
     assert.deepEqual(opened, ["show", ["34px", "56px"]]);
   }
+});
+test("a context menu that closes gives its area the focus, unless something else has it", () => {
+  const elsewhere = {};
+  for (const [at, to] of [[undefined, "area"], [null, "area"], [elsewhere, "elsewhere"]]) {
+    const { doc, area, press, toggled } = contextArea();
+    press(2, 0);
+    if (at !== undefined) doc.activeElement = at;  // else its item has it still
+    toggled("toggle", "closed");
+    assert.equal(doc.activeElement === area ? "area" : doc.activeElement === elsewhere ? "elsewhere" : "lost", to);
+  }
+});
+test("a choice in a context menu gives its area the focus where a click focuses no button", () => {
+  const { doc, area, popup, press, send, toggled } = contextArea();
+  press(2, 0);
+  doc.activeElement = null;
+  area.closest = (s) => (s.startsWith("[role=menuitem]") ? { hasAttribute: () => false, getAttribute: () => null, closest: () => ({ closest: () => popup }) } : null);
+  send(area, "click"); toggled("toggle", "closed");
+  same([popup.open, doc.activeElement === area], [false, true]);
+});
+test("a context menu a button opens next is placed by its classes, and its area no longer waits for the focus", () => {
+  const { doc, area, popup, press, toggled } = contextArea();
+  press(2, 0);
+  same([popup.style.left, popup.style.inset], ["34px", "auto"]);
+  popup.showPopover(); toggled("toggle", "closed");
+  same([popup.style, doc.activeElement === area], [{ margin: "", inset: "", left: "", top: "" }, false]);
+});
+test("a right-click while a button's menu is open takes the menu from the button first", () => {
+  const { popup, press } = contextArea(); let hidden = 0;
+  popup.open = true; popup.hidePopover = () => { hidden++; popup.open = false; };
+  press(2, 0);
+  assert.equal(hidden, 1);
+});
+test("the Menu key on an open menu's item keeps the menu, and the browser's own doesn't come", () => {
+  const { area, popup, opened, send } = contextArea();
+  popup.ownerDocument = area.ownerDocument;
+  area.closest = (s) => (s.startsWith("[role=menuitem]") ? { closest: (q) => (q === "[popover]" ? popup : null) } : null);
+  assert.equal(send(area, "keydown", { key: "ContextMenu" }), false);
+  assert.equal(send(popup, "contextmenu"), false);
+  assert.deepEqual(opened, []);
 });
 test("a cancelled press or a removed area leaves no context menu waiting", () => {
   for (const type of ["pointercancel", "pointerdown", "mousedown", "contextmenu", "keydown", "blur", "removed", "other button"]) {
@@ -494,6 +559,7 @@ test("a button that names a menu but opens none still sends its action", () => {
   same([m.item("More").attrs["aria-haspopup"], sent], ["menu", ["did"]]);
 });
 test("a menu's option goes under the one it names, and one that names nothing or a check stays", () => same(menu({ options: [{ label: "A" }, { label: "B", under: "A" }, { label: "C", under: "Z" }, { label: "D", check: "checkbox" }, { label: "E", under: "D" }] }).map((o) => [o.label, o.items?.map((i) => i.label)]), [["A", ["B"]], ["C", undefined], ["D", undefined], ["E", undefined]]));
+test("a check that is neither kind is no check, whatever its name", () => same(menu({ options: [{ label: "A", check: "constructor", checked: true }, { label: "B", check: "radio" }, { label: "C", check: "Radio" }] }).map((o) => [o.role, o.state]), [["menuitem", undefined], ["menuitemradio", "false"], ["menuitem", undefined]]));
 // A toast in a Surface: what is left of it, and what was sent, as its clock runs.
 function toast(props) {
   mock.timers.enable({ apis: ["setInterval"] });
