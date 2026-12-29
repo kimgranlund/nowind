@@ -1,0 +1,1 @@
+- **A field's placeholder looks the same in every browser.** Nowind set no colour for it, so each browser drew its own grey, too faint to read in some. The reset now draws it in `neutral-10`: darker in light mode, lighter in dark mode in Chromium.
