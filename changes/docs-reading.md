@@ -1,6 +1,0 @@
-- **One header across Nowind.** Open the site map, search, display settings or GitHub from the same row on the homepage, in Docs and in the Playground.
-- **Docs put examples beside their source.** Jump to a section, copy the stylesheets and HTML, or look up a class by name or CSS declaration. Account demos keep typed values on the page. The Color guide keeps its original `colour.html` address.
-- **Compare background colors.** Classes and Role classes line up each swatch with its name and CSS. On narrow screens the CSS sits below the name.
-- **Copy the icon styles with an example.** Setup includes the Phosphor weights the example uses, including the light icon on Media card.
-- **Text editor help shows Markdown syntax** for bold and italic text.
-- **Patterns links go straight to Content.** The section link and search results now take you to the group of patterns.
