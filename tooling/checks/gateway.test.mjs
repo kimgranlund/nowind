@@ -18,16 +18,18 @@ const [model] = gateway.models;
 // The provider's stream events for a block of text or a tool call (its JSON as given, whole or cut), and for the stop.
 const start = { type: "message_start", message: { usage: { input_tokens: 1 } } };
 const text = (t, index = 0) => [{ type: "content_block_start", index, content_block: { type: "text", text: "" } }, { type: "content_block_delta", index, delta: { type: "text_delta", text: t } }];
-const call = (json, index = 1) => [{ type: "content_block_start", index, content_block: { type: "tool_use", id: "t1", name: "render_ui", input: {} } }, { type: "content_block_delta", index, delta: { type: "input_json_delta", partial_json: json } }];
+const call = (json, index = 1, id = "t1") => [{ type: "content_block_start", index, content_block: { type: "tool_use", id, name: "render_ui", input: {} } }, { type: "content_block_delta", index, delta: { type: "input_json_delta", partial_json: json } }];
 const thought = [{ type: "content_block_start", index: 0, content_block: { type: "thinking", thinking: "" } }, { type: "content_block_delta", index: 0, delta: { type: "thinking_delta", thinking: "Hm" } }];
 const stop = (stop_reason) => ({ type: "message_delta", delta: { stop_reason }, usage: { output_tokens: 9 } });
 
-// What the page gets for an answer the provider streams as these events.
-async function answer(...events) {
+// What the page gets for an answer the provider streams as these events; turns, for one that takes several calls, and the
+// requests it made.
+const answer = (...events) => turns([events]);
+async function turns(rounds, sent = []) {
   const real = globalThis.fetch;
-  globalThis.fetch = async () => new Response(events.flat().map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(""));
+  globalThis.fetch = async (url, init) => new Response(rounds[sent.push(JSON.parse(init.body)) - 1].flat().map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(""));
   try {
-    const body = JSON.stringify({ model: model.value, thinking: model.thinkingOptions[0].value, messages: [{ role: "user", content: "Hi" }] });
+    const body = JSON.stringify({ model: model.value, thinking: model.thinkingOptions[0].value, messages: [{ role: "user", content: "Hi" }], context: { sources: ["a2ui"] } });
     let out = "";
     await createPlaygroundGateway(root)(Object.assign(Readable.from([Buffer.from(body)]), { method: "POST", url: "/api/playground/agent-chat/chat" }),
       { writeHead() {}, on() {}, write(s) { out += s; }, end(s = "") { out += s; } });
@@ -50,6 +52,20 @@ test("an error partway through an answer is its only ending", async () => {
 test("a drawing cut off at the length limit says so", async () => {
   const got = await answer(start, text("Here it is."), call('{"surfaceId":"a","compon'), stop("max_tokens"));
   assert.deepEqual([ending(got), step(got)], [["The answer reached its length limit before its drawing was finished, so the drawing isn't shown."], "failed"]);
+});
+
+test("finished drawings are kept at the length limit, and the rest are drawn next", async () => {
+  const card = (id) => JSON.stringify({ surfaceId: id, components: [{ id: "root", component: "Text", text: "Hi" }] }), sent = [];
+  const got = await turns([
+    [start, text("Three screens."), call(card("a"), 1, "t1"), call(card("b"), 2, "t2"), call('{"surfaceId":"c","compon', 3, "t3"), stop("max_tokens")],
+    [start, call(card("c"), 0, "t4"), stop("tool_use")],
+    [start, text("Done."), stop("end_turn")],
+  ], sent);
+  assert.deepEqual([ending(got), got.filter((e) => e.type === "ui").map((e) => e.surfaceId)], [["complete"], ["a", "b", "c"]]);
+  // The provider takes a call back only with its result, so the one cut off is in neither.
+  const [said, results] = sent[1].messages.slice(-2);
+  assert.deepEqual([said.content.filter((b) => b.type === "tool_use").map((b) => b.id), results.content.map((b) => b.tool_use_id || b.type)], [["t1", "t2"], ["t1", "t2", "text"]]);
+  assert.match(results.content.at(-1).text, /Draw what is still missing/);
 });
 
 test("an answer that only thought before the length limit says so", async () => {
