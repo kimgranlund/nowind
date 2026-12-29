@@ -139,7 +139,7 @@ test("docs share the product header actions and one control row", () => {
     return header.slice(start, end + 4);
   }
   const product = actions(read("index.html").split("</header>")[0]);
-  for (const path of ["site/docs/colour.html", "site/components.html"]) {
+  for (const path of ["site/docs/colour.html", "site/components.html", "site/playground/studio/index.html"]) {
     const header = read(path).split("<header ")[1].split("</header>")[0];
     assert.match(header, /items-stretch gap-8 px-6 py-2/);
     assert.doesNotMatch(header, /\bpy-4\b/);
