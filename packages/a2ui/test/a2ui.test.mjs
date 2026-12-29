@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import * as K from "../src/kernel.js";
 import * as R from "../src/a2ui.js";
-import { render } from "../../components/lib/render.mjs";
+import { render, renderTree, withChildren } from "../../components/lib/render.mjs";
 import { menu, span } from "../../components/lib/chart-geometry.mjs";
 import { bridge } from "../src/bridge.js";
 import { serve } from "../src/mcp.mjs";
@@ -41,6 +41,56 @@ test("table cells sort by what they say: durations by length, figures by size", 
   same(["48 min", "2 h 40 min", "31 min", "1 h 05 min"].sort(R.compareCells), ["31 min", "48 min", "1 h 05 min", "2 h 40 min"]);
   same(["€1.2M", "€950k", "9", "1,284"].sort(R.compareCells), ["9", "1,284", "€950k", "€1.2M"]);
   same(["99.98%", "100%", "−3.5%"].sort(R.compareCells), ["−3.5%", "99.98%", "100%"]);
+});
+// Markup only the renderer may write. The catalog refuses an html in a cell and a bound rows or columns, so the Surface runs
+// on one that lets a Table take anything, as an app's own might.
+const EVIL = "<img src=x onerror=alert(1)>", COLUMNS = [{ label: "A" }];
+const contractOf = (name) => read(`components/components/${name}.json`);
+const LOOSE = { catalog: { ...catalog, components: { ...catalog.components, Table: {} } }, contracts: { Table: contractOf("table"), Badge: contractOf("badge") } };
+function tableOn(library, props, data, badge = "badge") {
+  const el = { innerHTML: "", addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] }, errors = [];
+  globalThis.CSS = { escape: String };
+  const s = new R.Surface(/** @type {any} */ (el), library, { onError: (e) => errors.push(...e) });
+  s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
+  s.apply({ updateDataModel: { surfaceId: "s", path: "/d", value: data ?? {} } });
+  errors.length = 0;
+  s.apply({ updateComponents: { surfaceId: "s", components: [{ id: badge, component: "Badge", label: "Paid" }, { id: "root", component: "Table", label: "T", columns: COLUMNS, rows: [["x"]], ...props }] } });
+  return { html: el.innerHTML, errors };
+}
+const HOSTILE = [["rows", [[{ html: EVIL }]]], ["rows", [[{ html: [EVIL] }]]], ["rows", { html: EVIL }], ["rows", [{ html: EVIL }]], ["columns", [{ label: "A", html: EVIL }]]];
+test("an html in a table's rows or columns is never drawn as markup, literal or bound", () => {
+  const contract = contractOf("table");
+  for (const [prop, value] of HOSTILE) {
+    const rest = { label: "T", columns: COLUMNS, rows: [["x"]] }, tree = (v) => renderTree([{ id: "root", component: "table", ...rest, [prop]: v }], { table: contract }, { data: { d: value } });
+    const outs = [render(contract, { ...rest, [prop]: value }), render(contract, { ...rest, [prop]: withChildren(value, () => "") }), tree(value), tree({ path: "/d" }), tableOn(LOOSE, { [prop]: value }).html, tableOn(LOOSE, { [prop]: { path: "/d" } }, value).html];
+    same(outs.map((h) => [h.includes("<table"), h.includes("<img")]), outs.map(() => [true, false]), `${prop} ${JSON.stringify(value)}`);
+  }
+});
+test("an html beside a child gives way to the component, literal or bound", () => {
+  const cell = { child: "badge", html: EVIL };
+  for (const [prop, value] of [["rows", [[cell]]], ["columns", [{ label: "", ...cell }]]]) for (const [v, data] of [[value], [{ path: "/d" }, value]]) {
+    const { html } = tableOn(LOOSE, { [prop]: v }, data);
+    same([html.includes("<span>Paid</span>"), html.includes("<img")], [true, false]);
+  }
+});
+test("a child naming no component, or one with markup for an id, writes its id as text", () => {
+  const missing = tableOn(LOOSE, { rows: { path: "/d" } }, [[{ child: EVIL }]]).html;
+  same([missing.includes("Missing &lt;img"), missing.includes("<img")], [true, false]);
+  const id = `">${EVIL}`, loose = { ...LOOSE, catalog: { ...LOOSE.catalog, components: { Table: {}, Badge: {} } } };
+  same(tableOn(loose, { rows: [[{ child: id }]] }, {}, id).html.includes("<img"), false);
+});
+test("the catalog refuses an html in a cell and bound rows, and a component in a cell and a bar still draw", () => {
+  const library = { ...LOOSE, catalog };
+  for (const [props, data] of [[{ rows: [[{ html: EVIL }]] }], [{ rows: { path: "/d" } }, [["x"]]]]) { const t = tableOn(library, props, data); same([t.html, t.errors.length > 0], ["", true]); }
+  const cell = tableOn(library, { rows: [[{ child: "badge" }]] });
+  same([cell.html.includes("<span>Paid</span>"), cell.errors], [true, []]);
+  const bar = tableOn(library, { columns: [{ label: "A", bar: true }], rows: [["38%"]] }).html;
+  same([bar.includes("--w: 100%"), bar.includes(">38%</span>")], [true, true]);
+});
+test("a sorted table orders its component cells by their text", () => {
+  const html = tableOn({ ...LOOSE, catalog }, { sortable: true, sort: "A", rows: [["Zed"], [{ child: "badge" }], ["Ada"]] }).html;
+  const at = ["Ada", "Paid", "Zed"].map((t) => html.lastIndexOf(t));
+  same(at, [...at].sort((a, b) => a - b));
 });
 test("a data path never reaches an object's prototype", () => {
   const data = {};

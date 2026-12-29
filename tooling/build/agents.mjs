@@ -214,7 +214,7 @@ writeJson("packages/patterns/dist/index.json", {
   };
   const defs = catalog.$defs || {};
   let out = `// Nowind ${VERSION}: types written by tooling/build/agents.mjs from the component contracts (props for render) and\n// the A2UI catalog's schemas (nodes for a surface). Don't edit: change the contracts.\n\n`;
-  out += `export interface Option { label: string; value: string; [key: string]: unknown }\nexport type Cell = string | number | { child: string } | { html: string };\n\n`;
+  out += `export interface Option { label: string; value: string; [key: string]: unknown }\nexport type Cell = string | number | { child: string };\n\n`;
   for (const c of Object.values(contracts)) {
     out += `${doc(c.description, "")}export interface ${pascal(c.id)}Props {\n`;
     for (const [k, p] of Object.entries(c.props || {})) out += `${doc(p.description)}  ${/^[a-z_$][\w$]*$/i.test(k) ? k : quote(k)}${p.required && p.default === undefined ? "" : "?"}: ${propType(p)};\n`;
