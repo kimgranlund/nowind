@@ -230,7 +230,7 @@ function fieldsOn(component, tags, props = {}, type = "text") {
   const on = {}, sent = [], root = { activeElement: null };
   let fields = [];
   const wrap = { dataset: { a2uiNode: "root" }, querySelectorAll: (s) => fields.filter((f) => f.localName === s), querySelector: () => null };
-  const make = () => tags.map((tag) => ({ localName: tag, tagName: tag.toUpperCase(), type, value: "Ada Love", selectionStart: 0, selectionEnd: 0, selectionDirection: "none", dataset: {}, matches: () => true,
+  const make = () => tags.map((tag) => ({ localName: tag, tagName: tag.toUpperCase(), type, value: "Ada Love", selectionStart: 0, selectionEnd: 0, selectionDirection: "none", dataset: {}, matches: () => true, attributes: [], replaceWith(old) { fields[fields.indexOf(this)] = old; },
     closest: (s) => (s === "[data-a2ui-node]" ? wrap : s.split(", ").includes(tag) ? wrap : null),
     focus() { root.activeElement = this; }, setSelectionRange(a, b, d) { Object.assign(this, { selectionStart: a, selectionEnd: b, selectionDirection: d }); } }));
   const el = { addEventListener(t, f) { (on[t] ||= []).push(f); }, getRootNode: () => root, contains: (e) => fields.includes(e), querySelector: (s) => (s.startsWith("[data-a2ui-node=") ? wrap : null), querySelectorAll: () => [], get innerHTML() { return ""; }, set innerHTML(_) { fields = make(); root.activeElement = null; } };
@@ -247,6 +247,10 @@ test("a redraw keeps the focus on the same field, with its caret, and takes none
   f.at(1).focus(); f.at(1).setSelectionRange(1, 3, "backward"); f.redraw();
   const now = f.root.activeElement;
   same([now === f.at(1), now === old, now.selectionStart, now.selectionEnd, now.selectionDirection], [true, false, 1, 3, "backward"]);
+});
+test("a redraw keeps a number being typed, takes a number the data changed, and gives a date no focus back", () => {
+  const typing = (type, was, more) => { const f = fieldsOn("TextField", ["input"], {}, type), old = f.at(0); old.focus(); Object.assign(old, { value: was, selectionStart: null, ...more }); f.redraw(); return [f.root.activeElement === old, f.root.activeElement === f.at(0)]; };
+  same([typing("number", "Ada", { value: "", validity: { badInput: true } }), typing("number", "12"), typing("date", "")], [[true, true], [false, true], [false, false]]);
 });
 test("Enter in a field sends its action with the value typed, and not while a word is composed, in a text area or without an action", () => {
   const action = { name: "go", context: { name: { path: "/v" } } }, went = [["go", { name: "Ada" }]];
