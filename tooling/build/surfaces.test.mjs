@@ -1,0 +1,131 @@
+// The approved examples and their discovery copy, as served by the Pages stage.
+// Run with node tooling/build/surfaces.test.mjs after npm run build.
+import { after, test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { publicationErrors } from "../checks/links.mjs";
+import { stage } from "./pages.mjs";
+import { loadContracts } from "../checks/contracts.mjs";
+import { render, renderTree } from "../../packages/components/lib/render.mjs";
+
+// A deterministic stand-in keeps unit checks browser-free. The Pages workflow renders and compares the real PNG.
+const testCard = (_dir, html) => Buffer.from(html);
+let out;
+function read(path) {
+  if (!out) {
+    const dir = mkdtempSync(join(tmpdir(), "nowind-pages-check-"));
+    try {
+      stage(dir, ".", testCard);
+      out = dir;
+    } catch (error) {
+      rmSync(dir, { recursive: true, force: true });
+      throw error;
+    }
+  }
+  return readFileSync(join(out, path), "utf8");
+}
+after(() => { if (out) rmSync(out, { recursive: true, force: true }); });
+const docs = (slug) => read(`site/docs/${slug}.html`);
+function head(html, title, description) {
+  assert.deepEqual([...html.matchAll(/<title>(.*?)<\/title>/gs)].map((m) => m[1]), [title]);
+  assert.deepEqual([...html.matchAll(/<meta name="description" content="([^"]*)">/g)].map((m) => m[1]), [description]);
+}
+
+test("calendar pages identify distinct examples", () => {
+  head(docs("c-calendar"), "Choose a date · Nowind", "See how a calendar marks today with aria-current and the selected day with aria-pressed.");
+  head(docs("w-calendar"), "Calendar widget · Nowind", "Compare three calendar sizes. The smallest shows today’s date, the next lists events and the largest shows the month.");
+});
+
+test("calendar identifies the static days", () => {
+  const html = docs("c-calendar").split('<section id="example"')[1].split("</section>")[0];
+  assert.match(html, /This example is static\./);
+  const buttons = [...html.matchAll(/<button [^>]+><span>\d+<\/span><\/button>/g)].map((m) => m[0]);
+  for (const [attr, day] of [['aria-current="date"', 3], ['aria-pressed="true"', 5]]) {
+    const marked = buttons.filter((b) => b.includes(attr));
+    assert.equal(marked.length, 1);
+    assert.ok(marked[0].includes(`aria-label="${day} March 2027"><span>${day}</span>`));
+  }
+});
+
+test("calendar sizes match the date, events and month", () => {
+  const cards = [...docs("w-calendar").matchAll(/<section [^>]*aria-labelledby="doc-calendar-(\w+)-root-title"[^>]*>(.*?)<\/section>/gs)];
+  assert.deepEqual(cards.map((m) => m[1]), ["small", "medium", "large"]);
+  assert.match(cards[0][2], />15<.*>June 2026</s);
+  assert.match(cards[1][2], />3 events<.*>Meeting with Jen<.*>Team lunch<.*>Dental appointment</s);
+  assert.match(cards[2][2], /aria-label="June 2026: today is Monday the 15th".*>1<.*>30</s);
+});
+
+test("dashboard describes invoice controls", () => {
+  head(docs("b-dashboard"), "Dashboard · Nowind", "See how the dashboard groups summary figures, invoice filters and a table of recent invoices.");
+});
+
+test("the two public playground links name their destinations", () => {
+  const index = read("site/playground/index.html");
+  for (const [id, title] of [["studio", "NOWIND Studio"], ["agent-chat", "Agent chat"]]) {
+    const page = read(`site/playground/${id}/index.html`);
+    assert.ok(page.includes(`<h1 class="sr-only">${title}</h1>`));
+    assert.ok(index.includes(`>${title}</span>`));
+  }
+});
+
+test("sign-in separators match the rendered Divider", () => {
+  const contracts = Object.fromEntries(loadContracts().map(({ contract }) => [contract.id, contract]));
+  const { tree, data } = JSON.parse(readFileSync(new URL("../../packages/patterns/patterns/sign-in.json", import.meta.url)));
+  const pattern = renderTree(tree, contracts, { data });
+  for (const label of ["Continue with", "or"]) {
+    const separator = render(contracts.divider, { label });
+    assert.ok(pattern.includes(separator), `Sign in is missing the ${label} separator.`);
+    for (const slug of ["p-sign-in", "p-sign-up"]) assert.ok(docs(slug).includes(separator), `${slug} is missing the ${label} separator.`);
+  }
+});
+
+test("reviewed docs metadata reaches the page head", () => {
+  const entries = JSON.parse(readFileSync(new URL("../../apps/docs/build/page-metadata.json", import.meta.url), "utf8"));
+  const titles = new Set();
+  for (const [file, { title, description }] of Object.entries(entries)) {
+    const html = read("site/docs/" + file);
+    const actual = html.match(/<title>(.*?)<\/title>/)?.[1];
+    assert.ok(actual?.endsWith(" · Nowind") && !titles.has(actual), file);
+    titles.add(actual);
+    assert.ok(description.trim() && description.length <= 160, file);
+    const encoded = description.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("'", "&#x27;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    head(html, title ? title + " · Nowind" : actual, encoded);
+  }
+  assert.doesNotMatch(docs("c-textarea"), /help line under it counts down/);
+});
+
+test("calendar browser titles stay out of navigation and the agent chooser", () => {
+  const rows = JSON.parse(read("site/shared/search.json"));
+  assert.equal(rows.find(([, url, kind]) => url === "docs/c-calendar.html" && kind === "Page")[0], "Calendar");
+  assert.doesNotMatch(docs("c-date-time-field"), />Choose a date</);
+  const { items } = JSON.parse(read("packages/catalogs/dist/components.index.json"));
+  for (const [kind, id] of [["component", "calendar"], ["widget", "calendar"], ["block", "dashboard"], ["component", "textarea"]]) {
+    const item = items.find((x) => x.kind === kind && x.id === id);
+    assert.ok(item?.purpose);
+    assert.doesNotMatch(item.purpose, /^(See how|Compare three|Set the height)/);
+  }
+});
+
+test("publication checks reject altered pages, sitemap, agent files and share image", () => {
+  read("index.html");
+  const errors = () => publicationErrors(out, ".", testCard);
+  assert.deepEqual(errors(), []);
+  const changes = [
+    ["index.html", (s) => s.replace("google-site-verification", "missing")],
+    ["site/docs/c-button.html", (s) => s.replace('rel="canonical"', 'rel="alternate"')],
+    ["site/playground/studio/canvas.html", (s) => s.replace("noindex", "index")],
+    ["sitemap.xml", (s) => s.replace("</urlset>", "<url><loc>private</loc></url></urlset>")],
+    ["packages/core/agents.json", () => "{}"],
+    ["nowind-share.png", () => "wrong image"],
+  ];
+  const originals = changes.map(([path]) => read(path));
+  try {
+    changes.forEach(([path, change], i) => writeFileSync(join(out, path), change(originals[i])));
+    const findings = errors();
+    for (const [path] of changes) assert.ok(findings.some((f) => f.startsWith(path + ":")), path);
+  } finally {
+    changes.forEach(([path], i) => writeFileSync(join(out, path), originals[i]));
+  }
+});

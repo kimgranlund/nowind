@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="Nowind">
+  <path d="M9 0H16V7H13V3H9Z"/>
+  <path d="M0 0H4L16 12V16H12L0 4Z"/>
+  <path d="M9 0H16V7H13V3H9Z" transform="rotate(180 8 8)"/>
+</svg>

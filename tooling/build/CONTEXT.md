@@ -14,6 +14,18 @@ Contents: [What the scripts write](#what-the-scripts-write) · [After a change](
 
 Each package's index has a row for every file the scripts write into it, naming the script: [`packages/core/INDEX.md`](../../packages/core/INDEX.md#built-files) (`packages/core/generated/`, `packages/core/dist/`), [`packages/catalogs/INDEX.md`](../../packages/catalogs/INDEX.md) (`packages/catalogs/dist/`), [`packages/a2ui/INDEX.md`](../../packages/a2ui/INDEX.md) (`packages/a2ui/dist/`) and [`packages/nowind-ui/INDEX.md`](../../packages/nowind-ui/INDEX.md) (the copies `tooling/build/runtime.mjs` assembles).
 
+## Preview the published site
+
+The Pages tests span docs, playground and built packages. Run `node tooling/checks/repo.mjs` after the build. It runs `tooling/build/home.test.mjs` for the product, share image, theme and discovery URLs and `tooling/build/surfaces.test.mjs` for the staged page titles, descriptions and examples. Run `node tooling/checks/links.mjs --staged <dir>` on the artifact to compare every published route, canonical, indexing directive, sitemap entry and agent pointer with the build.
+
+The repository tests inject a deterministic stand-in for the card renderer so the ordinary check can run without a browser. Test the actual PNG before deployment. Run `node tooling/build/pages.mjs review/site` after building, with an empty destination. Run `node tooling/checks/links.mjs --staged review/site` to check the output. Both commands use NOWIND_CHROME, a cached Playwright headless shell or the system Chrome executable to draw the 1200 × 630 card from local assets. The stage omits private tool fixtures. Normal npm builds require no browser.
+
+### Search discovery
+
+The Pages stage takes the root from `apps/docs/build/home.json`. Each Page entry in the built search index contributes one public destination. Add standalone pages through the docs builder. Directory links use a trailing slash. The old home forwards to the root. The five packaged examples and embedded Studio canvas stay available with noindex in staged HTML only. Classify new exceptions in [discovery.mjs](discovery.mjs). Unclassified HTML stops staging.
+
+The staged link check compares the sitemap, page heads, search destinations and package agent entries against the checkout before upload. After deployment submit the sitemap under the Nowind URL prefix in Search Console. Check the selected canonical for the homepage, a docs page and a demo and confirm exclusion of a raw example.
+
 ## After a change
 
 For generated agent files, run `node tooling/checks/repo.mjs` after the build. It checks the load instructions and registry paths, the catalog nodes and their reachable children, each example’s icon flag and the package descriptions and agent pointers. Run `npm test -w nowind-ui` for the standalone example pages.

@@ -1,6 +1,6 @@
 # Nowind
 
-> A plain-CSS design system: theme tokens and utility classes with Tailwind v4 names, fluid geometry and Radix colours. Link one stylesheet and every class exists. Write markup with classes only: no CSS, no style="".
+> Nowind is a plain CSS design system with theme tokens and utility classes. Link the core stylesheet for all utilities. Roles and recipes are optional packs. Use classes in your markup and keep theme overrides in your stylesheet.
 
 To use Nowind, read the entry file of the current release on the CDN; no clone or install is needed:
 

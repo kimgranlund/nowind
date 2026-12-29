@@ -1,0 +1,30 @@
+{
+  "home": {
+    "url": "https://nowind.nonoun.io/",
+    "title": "NOWIND · Runtime CSS for Agents and Generative UI",
+    "description": "Link one stylesheet for every Nowind utility. Use the classes in HTML and change the theme with CSS variables. No build step required.",
+    "intro": "Link one stylesheet, override your theme tokens, and give agents the manifests. No build or Nowind skill needed."
+  },
+  "share": {
+    "headline": "Agents generate the UI. You create the theme.",
+    "support": "Built-in styles for ARIA states.",
+    "alt": "Agents generate the UI. You create the theme. One accent token turns the Send invite button from orange to crimson. Built-in styles for ARIA states."
+  },
+  "identity": {
+    "home": "NOWIND"
+  },
+  "example": {
+    "prompt": "Use the classes listed through agents.json to write HTML for a ‘Send invite’ button that uses my theme’s accent color. Leave the color value to my stylesheet.",
+    "html": "<button type=\"button\" class=\"inline-flex items-center justify-center state border cursor-pointer h-8 rounded-sm font-medium px-4 text-base border-transparent bg-accent-1-9 fg-accent-1-contrast\">\n  <span>Send invite</span>\n</button>"
+  },
+  "accents": [
+    "orange",
+    "crimson"
+  ],
+  "starter": {
+    "--font-body": "system-ui, sans-serif",
+    "--font-control": "var(--font-body)",
+    "--F": "1.25rem",
+    "--radius-units": "1"
+  }
+}

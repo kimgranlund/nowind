@@ -10,6 +10,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpath
 import { tmpdir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { homeSources } from "../../apps/docs/build/home.mjs";
+import { discoveryPlan, examples, htmlFiles, metadata, pageLinks } from "../build/discovery.mjs";
+import { PACKAGES } from "../build/packages.mjs";
+import { renderCard } from "../build/site-home.mjs";
 import { MOUNTS, toDisk, toUrl } from "../../apps/mounts.mjs";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -87,6 +91,61 @@ export function staged(dir) {
   return check(files, (url) => isFile(join(dir, url.endsWith("/") ? url + "index.html" : url)));
 }
 
+// Compare with the built checkout, never infer the expected routes from the upload.
+export function discoveryErrors(dir, root = repo) {
+  const { routes, sitemap, search } = discoveryPlan(root);
+  const errors = [];
+  const read = file => isFile(join(dir, file)) ? readFileSync(join(dir, file), "utf8") : null;
+  if (read("sitemap.xml") !== sitemap) errors.push("sitemap.xml: missing, duplicate or unexpected URLs, or stale XML");
+  if (read("site/shared/search.json") !== search) errors.push("Stale site search destinations");
+  for (const file of htmlFiles(dir)) {
+    if (!routes.has(file)) errors.push("Unclassified HTML in Pages: " + file);
+  }
+  for (const [file, href] of routes) {
+    const html = read(file);
+    if (!html) {
+      errors.push((examples.includes(file) ? "Missing example " : "Missing search destination ") + file);
+      continue;
+    }
+    // These are deterministic generated heads. Reject extra or conflicting signals,
+    // including different quoting, attribute order and crawler-specific directives.
+    const head = html.split(/<\/head\s*>|<body\b/i, 1)[0];
+    const signals = (head.match(/<(?:meta|link)\b[^>]*>/gi) || []).filter(tag =>
+      /\brel\s*=\s*(?:["'][^"']*\bcanonical\b|canonical\b)|\bname\s*=\s*["']?(?:robots|googlebot|bingbot)\b/i.test(tag));
+    if (signals.length !== 1 || signals[0] !== metadata(href))
+      errors.push(file + ": expected one search directive " + metadata(href));
+    if (pageLinks(html, file) !== html) errors.push(file + ": internal link to index.html");
+  }
+  const pointers = ["llms.txt", ...PACKAGES.flatMap(({ dir }) =>
+    ["llms.txt", "agents.json"].map(name => "packages/" + dir + "/" + name))];
+  for (const file of pointers) {
+    if (read(file) !== readFileSync(join(root, file), "utf8")) errors.push(file + ": missing or stale agent entry");
+  }
+  return errors;
+}
+
+// A staged root is a release artifact. Reproduce it from the checkout, including its offline image.
+export function publicationErrors(dir, root = repo, render = renderCard) {
+  const { files, card, mark, name } = homeSources(root);
+  const errors = [];
+  const compare = (file, expected) => {
+    const path = join(dir, file);
+    if (!isFile(path) || !readFileSync(path).equals(Buffer.from(expected))) errors.push(file + ": stale or missing Pages output");
+  };
+  for (const [file, content] of Object.entries(files)) compare(file, file === "index.html" ? pageLinks(content, file) : content);
+  compare("nowind-share.png", render(dir, card()));
+  if (existsSync(join(dir, "packages/tools/fixtures"))) errors.push("Tools fixtures in Pages output");
+  errors.push(...discoveryErrors(dir, root));
+  for (const file of walk(join(dir, "site")).filter((p) => p.endsWith(".html"))) {
+    const html = readFileSync(file, "utf8");
+    if (!html.includes('id="site-settings"')) continue;
+    const header = html.split("</header>")[0];
+    if (!header.includes(mark) || !header.includes('aria-label="' + name + '"') || !header.includes('nowind.svg"'))
+      errors.push(relative(dir, file) + ": missing home identity");
+  }
+  return errors;
+}
+
 function report({ findings, n }) {
   for (const f of findings) console.log(`${f.file}: links ${f.value}, which the site doesn't serve (${f.url})`);
   console.log(`links: ${n} links, ${findings.length} missing`);
@@ -128,6 +187,10 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   else if (at > -1) {
     const dir = process.argv[at + 1];
     if (!dir || !existsSync(join(dir, "index.html"))) { console.log(`links: ${dir || "(no folder)"} has no index.html. Fix: node tooling/build/pages.mjs <dir> first.`); process.exitCode = 1; }
-    else process.exitCode = report(staged(dir));
+    else {
+      const errors = publicationErrors(dir);
+      for (const error of errors) console.error(error);
+      process.exitCode = report(staged(dir)) || Number(errors.length > 0);
+    }
   } else process.exitCode = report(mounted());
 }

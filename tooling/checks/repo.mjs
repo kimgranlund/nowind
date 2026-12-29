@@ -16,7 +16,7 @@ import { changeErrors } from "../release/changes.mjs";
 import { NAMES, nameErrors } from "./names.mjs";
 import { typeErrors } from "./types.mjs";
 import { steps } from "./workflows.mjs";
-import { repo, CHECKERS, collect, builtErrors, deprecating, isMain, main } from "./breaks.mjs";
+import { repo, CHECKERS, collect, unitErrors, builtErrors, deprecating, isMain, main } from "./breaks.mjs";
 
 // Read the index as shipped. A valid root alone isn't enough: every child in the flat list must be
 // legal, reachable and resolvable (also in named slots such as Modal.actions and Split.end).
@@ -74,6 +74,9 @@ export function check(root, { twice = false, until } = {}) {
   const built = builtErrors(root);
   if (built.length) return built;
   const errors = collect(until);
+  // The Pages artifact combines the docs, playground and package output.
+  errors.push(...unitErrors(root, "tooling/build/home.test.mjs", until));
+  errors.push(...unitErrors(root, "tooling/build/surfaces.test.mjs", until));
   // 0a. The stable names hold (README.md, Stability): no released class, variant, export, shipped file or command of the
   // stable packages disappears without a deprecation entry.
   errors.push(...nameErrors(root));
@@ -555,6 +558,30 @@ const agentIndex = "packages/catalogs/dist/components.index.json";
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["stale home title", "apps/docs/build/home.html", (s) => s.replace("{{title}}", "Old"), "the share card and homepage use the same copy and N"],
+  ["missing starter download", "apps/docs/build/home.html", (s) => s.replace('download="theme.css"', ''), "the starter file is the demonstrated theme and the prompt produces the accent class stack"],
+  ["old home drops the query", "apps/docs/build/home.mjs", (s) => s.replace("location.search + ", ""), "the product is the canonical root and the former home keeps the query and fragment"],
+  ["a canvas in search results", "tooling/build/discovery.mjs", s => s.replace("[canvas, null]", "[canvas, url + canvas]"), "the sitemap lists only standalone pages"],
+  ["directory links lose their fragment", "tooling/build/discovery.mjs", s => s.replace(" + ref.slice(path.length)", ""), "directory links keep query strings and fragments"],
+  ["missing Search Console tag", "apps/docs/build/home.html", s => s.replace("google-site-verification", "missing"), "the Search Console tag belongs only to the public product head"],
+  ["duplicate calendar titles", "apps/docs/docs/w-calendar.html", (s) => s.replace("Calendar widget · Nowind", "Choose a date · Nowind"), "calendar pages identify distinct examples"],
+  ["double product suffix", "apps/docs/docs/c-calendar.html", (s) => s.replace("Choose a date · Nowind", "Choose a date · Nowind · Nowind"), "calendar pages identify distinct examples"],
+  ["calendar marks a different day", "apps/docs/docs/c-calendar.html", (s) => s.replace('aria-current="date"', 'aria-current="false"'), "calendar identifies the static days"],
+  ["calendar selection missing", "apps/docs/docs/c-calendar.html", (s) => s.replace('aria-pressed="true" aria-label="5 March 2027"', 'aria-pressed="false" aria-label="5 March 2027"'), "calendar identifies the static days"],
+  ["month in place of the events widget", "apps/docs/docs/w-calendar.html", (s) => s.replace("doc-calendar-medium-root-title", "doc-calendar-large-root-title"), "calendar sizes match the date, events and month"],
+  ["dashboard promising a working search", "apps/docs/docs/b-dashboard.html", (s) => s.replace("See how the dashboard groups", "Search the records and see"), "dashboard describes invoice controls"],
+  ["stale docs description", "apps/docs/docs/c-slider.html", (s) => s.replace("Place the value beside", "Watch the value change beside"), "reviewed docs metadata reaches the page head"],
+  ["old docs browser title", "apps/docs/docs/c-color-picker.html", (s) => s.replace("<title>Color picker", "<title>Colour picker"), "reviewed docs metadata reaches the page head"],
+  ["stale provider separator", "apps/docs/docs/p-sign-in.html", (s) => s.replace("grow border-t border-neutral-5", "grow border-t border-neutral-2"), "sign-in separators match the rendered Divider"],
+  ["obsolete playground heading", "apps/playground/studio/index.html", (s) => s.replace('<h1 class="sr-only">NOWIND Studio', '<h1 class="sr-only">Design studio'), "the two public playground links name their destinations"],
+  ["product icons missing", "apps/docs/build/home.html", (s) => s.replace("{{iconFonts}}", ""), "settings and search use the shared Phosphor glyphs"],
+  ["stale sitemap allowed", "tooling/checks/links.mjs", (s) => s.replace('read("sitemap.xml") !== sitemap', 'false'), "publication checks reject altered pages, sitemap, agent files and share image"],
+  ["stale share card allowed", "tooling/checks/links.mjs", (s) => s.replace('compare("nowind-share.png", render(dir, card()));', ''), "publication checks reject altered pages, sitemap, agent files and share image"],
+  ["calendar action in navigation", "apps/docs/shared/search.json", (s) => {
+    const rows = JSON.parse(s);
+    rows.find(([, url, kind]) => url === "docs/c-calendar.html" && kind === "Page")[0] = "Choose a date";
+    return JSON.stringify(rows);
+  }, "calendar browser titles stay out of navigation and the agent chooser"],
   ["a class gone without a deprecation", "packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-7-x"'), "class h-7 (core) disappeared without a deprecation entry"],
   ["a variant gone without a deprecation", "packages/core/dist/nowind.min.css", (s) => s.replaceAll(".hover\\:bg-neutral-4", ".hover\\:bg-neutral-4x"), "class hover:bg-neutral-4 disappeared without a deprecation entry"],
   ["an export gone without a deprecation", "packages/nowind-ui/package.json", (s) => s.replace('    "./all.css": "./dist/nowind.all.min.css",\n', ""), "export nowind-ui ./all.css disappeared without a deprecation entry"],
@@ -684,7 +711,8 @@ export const BREAKS = [
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],
 ];
 
-export { CHECKERS };
-export const SUITE = { name: "repo", file: join(repo, "tooling/checks/repo.mjs"), check, BREAKS, CHECKERS };
+const OWN = [...CHECKERS, "tooling/build/pages.mjs", "tooling/build/site-home.mjs", "tooling/build/discovery.mjs", "tooling/checks/links.mjs", "tooling/build/home.test.mjs", "apps/docs/build/home.mjs", "tooling/build/surfaces.test.mjs"];
+export { OWN as CHECKERS };
+export const SUITE = { name: "repo", file: join(repo, "tooling/checks/repo.mjs"), check, BREAKS, CHECKERS: OWN };
 
 if (isMain(import.meta.url)) await main(SUITE);
