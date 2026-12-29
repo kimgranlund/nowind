@@ -16,13 +16,14 @@
   const destinations = [
     ['Product', data.nowind.origin, '<path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5m-9 5v9"/>'],
     ['Docs', new URL('site/docs/docs-home.html',data.nowind.origin).href, '<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/>'],
+    ['Playground', '../site/playground/', '<path d="m7 4 13 8-13 8z"/>'],
     ['Brand System', '../brand-system/', '<path d="M3 17V3h6v14a3 3 0 0 1-6 0Zm6-8 5-5 5 5-10 10m5-5h7v6H6"/><circle cx="6" cy="17" r=".6"/>'],
     ['Design System', '../design-system/', '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>']
   ];
   const current = design ? 'Design System' : 'Brand System';
   $('#bar').innerHTML = `<div class="nav-inner">
     <a class="guide-home" href="${data.nowind.origin}" aria-label="Nowind home">${data.nowind.signature}</a>
-    <nav class="chapter-pair" aria-label="Guides">${destinations.slice(2).map(([label,href])=>
+    <nav class="chapter-pair" aria-label="Guides">${destinations.slice(-2).map(([label,href])=>
       `<a href="${href}" ${label===current?'aria-current="page"':''}>${label.split(' ')[0]}<span> System</span></a>`
     ).join('')}</nav>
     <details id="site-menu">
