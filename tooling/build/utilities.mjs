@@ -562,8 +562,8 @@ const DEFAULT_TOKENS = [
   ["field-padding-block", "var(--margin)", "Textarea block padding"],
   ["field-radius", "var(--radius-sm)", "Field corner"],
   ["field-bg", "var(--neutral-a2)", "Field fill: a translucent wash, a step darker than whatever it sits on, so a field reads by its fill"],
-  ["field-border", "transparent", "Field border colour: none at rest (the border keeps its width, so the size never moves); hover and an invalid value colour it"],
-  ["field-border-hover", "var(--neutral-7)", "Field border colour on hover"],
+  ["field-border", "transparent", "Field border colour, on a bare field and on one drawn with border-transparent: none at rest (the border keeps its width, so the size never moves), var(--neutral-9) for an edge that shows; hover and an invalid value colour it"],
+  ["field-border-hover", "var(--field-border, var(--neutral-7))", "Field border colour on hover: the edge's own when --field-border is set"],
   ["field-border-invalid", "var(--border-danger)", "Field border colour once the user leaves it invalid"],
   ["check-size", "var(--mark-md)", "Checkbox, radio, switch and slider size"],
   ["check-accent", "var(--bg-inverse)", "Checked fill of a checkbox or radio"],
@@ -644,6 +644,7 @@ const DEFAULTS_CSS = [
   `:where(${TEXT_INPUT}, select, textarea) { inline-size: ${DT["field-width"]}; border-radius: ${DT["field-radius"]}; corner-shape: var(--corner-shape); border-color: ${DT["field-border"]}; background-color: ${DT["field-bg"]}; }`,
   `:where(.cursor-text) > :where(${TEXT_INPUT}, textarea) { border-radius: 0; }`,
   `@media (hover: hover) { :where(${TEXT_INPUT}, select, textarea):where(:not(:disabled)):hover { border-color: ${DT["field-border-hover"]}; } }`,
+  `@media (prefers-contrast: more) { :where(${TEXT_INPUT}, select, textarea) { border-color: var(--field-border, var(--neutral-9)); } }`,
   `:where(${TEXT_INPUT}, select, textarea):user-invalid { border-color: ${DT["field-border-invalid"]}; }`,
   `:where(input[type="checkbox"], input[type="radio"], input[type="range"]) { --_mark: ${DT["check-size"]}; }`,
   `@media (forced-colors: none) { :where(input[type="checkbox"]:indeterminate, input[type="checkbox"]:checked, input[type="radio"]:checked) { background: ${DT["check-accent"]}; border-color: ${DT["check-accent"]}; } }`,
@@ -707,6 +708,13 @@ const DEFAULTS_CSS = [
   `:where(button[data-tone]):where(:not(:disabled)):active { background-color: var(--_tone-solid-hover, ${DT["button-bg-active"]}); }`,
 ].map((r) => "  " + r).join("\n");
 
+// The focus ring is the main accent, which hardly shows on an accent band: what sits on one takes the black that stays put
+// in both modes. It is set on a band's children, not on the band, since an accent button's own ring lies on what is
+// behind it, and an opaque neutral ground or an overlay on the band puts the accent ring back.
+const RING = "var(--_ring, var(--border-accent-1-strong))";
+const has = (c) => D.has(c), dot = (l) => l.map((c) => `.${c}`).join(", ");
+const BANDS = [1, 2, 3, 4].flatMap((n) => [`bg-accent-${n}-9`, `bg-accent-${n}-10`, `bg-solid-accent-${n}`, `bg-solid-accent-${n}-strong`]).filter(has);
+const GROUNDS = [...Array.from({ length: 13 }, (_, n) => `bg-neutral-${n}`), "bg", "bg-page", "bg-raised", "bg-white", "bg-inverse"].filter(has);
 const reset = `@layer nowind.reset {
   :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; }
   :where(hr) { block-size: 0; border-block-start-width: var(--border-width); color: inherit; }
@@ -897,11 +905,13 @@ const reset = `@layer nowind.reset {
   :where(a:not([class])) { color: var(--fg-accent-1-weak); text-decoration-thickness: from-font; text-underline-offset: 0.15em; text-decoration-skip-ink: auto; }
   :where(a:not([class]):hover) { color: var(--fg-accent-1); }
 
-  :where(:focus-visible) { outline: 2px solid var(--border-accent-1-strong); outline-offset: 2px; }
+  :where(${dot(BANDS)}) > :where(*) { --_ring: var(--neutral-contrast-black); }
+  :where(${dot(GROUNDS)}, dialog, [popover]) > :where(*) { --_ring: initial; }
+  :where(:focus-visible) { outline: 2px solid ${RING}; outline-offset: 2px; }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea, select):focus-visible { outline-offset: -1px; }
-  :where(.cursor-text:focus-within) { outline: 2px solid var(--border-accent-1-strong); outline-offset: -1px; }
+  :where(.cursor-text:focus-within) { outline: 2px solid ${RING}; outline-offset: -1px; }
   :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible) { outline: none; position: relative; }
-  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible)::before { content: ""; position: absolute; inset: 0 calc(-1.5 * var(--spacing)); border-radius: var(--radius-sm); corner-shape: var(--corner-shape); outline: 2px solid var(--border-accent-1-strong); pointer-events: none; }
+  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible)::before { content: ""; position: absolute; inset: 0 calc(-1.5 * var(--spacing)); border-radius: var(--radius-sm); corner-shape: var(--corner-shape); outline: 2px solid ${RING}; pointer-events: none; }
   :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:first-child))::before { inset-inline-start: calc(-1.5 * var(--spacing)); }
   :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:last-child))::before { inset-inline-end: calc(-1 * var(--spacing)); }
   :where(.cursor-text) :where(input, select, textarea):focus-visible { outline: none; }
@@ -971,6 +981,11 @@ out.push(`\n@layer nowind.defaults {\n${DEFAULTS_CSS}\n}\n`);
 out.push("@layer nowind.utilities {");
 add("state", "isolation: isolate");
 for (const [c, d] of D) out.push(rule(c, d));
+// A field's edge: --field-border (the defaults' input token) reaches a field drawn with classes too, one that rests on
+// border-transparent, so a page or a region turns the edge on in one place. Someone who asks for more contrast gets it.
+const FIELD = `:where(${TEXT_INPUT}, select, textarea, .cursor-text)`;
+out.push(`  ${FIELD}.border-transparent { border-color: var(--field-border, transparent); }`);
+out.push(`  @media (prefers-contrast: more) { ${FIELD}.border-transparent { border-color: var(--field-border, var(--neutral-9)); } }`);
 
 // State layer (after Material's): .state lays a wash of the text colour over the element, under its content, at the
 // --state-* opacity for each state, so one class gives any element, in any palette, hover, focus, selected and
@@ -1017,7 +1032,7 @@ out.push("  .range-pair:has(> input:disabled)::before, .range-pair:has(> input:d
 out.push("  .range-pair > input { z-index: 1; min-inline-size: 0; overflow: visible; pointer-events: none; }");
 out.push("  .range-pair > input:focus { z-index: 2; }");
 out.push("  .range-pair > input:focus-visible { outline: none; }");
-for (const thumb of ["-webkit-slider-thumb", "-moz-range-thumb"]) out.push(`  .range-pair > input:focus-visible::${thumb} { outline: 2px solid var(--border-accent-1-strong); outline-offset: 2px; }`);
+for (const thumb of ["-webkit-slider-thumb", "-moz-range-thumb"]) out.push(`  .range-pair > input:focus-visible::${thumb} { outline: 2px solid ${RING}; outline-offset: 2px; }`);
 out.push("  .range-pair > input::-webkit-slider-runnable-track { background: transparent; }");
 out.push("  .range-pair > input::-moz-range-track, .range-pair > input::-moz-range-progress { background: transparent; }");
 out.push("  .range-pair > input::-webkit-slider-thumb { border-image: none; pointer-events: auto; }");
@@ -1058,7 +1073,7 @@ out.push("  :where(:has(> .scroll-buttons)) { anchor-scope: --nw-carousel; }");
 out.push("  .scroll-buttons::scroll-button(*) { position: absolute; position-anchor: --nw-carousel; top: anchor(center); translate: 0 -50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-style: solid; line-height: 1; transition: opacity var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing); }");
 out.push("  .scroll-buttons::scroll-button(inline-start) { inset-inline-start: calc(anchor(start) + var(--space-xs)); }");
 out.push("  .scroll-buttons::scroll-button(inline-end) { inset-inline-end: calc(anchor(end) + var(--space-xs)); }");
-out.push("  .scroll-buttons::scroll-button(*):focus-visible, .scroll-markers > *::scroll-marker:focus-visible { outline: 2px solid var(--solid-accent-1); outline-offset: 2px; }");
+out.push("  .scroll-buttons::scroll-button(*):focus-visible, .scroll-markers > *::scroll-marker:focus-visible { outline: 2px solid var(--_ring, var(--solid-accent-1)); outline-offset: 2px; }");
 out.push("  .scroll-markers::scroll-marker-group { display: flex; justify-content: center; gap: var(--space-2xs); padding-block-start: var(--space-xs); }");
 out.push("  .scroll-markers > *::scroll-marker { content: \"\"; inline-size: calc(var(--nested-height) / 2.5); block-size: calc(var(--nested-height) / 2.5); transition: background-color var(--motion-duration) var(--motion-easing); }");
 {
@@ -1158,10 +1173,13 @@ out.push(...materialCss);
 out.push("  @media (hover: hover) {");
 // A disabled element never hovers; :where() keeps the rule as specific as before.
 for (const c of [...HOVER, "underline"]) out.push(`    .${esc(`hover:${c}`)}:hover:where(:not(:disabled, [aria-disabled="true"])) { ${D.get(c)}; }`);
+out.push(`    ${FIELD}.${esc("hover:border-neutral-7")}:hover:where(:not(:disabled, [aria-disabled="true"])) { border-color: var(--field-border-hover, var(--field-border, var(--neutral-7))); }`);
 out.push("  }");
+out.push(`  @media (prefers-contrast: more) { ${FIELD}.${esc("hover:border-neutral-7")}:hover:where(:not(:disabled, [aria-disabled="true"])) { border-color: var(--field-border-hover, var(--field-border, var(--neutral-10))); } }`);
 // On a screen that can't hover, a press shows what hover would have, so a tap is as clear as a click.
 out.push("  @media (hover: none) {");
 for (const c of [...HOVER, "underline"]) out.push(`    .${esc(`hover:${c}`)}:active:where(:not(:disabled, [aria-disabled="true"])) { ${D.get(c)}; }`);
+out.push(`    ${FIELD}.${esc("hover:border-neutral-7")}:active:where(:not(:disabled, [aria-disabled="true"])) { border-color: var(--field-border-hover, var(--field-border, var(--neutral-7))); }`);
 out.push("  }");
 
 // ---- State variants (Tailwind v4 names). Like hover, they change color only, plus opacity and cursor for disabled.
@@ -1409,7 +1427,7 @@ const manifest = {
     "No m-full / p-full: margin and padding percentages are of the width, not a full size.",
     "Margins and padding x/y use logical properties (margin-inline, padding-block).",
     "text-{size} also sets the matching line height, as Tailwind v4.",
-    "The reset keeps link underlines, zeroes button padding as Tailwind's preflight does, before the defaults layer gives bare buttons control padding (p-0 zeroes it again beside size-8, for an icon-only button), and adds a 2026 baseline: :where() selectors (no specificity), interpolate-size, text-size-adjust, font-synthesis none, headings set from the type roles (h1 heading-xl … h6 title-sm) unless a text-{size} class sizes them, in which case they read as text at that size (body face, normal tracking; add font-heading or a weight to change it), text-wrap balance/pretty, field-sizing content, accent and caret colours, :focus-visible ring, :target scroll margin, [hidden] enforced, role=list, tabular table figures, ::backdrop and ::selection from tokens, and reduced-motion handling, and a forced-colors (Windows High Contrast) block: controls and overlays keep an outline, selected, pressed and current items a Highlight outline, and checkboxes, radios, switches and sliders are redrawn in system colors. Focus: buttons, links and checkable controls get a 2px accent ring on :focus-visible, 2px out; text fields (text-like inputs, textarea, select) draw the same ring over their own border, a Highlight outline in forced colours. Native controls without a base appearance are themed in the reset: the file input's button looks like a secondary button, progress is an inverse-surface bar on a component track (with no value, a third of it moves from end to end), a range fills its track up to the thumb, mark takes the warning tint, and meter turns success, warning or danger from its low, high and optimum attributes; each gets system colours in forced colours. field-sizing-content and field-sizing-fixed size a field to its content or not (textareas grow by default). Controls share one recipe in utilities, enforced by tooling/checks/check.mjs: h-8 px-4 (or size-8 p-0), a border width (border-transparent on solid fills, never border-0), rounded-sm and a control type role. caret, on an icon box (icon caret), is the one disclosure chevron; select-base draws the same chevron as its picker icon, and both turn over when open. bg-dots paints a dot grid in currentColor (set the colour with fg-*), spaced by bg-dots-xs, -sm, -md or -lg. lens refracts the backdrop through an SVG displacement filter (id nowind-lens, a bend along the rim with an R/G/B fringe) when the page sets data-lens=\"on\" on the root; only Chromium applies an SVG filter in backdrop-filter, so the page sets it after checking the engine, and without it the material's own blur applies. Every interactive element (links, buttons, summaries, fields, labels and the button, tab, option, menuitem and switch roles) transitions its colours, opacity, shadow and transforms by default, at the motion duration and easing; prefers-reduced-motion cuts it to nothing. Indicators turn with state: rotate-* classes and group-open:rotate-180 on a caret inside a .group. Single-line controls (buttons, selects, inputs) never wrap their text; in select-base, a <button> holding <selectedcontent> (grow min-w-0 with a truncate child) lets a long value end in an ellipsis before the caret. Carets are always the small icon size, in caret, the select picker and the examples. Borders start at zero width and a solid style on every element, as Tailwind's preflight does, so border width classes set only the width; text fields, textareas and selects keep a default one-border-width border, and hr draws its top border.",
+    "The reset keeps link underlines, zeroes button padding as Tailwind's preflight does, before the defaults layer gives bare buttons control padding (p-0 zeroes it again beside size-8, for an icon-only button), and adds a 2026 baseline: :where() selectors (no specificity), interpolate-size, text-size-adjust, font-synthesis none, headings set from the type roles (h1 heading-xl … h6 title-sm) unless a text-{size} class sizes them, in which case they read as text at that size (body face, normal tracking; add font-heading or a weight to change it), text-wrap balance/pretty, field-sizing content, accent and caret colours, a :focus-visible ring (the main accent, black on an accent band), :target scroll margin, [hidden] enforced, role=list, tabular table figures, ::backdrop and ::selection from tokens, and reduced-motion handling, and a forced-colors (Windows High Contrast) block: controls and overlays keep an outline, selected, pressed and current items a Highlight outline, and checkboxes, radios, switches and sliders are redrawn in system colors. Focus: buttons, links and checkable controls get a 2px accent ring on :focus-visible, 2px out; text fields (text-like inputs, textarea, select) draw the same ring over their own border, a Highlight outline in forced colours. Native controls without a base appearance are themed in the reset: the file input's button looks like a secondary button, progress is an inverse-surface bar on a component track (with no value, a third of it moves from end to end), a range fills its track up to the thumb, mark takes the warning tint, and meter turns success, warning or danger from its low, high and optimum attributes; each gets system colours in forced colours. field-sizing-content and field-sizing-fixed size a field to its content or not (textareas grow by default). Controls share one recipe in utilities, enforced by tooling/checks/check.mjs: h-8 px-4 (or size-8 p-0), a border width (border-transparent on solid fills, never border-0), rounded-sm and a control type role. caret, on an icon box (icon caret), is the one disclosure chevron; select-base draws the same chevron as its picker icon, and both turn over when open. bg-dots paints a dot grid in currentColor (set the colour with fg-*), spaced by bg-dots-xs, -sm, -md or -lg. lens refracts the backdrop through an SVG displacement filter (id nowind-lens, a bend along the rim with an R/G/B fringe) when the page sets data-lens=\"on\" on the root; only Chromium applies an SVG filter in backdrop-filter, so the page sets it after checking the engine, and without it the material's own blur applies. Every interactive element (links, buttons, summaries, fields, labels and the button, tab, option, menuitem and switch roles) transitions its colours, opacity, shadow and transforms by default, at the motion duration and easing; prefers-reduced-motion cuts it to nothing. Indicators turn with state: rotate-* classes and group-open:rotate-180 on a caret inside a .group. Single-line controls (buttons, selects, inputs) never wrap their text; in select-base, a <button> holding <selectedcontent> (grow min-w-0 with a truncate child) lets a long value end in an ellipsis before the caret. Carets are always the small icon size, in caret, the select picker and the examples. Borders start at zero width and a solid style on every element, as Tailwind's preflight does, so border width classes set only the width; text fields, textareas and selects keep a default one-border-width border, and hr draws its top border.",
     "No outline-{colour} classes, no text-/border- classes for alpha steps, and no class that pairs a role with another property (no bg-fg-*, text-bg-*, bg-border-*). Text-color roles are named by their token alone: fg, fg-weak, fg-accent-1-weak.",
     "Tailwind v4 names where v4 renamed v3 ones: rounded-xs/sm, shadow-xs/sm, backdrop-blur-xs/sm; h-screen is 100vh with h-dvh/svh/lvh separate; a 2xl breakpoint; aliases max-w-prose and font-sans.",
     "Added: grid display, text-start/end, justify-evenly, items-baseline, tabular-nums, text-balance/pretty, w-fit, kicker and type-role classes.",
