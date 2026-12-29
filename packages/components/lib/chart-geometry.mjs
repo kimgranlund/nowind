@@ -85,7 +85,7 @@ export function ribbon(points, { aspect = 16 / 9, stroke = 2 } = {}) {
 // The paint of each part of a stacked column, bottom up, and of its legend swatch: shades of the chart's tone, its
 // solid (9), then 11 and 12 (a mark holds no text, so the paint contract allows them), then 5.
 const TONES = { accent: "accent-1", success: "success", danger: "danger" };
-export const parts = (tone = "accent") => [9, 11, 12, 5].map((step) => `bg-${TONES[tone] || "accent-1"}-${step}`);
+export const parts = (tone = "accent") => [9, 11, 12, 5].map((step) => `bg-${Object.hasOwn(TONES, tone) ? TONES[tone] : "accent-1"}-${step}`);
 
 /**
  * @typedef {{ label?: string, icon?: string, title?: string, current?: boolean, value?: number, low?: number, high?: number, parts?: number[] }} Datum
@@ -202,7 +202,7 @@ const DOT = { filled: "border border-transparent bg-neutral-5 fg-neutral-11", cu
 export function dots({ items = [], columns = "7", headers = [] } = {}) {
   const n = Number(columns) || 7, rows = [];
   for (let i = 0; i < items.length; i += n) {
-    const cells = items.slice(i, i + n).map((d) => ({ ...d, text: d.text ?? "", paint: DOT[d.state] || DOT.empty, shown: true }));
+    const cells = items.slice(i, i + n).map((d) => ({ ...d, text: d.text ?? "", paint: Object.hasOwn(DOT, d.state) ? DOT[d.state] : DOT.empty, shown: true }));
     while (cells.length < n) cells.push({ text: "", paint: "border border-transparent invisible", shown: false });
     rows.push({ cells });
   }
@@ -230,7 +230,7 @@ const SCALE = { k: 1e3, K: 1e3, M: 1e6, m: 1e6, B: 1e9, bn: 1e9 };
 export function cellValue(text) {
   const t = String(text).trim().replace(/[−‒–]/g, "-");
   const parts = [...t.matchAll(/(\d+(?:\.\d+)?)\s*([a-z]+)/gi)];
-  const unit = (u) => (u === "M" ? undefined : UNIT[u.toLowerCase()]);  // M is millions (1.2M), never minutes
+  const unit = (u) => (u === "M" || !Object.hasOwn(UNIT, u.toLowerCase()) ? undefined : UNIT[u.toLowerCase()]);  // M is millions (1.2M), never minutes; constructor, which every object has, is no unit
   if (parts.length && parts.every((p) => unit(p[2]) !== undefined) && t.replace(/(\d+(?:\.\d+)?)\s*([a-z]+)/gi, "").trim() === "")
     return parts.reduce((sum, p) => sum + Number(p[1]) * unit(p[2]), 0);
   const m = t.match(/^([+-])?\s*(?:US\$|CHF|[$€£¥#])?\s*([+-])?(\d[\d,  ]*(?:\.\d+)?)\s*(k|K|M|m|B|bn)?\s*(%|pts?|[$€£¥])?$/);

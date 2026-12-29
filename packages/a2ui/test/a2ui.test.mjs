@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import * as K from "../src/kernel.js";
 import * as R from "../src/a2ui.js";
 import { render, renderTree, withChildren } from "../../components/lib/render.mjs";
-import { menu, span } from "../../components/lib/chart-geometry.mjs";
+import { cellValue, dots, menu, parts, span, tableBars } from "../../components/lib/chart-geometry.mjs";
 import { bridge } from "../src/bridge.js";
 import { serve } from "../src/mcp.mjs";
 
@@ -41,6 +41,13 @@ test("table cells sort by what they say: durations by length, figures by size", 
   same(["48 min", "2 h 40 min", "31 min", "1 h 05 min"].sort(R.compareCells), ["31 min", "48 min", "1 h 05 min", "2 h 40 min"]);
   same(["€1.2M", "€950k", "9", "1,284"].sort(R.compareCells), ["9", "1,284", "€950k", "€1.2M"]);
   same(["99.98%", "100%", "−3.5%"].sort(R.compareCells), ["−3.5%", "99.98%", "100%"]);
+});
+test("a cell whose word every object has, or a tone or dot state with that name, reads as any unknown word", () => {
+  same(["2 constructor", "2 widgets", "2 h"].map(cellValue), [null, null, 7200]);
+  same(["9", "2 constructor", "5"].sort(R.compareCells), ["5", "9", "2 constructor"]);
+  const bars = tableBars({ columns: [{ label: "A", bar: true }], rows: [["10"], ["2 constructor"], ["5"]] });
+  same(bars.map(([c]) => /--w: ([\d.]+)%/.exec(c.html.html)?.[1]), ["100", "0", "50"]);
+  same([parts("constructor"), dots({ items: [{ state: "constructor" }] })], [parts("nope"), dots({ items: [{ state: "nope" }] })].map((x, i) => (i ? JSON.parse(JSON.stringify(x).replace("nope", "constructor")) : x)));
 });
 // Markup only the renderer may write. The catalog refuses an html in a cell and a bound rows or columns, so the Surface runs
 // on one that lets a Table take anything, as an app's own might.
