@@ -562,8 +562,8 @@ const DEFAULT_TOKENS = [
   ["field-padding-block", "var(--margin)", "Textarea block padding"],
   ["field-radius", "var(--radius-sm)", "Field corner"],
   ["field-bg", "var(--neutral-a2)", "Field fill: a translucent wash, a step darker than whatever it sits on, so a field reads by its fill"],
-  ["field-border", "transparent", "Field border colour, on a bare field and on one drawn with border-transparent: none at rest (the border keeps its width, so the size never moves), var(--neutral-9) for an edge that shows; hover and an invalid value colour it"],
-  ["field-border-hover", "var(--field-border, var(--neutral-7))", "Field border colour on hover: the edge's own when --field-border is set"],
+  ["field-border", "transparent", "Field border colour, on a bare field and on one drawn with border-transparent: none at rest (the border keeps its width, so the size never moves); hover and an invalid value colour it. var(--neutral-9) draws an edge that shows, initial takes it back in a region, transparent keeps the border away on hover too"],
+  ["field-border-hover", "var(--neutral-7)", "Field border colour on hover: the edge's own when only --field-border is set"],
   ["field-border-invalid", "var(--border-danger)", "Field border colour once the user leaves it invalid"],
   ["check-size", "var(--mark-md)", "Checkbox, radio, switch and slider size"],
   ["check-accent", "var(--bg-inverse)", "Checked fill of a checkbox or radio"],
@@ -612,6 +612,9 @@ const DEFAULT_TOKENS = [
   ["segment-pressed-bg", "var(--neutral-contrast-white)", "A pressed segment's fill"],
   ["segment-pressed-fg", "var(--neutral-contrast-black)", "A pressed segment's text"],
 ];
+// A field's border on hover, and both under more contrast: --field-border is the edge at rest, and hover never weakens it.
+const EDGE_HOVER = "var(--field-border-hover, var(--field-border, var(--neutral-7)))", EDGE_MORE = "var(--field-border, var(--neutral-9))", EDGE_MORE_HOVER = "var(--field-border-hover, var(--field-border, var(--neutral-10)))";
+const MORE = "(prefers-contrast: more)";
 const DT = Object.fromEntries(DEFAULT_TOKENS.map(([t, f]) => [t, `var(--${t}, ${f})`]));
 const DR = "";  // the defaults apply everywhere; each selector is :where(), so any class wins
 const TEXT_INPUT = 'input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"])';
@@ -643,8 +646,9 @@ const DEFAULTS_CSS = [
   `:where(textarea) { padding: ${DT["field-padding-block"]} ${DT["field-padding"]}; }`,
   `:where(${TEXT_INPUT}, select, textarea) { inline-size: ${DT["field-width"]}; border-radius: ${DT["field-radius"]}; corner-shape: var(--corner-shape); border-color: ${DT["field-border"]}; background-color: ${DT["field-bg"]}; }`,
   `:where(.cursor-text) > :where(${TEXT_INPUT}, textarea) { border-radius: 0; }`,
-  `@media (hover: hover) { :where(${TEXT_INPUT}, select, textarea):where(:not(:disabled)):hover { border-color: ${DT["field-border-hover"]}; } }`,
-  `@media (prefers-contrast: more) { :where(${TEXT_INPUT}, select, textarea) { border-color: var(--field-border, var(--neutral-9)); } }`,
+  `@media (hover: hover) { :where(${TEXT_INPUT}, select, textarea):where(:not(:disabled)):hover { border-color: ${EDGE_HOVER}; } }`,
+  `@media ${MORE} { :where(${TEXT_INPUT}, select, textarea) { border-color: ${EDGE_MORE}; } }`,
+  `@media (hover: hover) and ${MORE} { :where(${TEXT_INPUT}, select, textarea):where(:not(:disabled)):hover { border-color: ${EDGE_MORE_HOVER}; } }`,
   `:where(${TEXT_INPUT}, select, textarea):user-invalid { border-color: ${DT["field-border-invalid"]}; }`,
   `:where(input[type="checkbox"], input[type="radio"], input[type="range"]) { --_mark: ${DT["check-size"]}; }`,
   `@media (forced-colors: none) { :where(input[type="checkbox"]:indeterminate, input[type="checkbox"]:checked, input[type="radio"]:checked) { background: ${DT["check-accent"]}; border-color: ${DT["check-accent"]}; } }`,
@@ -710,11 +714,13 @@ const DEFAULTS_CSS = [
 
 // The focus ring is the main accent, which hardly shows on an accent band: what sits on one takes the black that stays put
 // in both modes. It is set on a band's children, not on the band, since an accent button's own ring lies on what is
-// behind it, and an opaque neutral ground or an overlay on the band puts the accent ring back.
+// behind it, and an opaque neutral ground or an overlay on the band puts the accent ring back. An overlay that is a band
+// itself is a band, so the bands come last.
 const RING = "var(--_ring, var(--border-accent-1-strong))";
-const dot = (l) => l.map((c) => `.${c}`).join(", ");
-const BANDS = [1, 2, 3, 4].flatMap((n) => [`bg-accent-${n}-9`, `bg-accent-${n}-10`]);
-const GROUNDS = [...Array.from({ length: 13 }, (_, n) => `bg-neutral-${n}`), "bg-page", "bg-white"];
+// One rule a class: a recipe copies a whole rule for the one class it holds (recipes.mjs).
+const rings = (l, ring) => l.map((s) => `  :where(${s}) > :where(*) { --_ring: ${ring}; }`).join("\n");
+const BANDS = [1, 2, 3, 4].flatMap((n) => [`.bg-accent-${n}-9`, `.bg-accent-${n}-10`]);
+const GROUNDS = [...Array.from({ length: 13 }, (_, n) => `.bg-neutral-${n}`), ".bg-page", ".bg-white", ".bg-black"];
 const reset = `@layer nowind.reset {
   :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; }
   :where(hr) { block-size: 0; border-block-start-width: var(--border-width); color: inherit; }
@@ -905,8 +911,8 @@ const reset = `@layer nowind.reset {
   :where(a:not([class])) { color: var(--fg-accent-1-weak); text-decoration-thickness: from-font; text-underline-offset: 0.15em; text-decoration-skip-ink: auto; }
   :where(a:not([class]):hover) { color: var(--fg-accent-1); }
 
-  :where(${dot(BANDS)}) > :where(*) { --_ring: var(--neutral-contrast-black); }
-  :where(${dot(GROUNDS)}, dialog, [popover]) > :where(*) { --_ring: initial; }
+${rings(["dialog", "[popover]", ...GROUNDS], "initial")}
+${rings(BANDS, "var(--neutral-contrast-black)")}
   :where(:focus-visible) { outline: 2px solid ${RING}; outline-offset: 2px; }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea, select):focus-visible { outline-offset: -1px; }
   :where(.cursor-text:focus-within) { outline: 2px solid ${RING}; outline-offset: -1px; }
@@ -985,13 +991,15 @@ for (const [c, d] of D) out.push(rule(c, d));
 // The same for the roles pack's grounds: the reset may name only classes the core ships.
 for (const c of D.keys()) {
   if (/^bg-solid-accent-\d(-strong)?$/.test(c)) out.push(`  :where(.${c}) > :where(*) { --_ring: var(--neutral-contrast-black); }`);
-  else if (/^bg(-raised|-inverse)?$/.test(c)) out.push(`  :where(.${c}) > :where(*) { --_ring: initial; }`);
+  else if (/^bg(-strong|-component(-weak|-strong)?|-solid(-strong)?|-inverse)?$/.test(c)) out.push(`  :where(.${c}) > :where(*) { --_ring: initial; }`);
 }
 // A field's edge: --field-border (the defaults' input token) reaches a field drawn with classes too, one that rests on
 // border-transparent, so a page or a region turns the edge on in one place. Someone who asks for more contrast gets it.
-const FIELD = `:where(${TEXT_INPUT}, select, textarea, .cursor-text)`;
+// A box around a field is one by its cursor or by the border it takes with the focus; a field inside a box has the box's edge.
+const BOX = [".cursor-text", `.${esc("focus-within:border-accent-1-8")}`];
+const FIELD = `:where(:is(${TEXT_INPUT}, select, textarea):not(${BOX.map((b) => `${b} *`).join(", ")}), ${BOX.join(", ")})`;
 out.push(`  ${FIELD}.border-transparent { border-color: var(--field-border, transparent); }`);
-out.push(`  @media (prefers-contrast: more) { ${FIELD}.border-transparent { border-color: var(--field-border, var(--neutral-9)); } }`);
+out.push(`  @media ${MORE} { ${FIELD}.border-transparent { border-color: ${EDGE_MORE}; } }`);
 
 // State layer (after Material's): .state lays a wash of the text colour over the element, under its content, at the
 // --state-* opacity for each state, so one class gives any element, in any palette, hover, focus, selected and
@@ -1080,6 +1088,8 @@ out.push("  .scroll-buttons::scroll-button(*) { position: absolute; position-anc
 out.push("  .scroll-buttons::scroll-button(inline-start) { inset-inline-start: calc(anchor(start) + var(--space-xs)); }");
 out.push("  .scroll-buttons::scroll-button(inline-end) { inset-inline-end: calc(anchor(end) + var(--space-xs)); }");
 out.push("  .scroll-buttons::scroll-button(*):focus-visible, .scroll-markers > *::scroll-marker:focus-visible { outline: 2px solid var(--_ring, var(--solid-accent-1)); outline-offset: 2px; }");
+// A scroll button belongs to the scroller, not to a child of it, so a scroller that is itself a band says so.
+for (const c of D.keys()) if (BANDS.includes(`.${c}`) || /^bg-solid-accent-\d(-strong)?$/.test(c)) out.push(`  .${c}.scroll-buttons::scroll-button(*):focus-visible { outline-color: var(--neutral-contrast-black); }`);
 out.push("  .scroll-markers::scroll-marker-group { display: flex; justify-content: center; gap: var(--space-2xs); padding-block-start: var(--space-xs); }");
 out.push("  .scroll-markers > *::scroll-marker { content: \"\"; inline-size: calc(var(--nested-height) / 2.5); block-size: calc(var(--nested-height) / 2.5); transition: background-color var(--motion-duration) var(--motion-easing); }");
 {
@@ -1179,14 +1189,15 @@ out.push(...materialCss);
 out.push("  @media (hover: hover) {");
 // A disabled element never hovers; :where() keeps the rule as specific as before.
 for (const c of [...HOVER, "underline"]) out.push(`    .${esc(`hover:${c}`)}:hover:where(:not(:disabled, [aria-disabled="true"])) { ${D.get(c)}; }`);
-out.push(`    ${FIELD}.${esc("hover:border-neutral-7")}:hover:where(:not(:disabled, [aria-disabled="true"])) { border-color: var(--field-border-hover, var(--field-border, var(--neutral-7))); }`);
+out.push(`    ${FIELD}.${esc("hover:border-neutral-7")}:hover:where(:not(:disabled, [aria-disabled="true"])) { border-color: ${EDGE_HOVER}; }`);
 out.push("  }");
-out.push(`  @media (prefers-contrast: more) { ${FIELD}.${esc("hover:border-neutral-7")}:hover:where(:not(:disabled, [aria-disabled="true"])) { border-color: var(--field-border-hover, var(--field-border, var(--neutral-10))); } }`);
 // On a screen that can't hover, a press shows what hover would have, so a tap is as clear as a click.
 out.push("  @media (hover: none) {");
 for (const c of [...HOVER, "underline"]) out.push(`    .${esc(`hover:${c}`)}:active:where(:not(:disabled, [aria-disabled="true"])) { ${D.get(c)}; }`);
-out.push(`    ${FIELD}.${esc("hover:border-neutral-7")}:active:where(:not(:disabled, [aria-disabled="true"])) { border-color: var(--field-border-hover, var(--field-border, var(--neutral-7))); }`);
+out.push(`    ${FIELD}.${esc("hover:border-neutral-7")}:active:where(:not(:disabled, [aria-disabled="true"])) { border-color: ${EDGE_HOVER}; }`);
 out.push("  }");
+
+for (const [can, state] of [["hover", "hover"], ["none", "active"]]) out.push(`  @media (hover: ${can}) and ${MORE} { ${FIELD}.${esc("hover:border-neutral-7")}:${state}:where(:not(:disabled, [aria-disabled="true"])) { border-color: ${EDGE_MORE_HOVER}; } }`);
 
 // ---- State variants (Tailwind v4 names). Like hover, they change color only, plus opacity and cursor for disabled.
 // Interaction states cover the neutral and accent roles; invalid covers the neutral and danger roles. Each rule is a
