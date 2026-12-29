@@ -5,6 +5,8 @@ import { join } from "node:path";
 
 export const examples = ["app-frame", "dashboard", "form", "report", "settings"]
   .map(name => "packages/nowind-ui/examples/" + name + ".html");
+import { guideFolders } from "./guides.mjs";
+
 const canvas = "site/playground/studio/canvas.html";
 const searchFile = "site/shared/search.json";
 
@@ -36,6 +38,7 @@ export function discoveryPlan(root) {
   if (base.protocol !== "https:" || !url.endsWith("/") || base.search || base.hash || base.href !== url)
     throw Error("Expected the HTTPS product root in home.json");
   const routes = new Map([["index.html", url], ["site/index.html", url], [canvas, null], ...examples.map(f => [f, null])]);
+  for (const folder of guideFolders) routes.set(folder + "/index.html", new URL(folder + "/", url).href);
   const rows = read("apps/docs/shared/search.json");
   for (const row of rows) {
     const [, path, kind] = row;

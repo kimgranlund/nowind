@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en" data-color-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design System · Nowind guide</title>
+<link rel="icon" type="image/svg+xml" href="../nowind.svg">
+<meta name="description" content="Measure the icon, gap, padding and margin of a Send invite button, then inspect the gutter in a responsive staff row.">
+<link rel="stylesheet" href="../packages/core/dist/nowind.fonts.local.css">
+<link rel="stylesheet" href="../packages/core/dist/nowind.min.css">
+<link rel="stylesheet" href="../packages/core/dist/nowind.recipes.css">
+<link rel="stylesheet" href="guide.css">
+<script defer src="examples.js"></script>
+<script defer src="guide.js"></script>
+<script defer src="example-css.js"></script>
+<script defer src="proof.js"></script>
+<script defer src="theatre.js"></script>
+</head>
+<body data-chapter="design">
+<a class="skip" href="#main">Skip to content</a>
+<header id="bar"></header>
+<div class="book">
+<aside id="contents"></aside>
+<main id="main">
+<section id="agent" data-nav="Send invite" data-terms="button anatomy icon padding margin gap inspect agent invitation theater theme">
+<div class="intro">
+<div class="tag">Design System · Working Proof</div>
+<h1>Inside <span>“Send invite”</span></h1>
+<p>Harbor Theater built this button with Nowind utilities. Select <b>Cell</b> to see where the icon sits. Then select <b>Padding</b> and hide the icon. Watch the start of the label and the space at the other end.</p>
+</div>
+<div class="edition-picker"></div>
+<div class="anatomy" id="button-detail" data-item="icon"></div>
+</section>
+<section id="staff-row" data-nav="Staff row" data-terms="grid columns rows gutter button margin gap alignment padding spacing layout">
+<h2>Where the button sits</h2>
+<p>Here we added a margin on each side of the button. The staff row adds a separate gutter between the name and the button’s margin. On narrow screens, the button moves below the name and the gutter runs vertically.</p>
+<div class="anatomy" id="row-detail" data-item="gutter"></div>
+</section>
+<section id="starter" data-nav="Starter theme" data-terms="agent manifest agents.json prompt accent class theme.css CSS generated HTML fill type corners radius inspect">
+<h2>Try the homepage button</h2>
+<p>The homepage uses a text-only button. Its <code>bg-accent-1-9</code> class reads the accent from your theme. This example has its own settings, separate from the theater editions.</p>
+<div id="invite" class="frame">
+<div class="starter-options">
+<div class="toolbar"><b>Color</b><div class="switch" role="group" aria-label="Starter color">
+<button data-invite="orange" aria-pressed="false">Orange</button>
+<button data-invite="crimson" aria-pressed="true">Crimson</button>
+</div></div>
+<div class="toolbar"><b>Preview</b><div class="switch" role="group" aria-label="Starter preview">
+<button data-preview="accent" aria-pressed="true">Accent only</button>
+<button data-preview="starter" aria-pressed="false">Full starter</button>
+</div></div>
+</div>
+<div class="starter-preview">
+<div id="agent-preview" class="scope"></div>
+<p id="starter-status" role="status">Preview only. No email will be sent.</p>
+<p id="theme-caption" aria-live="polite"></p>
+<code id="invite-rule"></code>
+<div class="starter-values"><p>The download sets your color, the system font, base size and corner radius. Choose <b>Full starter</b> to preview all four.</p><a id="invite-css" download="theme.css">Download full starter theme.css ↓</a></div>
+</div>
+</div>
+<details class="source"><summary>Prompt, HTML and theme.css</summary>
+<p>Give your agent <a id="agent-manifest" href="https://nowind.nonoun.io/packages/nowind-ui/agents.json">agents.json</a> and this prompt. The manifest points to the classes and tokens.</p>
+<p id="agent-prompt"></p><pre id="agent-html"></pre>
+<p>Link <code>theme.css</code> after the Nowind stylesheet. Both previews use the same button HTML.</p>
+<pre id="agent-theme"></pre></details>
+</section>
+<section id="matinee" data-nav="The next edit" data-terms="theater listing page matinee HTML CSS runtime editor working proof box office ticket Saturday Sunday returned seats underline rounded-full">
+<h2>Two matinees at three</h2>
+<p>Now keep the stylesheet and change the HTML. Choose Sunday and add the second performance. Read each ticket link on its own. Can you tell which day you’re booking?</p>
+<div class="frame work">
+<div class="toolbar requests">
+<b>Box office</b>
+<div class="switch" role="group" aria-label="Box office request">
+<button data-case="sat" aria-pressed="true">Saturday</button>
+<button data-case="sun" aria-pressed="false">Sunday</button>
+<button data-case="back" aria-pressed="false">Returned seats</button>
+</div>
+</div>
+<div class="workspace desk">
+<div class="request">
+<div class="tag">The request</div>
+<h2 id="brief"></h2>
+<button id="edit" type="button" class="bg-neutral-12 fg-neutral-1 px-4 rounded-sm font-medium cursor-pointer" aria-controls="desk annotation listing-code"></button>
+<p id="annotation" aria-live="polite"></p>
+</div>
+<div class="stage grid-paper"><div class="board">
+<div class="tag" id="edition-name"></div>
+<div id="desk" class="programme"></div>
+</div></div>
+</div>
+<details class="source" id="fragment" hidden>
+<summary>New row only</summary>
+<p>This fragment leaves the other rows and the ticket destinations to you. See the complete listing below for those changes.</p>
+<pre id="row-code" tabindex="0"></pre>
+</details>
+<details class="source" id="listing">
+<summary id="code-title">Complete HTML</summary>
+<p>Here’s the listing as it stands, including the venue and ticket previews. Make or undo the edit to see the HTML change.</p>
+<button class="plain" id="download">Save this example as HTML ↓</button>
+<p class="note">The saved page includes Nowind CSS and uses ordinary links. Only the selected preview appears. The guide adds its own fonts and puts the keyboard focus back on the link you followed.</p>
+<pre id="listing-code" tabindex="0"></pre>
+</details>
+<div class="caption"><span>Fictional listing · Preview only</span><a id="compare" href="../brand-system/#idea">Compare editions →</a></div>
+</div>
+<h2>What came with the page?</h2>
+<p>Choose Saturday. Before you add the matinee, find <code>.rounded-full</code> in the <a href="../packages/core/dist/nowind.min.css">stylesheet</a>. Now add the show and open “New row only.” When the editor enters “Just added,” the template puts <code>rounded-full</code> on the label. The browser uses the rule it already has.</p>
+<div class="frame work">
+<div class="toolbar"><b>Saturday &nbsp; / &nbsp; Try one class at a time</b></div>
+<div class="workspace">
+<div class="stage grid-paper"><div class="programme" id="lab"></div></div>
+<div class="inspector">
+<div><div class="reading">Corner radius <output id="radius-result"></output></div>
+<button class="plain" id="corners">Remove rounded-full</button></div>
+<div><div class="reading">Ticket line <output id="line-result"></output></div>
+<button class="plain" id="decoration">Remove underline</button>
+<p id="why-line" aria-live="polite">Will the line go away if you remove the class?</p></div>
+</div>
+</div>
+</div>
+<p>This <a href="theatre.js">demo script</a> plays the part of the template. The HTML changes while the stylesheet stays the same. If you trim the stylesheet, keep the classes your templates can add later. In the <a href="#starter">starter theme</a>, try it the other way around. Keep the HTML and change the theme.</p>
+<div class="links"><a href="../brand-system/#voice">When does a link need the day? →</a><a href="#tokens">Find the link color ↓</a></div>
+</section>
+<section id="sign-in" data-nav="Sign in" data-terms="Continue form email primary brand.css markup example">
+<h2>Which button follows the palette?</h2>
+<p class="lead">Switch between Default and Crimson. The program link changes color. Continue stays neutral until you choose Accent.</p>
+<div class="frame">
+<div class="toolbar">
+<div class="switch" aria-label="Example view" role="group">
+<button data-view="preview" aria-pressed="true">Preview</button><button data-view="code" aria-pressed="false">HTML</button>
+</div>
+<div class="switch" aria-label="Example theme" role="group">
+<button data-theme="default" aria-pressed="true"><i class="dot orange"></i>Default</button><button data-theme="customer" aria-pressed="false"><i class="dot pink"></i>Crimson</button>
+</div>
+</div>
+<div class="workspace">
+<div class="stage grid-paper">
+<form id="sample" class="scope" data-theme="default" novalidate autocomplete="off" aria-label="Example sign in"></form>
+<pre id="markup" hidden tabindex="0"></pre>
+</div>
+<div class="meter">
+<div id="measurement-title" class="tag">Live values</div>
+<h2>Continue</h2>
+<div class="switch" aria-label="Continue button tone" role="group">
+<button data-action="primary" aria-pressed="true">Primary</button><button data-action="accent" aria-pressed="false">Accent</button>
+</div>
+<dl id="measurements">
+<div><dt>Fill</dt><dd><i class="dot" id="fill"></i><span id="hex"></span></dd></div>
+<div><dt>Height</dt><dd id="height"></dd></div>
+<div><dt>Radius</dt><dd id="radius"></dd></div>
+<div><dt>Type size</dt><dd id="size"></dd></div>
+</dl>
+<a class="link" href="#button">Inspect Button →</a>
+</div>
+</div>
+<div class="caption"><div><span id="feedback" role="status"></span><span id="tone-hint" aria-live="polite">Primary keeps its neutral fill.</span></div><button class="plain" id="clear">Reset</button></div>
+</div>
+<p class="note">We kept the label Continue from the <a href="../packages/patterns/patterns/sign-in.json">Sign in</a> pattern so you can trace it to the code. Here Continue checks the email format in your browser. It sends nothing. The HTML view shows the fields. The <a href="guide.js">guide script</a> supplies the messages.</p>
+</section>
+<section id="actions" data-nav="Actions & focus" data-terms="charcoal orange neutral selection keyboard focus accent customer button">
+<h2>Actions &amp; focus</h2>
+<p class="lead">Tab from Email to Continue. The ring shows which control has focus. The solid fill tells you which action the form gives most weight.</p>
+<div class="rows">
+<div><b>Primary</b><span>Choose Primary for the one action you most want the reader to take. Give the other choices less weight. The button uses charcoal in light mode and off-white in dark mode. Look for the same pairing on the current page in the Nowind menu.</span></div>
+<div><b>Accent</b><span>If the product uses its own color for the main action, use <code>tone="accent"</code> on Button or <code>btn btn-accent</code> with the recipes stylesheet to follow the product palette. Try <a data-local-choice="tone" href="?tone=accent#sign-in">Continue in orange</a>, then choose Crimson.</span></div>
+<div><b>Keyboard focus</b><span>Keep the focus ring visible as you move between options. On a Mac you may need Option+Tab to reach a button.</span></div>
+</div>
+<p>To customize a bare submit button, set <code>--button-primary-bg</code> and <code>--button-primary-fg</code> together. Changing the accent palette leaves Primary neutral.</p>
+<div class="links"><a href="../brand-system/#language">Nowind’s visual language →</a><a href="../packages/components/components/button.json">Button tones ↗</a></div>
+</section>
+<section id="foundations" data-nav="Foundations" data-terms="fonts size base fluid typography spacing radius geometry type scale motion material shadows">
+<h2>Foundations</h2>
+<p class="lead">Set the base size to 16 px. The button is now 32 px tall. Move up one step and the button gains two pixels.</p>
+<div class="frame">
+<div class="toolbar"><label for="base">Base size <code>--F</code></label><div class="range"><input type="range" min="12" max="22" value="16" id="base"><output for="base" id="base-value">16 px</output></div></div>
+<div id="scale" class="scope">
+<span aria-hidden="true" class="w-1" id="unit"></span>
+<div class="flex flex-col gap-2 items-start"><span class="text-lg font-semibold">Main stage</span><span class="text-base">Saturday</span><div id="scale-button"></div><span id="showtimes" class="text-base" hidden>3 pm and 8 pm</span></div>
+<div class="long-action"><span>Box office</span><a data-local-choice="edit" href="?edit=sun#matinee">Add a second performance on Sunday at 3 pm</a></div>
+<div class="measurements"><p>Spacing <b id="space"></b></p><p>Control <b id="control"></b></p><p>Corner <b id="corner"></b></p></div>
+</div></div>
+<p>Nowind’s base scales from 14 to 18 px with the viewport. Each spacing unit is a quarter of that size, so a medium control (<code>h-8</code>) grows from 28 to 36 px. The slider sets the base for this panel alone. Watch the long link wrap in its narrow column. The height reading is for the single-line button.</p>
+<div class="rows">
+<div><b>Type</b><span>Set headings in Inter Tight and body text in Inter. Use Paper Mono for controls, labels and code. <a href="../packages/core/src/theme/theme.type-roles.css">Type roles</a></span></div>
+<div><b>Depth</b><span>Place panels on <code>bg-page</code>. The difference between the warm sand page and the panel defines its edge. Reserve motion for changes a person can follow. <a href="../packages/core/dist/manifests/theme.motion.manifest.json">Motion</a> · <a href="../packages/core/dist/manifests/theme.materials.manifest.json">Materials</a></span></div>
+<div><b>Geometry</b><span>Scale control height, padding and icon cells together. Nested corners follow the same inset. Browsers that support <code>superellipse(1.75)</code> smooth the curves. Others use round corners. <a href="../packages/core/src/theme/theme.geometry.css">Geometry</a></span></div>
+</div>
+</section>
+<section id="tokens" data-nav="Color & tokens" data-terms="accent-1-9 color palette neutral orange sand crimson --F light dark theme">
+<h2>Color &amp; tokens</h2>
+<p class="lead">Choose Orange 11 to find the matinee link color. Switch between light and dark mode to see how the same token reads in each.</p>
+<div class="frame palette"><div id="swatches"></div><div id="token-info" aria-live="polite"></div></div>
+<p>Set an <strong>input</strong> such as <code>--accent-1-9</code>. Read a <strong>public token</strong> such as <code>--spacing</code>. Leave internal calculations to Core. The palette uses <code>light-dark()</code> to follow the color scheme.</p>
+<p>In the default palette, Orange 9 fills <a href="#sign-in">Continue</a> when you choose Accent. Primary uses Sand 12 (<code>--neutral-12</code>). The <a href="../packages/core/examples/brand.css">customer example</a> redirects the full accent family, including alpha steps, and changes geometry. In this guide those overrides stay inside the form.</p>
+</section>
+<section id="layers" data-nav="CSS layers" data-terms="cascade defaults styles recipe utilities class btn">
+<h2>CSS layers</h2>
+<p class="lead">Look at the corners of the last two buttons. Both use the same recipe. Adding one utility, <code>rounded-none</code>, squares off the last one.</p>
+<div class="layers"><span>reset</span><span>defaults</span><span>styles</span><span>recipes</span><span>utilities</span></div>
+<div class="samples frame">
+<div><button type="button">Continue</button><code>button</code></div>
+<div><button type="button" class="btn btn-primary">Continue</button><code>btn btn-primary</code></div>
+<div><button type="button" class="btn btn-primary rounded-none">Continue</button><code>+ rounded-none</code></div>
+</div>
+<p>All five layers sit under <code>nowind</code>. Put your own rules in <code>nowind.styles</code> when utilities should still win. Unlayered author CSS takes precedence for normal declarations. <a href="https://github.com/kimgranlund/nowind/blob/06b8bd7811aa70787be140cfe86bc23177a95ef2/packages/core/CONTEXT.md#layers">Layer order</a></p>
+</section>
+<section id="button" data-nav="Button" data-terms="components contract states focus disabled pressed hover keyboard anatomy submit variants">
+<h2>Button</h2>
+<p class="lead">Where does Continue get its color? Follow the label from the form to the rule that paints it.</p>
+<div id="tones" class="frame flex flex-wrap items-center gap-3"></div>
+<p class="note">Style samples only. Hover, hold or tab to inspect the enabled controls. Tab skips the disabled button. Use <code>aria-pressed</code> for a toggle, never to describe a submit action.</p>
+<div class="rows">
+<div><b>1 · Pattern</b><span><a href="../packages/patterns/patterns/sign-in.json">Sign in</a> assigns Continue its label, primary tone and submit type. The application handles the submission.</span></div>
+<div><b>2 · Component</b><span><a href="../packages/components/components/button.json">Button</a> adds the label, optional icon cell and state attributes. A medium button uses <code>h-8 rounded-sm</code>.</span></div>
+<div><b>3 · Class and token</b><span>Primary applies the class <code>bg-neutral-12</code>. That rule reads the token <code>--neutral-12</code>. Accent applies <code>bg-accent-1-9</code>, which reads <a href="#tokens"><code>--accent-1-9</code></a>.</span></div>
+</div>
+<div class="links"><a href="../site/docs/p-sign-in.html">Sign in ↗</a><a href="../site/docs/c-button.html">Button ↗</a><a href="../site/docs/c-text-field.html">Text field ↗</a></div>
+</section>
+<a class="next" href="../brand-system/">02 &nbsp; Brand System <span>→</span></a>
+</main>
+</div>
+</body>
+</html>

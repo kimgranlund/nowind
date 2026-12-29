@@ -22,7 +22,7 @@ The repository tests inject a deterministic stand-in for the card renderer so th
 
 ### Search discovery
 
-The Pages stage takes the root from `apps/docs/build/home.json`. Each Page entry in the built search index contributes one public destination. Add standalone pages through the docs builder. Directory links use a trailing slash. The old home forwards to the root. The five packaged examples and embedded Studio canvas stay available with noindex in staged HTML only. Classify new exceptions in [discovery.mjs](discovery.mjs). Unclassified HTML stops staging.
+The Pages stage takes the root from `apps/docs/build/home.json`. Each Page entry in the built search index contributes one public destination. The two system guides are staged alongside the product by [the guide builder](guides.mjs). The staged link check covers the product, both guide folders and the site. Add standalone docs pages through the docs builder. Directory links use a trailing slash. The old home forwards to the root. The five packaged examples and embedded Studio canvas stay available with noindex in staged HTML only. Classify new exceptions in [discovery.mjs](discovery.mjs). Unclassified HTML stops staging.
 
 The staged link check compares the sitemap, page heads, search destinations and package agent entries against the checkout before upload. After deployment submit the sitemap under the Nowind URL prefix in Search Console. Check the selected canonical for the homepage, a docs page and a demo and confirm exclusion of a raw example.
 

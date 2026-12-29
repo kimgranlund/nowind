@@ -299,3 +299,26 @@ test("the button comparisons include live examples and preserve the native reset
     }
   }
 });
+
+test("the two system guides share the current theme examples and only their public assets", () => {
+  const product = read("index.html");
+  const brand = read("brand-system/index.html");
+  const design = read("design-system/index.html");
+  for (const folder of ["brand-system", "design-system"]) {
+    assert.ok(product.includes('href="' + folder + '/"'));
+    assert.doesNotMatch(read(folder + "/index.html"), /review\/|Private draft|brand-system\.manifest\.json/);
+  }
+  assert.deepEqual(readdirSync(join(stagedRoot(), "brand-system")).sort(), ["gull.svg", "index.html"]);
+  assert.deepEqual(readdirSync(join(stagedRoot(), "design-system")).sort(),
+    ["example-css.js", "examples.js", "guide.css", "guide.js", "index.html", "proof.js", "theatre.js"]);
+  assert.ok(brand.includes("../design-system/#matinee") && design.includes("../brand-system/#idea"));
+  const guide = JSON.parse(read("design-system/examples.js").split("window.nowindGuide = ")[1].trim().slice(0, -1));
+  assert.equal(guide.nowind.agent.orange, read("theme.css"));
+  assert.equal(guide.nowind.agent.crimson, read("theme-crimson.css"));
+  assert.ok(guide.nowind.signature.includes("NOWIND") && !guide.nowind.signature.includes("<a "));
+  assert.ok(guide.nowind.primary.includes('type="submit"') && guide.nowind.accent.includes("bg-accent-1-9"));
+  assert.ok(guide.colors.some(t => t.token === "--accent-1-9"));
+  assert.equal(guide.topics.length, (brand + design).match(/<section [^>]*data-nav=/g).length);
+  for (const { chapter, id } of guide.topics) assert.ok(read(chapter + "-system/index.html").includes('id="' + id + '"'));
+  assert.equal(read("design-system/example-css.js"), "window.nowindExampleCSS = " + JSON.stringify(read("packages/core/dist/nowind.min.css")) + ";\n");
+});

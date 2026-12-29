@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en" data-color-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brand System · Nowind guide</title>
+<link rel="icon" type="image/svg+xml" href="../nowind.svg">
+<meta name="description" content="Try three looks for a theater’s playbill and staff page, then try a change to the weekend schedule.">
+<link rel="stylesheet" href="../packages/core/dist/nowind.fonts.local.css">
+<link rel="stylesheet" href="../packages/core/dist/nowind.min.css">
+<link rel="stylesheet" href="../design-system/guide.css">
+<script defer src="../design-system/examples.js"></script>
+<script defer src="../design-system/guide.js"></script>
+<script defer src="../design-system/proof.js"></script>
+<script defer src="../design-system/theatre.js"></script>
+</head>
+<body data-chapter="brand">
+<a class="skip" href="#main">Skip to content</a>
+<header id="bar"></header>
+<div class="book">
+<aside id="contents"></aside>
+<main id="main">
+<section id="house" data-nav="Brand idea" data-terms="Working Proof agency accent theme editions cobalt crimson pine invitation playbill Harbor Theater Send invite">
+<div class="cover-spread">
+<figure class="cover-poster">
+<div><span>Harbor Theater</span><span>Season 26</span></div>
+<div class="play-title">The <em>Seagull</em></div>
+<p>By Anton Chekhov</p>
+<img src="gull.svg" alt="A folded paper gull flies across the sun." width="640" height="420">
+<div><span>Main stage</span><span>Sat &amp; Sun · 3 pm</span></div>
+</figure>
+<div class="cover-copy">
+<div class="intro">
+<div class="tag">Brand System · Working Proof</div>
+<h1>Agents generate the UI. You create the theme.</h1>
+<p>Imagine asking an agent to add “Send invite” to Harbor Theater’s staff page. Pick a look for <em>The Seagull</em>. Watch the sun and both buttons change together.</p>
+</div>
+<div class="staff">
+<div class="edition-picker"></div>
+<div class="staff-controls scope">
+<div><div><b>Team access</b><small>Existing action</small></div><div id="old-action"></div></div>
+<div><div><b>Alex Chen</b><small>New action</small></div><div id="new-action"></div></div>
+</div>
+<p class="demo-message" role="status">Fictional theater. No email will be sent.</p>
+</div>
+<p class="edition-description" aria-live="polite"></p>
+</div>
+</div>
+<p class="lead">Your team decides how the product looks.</p>
+<p>“Copy link” was already there. The new button uses the same accent and typeface. Change the theater’s theme and both buttons follow, without a change to their HTML. <a href="../design-system/#agent">Inspect the invitation button →</a></p>
+</section>
+<section id="idea" data-nav="The box office" data-terms="theater editor matinee listing Saturday Sunday returned seats editions box office">
+<h2>A second show at three</h2>
+<p>Saturday evening sold out, so the box office added a matinee. Then it added another on Sunday. Watch what happens to the ticket links as the schedule fills up.</p>
+<figure class="frame work">
+<div class="toolbar requests">
+<b>Box office</b>
+<div class="switch" role="group" aria-label="Box office request">
+<button data-case="sat" aria-pressed="true">Saturday</button>
+<button data-case="sun" aria-pressed="false">Sunday</button>
+<button data-case="back" aria-pressed="false">Returned seats</button>
+</div>
+</div>
+<div class="editions">
+<div><div class="tag">01 &nbsp; / &nbsp; Before</div><div class="programme" id="before"></div></div>
+<div><div class="tag">02 &nbsp; / &nbsp; After</div><div class="programme" id="after"></div></div>
+<div class="margin-note"><span>The edit</span><p id="decision" aria-live="polite"></p></div>
+</div>
+<figcaption class="caption"><span>Fictional playbill · Preview only</span><a id="try-edit" href="../design-system/#matinee">Try the edit →</a></figcaption>
+</figure>
+<p class="lead">The designer chose how a link should look. The box office decided what it had to say.</p>
+<p>The editor types “Just added.” The template puts a class on the label. The browser already has the rule that rounds the corners. Look at the ticket link, too. It uses the same color, weight and underline as “Main stage.”</p>
+<p>With the full Nowind stylesheet in place, a template or an agent can use a class the page hasn’t needed yet. <a href="../design-system/#starter">Read the homepage prompt and button HTML →</a></p>
+</section>
+<section id="pillars" data-nav="Brand pillars" data-terms="principles position practice origins Prewind choices house style">
+<h2>Brand pillars</h2>
+<div class="principles">
+<div><h3>Room for change</h3><p>Show what the team added after launch. Saturday’s new matinee gets a “Just added” label. The class that gives it its pill shape, <a href="../design-system/#lab"><code>rounded-full</code></a>, was already in the stylesheet for the original listing.</p></div>
+<div><h3>A common measure</h3><p>Put the new control beside a familiar one. On the staff page both buttons are twice as tall as the base type size. Try the same proportion on <a href="../design-system/#foundations">“Show times”</a>. Raise the base size from 16 to 17 px and the button grows from 32 to 34 px.</p></div>
+<div><h3>Your own identity</h3><p>Let the customer’s work fill the frame. Keep the theater’s lettering on the poster and the booking page. Use Nowind’s Paper Mono for the note beside them. <a href="#scene">Compare the two formats →</a></p></div>
+</div>
+</section>
+<section id="language" data-nav="The Working Proof" data-terms="poster foyer print phone visual language territory art direction margin annotation design proof example">
+<h2>The Working Proof</h2>
+<p class="lead">A Nowind image gives someone a design decision they can check for themselves. Choose the view that makes the decision easy to see.</p>
+<h3>The comparison</h3>
+<p>When one setting changes two things, name it once and draw a line to each result. On this share card, the button’s HTML stays the same. Only the accent changes.</p>
+<figure class="frame work">
+<img id="share-card" width="1200" height="630" class="block w-full h-auto" alt="">
+<figcaption class="caption"><span>Nowind · Published share card</span><a href="../design-system/#starter">Change the button color →</a></figcaption>
+</figure>
+<div class="rows">
+<div><b>Choose the moment</b><span>Find the edit that made somebody think twice. If a line has to wrap, show the long label. If a button appears halfway through a conversation, leave the conversation in the picture.</span></div>
+<div><b>Set the margin</b><span>Give the work most of the width. In one or two sentences, say who made the choice and what it let them do. Set the note beside the evidence in Paper Mono. On a phone, put it below.</span></div>
+<div><b>Make the cut</b><span>Keep “Main stage” in the frame with the new ticket link. The reader can compare the two. The oval alone can’t tell you when its style arrived. For that, <a href="../design-system/#matinee">inspect the edit</a>.</span></div>
+</div>
+<figure class="frame work">
+<div class="toolbar"><b>Launch card · Framing study</b><button class="plain" id="crop-toggle" aria-controls="launch-cut" aria-expanded="true">Crop to the ticket</button></div>
+<div class="workspace">
+<div class="stage grid-paper"><div id="launch-cut" class="programme"></div></div>
+<div class="margin-note"><span>The new link</span><p id="crop-note" aria-live="polite">The box office added a ticket link. The venue link above it already had the same underline, weight and color.</p></div>
+</div>
+<figcaption class="caption">Fictional playbill · Saturday matinee</figcaption>
+</figure>
+<h3 id="close-up">The close-up</h3>
+<p>When a few pixels matter, enlarge the detail and keep a familiar edge in view. Here the striped space belongs between the icon and the label. The outline marks the button’s edge.</p>
+<figure class="frame work close-study">
+<div class="grid-paper close-pair" aria-hidden="true">
+<div><span>With icon</span><div class="detail-print"></div></div>
+<div><span>Label only</span><div class="detail-print"></div></div>
+</div>
+<figcaption class="caption"><span>Remove the icon and its cell. The label now has equal padding at both ends.</span><a href="../design-system/#agent">Measure the button →</a></figcaption>
+</figure>
+<p>A crop of the icon alone loses the space you’re trying to show. Check the close-up against the actual button before you publish it.</p>
+<h3 id="scene">The scene</h3>
+<p>When the setting changes what people need, show the work in use. In the foyer, give Sunday as much room as the hour. On a phone, put both in the ticket link.</p>
+<figure class="frame work">
+<div class="scene-picker"></div>
+<div class="formats">
+<div class="poster theater-poster">
+<div class="poster-head">Harbor Theater <span>Main stage</span></div>
+<div class="poster-title">The <em>Seagull</em></div>
+<div class="stripe">Extra matinee <span aria-hidden="true">↗</span></div>
+<div class="poster-time"><div class="poster-date">Sunday<br>3 pm</div><svg viewBox="0 0 640 420" aria-hidden="true"><use href="#harbor-art"/></svg></div>
+<div class="poster-foot">Tickets at the box office</div>
+</div>
+<div class="folio">
+<div class="tag">Booking page</div><div class="programme" id="phone"></div>
+<div class="caption"><span>Margin note</span><button class="plain" id="fold" aria-controls="poster-note" aria-expanded="true">Fold note away</button></div>
+<p id="poster-note">Fold this note away. Can you find Sunday’s performance in both places? “See tickets for 3 pm” alone could send you to either matinee.</p>
+</div>
+</div>
+<figcaption class="caption">Illustrated poster and booking page · Fictional theater</figcaption>
+</figure>
+</section>
+<section id="applications" data-nav="In use" data-terms="studio chat drawing product editorial applications model picker">
+<h2>The button that arrives mid-conversation</h2>
+<p>In this illustration, Studio offers a choice of models. When the agent draws a seating plan, Studio adds a button to the conversation so you can find the drawing again.</p>
+<figure class="frame work">
+<div class="workspace">
+<div class="stage grid-paper">
+<div class="studio" id="studio-example">
+<div class="tag">01 &nbsp; / &nbsp; Before sending</div>
+<div class="composer"><span>Draw a seating plan for the main stage.</span><div class="studio-action inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 text-base">Model <span aria-hidden="true">⌄</span></div></div>
+<div class="tag">02 &nbsp; / &nbsp; Drawing ready</div>
+<div class="studio-action inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 text-base"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>Drew plan: show it</div>
+
+</div>
+</div>
+<figcaption class="margin-note"><span>02 &nbsp; / &nbsp; Timing</span><p>Studio gives “Drew plan: show it” the same height and type size as the model selector you used at the start.</p></figcaption>
+</div>
+<div class="caption"><span>Studio · Illustrated example</span><button class="plain" id="bounds" aria-controls="studio-example" aria-pressed="false">Show control bounds</button><a href="https://github.com/kimgranlund/nowind/blob/06b8bd7811aa70787be140cfe86bc23177a95ef2/apps/playground/agent-chat/chat.js#L113">Studio source ↗</a></div>
+</figure>
+<details><summary>Check the two controls in Studio</summary><p>The <a href="https://github.com/kimgranlund/nowind/blob/06b8bd7811aa70787be140cfe86bc23177a95ef2/apps/playground/agent-chat/chat.js#L217">model selector</a> and the <a href="https://github.com/kimgranlund/nowind/blob/06b8bd7811aa70787be140cfe86bc23177a95ef2/apps/playground/agent-chat/chat.js#L113">“Drew plan: show it” button</a> both use <a href="https://github.com/kimgranlund/nowind/blob/06b8bd7811aa70787be140cfe86bc23177a95ef2/apps/playground/agent-chat/chat.js#L18"><code>TRIGGER</code></a>, one list of classes. Look for <code>h-8</code> and <code>text-base</code>. Studio adds the button <a href="https://github.com/kimgranlund/nowind/blob/06b8bd7811aa70787be140cfe86bc23177a95ef2/apps/playground/agent-chat/chat.js#L180-L187">when the drawing arrives</a>.</p></details>
+</section>
+<section id="expression" data-nav="Type & color" data-terms="Inter Tight Paper Mono typography color sand charcoal orange palette crimson visual language">
+<h2>Where the reader’s eye goes</h2>
+<p>Give the title the most room. Keep the explanation close to the thing it describes. We set notes in Paper Mono, the face you see in this guide’s navigation.</p>
+<div class="frame faces">
+<div><span>Inter Tight</span><b>The Seagull</b></div>
+<div><span>Inter</span><b>The box office opens at noon.</b></div>
+<div><span>Paper Mono</span><b>3 pm &nbsp; / &nbsp; Main stage</b></div>
+</div>
+<p>Warm sand separates the sheet from the page. Nowind’s own primary buttons are charcoal in light mode and off-white in dark mode. Orange marks links and keyboard focus. On paper, use it to connect the two details you want the reader to compare.</p>
+<p>On Nowind’s homepage, “Send invite” starts in orange. The theater’s Crimson edition uses the color of the sun on the playbill. <a href="../design-system/?theme=customer#sign-in">See the theater’s crimson link</a> beside a neutral Continue button. Then <a href="../design-system/?theme=customer&amp;tone=accent#sign-in">give Continue the same accent</a>.</p>
+</section>
+<section id="voice" data-nav="Voice" data-terms="writing copy words labels Continue action error messages tone glossary">
+<h2>When to say it twice</h2>
+<p class="lead">Both matinees start at three. Which link would you send to someone coming on Sunday?</p>
+<div class="frame work">
+<div class="toolbar"><div class="switch" role="group" aria-label="Ticket wording"><button data-words="draft" aria-pressed="true">First draft</button><button data-words="days" aria-pressed="false">Name the days</button></div><button class="plain" id="context" aria-controls="voice-example" aria-expanded="false">Show the program</button></div>
+<div class="workspace">
+<div class="stage grid-paper"><div id="voice-example" class="programme isolated"></div></div>
+<div class="margin-note"><span>Which performance?</span><p>Read each link aloud. Could it take you to two shows? Put the day back in. If the day and time match, name the room.</p></div>
+</div>
+<div class="caption"><span>Fictional ticket previews</span><a href="../design-system/?edit=sun#matinee">Add Sunday →</a></div>
+</div>
+<p>When seats come back for an existing show, say “See returned seats for 8 pm”. Save “Just added” for a new performance.</p>
+<div class="rows">
+<div><b>Before a decision</b><span>Use <strong>Continue</strong> for a step the reader expects and can still change. If this click takes payment, say <strong>Buy tickets for Sunday at 3 pm</strong>.</span></div>
+<div><b>After a mistake</b><span>An empty field needs “Enter your email address.” A typing slip needs an example. Keep the address in place so the reader can fix one letter.</span></div>
+<div><b>In a lesson</b><span>Give the reader something to try and a result they can check. “Set the base size to 16 px. The button is now 32 px tall.” <a href="../design-system/#foundations">Try it</a></span></div>
+</div>
+<details><summary>For editors of the design guide</summary><p>Set an input. Read a token. Apply a class. Use American English in prose. Write “color” and “theater.” Preserve quotations, interface labels and code identifiers such as <code>@nowind-ui/catalogs</code> exactly. Keep the capitals in names such as The Working Proof, Brand System and Design System. Use sentence case for other headings. Write Button for the component and button for the thing you press. Match option labels exactly, as in “Choose Primary”. In running text it’s a primary action.</p></details>
+</section>
+<section id="signature" data-nav="Docs signature" data-terms="cut N logo mark glyph icon wordmark header size">
+<h2>The docs home link</h2>
+<p>Two matching corners frame the diagonal of the N. In the <a href="https://nowind.nonoun.io/site/docs/c-button.html">published docs</a>, the mark and NOWIND form one link back to the homepage. A site that uses Nowind’s CSS can keep its own identity.</p>
+<div class="frame">
+<div class="toolbar"><b>Docs signature</b><div class="switch" aria-label="Inspection scale" role="group"><button data-zoom="1" aria-pressed="false">1×</button><button data-zoom="2" aria-pressed="true">2×</button></div></div>
+<div class="workspace">
+<div class="stage proof bg-page fg-neutral-12"><div id="signature-view"></div></div>
+<div class="meter">
+<div class="tag">Published use</div>
+<h3>Nowind docs</h3>
+
+<dl id="record"><div><dt>Mark</dt><dd>Cut N</dd></div><div><dt>Wordmark</dt><dd>NOWIND</dd></div><div><dt>Format</dt><dd>SVG</dd></div></dl>
+<a class="link" href="#decisions">Where can I use it? →</a>
+</div></div>
+<div class="caption"><span>Docs header</span><a href="../site/docs/docs-home.html">See it in Docs ↗</a></div>
+</div>
+<p class="note">The docs use an inline SVG. The sample above leaves the link inactive.</p>
+<div id="decisions">
+<p>Nowind owns the artwork and can distribute it. Start with the <a href="../nowind.svg">master SVG</a>. For an app icon, poster or share image, check how the mark reads at its final size.</p>
+</div></section>
+<a class="next" href="../design-system/">01 &nbsp; Design System <span>→</span></a>
+</main>
+</div>
+</body>
+</html>
