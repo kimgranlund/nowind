@@ -197,9 +197,10 @@ function menus(el) {
     if (e.type === "contextmenu" && !e.buttons) return open();
     const pending = new AbortController(), options = { capture: true, signal: pending.signal };
     const cancel = () => pending.abort();
-    for (const type of ["pointercancel", "pointerdown"]) doc.addEventListener(type, cancel, options);
+    // A button pressed while another is held sends mousedown but no pointerdown.
+    for (const type of ["pointercancel", "pointerdown", "mousedown"]) doc.addEventListener(type, cancel, options);
     doc.addEventListener("keydown", (key) => {
-      if (!key.repeat || key.key !== e.key) cancel();
+      if (key.repeat && key.key === e.key) key.preventDefault(); else cancel();
     }, options);
     doc.defaultView.addEventListener("blur", cancel, { signal: pending.signal });
     if (e.type === "keydown") {
@@ -215,14 +216,15 @@ function menus(el) {
       // Some engines also send an intermediate pointerup during a chord.
       if (up.buttons) return;
       cancel();
-      // A Control-click can report a secondary menu on a primary press.
-      const primary = up.button === 0 && (e.ctrlKey || (e.buttons & 1));
-      if ((up.button === e.button || primary) && area.isConnected && popup.isConnected) open();
+      // The last button up may be any that was down at the press, and a
+      // Control-click can report a secondary menu on a primary press.
+      const held = e.buttons & [1, 4, 2, 8, 16][up.button], primary = up.button === 0 && e.ctrlKey;
+      if ((up.button === e.button || held || primary) && area.isConnected && popup.isConnected) open();
     }, options);
   };
   el.addEventListener("contextmenu", contextMenu);
   el.addEventListener("keydown", (e) => {
-    if (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) contextMenu(e);
+    if (!e.repeat && (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) contextMenu(e);
   });
 }
 const rove = (items, on) => { for (const x of items) x.setAttribute("tabindex", x === on ? "0" : "-1"); };

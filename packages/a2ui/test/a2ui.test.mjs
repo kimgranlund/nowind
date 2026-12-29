@@ -305,7 +305,7 @@ test("a context menu waits for release and opens just once at the press", () => 
   }
 });
 test("a cancelled press or a removed area leaves no context menu waiting", () => {
-  for (const type of ["pointercancel", "pointerdown", "contextmenu", "keydown", "blur", "removed", "other button"]) {
+  for (const type of ["pointercancel", "pointerdown", "mousedown", "contextmenu", "keydown", "blur", "removed", "other button"]) {
     const { doc, area, opened, press, release, send } = contextArea();
     press();
     if (type === "removed") area.isConnected = false;
@@ -350,13 +350,33 @@ test("holding the Menu key keeps its follow-up event covered", () => {
   send(doc, "keydown", { key: "ContextMenu", repeat: true });
   assert.equal(send(popup, "contextmenu"), false);
 });
-test("a right-click while holding the primary button waits for the last release", () => {
-  const { opened, press, release } = contextArea();
-  press(2, 3);
-  release(2, 1);
-  assert.deepEqual(opened, []);
-  release(0);
-  assert.deepEqual(opened, ["show", ["34px", "56px"]]);
+test("a held context key opens its menu once, and its repeats do nothing else", () => {
+  for (const key of ["ContextMenu", "F10"]) {
+    const { area, doc, popup, opened, send } = contextArea(), props = { key, shiftKey: key === "F10" };
+    send(area, "keydown", props);
+    for (let i = 0; i < 3; i++) { assert.equal(send(doc, "keydown", { ...props, repeat: true }), false); send(area, "keydown", { ...props, repeat: true }); }
+    assert.deepEqual(opened, ["show", ["60px", "60px"]]);
+    assert.equal(send(popup, "contextmenu"), false);
+  }
+});
+test("a right-click while holding another button opens after the last release, in any order", () => {
+  for (const [other, bit] of [[0, 1], [1, 4], [3, 8], [4, 16]]) for (const [first, left, last] of [[2, bit, other], [other, 2, 2]]) for (const between of [true, false]) {
+    const { opened, press, release } = contextArea(), name = `${other}: ${last} last, ${between ? "with" : "no"} pointerup between`;
+    press(2, 2 | bit);
+    if (between) release(first, left);
+    assert.deepEqual(opened, [], name);
+    release(last); release(last);
+    assert.deepEqual(opened, ["show", ["34px", "56px"]], name);
+  }
+});
+test("a button pressed after the right one cancels the menu, with Control held too", () => {
+  for (const ctrlKey of [false, true]) {
+    const { area, doc, opened, send, release } = contextArea();
+    send(area, "contextmenu", { button: 2, buttons: 2, ctrlKey, clientX: 34, clientY: 56 });
+    send(doc, "mousedown", { button: 0, buttons: 3 });
+    release(2, 1); release(0);
+    assert.deepEqual(opened, []);
+  }
 });
 
 test("a Surface's menu keeps a check in its options and sends it with the action, and opening a submenu sends nothing", () => {
