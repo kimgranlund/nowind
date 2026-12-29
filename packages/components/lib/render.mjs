@@ -7,7 +7,8 @@
 //   {?cond:yes:no}     yes when cond holds, else no (aria-selected="{?index=0:true:false}"); yes and no may hold {name}
 //   {item}, {index}    the option and its position, in a part that repeats (each) or a slot's wrap
 //   {ordinal}          the position counted from 1, for a step's number
-// A part's html names a value holding markup already rendered (item.html: a component in a table cell), written as is.
+// A part's html names a value holding markup the renderer drew (item.html: a component in a table cell), written as is; only
+// a Markup is one, so an html that came with the data draws nothing.
 //   {item.field}       a field of the item (and prev.field, the item before; row.last, column.align in a nested repeat), when the prop is a list of items (type items: an icon and a label)
 // A part's when (and cond above) is one or more tests joined by &: prop (set), !prop (unset), prop=value, prop!=value,
 // and prop<value, prop>value for numbers. A name may be item.field, index or last (true on a repeat's last item), and
@@ -19,9 +20,9 @@
 // that element (a carousel's slides in <li>). A contract's derive ({"plot": "chart"}) computes a value from the props
 // before rendering, with a pure function from chart-geometry.mjs (DERIVE), read in templates like a prop ({plot.area}).
 
-import { DERIVE } from "./chart-geometry.mjs";
+import { DERIVE, Markup } from "./chart-geometry.mjs";
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 export function withDefaults(contract, props) {
   const out = { ...props };
@@ -97,7 +98,8 @@ function renderPart(contract, part, props, item) {
   const open = `<${part.element}${attrs.length ? " " + attrs.join(" ") : ""}>`;
   if (["input", "img", "br", "hr"].includes(part.element)) return open;
   const text = part.text ? esc(fill(part.text, props, item)) : "";
-  const raw = part.html ? get(props, part.html) || "" : "";  // markup the caller already rendered (a component in a table cell)
+  const drawn = part.html ? get(props, part.html) : undefined;
+  const raw = drawn instanceof Markup ? drawn.html : "";  // a component in a table cell; an html from the data is no Markup
   const wrap = (html, i) => {
     if (!part.wrap) return html;
     const at = { ...props, index: i };
@@ -134,10 +136,11 @@ export function childIds(node) {
   return out;
 }
 
-// Puts rendered markup where a list or a row holds {child: id}: a cell becomes {html}, an item gains html.
+// Puts rendered markup where a list or a row holds {child: id}: a cell or an item gains html,
+// a Markup, in place of any html the data gave it.
 export function withChildren(value, draw) {
   if (Array.isArray(value)) return value.map((v) => withChildren(v, draw));
-  if (value && typeof value === "object" && typeof value.child === "string") return { ...value, html: draw(value.child) };
+  if (value && typeof value === "object" && typeof value.child === "string") return { ...value, html: new Markup(draw(value.child)) };
   return value;
 }
 

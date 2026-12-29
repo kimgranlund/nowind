@@ -9,9 +9,9 @@
 // component with an action calls onAction({surfaceId, componentId, name, context}) when pressed, with the context's
 // values resolved from the data model. Every message and component is checked against the catalog first; problems go
 // to onError and the rest still draws.
-import { render, withChildren, pathKeys, safePath, getAt, rootValue, dataUpdateErrors } from "../../components/lib/render.mjs";
+import { render, withChildren, esc, pathKeys, safePath, getAt, rootValue, dataUpdateErrors } from "../../components/lib/render.mjs";
 import { validate } from "../../components/lib/schema.mjs";
-import { compareCells } from "../../components/lib/chart-geometry.mjs";
+import { compareCells, Markup } from "../../components/lib/chart-geometry.mjs";
 import { inlineIcons } from "../../components/lib/icons.mjs";
 
 export { cellValue, compareCells } from "../../components/lib/chart-geometry.mjs";
@@ -312,7 +312,7 @@ export class Surface {
 
   #html(id, trail = new Set()) {
     const node = this.nodes.get(id);
-    if (!node) return trail.size ? `<span class="text-sm fg-danger-11">Missing ${id}</span>` : "";
+    if (!node) return trail.size ? `<span class="text-sm fg-danger-11">Missing ${esc(id)}</span>` : "";
     if (trail.has(id) || this._toasts.get(id) === 0) return "";  // a toast that closed stays closed until its node is sent again
     trail = new Set(trail).add(id);
     const contract = this.contracts[node.component];
@@ -328,11 +328,11 @@ export class Surface {
     if (contract.behaviour === "calendar") Object.assign(props, monthOf(node._month || props.month));
     if (contract.behaviour === "sort" && props.sort && Array.isArray(props.rows)) {  // sorted by the chosen column, figures as numbers
       const i = (props.columns || []).findIndex((c) => c.label === props.sort);
-      const key = (c) => (c && typeof c === "object" ? String(c.html || "").replace(/<[^>]*>/g, "") : String(c));  // a component cell sorts by its text
+      const key = (c) => (c && typeof c === "object" ? (c.html instanceof Markup ? c.html.html : "").replace(/<[^>]*>/g, "") : String(c));  // a component cell sorts by its text
       if (i >= 0) props.rows = [...props.rows].sort((a, b) => compareCells(key(a[i]), key(b[i])) * (props.direction === "descending" ? -1 : 1));
     }
     if (contract.behaviour === "otp") { const code = String(props.value ?? ""); props.cells = Array.from({ length: (props.cells || [1, 2, 3, 4, 5, 6]).length }, (_, i) => code[i] || ""); }
-    return `<div class="contents" data-a2ui-node="${node.id}">${render(contract, props)}</div>`;
+    return `<div class="contents" data-a2ui-node="${esc(node.id)}">${render(contract, props)}</div>`;
   }
 
   draw() {

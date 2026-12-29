@@ -248,8 +248,15 @@ export function compareCells(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true });
 }
 
+// Markup the renderer drew itself: what a part's html writes as is (render.mjs). Data is JSON, so it can never hold one,
+// and an html it brings is not drawn.
+export class Markup {
+  /** @param {string} html */
+  constructor(html) { this.html = html; }
+}
+
 // A table's bar columns (a share, a count against the others): each cell becomes its figure with a bar sized by the
-// figure against the column's largest, as markup the cell writes as is. Other cells pass through.
+// figure against the column's largest, as the Markup the cell writes as is. Other cells pass through.
 const escText = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export function tableBars({ columns = [], rows = [] } = {}) {
   const bars = columns.map((c, i) => (c && c.bar ? i : -1)).filter((i) => i >= 0);
@@ -258,7 +265,7 @@ export function tableBars({ columns = [], rows = [] } = {}) {
   return rows.map((r) => r.map((cell, i) => {
     if (!bars.includes(i) || typeof cell !== "string") return cell;
     const v = cellValue(cell), w = v !== null && max[i] > 0 ? Math.max(0, Math.min(100, (v / max[i]) * 100)) : 0;
-    return { html: `<span class="flex items-center gap-3"><span class="block grow min-w-24 h-2 rounded-full bg-neutral-3 overflow-hidden" aria-hidden="true"><span class="block h-full w-(--w) rounded-full bg-neutral-12" style="--w: ${+w.toFixed(1)}%"></span></span><span class="shrink-0 tabular-nums">${escText(cell)}</span></span>`, text: cell };
+    return { html: new Markup(`<span class="flex items-center gap-3"><span class="block grow min-w-24 h-2 rounded-full bg-neutral-3 overflow-hidden" aria-hidden="true"><span class="block h-full w-(--w) rounded-full bg-neutral-12" style="--w: ${+w.toFixed(1)}%"></span></span><span class="shrink-0 tabular-nums">${escText(cell)}</span></span>`), text: cell };
   }));
 }
 
