@@ -146,6 +146,24 @@ test("a new day starts the counts again", async () => {
   assert.equal((await s.ask()).status, 200);
 });
 
+test("with no daily limits every answer is let through, and the day's cost is still counted", async () => {
+  const s = open({ vars: { DOLLARS_PER_DAY: "none", ANSWERS_PER_VISITOR: "none", STUDIO_OWNER_PASS: PASS }, up: () => reply(said({ input_tokens: 2480000 }, 0)) });  // $4.96 each
+  for (let i = 0; i < 6; i++) assert.equal((await s.ask()).events.at(-1).type, "complete");
+  assert.equal(s.kept.get("spent"), 6 * 2480000 * 2);
+  // Nothing is left for a pass to lift, so the page hears nothing of one, right or wrong.
+  for (const pass of [undefined, PASS, "wrong"]) {
+    const c = await (await s.call("config", { pass })).json();
+    assert.deepEqual([c.hasKey, c.pass, c.note], [true, undefined, "Claude answers here. What you write goes to Anthropic to be answered, so leave out anything private."]);
+  }
+});
+
+test("one limit holds with the other off", async () => {
+  const each = open({ vars: { DOLLARS_PER_DAY: "none", ANSWERS_PER_VISITOR: "1" } });
+  assert.deepEqual([(await each.ask()).status, (await each.ask()).status], [200, 429]);
+  const dollars = open({ vars: { DOLLARS_PER_DAY: "0", ANSWERS_PER_VISITOR: "none" } });
+  assert.equal((await dollars.ask()).status, 429);
+});
+
 test("a missing key or limit refuses every answer", async () => {
   for (const vars of [{ NOWIND_ANTHROPIC_API_KEY: "" }, { DOLLARS_PER_DAY: "" }, { DOLLARS_PER_DAY: "lots" }, { ANSWERS_PER_VISITOR: undefined }]) {
     const s = open({ vars });
@@ -185,8 +203,8 @@ test("no address, key or word of a visitor is kept", async () => {
 
 test("wrangler.toml holds the owner's limits", () => {
   const toml = readFileSync(new URL("../../apps/playground/server/wrangler.toml", import.meta.url), "utf8");
-  assert.match(toml, /^DOLLARS_PER_DAY = "5"$/m);
-  assert.match(toml, /^ANSWERS_PER_VISITOR = "3"$/m);
+  assert.match(toml, /^DOLLARS_PER_DAY = "none"$/m);
+  assert.match(toml, /^ANSWERS_PER_VISITOR = "none"$/m);
   assert.match(toml, /^ALLOWED_ORIGINS = "https:\/\/nowind\.nonoun\.io"$/m);
 });
 

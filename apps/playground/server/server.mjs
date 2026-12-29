@@ -3,9 +3,10 @@
 //   GET  /api/playground/studio/config    what the page's composer needs, and whether today still has room for this visitor
 //   GET  /api/playground/studio/context   the length of one context source
 //   POST /api/playground/studio/chat      one answer, as JSON lines
-// A page's origin is checked, which stops other sites in a browser and no script, since a script sends any origin. So the
-// limits hold the spend: each model call's worst cost is counted before it is made and what it did cost after, in one place
-// (Desk). A missing key, setting or count refuses the request; none lets one through.
+// A page's origin is checked, which stops other sites in a browser and no script, since a script sends any origin. So a
+// daily limit, where wrangler.toml sets one, holds the spend: each model call's worst cost is counted before it is made and
+// what it did cost after, in one place (Desk). With the limits off ("none") only the key's own spend limit at Anthropic
+// holds it. A missing key, setting or count refuses the request.
 // The owner's own link carries a pass that lifts the day's limits for them alone.
 import { answer } from "../playground-agent.mjs";
 
@@ -18,15 +19,15 @@ const FULL = {
   visitor: "You've used today's live answers. They start again at midnight UTC; until then the studio plays its sample.",
   all: "The studio has used its live answers for today. They start again at midnight UTC; until then it plays its sample.",
 };
-const OPEN = (each) => `Claude answers here, ${each} time${each === 1 ? "" : "s"} a day for each visitor. What you write goes to Anthropic to be answered, so leave out anything private.`;
+const OPEN = (each) => `Claude answers here${each === Infinity ? "" : `, ${each} time${each === 1 ? "" : "s"} a day for each visitor`}. What you write goes to Anthropic to be answered, so leave out anything private.`;
 const OWNED = "Your link lifts the daily limits. What you write goes to Anthropic to be answered.";
 // The owner's pass is as long as a random one, so no script guesses it. Anything shorter lifts nothing.
 export const PASS_LENGTH = 32;
 const ROUTE = /^\/api\/playground\/studio\/(config|context|chat)$/;
 const enc = new TextEncoder();
 
-// A limit from the settings: a whole number, else null, which refuses every request.
-const whole = (v) => (/^\d{1,6}$/.test(String(v ?? "")) ? Number(v) : null);
+// A limit from the settings: a whole number, or "none" for no limit. Anything else is null, which refuses every request.
+const whole = (v) => (v === "none" ? Infinity : /^\d{1,6}$/.test(String(v ?? "")) ? Number(v) : null);
 const day = (now) => new Date(now).toISOString().slice(0, 10);
 
 // The most one call can cost, in millionths of a dollar: everything at the price of writing it to the cache, the dearest
@@ -114,7 +115,7 @@ export const desk = (data, { fetch: up, now = Date.now } = {}) => class Desk {
   async fetch(request) {
     const say = (status, json) => new Response(JSON.stringify(json), { status, headers: { "content-type": "application/json; charset=utf-8" } });
     const key = this.env.NOWIND_ANTHROPIC_API_KEY, dollars = whole(this.env.DOLLARS_PER_DAY), each = whole(this.env.ANSWERS_PER_VISITOR);
-    const ready = !!key && dollars !== null && each !== null;
+    const ready = !!key && dollars !== null && each !== null, limited = dollars !== Infinity || each !== Infinity;
     const limit = (dollars ?? 0) * 1e6;
     const { provider, model, thinking, sources, session } = data;
     const url = new URL(request.url), what = url.pathname.match(ROUTE)[1];
@@ -129,7 +130,7 @@ export const desk = (data, { fetch: up, now = Date.now } = {}) => class Desk {
       const v = ready ? await this.visitor(request.headers.get("x-visitor")) : "";
       const full = ready && !owner ? await this.count(async (store) => (((await store.get(v))?.asked || 0) >= each ? "visitor" : ((await store.get("spent")) || 0) + data.least > limit ? "all" : "")) : "";
       return say(200, {
-        defaults: { model: model.value, thinking: thinking.value }, hasKey: ready && !full, ...(ready ? { note: full ? FULL[full] : owner ? OWNED : OPEN(each) } : {}), ...(pass ? { pass: owner } : {}),
+        defaults: { model: model.value, thinking: thinking.value }, hasKey: ready && !full, ...(ready ? { note: full ? FULL[full] : owner && limited ? OWNED : OPEN(each) } : {}), ...(pass && limited ? { pass: owner } : {}),
         models: [{ value: model.value, label: model.label, thinkingOptions: [{ value: thinking.value, label: thinking.label }] }],
         sources: sources.map(({ id, label, type }) => ({ id, label, type })),
       });
