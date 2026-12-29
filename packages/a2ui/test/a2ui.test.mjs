@@ -97,6 +97,11 @@ test("a component named after an object's own workings is refused, and the rest 
     same(K.schemaErrors({ surfaceId: "s", components: [{ id: "odd", component: name }], data: {} }, catalog), [`#odd: ${name} isn't in the catalog`]);
   }
 });
+test("a bound value or path named after an object's own workings draws as any other text does", () => {
+  const at = (props, data) => tableOn({ ...LOOSE, catalog }, props, data);
+  for (const name of INHERITED) same([at({ stack: { path: "/d" } }, name), at({ label: { path: "/d" } }, name).html.includes(`aria-label="${name}"`)], [at({ stack: { path: "/d" } }, "nope"), true]);
+  for (const name of ["toString", "valueOf", "nope"]) same([R.getAt({}, `/${name}`), R.getAt({ [name]: 1 }, `/${name}`), at({ label: { path: `/${name}` } }).html.includes("<table class=\"w-full\"><")], [undefined, 1, true]);
+});
 test("a prop named after an object's own workings is refused as any unknown prop is", () => {
   for (const name of [...INHERITED, "nope"]) {
     const node = JSON.parse(`{"id":"odd","component":"Badge","label":"x","${name}":1}`);
@@ -458,6 +463,24 @@ test("a why is one line of the script", () => {
   const s = new K.Session(surface());
   s.run('add Text #t in #root text="x"', { why: "one\ntwo" });
   same([s.script().split("\n").length, s.history[0].why], [1, "one two"]);
+});
+test("set, add and put refuse a prop named after an object's own workings, and the diff names it", () => {
+  const start = surface({ b: button("Send") });
+  for (const name of [...INHERITED, "nope"]) for (const step of [`set #b ${name}=1`, `add Button #c in #root label="x" ${name}=1`, `put {"id":"b","component":"Button","label":"Send","${name}":1}`]) {
+    const r = K.run(start, step, { catalog }), id = step.startsWith("add") ? "c" : "b";
+    same([r.status, r.errors, r.doc], ["refused", [`step 1 (${K.print(K.parse(step))}): #${id}: ${name} isn't in the schema.`], start], step);
+  }
+  for (const name of [...INHERITED, "nope"]) {  // with no catalog nothing refuses it, and the undo takes it away
+    const r = K.run(start, `set #b ${name}=1`);
+    same([r.status, Object.entries(r.diff.changed[0].props), K.run(r.doc, r.inverse).doc], ["applied", [[name, [null, 1]]], start], name);
+  }
+});
+test("a command named after an object's own workings is refused as unknown", () => {
+  for (const name of [...INHERITED, "nope"]) { const r = K.run(surface(), `${name} #b`); same([r.status, String(r.errors[0]).includes(`unknown command ${name}`)], ["refused", true]); }
+});
+test("an icon named after an object's own workings keeps its font classes", () => {
+  const tag = (n) => `<i class="icon ph ph-${n}"></i>`, icons = { check: "<svg></svg>" };
+  same([R.inlineIcons(tag("constructor"), icons), R.inlineIcons(tag("check"), icons).includes("<svg")], [tag("constructor"), true]);
 });
 test("a children that isn't a list is refused, not thrown", () => same(K.run(surface(), 'put {"id":"root","component":"Column","children":5}').status, "refused"));
 

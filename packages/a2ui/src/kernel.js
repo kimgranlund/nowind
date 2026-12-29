@@ -31,6 +31,8 @@ export const OPS = {
 export const DEFAULTS = { proposeAbove: 12 };
 
 const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+// Sets a key that came with the data as the object's own, __proto__ too, which a plain assignment gives to the prototype.
+const setOwn = (o, k, value) => Object.defineProperty(o, k, { value, writable: true, enumerable: true, configurable: true });
 const fail = (msg) => { throw new KernelError(msg); };
 export class KernelError extends Error {}
 
@@ -121,7 +123,7 @@ export function parse(line) {
   if (/^data(\s|$)/.test(line.trim())) return parseData(line.trim());
   const { toks, why } = splitWhy(line.trim());
   const [op, ...rest] = toks;
-  if (!OPS[op]) fail(`unknown command ${op ?? "(empty)"}: use one of ${Object.keys(OPS).join(", ")}. For example: add Button #send in #root label="Send"`);
+  if (!entryOf(OPS, op)) fail(`unknown command ${op ?? "(empty)"}: use one of ${Object.keys(OPS).join(", ")}. For example: add Button #send in #root label="Send"`);
   const step = { op, args: {} };
   if (op === "add") {
     const [type, at, ...more] = rest;
@@ -342,7 +344,7 @@ export function applyStep(input, step, catalog = null) {
     const c = need(a.id);
     if ("id" in a.props || "component" in a.props) fail("set: id and component can't change; remove and add instead");
     const old = {};
-    for (const [k, v] of Object.entries(a.props)) { old[k] = k in c ? clone(c[k]) : null; if (v === null) delete c[k]; else c[k] = clone(v); }
+    for (const [k, v] of Object.entries(a.props)) { setOwn(old, k, clone(entryOf(c, k)) ?? null); if (v === null) delete c[k]; else setOwn(c, k, clone(v)); }
     return { doc, inverse: [{ op: "set", args: { id: a.id, props: old } }], touched: [a.id] };
   }
   if (step.op === "move") {
@@ -420,7 +422,7 @@ export function diff(before, after) {
     const o = b.get(k);
     if (!o) continue;
     const props = {};
-    for (const p of new Set([...Object.keys(o), ...Object.keys(c)])) if (p !== "children" && JSON.stringify(o[p]) !== JSON.stringify(c[p])) props[p] = [o[p] ?? null, c[p] ?? null];
+    for (const p of new Set([...Object.keys(o), ...Object.keys(c)])) if (p !== "children" && JSON.stringify(entryOf(o, p)) !== JSON.stringify(entryOf(c, p))) setOwn(props, p, [entryOf(o, p) ?? null, entryOf(c, p) ?? null]);
     if (Object.keys(props).length) out.changed.push({ id: k, props });
     const [p0, p1] = [parent(before, k), parent(after, k)];
     if (JSON.stringify(p0) !== JSON.stringify(p1)) out.moved.push({ id: k, from: p0, to: p1 });

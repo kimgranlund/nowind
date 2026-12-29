@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // How a chat answer ends (apps/playground/playground-gateway.mjs), one named case each, with the provider's stream played
-// back: nothing is sent to a provider. Usage:
+// back: nothing is sent to a provider. Beside them, a name the studio's check (playground-agent.mjs) refuses. Usage:
 //   node tooling/checks/gateway.test.mjs   (tooling/checks/apps.mjs runs it)
 import test from "node:test";
 import assert from "node:assert/strict";
