@@ -221,6 +221,53 @@ function drawn(id, props) {
   const now = () => [doc.activeElement?.attrs["data-action"] ?? doc.activeElement?.textContent, all.filter((e) => e.open).length];
   return { doc, item, fire, now, focus: (name) => item(name).focus(), press: (...keys) => { for (const key of keys) fire("keydown", doc.activeElement, { key }); return now(); }, checks: () => all.filter((e) => "aria-checked" in e.attrs).map((e) => e.attrs["aria-checked"]) };
 }
+test("a heading level the enum doesn't list draws the default", () => {
+  const level = (id, v) => /<(h[^ >]*)/.exec(render(read(`components/components/${id}.json`), { id: "x", label: "Open", title: "Sign in", children: [], level: v }))?.[1];
+  same(["card", "dialog", "empty-state"].map((id) => [undefined, "2", "7", "3 onclick=alert(1)", ["2"]].map((v) => level(id, v))), Array(3).fill(["h3", "h2", "h3", "h3", "h3"]));
+});
+test("a wrong code is tied to its cells, which count from 1", () => {
+  const cells = (props) => [...render(read("components/components/otp.json"), { id: "x", label: "Code", cells: ["1", "2"], ...props }).matchAll(/<input[^>]*>/g)].map(([t]) => ["aria-label", "aria-invalid", "aria-describedby"].map((k) => new RegExp(`${k}="([^"]*)"`).exec(t)?.[1]));
+  same([cells({}), cells({ error: "No match" })], [[["Digit 1", undefined, undefined], ["Digit 2", undefined, undefined]], [["Digit 1", "true", "x-error"], ["Digit 2", "true", undefined]]]);
+});
+// The catalog the bundle loads, which drops what drawing doesn't read: what the runtime does must need nothing more.
+const lean = read("catalogs/dist/nowind.catalog.runtime.json");
+// A surface of one component, on a stand-in that makes its fields anew at every draw, as innerHTML does.
+function fieldsOn(component, tags, props = {}, type = "text") {
+  globalThis.CSS = { escape: String };
+  const on = {}, sent = [], root = { activeElement: null };
+  let fields = [];
+  const wrap = { dataset: { a2uiNode: "root" }, querySelectorAll: (s) => fields.filter((f) => f.localName === s), querySelector: () => null };
+  const make = () => tags.map((tag) => ({ localName: tag, tagName: tag.toUpperCase(), type, value: "Ada Love", selectionStart: 0, selectionEnd: 0, selectionDirection: "none", dataset: {}, matches: () => true, attributes: [], replaceWith(old) { fields[fields.indexOf(this)] = old; },
+    closest: (s) => (s === "[data-a2ui-node]" ? wrap : s.split(", ").includes(tag) ? wrap : null),
+    focus() { root.activeElement = this; }, setSelectionRange(a, b, d) { Object.assign(this, { selectionStart: a, selectionEnd: b, selectionDirection: d }); } }));
+  const el = { addEventListener(t, f) { (on[t] ||= []).push(f); }, getRootNode: () => root, contains: (e) => fields.includes(e), querySelector: (s) => (s.startsWith("[data-a2ui-node=") ? wrap : null), querySelectorAll: () => [], get innerHTML() { return ""; }, set innerHTML(_) { fields = make(); root.activeElement = null; } };
+  const s = new R.Surface(/** @type {any} */ (el), { catalog, contracts: lean.contracts }, { onAction: (a) => sent.push([a.name, a.context]), onError: (e) => assert.fail(e.join()) });
+  s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
+  s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value: "Ada" } });
+  s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component, label: "Name", value: { path: "/v" }, ...props }] } });
+  const key = (i, more) => { for (const f of on.keydown) f({ key: "Enter", target: fields[i], preventDefault() {}, ...more }); return sent.splice(0); };
+  return { root, key, press: (i) => { for (const f of on.click) f({ target: fields[i], preventDefault() {} }); return sent.splice(0); }, at: (i) => fields[i], redraw: () => s.apply({ updateDataModel: { surfaceId: "s", path: "/other", value: 1 } }) };
+}
+test("a redraw keeps the focus on the same field, with its caret, and takes none it didn't have", () => {
+  const f = fieldsOn("TextField", ["input", "input"]), old = f.at(1);
+  f.redraw(); same(f.root.activeElement, null);
+  f.at(1).focus(); f.at(1).setSelectionRange(1, 3, "backward"); f.redraw();
+  const now = f.root.activeElement;
+  same([now === f.at(1), now === old, now.selectionStart, now.selectionEnd, now.selectionDirection], [true, false, 1, 3, "backward"]);
+});
+test("a redraw keeps a number being typed, takes a number the data changed, and gives a date no focus back", () => {
+  const typing = (type, was, more) => { const f = fieldsOn("TextField", ["input"], {}, type), old = f.at(0); old.focus(); Object.assign(old, { value: was, selectionStart: null, ...more }); f.redraw(); return [f.root.activeElement === old, f.root.activeElement === f.at(0)]; };
+  same([typing("number", "Ada", { value: "", validity: { badInput: true } }), typing("number", "12"), typing("date", "")], [[true, true], [false, true], [false, false]]);
+});
+test("Enter in a field sends its action with the value typed, and not while a word is composed, in a text area or without an action", () => {
+  const action = { name: "go", context: { name: { path: "/v" } } }, went = [["go", { name: "Ada" }]];
+  const f = fieldsOn("TextField", ["input"], { action });
+  same([f.key(0), f.key(0, { isComposing: true }), f.key(0, { keyCode: 229 }), f.key(0, { key: "a" }), fieldsOn("TextField", ["input"]).key(0), fieldsOn("TextArea", ["textarea"]).key(0)], [went, [], [], [], [], []]);
+});
+test("the key that shows a password doesn't send its field's action", () => {
+  const f = fieldsOn("PasswordField", ["input", "button"], { action: { name: "go" } });
+  same([f.press(1), f.key(1), f.key(0)], [[], [], [["go", {}]]]);
+});
 const FILES = [["New", {}], ["Export", {}], ["PNG", { under: "Export" }], ["PDF", { under: "Export" }]].map(([label, o]) => ({ menu: "File", label, ...o }));
 const VIEW = [["Grid", { check: "checkbox", checked: true }], ["Fit", { check: "radio", group: true }], ["Full", { check: "radio", checked: true }]].map(([label, o]) => ({ menu: "View", label, ...o }));
 function menubar(more) {
@@ -239,6 +286,106 @@ test("a choice clears the others between the same rules, and no other check", ()
   const two = drawn("action-menu", { id: "m", label: "Sort", options: [{ label: "Name", check: "radio", checked: true }, { label: "Date", check: "radio" }, { label: "Up", check: "radio", checked: true, group: true }, { label: "Down", check: "radio" }] });
   R.controls(two.doc); two.item("Date").click(); same(two.checks(), ["false", "true", "true", "false"]); });
 test("a press on an item whose submenu is open keeps it open", () => { const m = menubar(); m.press("ArrowDown", "End", "ArrowRight"); m.fire("click", m.item("Export"), { isTrusted: true }); same(m.now()[1], 2); });
+
+// Separate event targets let the pointer finish outside the area. Use real listener cancellation.
+function contextArea() {
+  const doc = new EventTarget(), area = new EventTarget(), popup = new EventTarget(), opened = [];
+  doc.defaultView = Object.assign(new EventTarget(), { innerWidth: 800, innerHeight: 600 });
+  doc.getElementById = (id) => id === "actions" ? popup : null;
+  Object.assign(area, { ownerDocument: doc, isConnected: true, dataset: { contextMenu: "actions" },
+    closest: (s) => s === "[data-context-menu]" ? area : null, getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 80 }) });
+  Object.assign(popup, { style: {}, isConnected: true, offsetWidth: 80, offsetHeight: 80, showPopover() { opened.push("show"); },
+    querySelector: () => ({ focus() { opened.push([popup.style.left, popup.style.top]); } }) });
+  R.controls(area);
+  const send = (target, type, props) => target.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), props));
+  const press = (button = 2, buttons = 2) => send(area, "contextmenu", { button, buttons, clientX: 34, clientY: 56 });
+  const release = (button = 2, buttons = 0) => send(doc, "pointerup", { button, buttons });
+  return { doc, area, popup, opened, send, press, release };
+}
+test("a context menu waits for release and opens just once at the press", () => {
+  for (const [button, buttons] of [[2, 2], [0, 1]]) {
+    const { opened, press, release } = contextArea();
+    assert.equal(press(button, buttons), false);
+    assert.deepEqual(opened, []);
+    release(button); release(button);
+    assert.deepEqual(opened, ["show", ["34px", "56px"]]);
+  }
+});
+test("a cancelled press or a removed area leaves no context menu waiting", () => {
+  for (const type of ["pointercancel", "pointerdown", "mousedown", "contextmenu", "keydown", "blur", "removed", "other button"]) {
+    const { doc, area, opened, press, release, send } = contextArea();
+    press();
+    if (type === "removed") area.isConnected = false;
+    else if (type === "other button") release(0);
+    else send(type === "blur" ? doc.defaultView : doc, type);
+    release();
+    assert.deepEqual(opened, [], type);
+  }
+});
+test("a released pointer opens immediately and context keys open at the centre", () => {
+  const { opened, press, send } = contextArea();
+  press(2, 0);
+  assert.deepEqual(opened, ["show", ["34px", "56px"]]);
+  for (const key of ["ContextMenu", "F10"]) {
+    const m = contextArea();
+    assert.equal(send(m.area, "keydown", { key, shiftKey: key === "F10" }), false);
+    assert.deepEqual(m.opened, ["show", ["60px", "60px"]]);
+  }
+});
+
+test("the Menu key consumes a follow-up contextmenu in its popup until the next gesture", () => {
+  for (const end of ["contextmenu", "beforetoggle", "pointerdown", "keydown", "blur"]) {
+    const { area, doc, popup, send, opened } = contextArea();
+    send(area, "keydown", { key: "ContextMenu" });
+    if (end === "beforetoggle") send(popup, end);
+    else if (end !== "contextmenu") send(end === "blur" ? doc.defaultView : doc, end);
+    assert.equal(send(popup, "contextmenu"), end !== "contextmenu", end);
+    assert.equal(send(popup, "contextmenu"), true);
+    assert.deepEqual(opened, ["show", ["60px", "60px"]]);
+  }
+});
+test("a Control-click releases the primary button even when the menu reports a secondary click", () => {
+  const { area, opened, send, release } = contextArea();
+  send(area, "contextmenu", { button: 2, buttons: 1, ctrlKey: true, clientX: 11, clientY: 22 });
+  release(0);
+  assert.deepEqual(opened, ["show", ["11px", "22px"]]);
+});
+
+test("holding the Menu key keeps its follow-up event covered", () => {
+  const { area, doc, popup, send } = contextArea();
+  send(area, "keydown", { key: "ContextMenu" });
+  send(doc, "keydown", { key: "ContextMenu", repeat: true });
+  assert.equal(send(popup, "contextmenu"), false);
+});
+test("a held context key opens its menu once, and its repeats do nothing else", () => {
+  for (const key of ["ContextMenu", "F10"]) {
+    const { area, doc, popup, opened, send } = contextArea(), props = { key, shiftKey: key === "F10" };
+    send(area, "keydown", props);
+    for (let i = 0; i < 3; i++) { assert.equal(send(doc, "keydown", { ...props, repeat: true }), false); send(area, "keydown", { ...props, repeat: true }); }
+    assert.deepEqual(opened, ["show", ["60px", "60px"]]);
+    assert.equal(send(popup, "contextmenu"), false);
+  }
+});
+test("a right-click while holding another button opens after the last release, in any order", () => {
+  for (const [other, bit] of [[0, 1], [1, 4], [3, 8], [4, 16]]) for (const [first, left, last] of [[2, bit, other], [other, 2, 2]]) for (const between of [true, false]) {
+    const { opened, press, release } = contextArea(), name = `${other}: ${last} last, ${between ? "with" : "no"} pointerup between`;
+    press(2, 2 | bit);
+    if (between) release(first, left);
+    assert.deepEqual(opened, [], name);
+    release(last); release(last);
+    assert.deepEqual(opened, ["show", ["34px", "56px"]], name);
+  }
+});
+test("a button pressed after the right one cancels the menu, with Control held too", () => {
+  for (const ctrlKey of [false, true]) {
+    const { area, doc, opened, send, release } = contextArea();
+    send(area, "contextmenu", { button: 2, buttons: 2, ctrlKey, clientX: 34, clientY: 56 });
+    send(doc, "mousedown", { button: 0, buttons: 3 });
+    release(2, 1); release(0);
+    assert.deepEqual(opened, []);
+  }
+});
+
 test("a Surface's menu keeps a check in its options and sends it with the action, and opening a submenu sends nothing", () => {
   const options = [{ label: "Grid", check: "checkbox" }, { label: "Export" }, { label: "PNG", under: "Export" }], sent = [];
   const m = drawn("action-menu", { id: "m", label: "More", options });

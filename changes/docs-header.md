@@ -1,1 +1,0 @@
-- **Docs header.** Settings and GitHub now use the same icons and control sizes as the homepage. The wordmark and section links align with them in a more compact row.

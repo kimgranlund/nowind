@@ -17,6 +17,16 @@
       "type": "string",
       "description": "What the card is. Optional: a quote card leads with its body."
     },
+    "level": {
+      "type": "enum",
+      "values": [
+        "2",
+        "3",
+        "4"
+      ],
+      "default": "3",
+      "description": "The title's heading level, from the page's outline: one under the heading it sits below. It never changes the look."
+    },
     "kicker": {
       "type": "string",
       "description": "A category above the title, in the kicker style."
@@ -115,7 +125,7 @@
           },
           {
             "part": "title",
-            "element": "h3",
+            "element": "h{level}",
             "class": "text-lg font-semibold",
             "text": "{title}",
             "when": "title",

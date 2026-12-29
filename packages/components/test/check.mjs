@@ -80,6 +80,7 @@ export const BREAKS = [
   ["link to an id nothing drawn has", "packages/components/components/dialog.json", (s) => s.replace('"id": "{id}-title"', '"id": "{id}-heading"'), "an id nothing drawn has"],
   ["palette that doesn't name its active result", "packages/components/components/command-palette.json", (s) => s.replace("{?active.index:{id}-option-{active.index}:}", ""), "doesn't name its chosen option"],
   ["two results with one id", "packages/components/components/command-palette.json", (s) => s.replace("{?item.kind!=heading:{id}-option-{index}:}", "{?item.kind!=heading:{id}-option:}"), "is used twice"],
+  ["tag read from free text", "packages/components/components/card.json", (s) => s.replace('"h{level}"', '"h{kicker}"'), "element reads kicker, which isn't an enum prop"],
   ["link address typed as a plain string", "packages/components/components/link.json", (s) => s.replace('"href": {\n      "type": "url"', '"href": {\n      "type": "string"'), "make href a url"],
 ];
 

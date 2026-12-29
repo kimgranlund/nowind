@@ -51,9 +51,12 @@ for (const { file, contract } of loadContracts(root)) {
     if (p.default !== undefined) properties[k].default = p.default;
     if (p.required) required.push(k);
   }
-  // An action only where the runtime sends one: a press (Button) or following a link (Link). Fields report through bindings.
-  const fires = Object.keys(contract.events).filter((ev) => ["press", "navigate"].includes(ev));
-  if (fires.length) properties.action = { ...ref("Action"), description: fires.includes("press") ? "Sent when it is pressed." : "Sent instead of following the link when it is set." };
+  // An action only where the runtime sends one: a press (Button), following a link (Link) or Enter in a field (TextField,
+  // its a2ui.action "enter", which the runtime reads: the lean catalog drops the events).
+  // What a field holds reports through its binding.
+  const SENDS = { press: "Sent when it is pressed.", navigate: "Sent instead of following the link when it is set.", submit: "Sent when Enter is pressed in it: give it the action of the form's button. Bind the value and read it in the action's context." };
+  const fires = contract.a2ui.action === "enter" ? "submit" : ["press", "navigate"].find((ev) => ev in contract.events);
+  if (fires) properties.action = { ...ref("Action"), description: SENDS[fires] };
   // When to pick something else: the alternatives the contract names, so an agent chooses the right component.
   const instead = (contract.alternatives || []).map((alt) => ` Not for when ${alt.when}: use ${byIdName(alt.use)}.`).join("");
   components[name] = { type: "object", description: contract.description + instead, properties, required, additionalProperties: false };
@@ -97,7 +100,7 @@ const catalog = {
   protocolVersion: "0.9",
   title: "Nowind A2UI catalog",
   generated: "tooling/build/a2ui.mjs from packages/components/components/*.json, packages/patterns/patterns/*.json, packages/patterns/blocks/*.json and packages/patterns/widgets/*.json",
-  instructions: "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface. patterns holds worked surfaces (components and starting data) for common tasks, and blocks whole sections of a page (a hero, a pricing section, an app shell, a dashboard) built from them, and widgets glanceable cards (weather, a metric, a calendar) at three sizes, small, medium and large, one surface per size: when the task matches one, start from it and change what differs.",
+  instructions: "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed (a field, at Enter), with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface. patterns holds worked surfaces (components and starting data) for common tasks, and blocks whole sections of a page (a hero, a pricing section, an app shell, a dashboard) built from them, and widgets glanceable cards (weather, a metric, a calendar) at three sizes, small, medium and large, one surface per size: when the task matches one, start from it and change what differs.",
   components,
   patterns,
   blocks,

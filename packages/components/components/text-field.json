@@ -8,7 +8,8 @@
     "name": "TextField",
     "bind": {
       "value": "value"
-    }
+    },
+    "action": "enter"
   },
   "description": "A labelled field: the label, a box (the control) around a bare input with an optional leading icon, and help or an error under it.",
   "props": {
@@ -58,6 +59,11 @@
     "value": {
       "type": "string",
       "description": "The current value."
+    },
+    "autocomplete": {
+      "type": "string",
+      "pattern": "^[a-z0-9 -]+$",
+      "description": "What the browser or a password manager may fill in, as HTML's autocomplete names it: email, name, username, tel, organization, postal-code. Set it on any field about the person."
     },
     "help": {
       "type": "string",
@@ -233,6 +239,7 @@
             "attrs": {
               "id": "{id}",
               "type": "{type}",
+              "autocomplete": "{autocomplete}",
               "placeholder": "{placeholder}",
               "value": "{value}",
               "aria-invalid": "{error?true}",
@@ -330,12 +337,13 @@
     }
   },
   "events": {
-    "change": "input"
+    "change": "input",
+    "submit": "keydown"
   },
   "a11y": {
     "role": "textbox",
     "name": "The label, by for and id.",
-    "keyboard": "Typing edits; Tab moves on."
+    "keyboard": "Typing edits; Tab moves on; Enter sends the field's action, when it has one."
   },
   "alternatives": [
     {
@@ -360,6 +368,7 @@
         "id": "cx-email",
         "label": "Email",
         "type": "email",
+        "autocomplete": "email",
         "icon": "envelope-simple",
         "value": "ada@",
         "error": "Enter a complete email address."

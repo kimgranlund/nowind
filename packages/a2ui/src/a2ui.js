@@ -6,8 +6,8 @@
 //   {updateDataModel: {surfaceId, path: "/contact/name", value: "Ada"}}
 //   {deleteSurface: {surfaceId}}
 // A string or boolean prop may be {path} into the surface's data model; a bound field writes edits back to its path. A
-// component with an action calls onAction({surfaceId, componentId, name, context}) when pressed, with the context's
-// values resolved from the data model. Every message and component is checked against the catalog first; problems go
+// component with an action calls onAction({surfaceId, componentId, name, context}) when pressed (a field, at
+// Enter), with the context's values resolved from the data model. Every message and component is checked against the catalog first; problems go
 // to onError and the rest still draws.
 import { render, withChildren, esc, pathKeys, safePath, getAt, rootValue, dataUpdateErrors } from "../../components/lib/render.mjs";
 import { validate, entryOf } from "../../components/lib/schema.mjs";
@@ -174,20 +174,57 @@ function menus(el) {
     if (!e.target.matches?.("[popover]")) return;
     openerOf(e.target)?.setAttribute("aria-expanded", String(e.newState === "open"));
   }, true);
-  el.addEventListener("contextmenu", (e) => {
+  const contextMenu = (e) => {
     const area = e.target.closest?.("[data-context-menu]"), popup = area?.ownerDocument.getElementById(area.dataset.contextMenu);
     if (!popup) return;
     e.preventDefault();
-    const r = area.getBoundingClientRect(), keyboard = e.button !== 2 && e.clientX === 0 && e.clientY === 0;  // Shift+F10 or the menu key: no pointer to open at
-    const x = keyboard ? r.left + r.width / 2 : e.clientX, y = keyboard ? r.top + r.height / 2 : e.clientY;
-    Object.assign(popup.style, { margin: "0", inset: "auto" });
-    popup.showPopover();
-    popup.style.left = `${Math.min(x, innerWidth - popup.offsetWidth - 8)}px`;
-    popup.style.top = `${Math.min(y, innerHeight - popup.offsetHeight - 8)}px`;
-    popup.querySelector(ITEM)?.focus();
-    const back = (t) => { if (t.target !== popup || t.newState !== "closed") return; popup.removeEventListener("toggle", back); area.focus(); };  // the open's own toggle passes by
-    popup.removeEventListener("toggle", popup._nwBack || back); popup._nwBack = back;
-    popup.addEventListener("toggle", back);
+    const doc = area.ownerDocument;
+    const open = () => {
+      const r = area.getBoundingClientRect(), keyboard = e.type === "keydown" || (e.button !== 2 && e.clientX === 0 && e.clientY === 0);
+      const x = keyboard ? r.left + r.width / 2 : e.clientX, y = keyboard ? r.top + r.height / 2 : e.clientY;
+      const { innerWidth, innerHeight } = doc.defaultView;
+      Object.assign(popup.style, { margin: "0", inset: "auto" });
+      popup.showPopover();
+      popup.style.left = `${Math.min(x, innerWidth - popup.offsetWidth - 8)}px`;
+      popup.style.top = `${Math.min(y, innerHeight - popup.offsetHeight - 8)}px`;
+      popup.querySelector(ITEM)?.focus();
+      const back = (t) => { if (t.target !== popup || t.newState !== "closed") return; popup.removeEventListener("toggle", back); area.focus(); };  // the open's own toggle passes by
+      popup.removeEventListener("toggle", popup._nwBack || back); popup._nwBack = back;
+      popup.addEventListener("toggle", back);
+    };
+    // An event delivered after release can open immediately. WebKit dismisses an
+    // automatic popover on release if we show it while the button is still down.
+    if (e.type === "contextmenu" && !e.buttons) return open();
+    const pending = new AbortController(), options = { capture: true, signal: pending.signal };
+    const cancel = () => pending.abort();
+    // A button pressed while another is held sends mousedown but no pointerdown.
+    for (const type of ["pointercancel", "pointerdown", "mousedown"]) doc.addEventListener(type, cancel, options);
+    doc.addEventListener("keydown", (key) => {
+      if (key.repeat && key.key === e.key) key.preventDefault(); else cancel();
+    }, options);
+    doc.defaultView.addEventListener("blur", cancel, { signal: pending.signal });
+    if (e.type === "keydown") {
+      open();
+      // The Menu key can also send contextmenu on key-up to the newly focused
+      // item, outside the area. Consume it only until the next gesture or close.
+      popup.addEventListener("contextmenu", (next) => { cancel(); next.preventDefault(); }, options);
+      popup.addEventListener("beforetoggle", cancel, options);
+      return;
+    }
+    doc.addEventListener("contextmenu", cancel, options);
+    doc.addEventListener("pointerup", (up) => {
+      // Some engines also send an intermediate pointerup during a chord.
+      if (up.buttons) return;
+      cancel();
+      // The last button up may be any that was down at the press, and a
+      // Control-click can report a secondary menu on a primary press.
+      const held = e.buttons & [1, 4, 2, 8, 16][up.button], primary = up.button === 0 && e.ctrlKey;
+      if ((up.button === e.button || held || primary) && area.isConnected && popup.isConnected) open();
+    }, options);
+  };
+  el.addEventListener("contextmenu", contextMenu);
+  el.addEventListener("keydown", (e) => {
+    if (!e.repeat && (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) contextMenu(e);
   });
 }
 const rove = (items, on) => { for (const x of items) x.setAttribute("tabindex", x === on ? "0" : "-1"); };
@@ -275,7 +312,7 @@ export class Surface {
     controls(el);  // first, so a bound option's mark (#pick, below) has the last word over a toolbar toggle's flip
     el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#shut(e); this.#sent(e); });
     el.addEventListener("submit", (e) => e.preventDefault());  // a composer's form sends through its action, never a page load
-    el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#paletteKey(e); });
+    el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#paletteKey(e); this.#submit(e); });
     el.addEventListener("input", (e) => this.#filter(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#compose(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#otp(e));
@@ -337,7 +374,7 @@ export class Surface {
 
   draw() {
     if (this.nodes.size && !this.nodes.has("root")) this.onError([`surface ${this.id}: no component has id root, so nothing is drawn`]);
-    const html = this.#html("root");
+    const html = this.#html("root"), focused = this.#focused();
     this.el.innerHTML = this.icons ? inlineIcons(html, this.icons) : html;
     for (const [id, node] of this.nodes) {
       const bind = this.contracts[node.component]?.a2ui?.bind || {};
@@ -367,6 +404,33 @@ export class Surface {
       this.#filter(this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`));
     }
     this.#toasts();
+    focused?.();
+  }
+
+  // What has the focus inside the surface, and a call that gives it back once the surface is drawn again: the element with
+  // its id, else the same one of its kind in its component. A text field's caret goes back where it was, an
+  // email's at the end. A number field stays itself, unless the data changed its number: it tells neither its caret nor a
+  // number half typed (1. or -). A date or a time gets no focus back: which part was being typed is lost, so the next
+  // digit would change another.
+  #focused() {
+    const active = /** @type {any} */ (this.el.getRootNode?.())?.activeElement, id = active?.closest?.("[data-a2ui-node]")?.dataset.a2uiNode;
+    if (id === undefined || !this.el.contains(active) || /^(date|time|datetime-local|month|week)$/.test(active.type)) return null;
+    const find = () => /** @type {HTMLElement} */ (this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`)), tag = active.localName;
+    const nth = [...find().querySelectorAll(tag)].indexOf(active), { selectionStart: start, selectionEnd: end, selectionDirection: direction, type, value: typed } = active;
+    const ring = active.matches(":focus-visible"), partial = active.validity?.badInput;
+    return () => {
+      let next = /** @type {any} */ ((active.id && this.el.querySelector(`#${CSS.escape(active.id)}`)) || find()?.querySelectorAll(tag)[nth]);
+      if (!next) return;
+      if (type === "number" && next.type === type && (partial || Number(next.value) === Number(typed))) {
+        for (const { name } of [...active.attributes]) if (name !== "value" && !next.hasAttribute(name)) active.removeAttribute(name);
+        for (const { name, value } of next.attributes) if (name !== "value" && active.getAttribute(name) !== value) active.setAttribute(name, value);
+        next.replaceWith(active);
+        next = active;
+      }
+      next.focus({ preventScroll: true, focusVisible: ring });
+      if (typeof start === "number" && typeof next.selectionStart === "number") next.setSelectionRange(start, end, direction);
+      else if (next !== active && tag === "input" && /^(email|number)$/.test(next.type)) { const own = next.type; next.type = "text"; next.setSelectionRange(next.value.length, next.value.length); next.type = own; }
+    };
   }
 
   // Composer (behaviour: composer): Dictate shows while the box is empty, Send once something is typed.
@@ -648,16 +712,26 @@ export class Surface {
     if (isPath(node.options)) this.onData(this.data);
   }
 
+  // Enter in a field with an action (its contract's a2ui.action is enter) sends it; the Enter that ends an input method's word doesn't.
+  #submit(e) {
+    const node = this.nodes.get(e.target.closest?.("[data-a2ui-node]")?.dataset.a2uiNode);
+    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229 || e.target.tagName !== "INPUT" || !node?.action || this.contracts[node.component]?.a2ui?.action !== "enter") return;  // 229: Safari ends a composed word with isComposing already off
+    e.preventDefault();
+    this.#send(node, this.#context(node));
+  }
   #press(e) {
     const wrap = e.target.closest("[data-a2ui-node]");
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
+    if (this.contracts[node?.component]?.a2ui?.action === "enter") return;  // a field's action is its Enter, not its Show password key
     if (!node?.action || !e.target.closest("button, a, [role=option]") || e.target.closest("[data-for], [data-close]") || popupOf(e.target.closest("[aria-haspopup=menu]"))) return;  // a filter chooses and a button with a menu opens it, neither acts, nor does a toast's close button  // a button's press, or a link that sends an action instead of going
     if (this.contracts[node.component]?.behaviour === "composer" && !e.target.closest('[data-when="text"]')) return;  // a composer's action is its Send
     e.preventDefault();
-    const context = Object.fromEntries(Object.entries(node.action.context || {}).map(([k, v]) => [k, this.resolve(v)]));
+    const context = this.#context(node);
     const which = e.target.closest("[data-action], [data-value]:not([data-value=''])");  // which item of a menu or list was pressed
     if (which && wrap.contains(which) && context.value === undefined) context.value = which.dataset.action ?? which.dataset.value;
     if (which?.hasAttribute("aria-checked") && context.checked === undefined) context.checked = which.getAttribute("aria-checked") === "true";
-    this.onAction({ surfaceId: this.id, componentId: node.id, name: node.action.name, context });
+    this.#send(node, context);
   }
+  #context(node) { return Object.fromEntries(Object.entries(node.action.context || {}).map(([k, v]) => [k, this.resolve(v)])); }
+  #send(node, context) { this.onAction({ surfaceId: this.id, componentId: node.id, name: node.action.name, context }); }
 }
