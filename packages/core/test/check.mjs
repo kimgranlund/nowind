@@ -294,6 +294,32 @@ export function check(root, { until } = {}) {
   // 2f. The reset colours a field's placeholder from a neutral step at full opacity, or each browser draws its own grey.
   if (!/::placeholder \{ color: var\(--neutral-\d+\); opacity: 1; \}/.test(readFileSync(join(root, "packages/core/generated/reset.css"), "utf8")))
     errors.push("packages/core/generated/reset.css: ::placeholder takes no neutral step at opacity 1, so each browser draws its own grey. Fix: set it beside ::selection in tooling/build/utilities.mjs.");
+  // 2g. --field-border reaches a field drawn with classes, at rest and on hover, more contrast gives every field an edge that
+  // hover and a press don't weaken, and what sits on an accent band takes a focus ring other than the accent's, which a
+  // neutral ground or an overlay on the band puts back.
+  {
+    const text = (f) => readFileSync(join(root, "packages/core/generated", f), "utf8"), css = text("nowind.css"), base = text("reset.css"), bare = text("defaults.css"), roles = text("roles.css");
+    const drawn = "\\.focus-within\\\\:border-accent-1-8\\)", not = "[^{]*", more = "and \\(prefers-contrast: more\\) \\{\\s*", hover = "var\\(--field-border-hover, var\\(--field-border, var\\(--neutral-10\\)\\)\\)";
+    for (const [what, sheet, pattern] of [
+      ["--field-border doesn't reach a field drawn with border-transparent", css, `${drawn}\\.border-transparent \\{ border-color: var\\(--field-border, transparent\\)`],
+      ["--field-border doesn't reach a drawn field's hover", css, `${drawn}\\.hover\\\\:border-neutral-7:hover${not}\\{ border-color: var\\(--field-border-hover, var\\(--field-border, `],
+      ["more contrast gives a drawn field no edge", css, `prefers-contrast: more\\) \\{\\s*:where\\(${not}${drawn}\\.border-transparent \\{ border-color: var\\(--field-border, var\\(--neutral-9`],
+      ["under more contrast hover weakens a drawn field's edge", css, `\\(hover: hover\\) ${more}:where\\(${not}:hover${not}\\{ border-color: ${hover}`],
+      ["under more contrast a press weakens a drawn field's edge", css, `\\(hover: none\\) ${more}:where\\(${not}:active${not}\\{ border-color: ${hover}`],
+      ["under more contrast hover weakens a bare field's edge", bare, `\\(hover: hover\\) ${more}:where\\(${not}:hover \\{ border-color: ${hover}`],
+      ["a scroller that is an accent band keeps the accent ring on its scroll buttons", css, "\\.bg-accent-1-9\\.scroll-buttons::scroll-button\\(\\*\\):focus-visible \\{ outline-color: var\\(--neutral-contrast-black"],
+      ["a neutral scroller on an accent band takes the black ring on its scroll buttons", css, "\\.bg-neutral-1\\.scroll-buttons::scroll-button\\(\\*\\):focus-visible \\{ outline-color: var\\(--solid-accent-1"],
+      ["a carousel's dots take its children's ring, not the ring of what it sits on", css, "\\.scroll-markers \\{ --_dot-ring: var\\(--_ring, var\\(--solid-accent-1\\)\\); \\}[^]*::scroll-marker:focus-visible \\{ outline: 2px solid var\\(--_dot-ring\\)"],
+      ["what sits on bg-solid-accent-1 keeps the accent ring", roles, "\\.bg-solid-accent-1\\) > :where\\(\\*\\) \\{ --_ring: var\\(--neutral-contrast-black"],
+    ]) if (!new RegExp(pattern).test(sheet)) errors.push(`packages/core/generated: ${what}. Fix: keep the FIELD, EDGE and BANDS rules in tooling/build/utilities.mjs.`);
+    const rings = [...base.matchAll(/^ *:where\(([^)]*)\) > :where\(\*\) \{ --_ring: ([^;]+); \}/gm)].map((m) => [m[1], m[2]]), last = rings.findLastIndex(([, v]) => v === "initial");
+    const lacks = [1, 2, 3, 4].flatMap((n) => [`.bg-accent-${n}-9`, `.bg-accent-${n}-10`]).filter((c) => rings.findIndex(([on, v]) => on === c && v !== "initial") <= last);
+    if (lacks.length || !base.includes(":where(:focus-visible) { outline: 2px solid var(--_ring, "))
+      errors.push(`packages/core/generated/reset.css: the focus ring keeps the accent on ${lacks.join(", ") || "every band"}, where it hardly shows. Fix: keep BANDS, after GROUNDS, and RING in tooling/build/utilities.mjs.`);
+    const grounds = ["[popover]", "dialog", ".bg-page", ".bg-white", ".bg-black", ...Array.from({ length: 13 }, (_, n) => `.bg-neutral-${n}`)].filter((c) => !rings.some(([on, v]) => v === "initial" && on === c))
+      .concat(["bg", "bg-strong", "bg-component-weak", "bg-component", "bg-component-strong", "bg-solid", "bg-solid-strong", "bg-inverse"].filter((c) => !roles.includes(`:where(.${c}) > :where(*) { --_ring: initial; }`)).map((c) => `.${c}`));
+    if (grounds.length) errors.push(`packages/core/generated: a neutral ground on an accent band keeps the black focus ring (${grounds.join(", ")}). Fix: keep GROUNDS and the roles pack's own in tooling/build/utilities.mjs.`);
+  }
   // 2b. Every Nowind layer sits under one nowind layer, so a page's own reset, defaults or styles layer (or Tailwind's)
   // never merges with one of Nowind's: each layer file opens with the full nested order, and no CSS of Nowind's
   // declares a bare reset, defaults, styles, recipes or utilities layer. The theme and the fonts are unlayered.
@@ -414,6 +440,13 @@ export const BREAKS = [
   ["comment in theme CSS", "packages/core/src/theme/theme.colors.css", (s) => s.replace("--neutral-surface:", "/* note */ --neutral-surface:"), "has a comment"],
   ["a utility colour that reads no token", "packages/core/generated/nowind.css", (s) => s.replace(".appearance-none { appearance: none; }", ".appearance-none { appearance: none; color: #336699; }"), "sets a colour, #336699, that reads no token"],
   ["a placeholder left to the browser", "packages/core/generated/reset.css", (s) => s.replace(/::placeholder \{[^}]*\}/, ""), "::placeholder takes no neutral step"],
+  ["a field's edge that stops at bare fields", "packages/core/generated/nowind.css", (s) => s.replaceAll("var(--field-border, transparent)", "transparent"), "--field-border doesn't reach a field drawn"],
+  ["a bare field's edge that hover weakens", "packages/core/generated/defaults.css", (s) => s.replaceAll("var(--neutral-10)", "var(--neutral-7)"), "hover weakens a bare field's edge"],
+  ["a drawn field's edge that a press weakens", "packages/core/generated/nowind.css", (s) => s.replaceAll("(hover: none) and (prefers-contrast: more)", "(hover: none) and (prefers-contrast: less)"), "a press weakens a drawn field's edge"],
+  ["an accent ring on an accent band", "packages/core/generated/reset.css", (s) => s.replace(":where(.bg-accent-2-9) >", ":where(.x) >"), "the focus ring keeps the accent on .bg-accent-2-9"],
+  ["a black ring on a role's ground", "packages/core/generated/roles.css", (s) => s.replace(":where(.bg-component) > :where(*) { --_ring: initial; }", ""), "keeps the black focus ring (.bg-component)"],
+  ["a carousel's dots with its children's ring", "packages/core/generated/nowind.css", (s) => s.replace("solid var(--_dot-ring)", "solid var(--_ring, var(--solid-accent-1))"), "a carousel's dots take its children's ring"],
+  ["an accent ring on a band's own scroll buttons", "packages/core/generated/nowind.css", (s) => s.replace(".bg-accent-1-9.scroll-buttons::scroll-button", ".x::scroll-button"), "keeps the accent ring on its scroll buttons"],
   ["a pill the corner shape squares", "packages/core/generated/nowind.css", (s) => s.replace("; corner-start-start-shape: round", "; corner-start-start-shape: var(--corner-shape)"), "without corner-shape: round"],
   ["a corner without the theme's curve", "packages/core/generated/nowind.css", (s) => s.replace(/(\.rounded-md \{[^}]*); corner-shape: var\(--corner-shape\)/, "$1"), "without a corner-shape"],
   ["a reset that squares every circle", "packages/core/generated/reset.css", (s) => s.replace("--_bw: 0px;", "--_bw: 0px; corner-shape: var(--corner-shape);"), "on every element"],

@@ -689,6 +689,7 @@ At the root:
 | Your fonts | `--font-body`, `--font-heading`, `--font-display`, `--font-mono`, and `--font-control` and `--font-field` for controls and text fields |
 | Rounder or squarer corners | `--radius-units` |
 | Thicker or thinner lines | `--border-width` |
+| A visible edge on every field | `--field-border: var(--neutral-9)`, on `:root` or on a region; `--field-border-hover` for the edge on hover. `--field-border: initial` takes it back in a region (`transparent` keeps the border away on hover and under more contrast too). People who ask their system for more contrast get one by themselves |
 | A fixed or different base size | `--fluid: 0` and the root font size (`html { font-size: 18px }`): every control, space and type step follows it |
 | Element defaults | any token in [`nowind.defaults.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@1.10.0/dist/manifests/nowind.defaults.manifest.json) |
 | Hover and press strength | `--state-hover`, `--state-active`, `--state-selected` |
