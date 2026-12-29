@@ -293,7 +293,7 @@ export function check(root, { until } = {}) {
 
   // 2f. The reset colours a field's placeholder from a neutral step at full opacity, or each browser draws its own grey.
   if (!/::placeholder \{ color: var\(--neutral-\d+\); opacity: 1; \}/.test(readFileSync(join(root, "packages/core/generated/reset.css"), "utf8")))
-    errors.push("packages/core/generated/reset.css: ::placeholder takes no neutral step, so each browser draws its own grey. Fix: set it beside ::selection in tooling/build/utilities.mjs.");
+    errors.push("packages/core/generated/reset.css: ::placeholder takes no neutral step at opacity 1, so each browser draws its own grey. Fix: set it beside ::selection in tooling/build/utilities.mjs.");
   // 2b. Every Nowind layer sits under one nowind layer, so a page's own reset, defaults or styles layer (or Tailwind's)
   // never merges with one of Nowind's: each layer file opens with the full nested order, and no CSS of Nowind's
   // declares a bare reset, defaults, styles, recipes or utilities layer. The theme and the fonts are unlayered.
