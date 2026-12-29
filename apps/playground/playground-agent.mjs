@@ -230,7 +230,8 @@ export async function answer({ session, preamble, provider, model, thinking, mes
   const tools = ui ? [renderTool(ui), ...(known.size ? [updateTool(ui)] : [])] : undefined;
   const convo = [...messages];
   let tokens = 0, surfaces = 0, spoke = false, lastFailed = false, unfinished = false, failed = false, pending = false;
-  for (let round = 0; round < (ui ? session.a2ui.maxRounds : 1); round++) {
+  const rounds = ui ? session.a2ui.maxRounds : 1;
+  for (let round = 0; round < rounds; round++) {
     // Step copy: what is happening while it runs, what happened when done; the model sits in the detail column.
     const doing = lastFailed ? "Fixing the surface" : unfinished ? "Drawing the rest" : round > 0 ? "Writing the follow-up" : thinking.value === "off" ? "Writing the reply" : "Thinking";
     const roundStarted = Date.now();
@@ -282,9 +283,9 @@ export async function answer({ session, preamble, provider, model, thinking, mes
     send({ type: "step", id: `model-${round}`, label: did[0].toUpperCase() + did.slice(1), status: broke ? "failed" : "done", time: secs(roundStarted), brief: broke ? "stopped early" : wrote.toLowerCase(), detail: [
       `${model.label}, thinking ${thinking.label.replace(/^Thinking:\s*/i, "").toLowerCase()}${thought ? `: thought ${n(thought, "word")} first` : ""}`,
       input ? `Read ${n(input, "token")} of input${cached ? `, ${Math.round((cached / input) * 100)}% from the cache` : ""}` : "",
-      drew.length > 2 ? `Planned ${drew.join(", ")}` : "",
+      drew.length > 2 ? `${lastFailed ? "Revised" : "Planned"} ${drew.join(", ")}` : "",
       `Wrote ${n(turn.tokens, "token")}`,
-      turn.error ? `Stopped by an error: ${turn.error}` : { tool_use: "Stopped to draw a surface", end_turn: "Stopped at the end of its answer", max_tokens: `Stopped at the token limit${unfinished ? "; the next step draws the rest" : ""}` }[turn.stop] || (turn.stop ? `Stopped: ${turn.stop}` : ""),
+      turn.error ? `Stopped by an error: ${turn.error}` : { tool_use: "Stopped to draw a surface", end_turn: "Stopped at the end of its answer", max_tokens: `Stopped at the token limit${unfinished && round + 1 < rounds ? "; the next step draws the rest" : ""}` }[turn.stop] || (turn.stop ? `Stopped: ${turn.stop}` : ""),
     ].filter(Boolean).join("\n") });
     if (broke) { send({ type: "error", message: broke }); failed = true; break; }
     pending = (turn.stop === "tool_use" || unfinished) && calls.length > 0;
@@ -323,8 +324,10 @@ export async function answer({ session, preamble, provider, model, thinking, mes
       }
     }
     lastFailed = results.some((r) => r.is_error);
-    if (unfinished) results.push({ type: "text", text: `Your last answer reached its length limit${turn.cut ? " partway through a drawing, which was dropped" : ""}. The drawings above are kept. Draw what is still missing, one drawing after another, and don't draw again what is kept. If nothing is missing, finish your answer.` });
-    convo.push({ role: "assistant", content: turn.content }, { role: "user", content: results });
+    if (unfinished) results.push({ type: "text", text: `Your last answer reached its length limit${turn.cut ? " partway through a drawing, which was dropped" : ""}. The drawings that passed are kept. Draw what is still missing, one drawing after another, and don't draw again what is kept. If nothing is missing, finish your answer.` });
+    // A thought the limit broke off before its signature, or words before their first letter, can't be sent back.
+    const said = unfinished ? turn.content.filter((b) => (b.type === "thinking" ? b.signature : b.type !== "text" || b.text)) : turn.content;
+    convo.push({ role: "assistant", content: said }, { role: "user", content: results });
   }
   if (pending && !failed) send({ type: "error", message: lastFailed ? "The surface still didn't pass the catalog after the last try." : "The answer ran out of rounds before it finished." });
   const duration = (Date.now() - started) / 1000;
