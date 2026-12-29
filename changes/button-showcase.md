@@ -1,0 +1,1 @@
+- **[Button variants](https://nowind.nonoun.io/site/docs/c-button.html#variants).** Compare button sizes, tones and shapes, open File details and copy the markup for icons that stay at the edges as a button widens.

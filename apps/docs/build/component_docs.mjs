@@ -312,6 +312,62 @@ export const COMPONENTS = [
   <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-trash size-8 p-1.5 -ms-px"></i><span>Delete</span></button>
 </div>`,
         "examples": [
+            {"id": "variants", "label": "Variants",
+             "summary": 'Resize the page to see how <code>justify-between</code> keeps icons at the edges. As in a <a href="c-text-field.html#slots">text field</a>, give each icon a square the height of the control and remove padding on its side with <code>ps-0</code> or <code>pe-0</code>. Open File details to try a centered label between two icons. The other buttons show styles only.',
+             "html": `<div class="@container flex flex-col gap-6">
+  <div class="flex flex-col gap-2">
+    <span class="text-sm font-medium fg-neutral-11">Full width</span>
+    <div class="grid grid-cols-1 @xl:grid-cols-3 gap-3">
+      <button type="button" class="inline-flex items-center justify-between w-full h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer">
+        <i class="icon ph ph-eye size-8 p-1.5 -ms-px" aria-hidden="true"></i>
+        <span>Preview</span>
+      </button>
+      <div class="group">
+        <button type="button" popovertarget="doc-file-details" class="inline-flex items-center justify-between w-full h-8 ps-0 pe-0 rounded-sm state border border-neutral-6 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer">
+          <i class="icon ph ph-file-text size-8 p-1.5 -ms-px" aria-hidden="true"></i>
+          <span>File details</span>
+          <i class="icon ph ph-caret-down size-8 p-2 -me-px transition group-open:rotate-180" aria-hidden="true"></i>
+        </button>
+        <div id="doc-file-details" popover class="anchor-bottom w-fit text-sm p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
+          <div class="flex flex-col gap-1 px-4 py-3">
+            <span class="text-lg font-semibold">Project brief.pdf</span>
+            <span class="text-sm fg-neutral-11">4 pages · 820 KB</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="inline-flex items-center justify-between w-full h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer">
+        <span>Download</span>
+        <i class="icon ph ph-download-simple size-8 p-1.5 -me-px" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+  <div class="flex flex-col gap-2">
+    <span class="text-sm font-medium fg-neutral-11">Tones</span>
+    <div class="flex flex-wrap items-center gap-3">
+      ${drawnWith("button", { label: "Save", tone: "primary" })}
+      ${drawnWith("button", { label: "Duplicate", tone: "secondary" })}
+      ${drawnWith("button", { label: "Share", tone: "soft" })}
+      ${drawnWith("button", { label: "Cancel", tone: "ghost" })}
+      ${drawnWith("button", { label: "Delete", tone: "danger" })}
+    </div>
+  </div>
+  <div class="flex flex-col gap-2">
+    <span class="text-sm font-medium fg-neutral-11">Small, medium and large</span>
+    <div class="flex flex-wrap items-center gap-3">
+      ${drawnWith("button", { label: "Add", icon: "plus", size: "sm" })}
+      ${drawnWith("button", { label: "Add", icon: "plus", size: "md" })}
+      ${drawnWith("button", { label: "Add", icon: "plus", size: "lg" })}
+    </div>
+  </div>
+  <div class="flex flex-col gap-2">
+    <span class="text-sm font-medium fg-neutral-11">Pill, rounded and square corners</span>
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="button" class="inline-flex items-center justify-between h-8 ps-0 pe-4 rounded-full state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><i class="icon ph ph-user-plus size-8 p-1.5 -ms-px" aria-hidden="true"></i><span>Invite</span></button>
+      ${drawnWith("button", { label: "Copy link", icon: "link", tone: "soft" })}
+      <button type="button" class="inline-flex items-center justify-between h-8 ps-4 pe-0 rounded-none state border border-neutral-6 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>Send</span><i class="icon ph ph-paper-plane-tilt size-8 p-1.5 -me-px" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</div>`},
             {"id": "accent", "label": "In the brand colour",
              "summary": "<code>tone: accent</code> (the recipe <code>btn-accent</code>) is the main action in the accent's solid, in place of the charcoal primary. Use it where the page has one thing to do, such as signing up; one per view, like the primary.",
              "html": `<div class="flex flex-wrap items-center gap-4">
@@ -319,7 +375,7 @@ export const COMPONENTS = [
   <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>See the plans</span></button>
 </div>`},
         ],
-        "use": ["One primary button per view, for the action most people take.", "Wrap the label in a <code>&lt;span&gt;</code>, and put the icon in its own <code>&lt;i&gt;</code> beside it."],
+        "use": ["One primary button per view, for the action most people take.", "Wrap the label in a <code>&lt;span&gt;</code>, and put the icon in its own <code>&lt;i&gt;</code> beside it.", 'For an action without a visible label, use an <a href="c-icon-button.html">icon button</a> with an accessible name.'],
         "avoid": ["A button for navigation; use a link styled the same way.", "Two primary buttons side by side; make the second secondary."],
     },
     {
