@@ -1,2 +1,0 @@
-- **An A2UI surface takes the keyboard focus when a redraw removes the focused field.** The focus used to fall to the page. The same goes for a date or a time field, whose half-typed part a browser can't restore.
-- **A value your app sets in an A2UI field someone is editing stays.** In Chromium the old value was written back over it.

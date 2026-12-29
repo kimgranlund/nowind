@@ -1,1 +1,0 @@
-- **A table cell that says `2 constructor` sorts as text.** The word was read as a unit of time, so the column could sort in the wrong order and every bar in a bar column drew empty.
