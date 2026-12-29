@@ -282,17 +282,18 @@ export function activeItem({ items = [], value } = {}) {
 // into that one's submenu (one level deep; one whose name matches nothing, or a checkable option, stays in the menu), at is its place in the list,
 // and check gives it a menu's checkable role and state. In a menu with a checkable item, one with no icon keeps an empty
 // cell where the check would be, so the labels line up.
+const CHECK = { checkbox: "menuitemcheckbox", radio: "menuitemradio" };
 /** @param {{ options?: Record<string, any>[], items?: Record<string, any>[] }} [props] */
 export function menu({ items = [], options = items } = {}) {
   if (!Array.isArray(options)) return [];
   /** @type {Record<string, any>[]} */
-  const all = options.map((o, at) => ({ ...o, at }));
+  const all = options.map((o, at) => ({ ...o, at, check: Object.hasOwn(CHECK, o.check ?? "") ? o.check : undefined }));  // any other check is none
   const top = all.filter((o) => !o.under || !all.some((t) => t !== o && !t.under && !t.check && t.label === o.under));
   const draw = (list) => {
     const checks = list.some((o) => o.check);
     return list.map((o) => {
       const under = all.filter((s) => !top.includes(s) && s.under === o.label), cell = Boolean(o.check || (checks && !o.icon));
-      return { ...o, cell, lead: cell || Boolean(o.icon), role: { checkbox: "menuitemcheckbox", radio: "menuitemradio" }[o.check] ?? "menuitem", state: o.check ? String(Boolean(o.checked)) : undefined, items: under.length && !o.check ? draw(under) : undefined };
+      return { ...o, cell, lead: cell || Boolean(o.icon), role: o.check ? CHECK[o.check] : "menuitem", state: o.check ? String(Boolean(o.checked)) : undefined, items: under.length && !o.check ? draw(under) : undefined };
     });
   };
   return draw(top);

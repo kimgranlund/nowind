@@ -293,7 +293,7 @@ export function otp(fid, label, { value = "", invalid = false, script = true } =
 
 // The same commands are also reachable by touch and on platforms without a context-menu key.
 function contextMenuExample(id) {
-  const html = drawn("context-menu", id);
+  const html = drawn("context-menu", id).replace('class="w-fit p-inset', 'class="anchor-bottom w-fit p-inset');  // under the button, when that opens it
   const target = html.match(/data-context-menu="([^"]+)"/)[1];
   return `<div class="flex flex-col items-start gap-3">
   <button type="button" popovertarget="${target}" aria-haspopup="menu" class="${BTN_SECONDARY}"><span>Actions</span></button>
