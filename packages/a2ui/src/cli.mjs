@@ -60,9 +60,10 @@ if (opts.mcp) {
 function run1() {
   const r = run(doc, lines, { catalog, caller: opts.caller ?? "person", plan: opts.plan, settings: opts.settings, lint: opts.lint });
 
-  if (opts.json) console.log(JSON.stringify({ status: r.status, reason: r.reason, would: r.would, errors: r.errors, steps: r.steps.map(print), undo: r.inverse.map(print), diff: r.diff, surface: r.doc }, null, 2));
+  if (opts.json) console.log(JSON.stringify({ status: r.status, reason: r.reason, would: r.would, unchanged: r.unchanged, errors: r.errors, steps: r.steps.map(print), undo: r.inverse.map(print), diff: r.diff, surface: r.doc }, null, 2));
   else {
     console.log(`${r.status}${r.would ? ` (would ${r.would})` : ""}${r.reason ? `: ${r.reason}` : ""}`);
+    if (r.unchanged) console.log("  no change: the surface is already like this");
     for (const e of r.errors) console.log(`  error: ${e}`);
     const d = r.diff;
     for (const k of d.added) console.log(`  + #${k}`);
@@ -72,6 +73,6 @@ function run1() {
     for (const x of d.data) console.log(`  = ${x.path}: ${JSON.stringify(x.before)} → ${JSON.stringify(x.after)}`);
     if (r.status === "applied") for (const u of r.inverse.map(print)) console.log(`  undo: ${u}`);
   }
-  if (opts.write && r.status === "applied") save(r.doc);
+  if (opts.write && r.status === "applied" && !r.unchanged) save(r.doc);
   process.exitCode = { applied: 0, planned: 0, refused: 1, proposed: 3 }[r.status];
 }

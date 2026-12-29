@@ -20,7 +20,7 @@ export const TOOLS = [
 ];
 
 const text = (value, isError = false) => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }], isError });
-const result = (r) => text({ status: r.status, reason: r.reason, would: r.would, proposal: r.proposal, errors: r.errors, steps: r.steps.map(print), undo: r.inverse.map(print), diff: r.diff }, r.status === "refused");
+const result = (r) => text({ status: r.status, reason: r.reason, would: r.would, unchanged: r.unchanged, proposal: r.proposal, errors: r.errors, steps: r.steps.map(print), undo: r.inverse.map(print), diff: r.diff }, r.status === "refused");
 const transaction = (t) => (t ? { why: t.why ?? null, steps: t.steps.map(print) } : null);
 
 // One JSON-RPC message in, its response out (null for a notification). caller is whose edits these are ("agent" by
@@ -31,7 +31,7 @@ const transaction = (t) => (t ? { why: t.why ?? null, steps: t.steps.map(print) 
  */
 export function handler(session, { caller = "agent", save = () => {}, version = "0.0.0" } = {}) {
   const tools = {
-    surface_run: (a) => { const r = session.run(a.commands, { caller, why: a.why }); if (r.status === "applied") save(session.doc); return result(r); },
+    surface_run: (a) => { const r = session.run(a.commands, { caller, why: a.why }); if (r.status === "applied" && !r.unchanged) save(session.doc); return result(r); },
     surface_plan: (a) => result(session.run(a.commands, { caller, plan: true })),
     surface_undo: () => { const t = session.undo(); if (t) save(session.doc); return text({ undone: transaction(t) }); },
     surface_redo: () => { const t = session.redo(); if (t) save(session.doc); return text({ redone: transaction(t) }); },

@@ -369,8 +369,9 @@ function restoreVersions(f, kept) {
     if (kept.start) {
       f.start = kept.start;
       f.session = new Session(kept.start);
-      for (const t of [...kept.history, ...[...kept.undone].reverse()]) { const r = f.session.run(t.steps.map(parse), { why: t.why }); if (r.status !== "applied") throw new Error(r.errors.join("; ")); }
-      for (let i = 0; i < kept.undone.length; i++) f.session.undo();
+      const replay = (list) => { const from = f.session.history.length; for (const t of list) { const r = f.session.run(t.steps.map(parse), { why: t.why }); if (r.status !== "applied") throw new Error(r.errors.join("; ")); } return f.session.history.length - from; };
+      replay(kept.history);
+      for (let n = replay([...kept.undone].reverse()); n > 0; n--) f.session.undo();  // a transaction that changes nothing makes no version, so none is undone for it
       sync(f);
     } else if (kept.messages) pushVersion(f, kept.messages);
   } catch (e) {  // the start survives a history that doesn't replay, so the frame isn't left empty

@@ -434,6 +434,15 @@ export function diff(before, after) {
 }
 export const size = (d) => new Set([...d.added, ...d.removed, ...d.changed.map((c) => c.id), ...d.moved.map((m) => m.id)]).size;
 
+// Whether two values are the same as JSON: an object's keys in any order, a list's items (and so the components, and a
+// parent's children) in theirs. Read from the whole surface, since a diff leaves out what it has no line for.
+const alike = (a, b) => {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+  const [p, q] = [a, b].map((o) => Object.keys(o).filter((k) => o[k] !== undefined));
+  return p.length === q.length && p.every((k) => Object.hasOwn(b, k) && alike(a[k], b[k]));
+};
+
 // Who may apply what, in one place: a person applies; an agent applies up to proposeAbove components and proposes above.
 /** @param {import("./kernel.js").Caller} caller @param {import("./kernel.js").Diff} d @param {import("./kernel.js").Settings} [settings] */
 export function decide(caller, d, settings = DEFAULTS) {
@@ -443,7 +452,8 @@ export function decide(caller, d, settings = DEFAULTS) {
 }
 
 // A transaction: lines or steps, all or nothing. Returns {status: applied | planned | proposed | refused, doc, steps,
-// inverse, diff, errors, reason}. doc is the surface after (unchanged unless applied).
+// inverse, diff, errors, reason}. doc is the surface after (as it was unless applied). unchanged is true on one applied or
+// planned whose surface ends as it began: there is nothing to keep or undo.
 // lint (true for composition, or a function from a surface to problems) refuses a transaction whose result has a
 // problem the surface before it didn't, so a surface that already breaks a rule still takes edits that don't add one.
 /**
@@ -482,13 +492,17 @@ export function run(doc, input, { catalog = null, caller = "person", plan = fals
   const d = diff(start, cur);
   if (errors.length) return { status: "refused", doc: start, steps, inverse: [], diff: d, errors };
   const gate = decide(caller, d, settings);
-  if (plan) return { status: "planned", doc: start, steps, inverse, diff: d, errors, reason: gate.reason, would: gate.verdict === "propose" ? "propose" : "apply" };
+  const same = alike(start, cur) ? { unchanged: true } : {};
+  if (plan) return { status: "planned", doc: start, steps, inverse, diff: d, errors, reason: gate.reason, would: gate.verdict === "propose" ? "propose" : "apply", ...same };
   if (gate.verdict === "propose") return { status: "proposed", doc: start, steps, inverse: [], diff: d, errors, reason: gate.reason };
+  if (same.unchanged) return { status: "applied", doc: start, steps, inverse: [], diff: d, errors, reason: gate.reason, ...same };
   return { status: "applied", doc: cur, steps, inverse, diff: d, errors, reason: gate.reason };
 }
 
 // A session: one surface, its history of applied transactions (each with its why and inverse), undo and redo, and the
-// proposals agents left. script() is every applied step as text, which replays on a fresh session to the same surface.
+// proposals agents left. revision counts the changes, undo and redo with them, so it only goes up: a proposal is for the
+// surface it was made on, and accept refuses it as stale once that has changed, though it may look the same again. A
+// transaction that changes nothing makes no history, and leaves the redo and the revision as they were. script() is every applied step as text, which replays on a fresh session to the same surface.
 export class Session {
   /** @param {import("./kernel.js").SurfaceDoc} doc @param {ConstructorParameters<typeof import("./kernel.js").Session>[1]} [options] */
   constructor(doc, { catalog = null, settings = DEFAULTS, lint = null } = {}) {
@@ -499,22 +513,25 @@ export class Session {
     this.lint = lint;
     /** @type {import("./kernel.js").Session["history"]} */
     this.history = [];
-    /** @type {import("./kernel.js").Session["history"]} */
+    /** @type {import("./kernel.js").Session["undone"]} */
     this.undone = [];
     /** @type {import("./kernel.js").Session["proposals"]} */
     this.proposals = [];
+    this.revision = 0;
   }
   /** @param {Parameters<import("./kernel.js").Session["run"]>[0]} input @param {Parameters<import("./kernel.js").Session["run"]>[1]} [options] */
   run(input, { caller = "person", plan = false, why } = {}) {
     const r = run(this.doc, input, { catalog: this.catalog, caller, plan, settings: this.settings, why, lint: this.lint });
-    if (r.status === "applied") { this.doc = r.doc; this.history.push({ why: oneLine(r.steps[0]?.why ?? why), steps: r.steps, inverse: r.inverse }); this.undone = []; }
-    if (r.status === "proposed") r.proposal = this.proposals.push({ steps: r.steps, diff: r.diff, reason: r.reason }) - 1;
+    if (r.status === "applied" && !r.unchanged) { this.doc = r.doc; this.revision++; this.history.push({ why: oneLine(r.steps[0]?.why ?? why), steps: r.steps, inverse: r.inverse }); this.undone = []; }
+    if (r.status === "proposed") r.proposal = this.proposals.push(clone({ steps: r.steps, diff: r.diff, reason: r.reason, base: { revision: this.revision, doc: r.doc } })) - 1;
     return r;
   }
   accept(n) {
     const p = this.proposals[n] || fail(`no proposal ${n}`);
+    const now = { surfaceId: this.doc.surfaceId, components: this.doc.components || [], data: this.doc.data || {} };
+    if (p.base.revision !== this.revision || !alike(p.base.doc, now)) return { status: "refused", stale: true, doc: now, steps: clone(p.steps), inverse: [], diff: diff(now, now), errors: [`proposal ${n} is stale: the surface changed after it was made. Run its steps again for a new one`] };
     const r = this.run(p.steps, { caller: "person" });
-    if (r.status === "applied") this.proposals[n] = null;  // a refused one stays, to accept again once the surface takes it
+    if (r.status === "applied") this.proposals[n] = null;  // a stale one stays, so its steps can be read and run again
     return r;
   }
   undo() {
@@ -524,15 +541,18 @@ export class Session {
     if (r.status !== "applied") fail(`undo couldn't apply: ${r.errors.join("; ")}`);  // the transaction stays in history
     this.history.pop();
     this.doc = r.doc;
+    this.revision++;
     this.undone.push(t);
     return t;
   }
   redo() {
-    const t = this.undone.pop();
+    const t = this.undone.at(-1);
     if (!t) return null;
     const r = run(this.doc, t.steps, { catalog: this.catalog, caller: "person" });
-    if (r.status !== "applied") fail(`redo couldn't apply: ${r.errors.join("; ")}`);
+    if (r.status !== "applied") fail(`redo couldn't apply: ${r.errors.join("; ")}`);  // it stays, as an undo does
+    this.undone.pop();
     this.doc = r.doc;
+    this.revision++;
     this.history.push({ ...t, inverse: r.inverse });
     return t;
   }
