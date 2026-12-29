@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The link check: every static link in the site resolves to a file the site serves. Usage:
 //   node tooling/checks/links.mjs                  the mounted site: index.html, apps/docs/ and apps/playground/ through apps/mounts.mjs
-//   node tooling/checks/links.mjs --staged <dir>   a staged site (tooling/build/pages.mjs): <dir>/index.html and <dir>/site/, URLs as paths under <dir>
+//   node tooling/checks/links.mjs --staged <dir>   a staged site (tooling/build/pages.mjs): the homepage, site/ and both guides, URLs as paths under <dir>
 //   node tooling/checks/links.mjs --self-test      fixtures it must catch, and controls it must accept
 // A link is a double-quoted href or src inside an HTML tag, an href, src or relative import in a script, or an @import
 // in a stylesheet. Text outside a tag (an escaped code sample) is never read. Absolute URLs, fragments, templates and

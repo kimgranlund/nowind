@@ -193,7 +193,7 @@ section>p,.steps,.rows{font-size:15px}
 }
 @media(max-width:380px){.switch button{padding-inline:5px}.toolbar{padding-inline:6px}.intro h1{font-size:39px}}
 .intro a{color:var(--link);text-underline-offset:3px}
-:where(#site-menu summary,.nav-inner nav,.nav-inner nav a,#contents,#contents a,#find,#mode,kbd,.frame,.stage,.switch,.switch button,.next,#finder,#results a,blockquote,.ramp button,section code,#markup){corner-shape:var(--corner-shape)}
+:where(#site-menu summary,.nav-inner nav,.nav-inner nav a,#contents,#contents a,#find,#mode,kbd,.frame,.stage,.switch,.switch button,.next,#finder,#results a,blockquote,.ramp button,section code,#markup,.composer,.source pre,.staff-row,.detail-print){corner-shape:var(--corner-shape)}
 :where(.nav-inner,#contents,.toolbar,.meter,.caption,#finder) :focus-visible{outline:2px solid var(--accent-1-9);outline-offset:2px}
 @media(max-width:380px){
 .switch button{font-size:11px}
@@ -315,7 +315,7 @@ section>p,.steps,.rows{font-size:15px}
 #bar{border-block-end:1px solid var(--rule);margin-block-end:18px}
 .guide-home{display:inline-flex;align-items:center;margin-inline-end:auto}
 
-.chapter-pair a{white-space:nowrap}
+.chapter-pair a{white-space:pre}
 .chapter-pair a[aria-current]{background:var(--bg-inverse);color:var(--fg-inverse)}
 .chapter-pair a:hover:not([aria-current]){background:var(--paper)}
 #site-menu{order:4}

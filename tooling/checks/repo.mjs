@@ -561,6 +561,7 @@ export const BREAKS = [
   ["stale home title", "apps/docs/build/home.html", (s) => s.replace("{{title}}", "Old"), "the share card and homepage use the same copy and N"],
   ["missing starter download", "apps/docs/build/home.html", (s) => s.replace('download="theme.css"', ''), "the starter file is the demonstrated theme and the prompt produces the accent class stack"],
   ["old home drops the query", "apps/docs/build/home.mjs", (s) => s.replace("location.search + ", ""), "the product is the canonical root and the former home keeps the query and fragment"],
+  ["private file in a staged guide", "tooling/build/guides.mjs", s => s.replace("return count + 2;", 'writeFileSync(join(out, "brand-system/review.txt"), "private"); return count + 2;'), "the two system guides share the current theme examples and only their public assets"],
   ["a canvas in search results", "tooling/build/discovery.mjs", s => s.replace("[canvas, null]", "[canvas, url + canvas]"), "the sitemap lists only standalone pages"],
   ["directory links lose their fragment", "tooling/build/discovery.mjs", s => s.replace(" + ref.slice(path.length)", ""), "directory links keep query strings and fragments"],
   ["missing Search Console tag", "apps/docs/build/home.html", s => s.replace("google-site-verification", "missing"), "the Search Console tag belongs only to the public product head"],
@@ -725,7 +726,7 @@ export const BREAKS = [
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],
 ];
 
-const OWN = [...CHECKERS, "tooling/build/pages.mjs", "tooling/build/site-home.mjs", "tooling/build/discovery.mjs", "tooling/checks/links.mjs", "tooling/build/home.test.mjs", "apps/docs/build/home.mjs", "tooling/build/surfaces.test.mjs"];
+const OWN = [...CHECKERS, "tooling/build/pages.mjs", "tooling/build/site-home.mjs", "tooling/build/discovery.mjs", "tooling/build/guides.mjs", "tooling/checks/links.mjs", "tooling/build/home.test.mjs", "apps/docs/build/home.mjs", "tooling/build/surfaces.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "repo", file: join(repo, "tooling/checks/repo.mjs"), check, BREAKS, CHECKERS: OWN };
 

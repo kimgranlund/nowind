@@ -206,7 +206,6 @@ ${destinations.join('\n')}`;
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Seagull · Fictional listing</title>
-<link rel="icon" type="image/svg+xml" href="../nowind.svg">
 <style>${window.nowindExampleCSS}
 .destination{display:none}.destination:target{display:block}
 </style>
