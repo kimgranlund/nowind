@@ -12,14 +12,14 @@
     "empty": "Describe a screen or a section of a page. The agent draws it on the canvas from Nowind's components, patterns and blocks, and the checks run on what it drew.",
     "live": "Live",
     "replay": "Replay",
-    "replayNote": "No gateway answered, so this plays a sample session written for the demo, through the same interface. Run node apps/playground/serve.mjs with ANTHROPIC_API_KEY set to design live.",
-    "noKey": "The gateway is running but has no key. Set ANTHROPIC_API_KEY in the environment or in .env, then restart node apps/playground/serve.mjs.",
+    "replayNote": "No gateway answered, so this plays a sample session written for the demo, through the same interface. Run node apps/playground/serve.mjs with NOWIND_ANTHROPIC_API_KEY set to design live.",
+    "noKey": "The gateway is running but has no key. Set NOWIND_ANTHROPIC_API_KEY in the environment or in .env, then restart node apps/playground/serve.mjs.",
     "action": "Pressed"
   },
   "composer": {
     "placeholder": "Describe a screen",
-    "model": "sonnet-5.5",
-    "thinking": "off",
+    "model": "sonnet-5.6",
+    "thinking": "low",
     "suggestions": [
       "A landing page hero for a tool that cleans CSV files.",
       "A pricing section with three plans, the middle one recommended.",
@@ -30,7 +30,8 @@
   "connection": {
     "gateway": "./gateway.json",
     "context": "./context.json",
-    "replay": "./replay.jsonl"
+    "replay": "./replay.jsonl",
+    "server": "https://nowind-studio.kim-granlund.workers.dev"
   },
   "context": {
     "sources": [

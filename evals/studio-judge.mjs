@@ -7,7 +7,8 @@
 // Usage: node evals/studio-judge.mjs [run] [--prompts a,b] [--model claude-fable-5-2] [--effort high]
 //   run        a folder in review/eval (the newest with results.jsonl by default)
 // Writes judge.jsonl, judge.md and sheet.html (every sample's screenshots beside its scores) into the run's folder.
-// Spends API credits: the key comes from ANTHROPIC_API_KEY, or .env at the repository root, as the gateway's does.
+// Spends API credits: the key comes from ANTHROPIC_API_KEY, or .env at the repository root. It is the judge's own,
+// apart from the playground's (NOWIND_ANTHROPIC_API_KEY), which only answers chats.
 // The 1280px screenshot is cut into tiles 1000px tall in headless Chromium, so the API does not shrink a long page past
 // reading; the browser is found as studio-eval.mjs finds it.
 import { spawn } from "node:child_process";

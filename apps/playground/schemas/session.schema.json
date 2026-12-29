@@ -131,6 +131,11 @@
         "replay": {
           "type": "string",
           "description": "Path to the recorded conversation played where no gateway answers."
+        },
+        "server": {
+          "type": "string",
+          "pattern": "^https://[^/]+$",
+          "description": "The public server the published page asks where no gateway answers (apps/playground/server/), with no path."
         }
       }
     },
