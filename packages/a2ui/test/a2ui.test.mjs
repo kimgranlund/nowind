@@ -232,6 +232,53 @@ test("a choice clears the others between the same rules, and no other check", ()
   const two = drawn("action-menu", { id: "m", label: "Sort", options: [{ label: "Name", check: "radio", checked: true }, { label: "Date", check: "radio" }, { label: "Up", check: "radio", checked: true, group: true }, { label: "Down", check: "radio" }] });
   R.controls(two.doc); two.item("Date").click(); same(two.checks(), ["false", "true", "true", "false"]); });
 test("a press on an item whose submenu is open keeps it open", () => { const m = menubar(); m.press("ArrowDown", "End", "ArrowRight"); m.fire("click", m.item("Export"), { isTrusted: true }); same(m.now()[1], 2); });
+
+// Separate event targets let the pointer finish outside the area. Use real listener cancellation.
+function contextArea() {
+  const doc = new EventTarget(), area = new EventTarget(), popup = new EventTarget(), opened = [];
+  doc.defaultView = Object.assign(new EventTarget(), { innerWidth: 800, innerHeight: 600 });
+  doc.getElementById = (id) => id === "actions" ? popup : null;
+  Object.assign(area, { ownerDocument: doc, isConnected: true, dataset: { contextMenu: "actions" },
+    closest: (s) => s === "[data-context-menu]" ? area : null, getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 80 }) });
+  Object.assign(popup, { style: {}, isConnected: true, offsetWidth: 80, offsetHeight: 80, showPopover() { opened.push("show"); },
+    querySelector: () => ({ focus() { opened.push([popup.style.left, popup.style.top]); } }) });
+  R.controls(area);
+  const send = (target, type, props) => target.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), props));
+  const press = (button = 2, buttons = 2) => send(area, "contextmenu", { button, buttons, clientX: 34, clientY: 56 });
+  const release = (button = 2) => send(doc, "pointerup", { button });
+  return { doc, area, popup, opened, send, press, release };
+}
+test("a context menu waits for release and opens just once at the press", () => {
+  for (const [button, buttons] of [[2, 2], [0, 1]]) {
+    const { opened, press, release } = contextArea();
+    assert.equal(press(button, buttons), false);
+    assert.deepEqual(opened, []);
+    release(button); release(button);
+    assert.deepEqual(opened, ["show", ["34px", "56px"]]);
+  }
+});
+test("a cancelled press or a removed area leaves no context menu waiting", () => {
+  for (const type of ["pointercancel", "pointerdown", "contextmenu", "keydown", "blur", "removed", "other button"]) {
+    const { doc, area, opened, press, release, send } = contextArea();
+    press();
+    if (type === "removed") area.isConnected = false;
+    else if (type === "other button") release(0);
+    else send(type === "blur" ? doc.defaultView : doc, type);
+    release();
+    assert.deepEqual(opened, [], type);
+  }
+});
+test("a released pointer opens immediately and context keys open at the centre", () => {
+  const { opened, press, send } = contextArea();
+  press(2, 0);
+  assert.deepEqual(opened, ["show", ["34px", "56px"]]);
+  for (const key of ["ContextMenu", "F10"]) {
+    const m = contextArea();
+    assert.equal(send(m.area, "keydown", { key, shiftKey: key === "F10" }), false);
+    assert.deepEqual(m.opened, ["show", ["60px", "60px"]]);
+  }
+});
+
 test("a Surface's menu keeps a check in its options and sends it with the action, and opening a submenu sends nothing", () => {
   const options = [{ label: "Grid", check: "checkbox" }, { label: "Export" }, { label: "PNG", under: "Export" }], sent = [];
   const m = drawn("action-menu", { id: "m", label: "More", options });
