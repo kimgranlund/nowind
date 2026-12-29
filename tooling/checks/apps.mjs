@@ -345,6 +345,7 @@ export const BREAKS = [
   ["gateway silent on an answer that only thought", "apps/playground/playground-agent.mjs", (s) => s.replace('words ? "" : "The answer', '"" && "The answer'), "an answer that only thought before the length limit says so"],
   ["public server that counts no visitor", "apps/playground/server/server.mjs", (s) => s.replace("had.asked >= each) return", "false) return"), "a visitor's answers stop at the limit, and another's don't"],
   ["public server that counts a call only after it", "apps/playground/server/server.mjs", (s) => s.replace('await store.put("spent", spent + most);', ""), "answers at once can't pass the day's dollars together"],
+  ["public server that takes a missing limit for none", "apps/playground/server/server.mjs", (s) => s.replace('v === "none" ? Infinity', '!/^\\d+$/.test(v) ? Infinity'), "a missing key or limit refuses every answer"],
   ["public server open to any page", "apps/playground/server/server.mjs", (s) => s.replace("!origin || !allowed.includes(origin)", "false"), "another origin, or none, is refused before anything is counted"],
   ["public server that passes on the provider's words", "apps/playground/playground-agent.mjs", (s) => s.replace("if (budget && turn.error) turn.error = budget.excuse;", ""), "a call that broke off keeps its worst cost, and one refused costs nothing"],
   ["public server on a model with no price", "apps/playground/server/server.mjs", (s) => s.replace('model: "sonnet-5.6", thinking: "low"', 'model: "haiku-5.5", thinking: "off"'), "no price for"],

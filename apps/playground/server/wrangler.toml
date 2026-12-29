@@ -8,10 +8,11 @@ preview_urls = false
 [vars]
 # The published site's origin. Its old address, under kimgranlund.github.io, redirects there.
 ALLOWED_ORIGINS = "https://nowind.nonoun.io"
-# The owner's limits, for one UTC day: what every visitor together may spend, and the answers one visitor gets.
-DOLLARS_PER_DAY = "5"
-ANSWERS_PER_VISITOR = "3"
-# The secret STUDIO_OWNER_PASS lifts both for the owner's own link; the deploy sets it.
+# Limits for one UTC day: what every visitor together may spend, and the answers one visitor gets. A whole number, or "none".
+# The owner's decision: none, so only the key's own spend limit at Anthropic holds the cost.
+DOLLARS_PER_DAY = "none"
+ANSWERS_PER_VISITOR = "none"
+# With a limit set, the secret STUDIO_OWNER_PASS lifts it for the owner's own link; the deploy sets it.
 
 [[durable_objects.bindings]]
 name = "DESK"
