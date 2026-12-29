@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.10.0 (2026-12-28)
+
+- **A component named `constructor` no longer breaks a surface.** JavaScript gives every object a few names (`constructor`, `toString`, `__proto__`), and a component with one passed the checks, then `Surface.apply` threw on that message and every later one. A prop with such a name passed too, and `set` in the surface kernel threw on it or dropped it. The runtime, the WebMCP bridge, the kernel with `nowind-surface`, and the studio now refuse both as they do any unknown name, and the rest still draws. A command or an icon with such a name is unknown too. Bound data with such a value draws as text where it made a yes-or-no prop throw, and a path to such a name the data doesn't hold reads nothing.
+- **Find the right width.** Links from Chart, Weather and search now distinguish fractional widths such as `w-1/5` from decimal steps such as `w-1.5`. The Card link in Utilities has one destination.
+- **Guide, Reference, Type and Color examples follow the same sizing rules as components.** The Resets comparison still shows what a plain button gets by default.
+- **Docs header.** Settings and GitHub now use the same icons and control sizes as the homepage. The wordmark and section links align with them in a more compact row.
+- **One header across Nowind.** Open the site map, search, display settings or GitHub from the same row on the homepage, in Docs and in the Playground.
+- **Docs put examples beside their source.** Jump to a section, copy the stylesheets and HTML, or look up a class by name or CSS declaration. Account demos keep typed values on the page. The Color guide keeps its original `colour.html` address.
+- **Compare background colors.** Classes and Role classes line up each swatch with its name and CSS. On narrow screens the CSS sits below the name.
+- **Copy the icon styles with an example.** Setup includes the Phosphor weights the example uses, including the light icon on Media card.
+- **Text editor help shows Markdown syntax** for bold and italic text.
+- **Patterns links go straight to Content.** The section link and search results now take you to the group of patterns.
+- **A table draws no markup its data brings.** `render`, `renderTree` and a `Surface` on a catalog of its own wrote an `html` in a table's `rows` or `columns` into the page as it was, so data from an agent could run a script. Now a cell or a header writes only what the renderer drew itself: a component named by `child`, or a bar. An `html` from the data draws nothing, and an id that isn't plain is written as text. Nowind's own catalog already refused both. If you passed `{ html }` to `render` yourself, give `{ child }` and draw it with `withChildren`; the `Cell` type no longer has `html`.
+- **A field's placeholder looks the same in every browser.** Nowind set no colour for it, so each browser drew its own grey, too faint to read in some. The reset now draws it in `neutral-10`: darker in light mode, lighter in dark mode in Chromium.
+- **The design studio says plainly when the day's live answers are used up.** A warning over the message box takes the place of the small line under it.
+- **The studio's owner can lift its daily limits.** A private link holds a pass that the public server checks. `apps/playground/CONTEXT.md` says how it is set.
+- **The design studio's chat no longer keeps a note under the message box while it's live.** How often it answers and where your words go is in the tooltip on its Live badge. Limits and errors still show under the box.
+- **A big request to the design studio no longer loses its drawings.** When an answer reaches its length limit, the drawings it finished are shown and the agent draws the rest next. Before, all of them were dropped.
+- **A long step name in a trace no longer runs into the rows around it.** Its row grows with the name, and the mark and time stay on the first line.
+
 ## 1.9.0 (2026-12-28)
 
 - **Component examples work as A2UI data.** Use the root node in `example` with its `exampleChildren` in one components array. The index reports Phosphor use across components, patterns, blocks and widget sizes.

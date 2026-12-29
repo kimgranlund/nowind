@@ -1,6 +1,6 @@
 {
   "name": "nowind-ui",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "Link one stylesheet and use Nowind utility classes in HTML without a build step. Includes example pages and a CLI. Agents can start with llms.txt.",
   "keywords": [
     "css",
@@ -101,8 +101,8 @@
     "provenance": true
   },
   "dependencies": {
-    "@nowind-ui/core": "1.9.0",
-    "@nowind-ui/tools": "1.9.0"
+    "@nowind-ui/core": "1.10.0",
+    "@nowind-ui/tools": "1.10.0"
   },
   "engines": {
     "node": ">=18"
