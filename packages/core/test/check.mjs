@@ -308,6 +308,8 @@ export function check(root, { until } = {}) {
       ["under more contrast a press weakens a drawn field's edge", css, `\\(hover: none\\) ${more}:where\\(${not}:active${not}\\{ border-color: ${hover}`],
       ["under more contrast hover weakens a bare field's edge", bare, `\\(hover: hover\\) ${more}:where\\(${not}:hover \\{ border-color: ${hover}`],
       ["a scroller that is an accent band keeps the accent ring on its scroll buttons", css, "\\.bg-accent-1-9\\.scroll-buttons::scroll-button\\(\\*\\):focus-visible \\{ outline-color: var\\(--neutral-contrast-black"],
+      ["a neutral scroller on an accent band takes the black ring on its scroll buttons", css, "\\.bg-neutral-1\\.scroll-buttons::scroll-button\\(\\*\\):focus-visible \\{ outline-color: var\\(--solid-accent-1"],
+      ["a carousel's dots take its children's ring, not the ring of what it sits on", css, "\\.scroll-markers \\{ --_dot-ring: var\\(--_ring, var\\(--solid-accent-1\\)\\); \\}[^]*::scroll-marker:focus-visible \\{ outline: 2px solid var\\(--_dot-ring\\)"],
       ["what sits on bg-solid-accent-1 keeps the accent ring", roles, "\\.bg-solid-accent-1\\) > :where\\(\\*\\) \\{ --_ring: var\\(--neutral-contrast-black"],
     ]) if (!new RegExp(pattern).test(sheet)) errors.push(`packages/core/generated: ${what}. Fix: keep the FIELD, EDGE and BANDS rules in tooling/build/utilities.mjs.`);
     const rings = [...base.matchAll(/^ *:where\(([^)]*)\) > :where\(\*\) \{ --_ring: ([^;]+); \}/gm)].map((m) => [m[1], m[2]]), last = rings.findLastIndex(([, v]) => v === "initial");
@@ -443,6 +445,7 @@ export const BREAKS = [
   ["a drawn field's edge that a press weakens", "packages/core/generated/nowind.css", (s) => s.replaceAll("(hover: none) and (prefers-contrast: more)", "(hover: none) and (prefers-contrast: less)"), "a press weakens a drawn field's edge"],
   ["an accent ring on an accent band", "packages/core/generated/reset.css", (s) => s.replace(":where(.bg-accent-2-9) >", ":where(.x) >"), "the focus ring keeps the accent on .bg-accent-2-9"],
   ["a black ring on a role's ground", "packages/core/generated/roles.css", (s) => s.replace(":where(.bg-component) > :where(*) { --_ring: initial; }", ""), "keeps the black focus ring (.bg-component)"],
+  ["a carousel's dots with its children's ring", "packages/core/generated/nowind.css", (s) => s.replace("solid var(--_dot-ring)", "solid var(--_ring, var(--solid-accent-1))"), "a carousel's dots take its children's ring"],
   ["an accent ring on a band's own scroll buttons", "packages/core/generated/nowind.css", (s) => s.replace(".bg-accent-1-9.scroll-buttons::scroll-button", ".x::scroll-button"), "keeps the accent ring on its scroll buttons"],
   ["a pill the corner shape squares", "packages/core/generated/nowind.css", (s) => s.replace("; corner-start-start-shape: round", "; corner-start-start-shape: var(--corner-shape)"), "without corner-shape: round"],
   ["a corner without the theme's curve", "packages/core/generated/nowind.css", (s) => s.replace(/(\.rounded-md \{[^}]*); corner-shape: var\(--corner-shape\)/, "$1"), "without a corner-shape"],

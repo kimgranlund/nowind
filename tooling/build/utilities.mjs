@@ -562,7 +562,7 @@ const DEFAULT_TOKENS = [
   ["field-padding-block", "var(--margin)", "Textarea block padding"],
   ["field-radius", "var(--radius-sm)", "Field corner"],
   ["field-bg", "var(--neutral-a2)", "Field fill: a translucent wash, a step darker than whatever it sits on, so a field reads by its fill"],
-  ["field-border", "transparent", "Field border colour, on a bare field and on one drawn with border-transparent: none at rest (the border keeps its width, so the size never moves); hover and an invalid value colour it. var(--neutral-9) draws an edge that shows, initial takes it back in a region, transparent keeps the border away on hover too"],
+  ["field-border", "transparent", "Field border colour, on a bare field and on one drawn with border-transparent: none at rest (the border keeps its width, so the size never moves); hover and an invalid value colour it. var(--neutral-9) draws an edge that shows, initial takes it back in a region, transparent keeps the border away on hover and under more contrast too"],
   ["field-border-hover", "var(--neutral-7)", "Field border colour on hover: the edge's own when only --field-border is set"],
   ["field-border-invalid", "var(--border-danger)", "Field border colour once the user leaves it invalid"],
   ["check-size", "var(--mark-md)", "Checkbox, radio, switch and slider size"],
@@ -721,6 +721,7 @@ const RING = "var(--_ring, var(--border-accent-1-strong))";
 const rings = (l, ring) => l.map((s) => `  :where(${s}) > :where(*) { --_ring: ${ring}; }`).join("\n");
 const BANDS = [1, 2, 3, 4].flatMap((n) => [`.bg-accent-${n}-9`, `.bg-accent-${n}-10`]);
 const GROUNDS = [...Array.from({ length: 13 }, (_, n) => `.bg-neutral-${n}`), ".bg-page", ".bg-white", ".bg-black"];
+const ROLE_BAND = /^bg-solid-accent-\d(-strong)?$/, ROLE_GROUND = /^bg(-strong|-component(-weak|-strong)?|-solid(-strong)?|-inverse)?$/;  // the roles pack's own
 const reset = `@layer nowind.reset {
   :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; }
   :where(hr) { block-size: 0; border-block-start-width: var(--border-width); color: inherit; }
@@ -990,8 +991,8 @@ add("state", "isolation: isolate");
 for (const [c, d] of D) out.push(rule(c, d));
 // The same for the roles pack's grounds: the reset may name only classes the core ships.
 for (const c of D.keys()) {
-  if (/^bg-solid-accent-\d(-strong)?$/.test(c)) out.push(`  :where(.${c}) > :where(*) { --_ring: var(--neutral-contrast-black); }`);
-  else if (/^bg(-strong|-component(-weak|-strong)?|-solid(-strong)?|-inverse)?$/.test(c)) out.push(`  :where(.${c}) > :where(*) { --_ring: initial; }`);
+  if (ROLE_BAND.test(c)) out.push(`  :where(.${c}) > :where(*) { --_ring: var(--neutral-contrast-black); }`);
+  else if (ROLE_GROUND.test(c)) out.push(`  :where(.${c}) > :where(*) { --_ring: initial; }`);
 }
 // A field's edge: --field-border (the defaults' input token) reaches a field drawn with classes too, one that rests on
 // border-transparent, so a page or a region turns the edge on in one place. Someone who asks for more contrast gets it.
@@ -1087,9 +1088,15 @@ out.push("  :where(:has(> .scroll-buttons)) { anchor-scope: --nw-carousel; }");
 out.push("  .scroll-buttons::scroll-button(*) { position: absolute; position-anchor: --nw-carousel; top: anchor(center); translate: 0 -50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-style: solid; line-height: 1; transition: opacity var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing); }");
 out.push("  .scroll-buttons::scroll-button(inline-start) { inset-inline-start: calc(anchor(start) + var(--space-xs)); }");
 out.push("  .scroll-buttons::scroll-button(inline-end) { inset-inline-end: calc(anchor(end) + var(--space-xs)); }");
-out.push("  .scroll-buttons::scroll-button(*):focus-visible, .scroll-markers > *::scroll-marker:focus-visible { outline: 2px solid var(--_ring, var(--solid-accent-1)); outline-offset: 2px; }");
-// A scroll button belongs to the scroller, not to a child of it, so a scroller that is itself a band says so.
-for (const c of D.keys()) if (BANDS.includes(`.${c}`) || /^bg-solid-accent-\d(-strong)?$/.test(c)) out.push(`  .${c}.scroll-buttons::scroll-button(*):focus-visible { outline-color: var(--neutral-contrast-black); }`);
+// The dots sit under the scroller, on what the scroller sits on, so they take the scroller's own ring, not its children's.
+out.push("  .scroll-markers { --_dot-ring: var(--_ring, var(--solid-accent-1)); }");
+out.push("  .scroll-buttons::scroll-button(*):focus-visible { outline: 2px solid var(--_ring, var(--solid-accent-1)); outline-offset: 2px; }");
+out.push("  .scroll-markers > *::scroll-marker:focus-visible { outline: 2px solid var(--_dot-ring); outline-offset: 2px; }");
+// A scroll button lies over the scroller but belongs to it, not to a child of it, so a scroller with a ground of its own says which ring.
+for (const c of D.keys()) {
+  const ring = BANDS.includes(`.${c}`) || ROLE_BAND.test(c) ? "neutral-contrast-black" : GROUNDS.includes(`.${c}`) || ROLE_GROUND.test(c) ? "solid-accent-1" : "";
+  if (ring) out.push(`  .${c}.scroll-buttons::scroll-button(*):focus-visible { outline-color: var(--${ring}); }`);
+}
 out.push("  .scroll-markers::scroll-marker-group { display: flex; justify-content: center; gap: var(--space-2xs); padding-block-start: var(--space-xs); }");
 out.push("  .scroll-markers > *::scroll-marker { content: \"\"; inline-size: calc(var(--nested-height) / 2.5); block-size: calc(var(--nested-height) / 2.5); transition: background-color var(--motion-duration) var(--motion-easing); }");
 {
