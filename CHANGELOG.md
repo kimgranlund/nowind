@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.11.0 (2026-12-29)
+
+- **A one-time code can say it is wrong.** `OneTimeCode` takes an `error`: a line under the cells, tied to them for screen readers. Its cells are named Digit 1 to Digit 6, not from 0.
+- **`TextField` takes `autocomplete`,** so a browser or a password manager can fill in an email, a name or an address.
+- **A `Card`, a `Dialog` and an `EmptyState` take a heading `level`,** from 2 to 4, so their titles fit the page's outline. It is 3 unless you set it, and never changes the look.
+- **An A2UI surface keeps the keyboard focus and the text cursor when it is drawn again.** A message or a sort used to drop the focus to the page.
+- **Enter in an A2UI `TextField`, `PasswordField` or `OneTimeCode` sends its `action`,** when it has one, so a form can be sent without reaching its button.
+- **An A2UI surface takes the keyboard focus when a redraw removes the focused field.** The focus used to fall to the page. The same goes for a date or a time field, whose half-typed part a browser can't restore.
+- **A value your app sets in an A2UI field someone is editing stays.** In Chromium the old value was written back over it.
+- **A table cell that says `2 constructor` sorts as text.** The word was read as a unit of time, so the column could sort in the wrong order and every bar in a bar column drew empty.
+- **Context menus stay open in WebKit** when you release the mouse after a right-click, a Control-click that asks for a menu, or a right-click with other buttons held: the menu opens once every button is up. On a focused menu area, press Shift+F10 or the Menu key to open it with the keyboard; holding the key opens it once.
+- **A page can give every field a visible edge in one place.** Set `--field-border: var(--neutral-9)` on the page or a region, and fields drawn with Nowind's classes take it, as bare fields already did. Fields stay flat unless you set it, and `--field-border: initial` takes it back in a region. People who ask their system for more contrast get the edge by themselves.
+- **A field with its own `--field-border` keeps that colour on hover.** It used to change to `neutral-7`. Set `--field-border-hover` for another.
+- **The focus ring shows on the accent colours.** What sits on an accent band (`bg-accent-1-9` and its kind) takes a near-black ring in place of the orange one, which hardly showed there.
+- **Brand System and Design System guides.** Switch a theater’s identity across a playbill, poster and booking page. Inspect a button’s icon cell, padding and row spacing, preview and download a theme, then change a show schedule and save the working HTML. Open the [Brand System](https://nowind.nonoun.io/brand-system/) or [Design System](https://nowind.nonoun.io/design-system/) from the homepage.
+
 ## 1.10.0 (2026-12-28)
 
 - **A component named `constructor` no longer breaks a surface.** JavaScript gives every object a few names (`constructor`, `toString`, `__proto__`), and a component with one passed the checks, then `Surface.apply` threw on that message and every later one. A prop with such a name passed too, and `set` in the surface kernel threw on it or dropped it. The runtime, the WebMCP bridge, the kernel with `nowind-surface`, and the studio now refuse both as they do any unknown name, and the rest still draws. A command or an icon with such a name is unknown too. Bound data with such a value draws as text where it made a yes-or-no prop throw, and a path to such a name the data doesn't hold reads nothing.
