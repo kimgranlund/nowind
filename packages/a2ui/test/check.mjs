@@ -25,6 +25,7 @@ export const BREAKS = [
   ["palette click that leaves the old active result named", "packages/a2ui/src/a2ui.js", (s) => s.replace('?.behaviour === "palette") this.#active(wrap);', '?.behaviour === "palette") ;'), "a palette's field names the result clicked"],
   ["password key that changes only its own state", "packages/a2ui/src/a2ui.js", (s) => s.replace('field.type = on ? "text" : "password";', ""), "a password's key shows it, and hides it again"],
   ["redraw that drops the focus", "packages/a2ui/src/a2ui.js", (s) => s.replace("    focused?.();\n", ""), "a redraw keeps the focus on the same field"],
+  ["focus lost with its field", "packages/a2ui/src/a2ui.js", (s) => s.replace("return this.el.focus({ preventScroll: true, focusVisible: false });", "return;"), "a redraw that takes the focused field away"],
   ["Enter that ends a composed word sends", "packages/a2ui/src/a2ui.js", (s) => s.replace("|| e.isComposing ", ""), "Enter in a field sends its action"],
   ["a password's key that sends its field's action", "packages/a2ui/src/a2ui.js", (s) => s.replace("if (this.contracts[node?.component]?.events?.submit) return;", ""), "the key that shows a password doesn't send"],
   ["password left showing when its form is sent", "packages/a2ui/src/a2ui.js", (s) => s.replace("?? []) reveal(key, false);", "?? []) ;"), "a form being sent hides a password that shows"],

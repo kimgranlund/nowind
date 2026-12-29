@@ -226,18 +226,20 @@ test("a wrong code is tied to its cells, which count from 1", () => {
 function fieldsOn(component, tags, props = {}, type = "text") {
   globalThis.CSS = { escape: String };
   const on = {}, sent = [], root = { activeElement: null };
-  let fields = [];
+  let fields = [], gone = false;
+  const attrs = {};
   const wrap = { dataset: { a2uiNode: "root" }, querySelectorAll: (s) => fields.filter((f) => f.localName === s), querySelector: () => null };
   const make = () => tags.map((tag) => ({ localName: tag, tagName: tag.toUpperCase(), type, value: "Ada Love", selectionStart: 0, selectionEnd: 0, selectionDirection: "none", dataset: {}, matches: () => true,
     closest: (s) => (s === "[data-a2ui-node]" ? wrap : s.split(", ").includes(tag) ? wrap : null),
-    focus() { root.activeElement = this; }, setSelectionRange(a, b, d) { Object.assign(this, { selectionStart: a, selectionEnd: b, selectionDirection: d }); } }));
-  const el = { addEventListener(t, f) { (on[t] ||= []).push(f); }, getRootNode: () => root, contains: (e) => fields.includes(e), querySelector: (s) => (s.startsWith("[data-a2ui-node=") ? wrap : null), querySelectorAll: () => [], get innerHTML() { return ""; }, set innerHTML(_) { fields = make(); root.activeElement = null; } };
+    getRootNode: () => root, focus() { if (!this.disabled) root.activeElement = this; }, setSelectionRange(a, b, d) { Object.assign(this, { selectionStart: a, selectionEnd: b, selectionDirection: d }); } }));
+  const el = { addEventListener(t, f) { (on[t] ||= []).push(f); }, getRootNode: () => root, contains: (e) => fields.includes(e), querySelector: (s) => (s.startsWith("[data-a2ui-node=") ? wrap : null), querySelectorAll: () => [], get innerHTML() { return ""; }, set innerHTML(_) { fields = gone ? [] : make(); root.activeElement = null; },
+    hasAttribute: (k) => k in attrs, setAttribute(k, v) { attrs[k] = v; }, focus() { if ("tabindex" in attrs) root.activeElement = this; } };
   const s = new R.Surface(/** @type {any} */ (el), { catalog, contracts: { [component]: read(`components/components/${{ TextField: "text-field", TextArea: "textarea", PasswordField: "password-field" }[component]}.json`) } }, { onAction: (a) => sent.push([a.name, a.context]), onError: (e) => assert.fail(e.join()) });
   s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
   s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value: "Ada" } });
   s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component, label: "Name", value: { path: "/v" }, ...props }] } });
   const key = (i, more) => { for (const f of on.keydown) f({ key: "Enter", target: fields[i], preventDefault() {}, ...more }); return sent.splice(0); };
-  return { root, key, press: (i) => { for (const f of on.click) f({ target: fields[i], preventDefault() {} }); return sent.splice(0); }, at: (i) => fields[i], redraw: () => s.apply({ updateDataModel: { surfaceId: "s", path: "/other", value: 1 } }) };
+  return { root, key, el, attrs, lose() { gone = true; }, press: (i) => { for (const f of on.click) f({ target: fields[i], preventDefault() {} }); return sent.splice(0); }, at: (i) => fields[i], redraw: () => s.apply({ updateDataModel: { surfaceId: "s", path: "/other", value: 1 } }) };
 }
 test("a redraw keeps the focus on the same field, with its caret, and takes none it didn't have", () => {
   const f = fieldsOn("TextField", ["input", "input"]), old = f.at(1);
@@ -245,6 +247,11 @@ test("a redraw keeps the focus on the same field, with its caret, and takes none
   f.at(1).focus(); f.at(1).setSelectionRange(1, 3, "backward"); f.redraw();
   const now = f.root.activeElement;
   same([now === f.at(1), now === old, now.selectionStart, now.selectionEnd, now.selectionDirection], [true, false, 1, 3, "backward"]);
+});
+test("a redraw that takes the focused field away gives the focus to the surface", () => {
+  const f = fieldsOn("TextField", ["input"]);
+  f.at(0).focus(); f.lose(); f.redraw();
+  same([f.root.activeElement === f.el, f.attrs.tabindex], [true, "-1"]);
 });
 test("Enter in a field sends its action with the value typed, and not while a word is composed, in a text area or without an action", () => {
   const action = { name: "go", context: { name: { path: "/v" } } }, went = [["go", { name: "Ada" }]];

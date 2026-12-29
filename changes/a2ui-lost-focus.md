@@ -1,0 +1,1 @@
+- **An A2UI surface takes the keyboard focus when the focused field is gone after a redraw,** so the next Tab goes on from there and not from the top of the page.

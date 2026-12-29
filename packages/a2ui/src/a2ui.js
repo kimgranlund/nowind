@@ -372,7 +372,8 @@ export class Surface {
 
   // What has the focus inside the surface, and a call that gives it back once the surface is drawn again: the element with
   // its id, else the same one of its kind in its component. A text field's caret goes back where it was; a type that
-  // tells no caret (email) takes it at the end.
+  // tells no caret (email) takes it at the end. When it is gone, or can't take the focus (disabled), the surface itself does,
+  // so the next Tab goes on from here and not from the top of the page.
   #focused() {
     const active = /** @type {any} */ (this.el.getRootNode?.())?.activeElement, id = active?.closest?.("[data-a2ui-node]")?.dataset.a2uiNode;
     if (id === undefined || !this.el.contains(active)) return null;
@@ -381,8 +382,11 @@ export class Surface {
     const ring = active.matches(":focus-visible");
     return () => {
       const next = /** @type {any} */ ((active.id && this.el.querySelector(`#${CSS.escape(active.id)}`)) || find()?.querySelectorAll(tag)[nth]);
-      if (!next) return;
-      next.focus({ preventScroll: true, focusVisible: ring });
+      next?.focus({ preventScroll: true, focusVisible: ring });
+      if (!next || next.getRootNode().activeElement !== next) {
+        if (!this.el.hasAttribute("tabindex")) this.el.setAttribute("tabindex", "-1");
+        return this.el.focus({ preventScroll: true, focusVisible: false });
+      }
       if (typeof start === "number") next.setSelectionRange(start, end, direction);
       else if (tag === "input" && type === "email") { next.type = "text"; next.setSelectionRange(next.value.length, next.value.length); next.type = type; }
     };
