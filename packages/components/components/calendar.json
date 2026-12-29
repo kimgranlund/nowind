@@ -32,14 +32,18 @@
     "title": {
       "type": "string",
       "a2ui": "omit",
-      "description": "The month's name; the runtime writes it from month.",
-      "required": true
+      "description": "The month's name, written from month when it isn't given."
     },
     "days": {
       "type": "options",
       "a2ui": "omit",
-      "description": "The month's day numbers, blanks first for the week's start; the runtime writes them from month."
+      "description": "The month's day numbers, blanks first for the week's start, written from month when they aren't given."
     }
+  },
+  "derive": {
+    "title": "monthTitle",
+    "days": "monthDays",
+    "chosen": "chosenDay"
   },
   "root": {
     "part": "root",
@@ -161,7 +165,7 @@
             "attrs": {
               "type": "button",
               "data-day": "{item}",
-              "aria-pressed": "false",
+              "aria-pressed": "{?chosen=@item:true:false}",
               "aria-label": "{item} {title}"
             },
             "children": [

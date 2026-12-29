@@ -338,7 +338,7 @@ export function checkContracts(root = defaultRoot, { parts: only = ["contracts",
         if (["item", "prev", "column"].includes(head) && fields[rest]) return { ...fields[rest], field: true, required: head !== "prev" && fields[rest].required };  // the first item has no prev
         if (head === "row") return REPEAT[rest];
       };
-      const nameOf = (t) => t.replace(/^!/, "").split(/!?=|[<>]/)[0].trim();
+      const nameOf = (t) => t.replace(/^!/, "").split(/!?=|[<>~]/)[0].trim();
       for (const part of parts(contract.root)) {
         for (const [key, values] of Object.entries(part.variants || {})) {
           const [prop, cond] = key.split("|");

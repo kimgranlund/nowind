@@ -117,7 +117,8 @@
                 "attrs": {
                   "type": "{?multiple:checkbox:radio}",
                   "name": "{id}",
-                  "value": "{item}"
+                  "value": "{item}",
+                  "checked": "{?value~@item:checked:}"
                 }
               },
               {
@@ -141,7 +142,8 @@
                 "attrs": {
                   "type": "{?multiple:checkbox:radio}",
                   "name": "{id}",
-                  "value": "{item.label}"
+                  "value": "{item.label}",
+                  "checked": "{?value~@item.label:checked:}"
                 }
               },
               {

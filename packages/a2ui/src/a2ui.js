@@ -281,14 +281,6 @@ export function setAt(data, path, value) {
   return data;
 }
 
-// A calendar month (YYYY-MM): its title and its days, blanks first so the 1st sits under its weekday (weeks start Monday).
-function monthOf(ym) {
-  const now = new Date();
-  const [y, m] = /^\d{4}-(0[1-9]|1[0-2])$/.test(String(ym)) ? String(ym).split("-").map(Number) : [now.getFullYear(), now.getMonth() + 1];  // a month the catalog would refuse draws this month, not nothing
-  const first = new Date(y, m - 1, 1), count = new Date(y, m, 0).getDate();
-  const blanks = (first.getDay() + 6) % 7;
-  return { title: first.toLocaleDateString("en", { month: "long", year: "numeric" }), days: [...Array(blanks).fill(""), ...Array.from({ length: count }, (_, i) => String(i + 1))] };
-}
 const pad = (n) => String(n).padStart(2, "0");
 
 export class Surface {
@@ -366,13 +358,12 @@ export class Surface {
       if ((p.type === "rows" || p.type === "items") && Array.isArray(props[k])) props[k] = withChildren(props[k], (c) => this.#html(c, trail));  // a component in a cell or a header
       if (p.type === "items" && Array.isArray(props[k])) props[k] = props[k].map((it) => Object.fromEntries(Object.entries(it || {}).map(([f, v]) => [f, p.fields?.[f]?.type === "url" && !SAFE_URL.test(String(v)) ? "#" : v])));
     }
-    if (contract.behaviour === "calendar") Object.assign(props, monthOf(node._month || props.month));
+    if (contract.behaviour === "calendar") props.month = node._month || props.month;  // the month a person turned to
     if (contract.behaviour === "sort" && props.sort && Array.isArray(props.rows)) {  // sorted by the chosen column, figures as numbers
       const i = (props.columns || []).findIndex((c) => c.label === props.sort);
       const key = (c) => (c && typeof c === "object" ? (c.html instanceof Markup ? c.html.html : "").replace(/<[^>]*>/g, "") : String(c));  // a component cell sorts by its text
       if (i >= 0) props.rows = [...props.rows].sort((a, b) => compareCells(key(a[i]), key(b[i])) * (props.direction === "descending" ? -1 : 1));
     }
-    if (contract.behaviour === "otp") { const code = String(props.value ?? ""); props.cells = Array.from({ length: (props.cells || [1, 2, 3, 4, 5, 6]).length }, (_, i) => code[i] || ""); }
     return `<div class="contents" data-a2ui-node="${esc(node.id)}">${render(contract, props)}</div>`;
   }
 
@@ -383,10 +374,6 @@ export class Surface {
     try { this.el.innerHTML = html; } finally { this._drawing = false; }
     for (const [id, node] of this.nodes) {
       const bind = this.contracts[node.component]?.a2ui?.bind || {};
-      if (this.contracts[node.component]?.behaviour === "calendar") {
-        const chosen = this.resolve(node.value), month = node._month || this.resolve(node.month);
-        for (const b of this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] [data-day]`)) b.setAttribute("aria-pressed", String(chosen === `${month}-${pad(b.dataset.day)}`));
-      }
       for (const [prop, dom] of Object.entries(bind)) {
         if (dom === "code" || dom === "day") continue;  // drawn from the value itself
         if (MARKS[dom]) {  // options marked by their state: press, select or make current the one whose value is chosen
@@ -396,7 +383,7 @@ export class Surface {
         }
         if (dom === "group") {  // a choice group: check the inputs whose value is chosen
           const chosen = [].concat(node[prop] === undefined ? [] : this.resolve(node[prop]) ?? []);
-          for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] input`))) input.checked = chosen.includes(input.value);
+          for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] input`))) input.checked = chosen.some((v) => typeof v !== "object" && String(v) === input.value);
           continue;
         }
         const field = this.#field(id, prop);
