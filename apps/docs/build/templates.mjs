@@ -184,7 +184,7 @@ export const CUR_PAGE = ` aria-current="page"`;
 export const TAB_OFF = ` tabindex="-1"`;
 
 // The full-screen dialog behind the menu button: the sections stay (a strip on a phone, a rail from sm) while
-// one section's pages change beside them, in groups. It opens on this page's section, on this page. Its text is the
+// one section's pages change beside them, in groups. It opens with focus on the current section tab. Its text is the
 // page's own tier, so nothing in it is smaller than the body. shared/site.js shows one section's panel at a time.
 export function site_map(path) {
   const cur = (section_of(path) || SECTIONS[0][0]);
@@ -430,10 +430,12 @@ export function doc_page(current, title, article_html, { head_extra = "", packs 
       desc = desc.slice(0, 157).slice(0, desc.slice(0, 157).lastIndexOf(" ")) + "…";
     }
   }
+  // Keep existing fragment and search links to the Content group on Patterns.
+  const mainId = article_html.includes(' id="content"') ? "docs-content" : "content";
   const scroll = current === "classes.html" || current === "roles.html" ? " scroll-auto" : "";
   for (const link of iconLinks(article_html, extraWeights)) packs += link + "\n";
   return format(HEAD, { scroll, title: E(meta?.title ?? title), description: E(desc), head_extra: HEAD_EXTRA + head_extra, packs }) + top(path) + `<div class="px-6 lg:px-10 xl:px-12">
-<main id="content" class="tier-product mx-auto max-w-7xl" data-reading>
+<main id="${mainId}" class="tier-product mx-auto max-w-7xl" data-reading>
   <div class="grid grid-cols-12 gap-x-3">
         ${article_html}
         ${prev_next(path)}  </div>

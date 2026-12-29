@@ -3,3 +3,4 @@
 - **Compare background colors.** Classes and Role classes line up each swatch with its name and CSS. On narrow screens the CSS sits below the name.
 - **Copy the icon styles with an example.** Setup includes the Phosphor weights the example uses, including the light icon on Media card.
 - **Text editor help shows Markdown syntax** for bold and italic text.
+- **Patterns links go straight to Content.** The section link and search results now take you to the group of patterns.

@@ -196,13 +196,13 @@ document.querySelectorAll("[data-glass-slider]").forEach((box) => {
   const root = document.documentElement, media = matchMedia("(prefers-color-scheme: dark)");
   const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
   const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-  const targets = [...document.querySelectorAll("#content, .tier-product, .tier-content, .tier-brand")].filter((e) => !e.closest("[data-role-demo], .text-chrome"));
+  const targets = [...document.querySelectorAll("main#content, main[data-reading], .tier-product, .tier-content, .tier-brand")].filter((e) => !e.closest("[data-role-demo], .text-chrome"));
   targets.forEach((e) => { e.dataset.tierDefault = (e.className.match(/\btier-(product|content|brand)\b/) || [, ""])[1]; });
   const state = {
     theme: read("nowind-color-mode") || "system",
     size: String(Math.round(parseFloat(getComputedStyle(root).fontSize))),
     fluid: getComputedStyle(root).getPropertyValue("--fluid").trim() === "0" ? "off" : "on",
-    tier: read("nowind-tier") || (document.getElementById("content")?.dataset.tierDefault) || "product",
+    tier: read("nowind-tier") || (document.querySelector("main#content, main[data-reading]")?.dataset.tierDefault) || "product",
   };
   const apply = {
     theme(v) { if (v === "system") delete root.dataset.colorMode; else root.dataset.colorMode = v; store("nowind-color-mode", v === "system" ? null : v); },

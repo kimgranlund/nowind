@@ -156,11 +156,17 @@ test("every docs page has working section links and portable examples", () => {
   const pages = JSON.parse(readFileSync(new URL("../../apps/docs/build/page-metadata.json", import.meta.url), "utf8"));
   for (const file of Object.keys(pages)) {
     const html = read("site/docs/" + file);
-    assert.match(html, /<main id="content" [^>]*data-reading>/, file);
+    assert.match(html, /<main [^>]*data-reading>/, file);
     const nav = html.match(/<nav aria-label="On this page"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
     assert.ok(nav, file);
     const targets = [...nav.matchAll(/href="#([^"]+)"/g)].map(m => m[1]);
-    assert.ok(targets.length > 0 && targets.every(id => html.includes(` id="${id}"`)), file);
+    assert.ok(targets.length > 0, file);
+    const ids = [...html.matchAll(/<([\w-]+)\b[^<>]*?\sid="([^"]+)"/g)];
+    for (const target of targets) {
+      const tags = ids.filter(([, , id]) => id === target).map(([, tag]) => tag);
+      const isFilter = target === "filter" && (file === "classes.html" || file === "roles.html");
+      assert.deepEqual(tags, [isFilter ? "div" : "section"], `${file}#${target}`);
+    }
     if (!/^[bcpw]-/.test(file)) continue;
     const example = html.split('<section id="example"')[1];
     assert.ok(example?.includes('href="docs-home.html#start"'), file);
