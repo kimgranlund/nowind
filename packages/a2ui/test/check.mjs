@@ -27,6 +27,7 @@ export const BREAKS = [
   ["redraw that drops the focus", "packages/a2ui/src/a2ui.js", (s) => s.replace("    focused?.();\n", ""), "a redraw keeps the focus on the same field"],
   ["old value written back by a redraw", "packages/a2ui/src/a2ui.js", (s) => s.replace("if (this._drawing) e.stopImmediatePropagation();", ""), "a value set while its field has the focus stays"],
   ["focus lost with its field", "packages/a2ui/src/a2ui.js", (s) => s.replace("return this.el.focus({ preventScroll: true, focusVisible: false });", "return;"), "a redraw that takes the focused field away"],
+  ["number typed lost in a redraw", "packages/a2ui/src/a2ui.js", (s) => s.replace("(Number(next.value) === Number(typed) && !(typed && !next.value))", "false"), "a redraw keeps a number being typed"],
   ["number half typed lost in a redraw", "packages/a2ui/src/a2ui.js", (s) => s.replace("        next.replaceWith(active);\n", ""), "a redraw keeps a number being typed"],
   ["Enter lost from the catalog the bundle loads", "packages/catalogs/dist/nowind.catalog.runtime.json", (s) => s.replaceAll('"action":"enter"', '"action":"none"'), "Enter in a field sends its action"],
   ["Enter that ends a composed word sends", "packages/a2ui/src/a2ui.js", (s) => s.replace("|| e.isComposing || e.keyCode === 229 ", ""), "Enter in a field sends its action"],

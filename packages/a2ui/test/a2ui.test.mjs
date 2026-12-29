@@ -261,8 +261,8 @@ test("a value set while its field has the focus stays, though removing the field
   same([typed, f.data.v], ["Bo", "Cy"]);
 });
 test("a redraw keeps a number being typed, takes a number the data changed, and gives a date's focus to the surface", () => {
-  const typing = (type, was, more) => { const f = fieldsOn("TextField", ["input"], {}, type), old = f.at(0); old.focus(); Object.assign(old, { value: was, selectionStart: null, ...more }); f.redraw(); return [f.root.activeElement === old, f.root.activeElement === f.at(0), f.root.activeElement === f.el]; };
-  same([typing("number", "Ada", { value: "", validity: { badInput: true } }), typing("number", "12"), typing("date", "")], [[true, true, false], [false, true, false], [false, false, true]]);
+  const typing = (type, was, more, now) => { const f = fieldsOn("TextField", ["input"], {}, type), old = f.at(0); old.focus(); Object.assign(old, { value: was, selectionStart: null, ...more }); if (now === undefined) f.redraw(); else f.set(now); return [f.root.activeElement === old, f.root.activeElement === f.at(0), f.root.activeElement === f.el]; };
+  same([typing("number", "Ada", { value: "", validity: { badInput: true } }), typing("number", "12"), typing("date", ""), typing("number", "1.50", {}, 1.5), typing("number", "0", {}, "")], [[true, true, false], [false, true, false], [false, false, true], [true, true, false], [false, true, false]]);
 });
 test("Enter in a field sends its action with the value typed, and not while a word is composed, in a text area or without an action", () => {
   const action = { name: "go", context: { name: { path: "/v" } } }, went = [["go", { name: "Ada" }]];

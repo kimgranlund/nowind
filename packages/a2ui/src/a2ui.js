@@ -388,7 +388,7 @@ export class Surface {
     const ring = active.matches(":focus-visible"), partial = active.validity?.badInput;
     return () => {
       let next = /^(date|time|datetime-local|month|week)$/.test(type) ? null : /** @type {any} */ ((active.id && this.el.querySelector(`#${CSS.escape(active.id)}`)) || find()?.querySelectorAll(tag)[nth]);
-      if (type === "number" && next?.type === type && (partial || Number(next.value) === Number(typed))) {
+      if (type === "number" && next?.type === type && (partial || (Number(next.value) === Number(typed) && !(typed && !next.value)))) {
         for (const { name } of [...active.attributes]) if (name !== "value" && !next.hasAttribute(name)) active.removeAttribute(name);
         for (const { name, value } of next.attributes) if (name !== "value" && active.getAttribute(name) !== value) active.setAttribute(name, value);
         next.replaceWith(active);
