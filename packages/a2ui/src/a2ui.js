@@ -276,6 +276,8 @@ export class Surface {
     el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#shut(e); this.#sent(e); });
     el.addEventListener("submit", (e) => e.preventDefault());  // a composer's form sends through its action, never a page load
     el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#paletteKey(e); this.#submit(e); });
+    // Chromium ends the edit of a focused field that a redraw removes, and its change would write the old value over a new one.
+    for (const type of ["input", "change"]) el.addEventListener(type, (e) => { if (this._drawing) e.stopImmediatePropagation(); }, true);
     el.addEventListener("input", (e) => this.#filter(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#compose(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#otp(e));
@@ -338,7 +340,9 @@ export class Surface {
   draw() {
     if (this.nodes.size && !this.nodes.has("root")) this.onError([`surface ${this.id}: no component has id root, so nothing is drawn`]);
     const html = this.#html("root"), focused = this.#focused();
+    this._drawing = true;
     this.el.innerHTML = this.icons ? inlineIcons(html, this.icons) : html;
+    this._drawing = false;
     for (const [id, node] of this.nodes) {
       const bind = this.contracts[node.component]?.a2ui?.bind || {};
       if (this.contracts[node.component]?.behaviour === "calendar") {
@@ -371,24 +375,32 @@ export class Surface {
   }
 
   // What has the focus inside the surface, and a call that gives it back once the surface is drawn again: the element with
-  // its id, else the same one of its kind in its component. A text field's caret goes back where it was; a type that
-  // tells no caret (email) takes it at the end. When it is gone, or can't take the focus (disabled), the surface itself does,
-  // so the next Tab goes on from here and not from the top of the page.
+  // its id, else the same one of its kind in its component. A text field's caret goes back where it was, an
+  // email's at the end. A number field stays itself, unless the data changed its number: it tells neither its caret nor a
+  // number half typed (1. or -). When the field is gone, or can't take the
+  // focus (disabled), the surface itself takes it, so the next Tab goes on from here and not from the top of the page; so
+  // for a date or a time, since which part was being typed is lost and the next digit would change another.
   #focused() {
     const active = /** @type {any} */ (this.el.getRootNode?.())?.activeElement, id = active?.closest?.("[data-a2ui-node]")?.dataset.a2uiNode;
     if (id === undefined || !this.el.contains(active)) return null;
     const find = () => /** @type {HTMLElement} */ (this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`)), tag = active.localName;
-    const nth = [...find().querySelectorAll(tag)].indexOf(active), { selectionStart: start, selectionEnd: end, selectionDirection: direction, type } = active;
-    const ring = active.matches(":focus-visible");
+    const nth = [...find().querySelectorAll(tag)].indexOf(active), { selectionStart: start, selectionEnd: end, selectionDirection: direction, type, value: typed } = active;
+    const ring = active.matches(":focus-visible"), partial = active.validity?.badInput;
     return () => {
-      const next = /** @type {any} */ ((active.id && this.el.querySelector(`#${CSS.escape(active.id)}`)) || find()?.querySelectorAll(tag)[nth]);
+      let next = /^(date|time|datetime-local|month|week)$/.test(type) ? null : /** @type {any} */ ((active.id && this.el.querySelector(`#${CSS.escape(active.id)}`)) || find()?.querySelectorAll(tag)[nth]);
+      if (type === "number" && next?.type === type && (partial || Number(next.value) === Number(typed))) {
+        for (const { name } of [...active.attributes]) if (name !== "value" && !next.hasAttribute(name)) active.removeAttribute(name);
+        for (const { name, value } of next.attributes) if (name !== "value" && active.getAttribute(name) !== value) active.setAttribute(name, value);
+        next.replaceWith(active);
+        next = active;
+      }
       next?.focus({ preventScroll: true, focusVisible: ring });
       if (!next || next.getRootNode().activeElement !== next) {
         if (!this.el.hasAttribute("tabindex")) this.el.setAttribute("tabindex", "-1");
         return this.el.focus({ preventScroll: true, focusVisible: false });
       }
       if (typeof start === "number" && typeof next.selectionStart === "number") next.setSelectionRange(start, end, direction);
-      else if (tag === "input" && type === "email") { next.type = "text"; next.setSelectionRange(next.value.length, next.value.length); next.type = type; }
+      else if (next !== active && tag === "input" && /^(email|number)$/.test(next.type)) { const own = next.type; next.type = "text"; next.setSelectionRange(next.value.length, next.value.length); next.type = own; }
     };
   }
 

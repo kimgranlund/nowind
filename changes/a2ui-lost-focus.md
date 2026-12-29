@@ -1,1 +1,2 @@
-- **An A2UI surface takes the keyboard focus when the focused field is gone after a redraw,** so the next Tab goes on from there and not from the top of the page.
+- **An A2UI surface takes the keyboard focus when the focused field is gone after a redraw,** so the next Tab goes on from there and not from the top of the page. The same goes for a date or a time field, whose half-typed part a browser can't restore.
+- **A value your app sets in an A2UI field someone is editing stays.** In Chromium the old value was written back over it.
