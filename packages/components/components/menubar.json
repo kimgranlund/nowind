@@ -351,7 +351,7 @@
   "a11y": {
     "role": "menubar, with menus",
     "name": "The bar by its label; each menu by its name.",
-    "keyboard": "Tab reaches the bar; Left and Right move between menus, open or not; Enter or Down opens one. Up and Down move, Home and End go to the first and last, a letter to the next that starts with it; Right opens a submenu and Left closes it; Enter runs an action, Space checks one and leaves the menu open; Escape closes it."
+    "keyboard": "Tab reaches the bar; Left and Right move between menus, open or not; Enter or Down opens one. Up and Down move, Home and End go to the first and last, a letter to the next that starts with it; Right opens a submenu and Left closes it; Enter runs an action, Space checks one and leaves the menu open; Escape or Tab closes it."
   },
   "alternatives": [
     {
