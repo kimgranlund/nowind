@@ -340,11 +340,11 @@ export function check(root, { until } = {}) {
     }
   }
 
-  // 2e. The colour library ships only what is read: a step holds its light and dark values itself, and its 19-step tonal
+  // 2g. The colour library ships only what is read: a step holds its light and dark values itself, and its 19-step tonal
   // scale stays in the .json files. Copying the library in brings both back until tooling/build/alpha.mjs runs.
   for (const file of walk(join(root, "packages/core/generated", "theme", "colors-raw")).filter((p) => p.endsWith(".css"))) {
     const unread = readFileSync(file, "utf8").match(/(--(?:palette-[\w-]+|colors-[\w-]+-(?:light|dark)))\s*:/);
-    if (unread) errors.push(`${rel(file)}: declares ${unread[1]}, which nothing reads. Fix: node tooling/build/alpha.mjs, which trims the library.`);
+    if (unread) errors.push(`${rel(file)}: declares ${unread[1]}, which nothing reads. Fix: node tooling/build/alpha.mjs, which trims the library as it was copied; take out by hand a line it leaves.`);
   }
 
   // 3. Every concrete token a manifest names is defined in the CSS.
