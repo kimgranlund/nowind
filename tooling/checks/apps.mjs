@@ -8,6 +8,7 @@ import { readFileSync, readdirSync, statSync, mkdtempSync, rmSync, writeFileSync
 import { join, relative } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
+import { homeSources } from "../../apps/docs/build/home.mjs";
 import { validate } from "../../packages/components/lib/schema.mjs";
 import { repo, CHECKERS, collect, unitErrors, isMain, main } from "./breaks.mjs";
 
@@ -32,8 +33,12 @@ export function check(root, { until } = {}) {
   // or ghost fills, never border-0), a radius class and control padding. Examples have no control classes, so this covers the site's own chrome.
   const pages = [...readdirSync(join(root, "apps", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", n)),
     ...readdirSync(join(root, "apps", "docs", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", "docs", n))];
+  const product = join(root, "apps/docs/build/home.html");
+  const { files } = homeSources(root);
+  const pageText = (file) => file === product ? files["index.html"] : readFileSync(file, "utf8");
+  pages.push(product);
   for (const file of pages) {
-    const text = readFileSync(file, "utf8");
+    const text = pageText(file);
     for (const m of text.matchAll(/<(a|button|summary|input|select|textarea)\b[^>]*\sclass="([^"]*)"/g)) {
       const t = m[2].split(/\s+/);
       const H = t.includes("h-8"), SQ = t.includes("size-8");
@@ -61,7 +66,7 @@ export function check(root, { until } = {}) {
       ...["apps/docs/shared/site.js", "apps/playground/a2ui/demo.js", "apps/playground/bridge/demo.js", "apps/playground/agent-chat/chat.js", "apps/playground/agent-chat/markdown.js", "apps/playground/geometry/jig.js", "apps/playground/studio/studio.js"].map((f) => join(root, f))]
       .filter((f) => existsSync(f) && !f.endsWith(join("docs", "roles.html")));
     for (const file of chrome) {
-      const text = readFileSync(file, "utf8");
+      const text = pageText(file);
       const bad = new Set(), was = new Set();
       for (const m of text.matchAll(/class(?:Name)?\s*=\s*"([^"]*)"/g))
         for (const t of m[1].split(/\s+/)) { const b = t.split(":").pop(); if (roleSet.has(b) && !scopeClass(b)) bad.add(b); if (Object.hasOwn(retired, b)) was.add(b); }
@@ -74,11 +79,11 @@ export function check(root, { until } = {}) {
   // contract allows a container or a rule, never step 4 (a fill's). A frame with no fill of its own shows the page,
   // which is step 3 in light mode, so it takes step 5: step 3 would not show there.
   const inDir = (dir, re) => readdirSync(join(root, dir), { recursive: true }).filter((n) => re.test(n)).map((n) => join(root, dir, n));
-  for (const file of [...readdirSync(join(root, "apps", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", n)), join(root, "apps", "docs", "build", "templates.mjs"),
+  for (const file of [product, ...readdirSync(join(root, "apps", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", n)), join(root, "apps", "docs", "build", "templates.mjs"),
     ...inDir("apps/playground", /\.(html|m?js)$/), ...inDir("evals", /\.mjs$/)]) {
-    const off = readFileSync(file, "utf8").match(/\bborder(-[a-z])?-neutral-4\b/);
+    const off = pageText(file).match(/\bborder(-[a-z])?-neutral-4\b/);
     if (off) errors.push(`${rel(file)}: ${off[0]} on the site's own frame or rule. Fix: border-neutral-3, or border-neutral-5 on a step 3 fill (paintContract in packages/core/src/theme/theme.colors.manifest.json).`);
-    for (const [cls] of readFileSync(file, "utf8").matchAll(/[^"`<>]*\brounded-md border border-neutral-3\b[^"`<>]*/g))
+    for (const [cls] of pageText(file).matchAll(/[^"`<>]*\brounded-md border border-neutral-3\b[^"`<>]*/g))
       if (!/(?<![\w:-])bg-/.test(cls)) errors.push(`${rel(file)}: border-neutral-3 on a frame with no fill, which is the page's own colour in light mode. Fix: border-neutral-5, or give the frame a fill.`);
   }
 
@@ -252,6 +257,27 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
       ["sets text-sm but has no kind", "<code class=\"block", "a code block takes the docs' code frames' size, which the size contract doesn't list"],
       ["title text is text-base", "<a class=\"inline-flex items-center w-fit py-1", "the current page's link in the site map is bold on a row as the others are"],
     ];
+    // These exceptions apply only to the product proof, not the shared chrome or hand pages.
+    const PRODUCT = [
+      ["sets text-sm but has no kind", '<code class="block grow text-sm', "the starter file uses the code sample size"],
+      ["sets text-sm but has no kind", '<code class="block text-sm', "the source panels use the code sample size"],
+      ["sets text-sm but has no kind", '<code class="self-center font-mono text-sm', "the embed lines use the code sample size"],
+      ["sets text-sm but has no kind", '<code class="text-sm font-mono', "the token line uses the code sample size"],
+      ["sets text-sm but has no kind", "<figcaption ", "the theme comparison labels are captions"],
+      ["sets text-sm but has no kind", '<span class="bg-neutral-12 fg-neutral-1 rounded-md text-sm', "the copy status is supporting text"],
+      ["body text is text-lg", '<p class="mt-6 fg-neutral-11', "the product introduction leads the page"],
+      ...["mt-2 text-sm", "mt-3 text-sm", "mt-4 text-sm", "text-sm fg-neutral-11 mt-3"].map((line) =>
+        ["body text is text-sm", '<p class="' + line, "preview hints and source notes are supporting text"]),
+      ["card: padding p-3", "shadow-md border border-neutral-3", "the small preview shares the code samples’ inset"],
+      ["control: corner rounded-inner", "pressed:shadow-sm", "each swatch sits inside the segmented picker"],
+      ["figure text is text-base", "<h1 ", "the responsive product heading sets its display size in home.css"],
+      ["figure text is text-lg", "font-extrabold", "the wordmark fits one control row"],
+      ...["corner rounded-lg", "gap gap-3", "padding p-3"].map((step) =>
+        ["item in a control box: " + step, "flex h-full items-first-line", "the destination cards are standalone links with a shared inset"]),
+      ["tab: padding px-0", "h-8 cursor-pointer", "the underline spans the tab label, with spacing on the tablist"],
+      ["title text is text-base", '<h2 class="text-base font-medium"', "Accent labels a control"],
+      ["title text is text-base", '<h3 class="text-base font-semibold"', "the two source captions label code"],
+    ];
     const names = ([what, on]) => (p) => (p.startsWith(what) || p.startsWith("<") && p.includes(what)) && p.includes(on);
     const dir = mkdtempSync(join(tmpdir(), "nowind-chrome-"));
     const all = [];
@@ -260,16 +286,18 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
       const chrome = [...text.matchAll(/<!--nowind:(top|bottom)-->[\s\S]*?<!--\/nowind:\1-->/g)].map((m) => m[0]);
       if (chrome.length !== 2 || !chrome.join("").includes("aria-current")) errors.push(`${inner}: its chrome has ${chrome.length} marked parts, or no current link, so the page lint can't read it. Fix: the nowind:top and nowind:bottom markers, or name another page here.`);
       writeFileSync(join(dir, "chrome.html"), chrome.join("\n"));
-      for (const [where, file] of [["apps/docs/index.html", join(root, "apps/docs/index.html")], [`${inner}'s chrome`, join(dir, "chrome.html")]]) {
+      const published = join(dir, "home.html");
+      writeFileSync(published, files["index.html"]);
+      for (const [where, file] of [["published home", published], ["apps/docs/index.html", join(root, "apps/docs/index.html")], [`${inner}'s chrome`, join(dir, "chrome.html")]]) {
         const r = spawnSync(process.execPath, [join(root, "packages", "tools", "src", "lint.mjs"), "--page", "--json", file], { cwd: root, encoding: "utf8" });
         const found = JSON.parse(r.stdout).problems.map((p) => p.slice(p.indexOf(": ") + 2)), seen = new Set();
         for (const p of found) {
-          const c = CHOICES.find((x) => names(x)(p));
+          const c = (file === published ? [...PRODUCT, ...CHOICES] : CHOICES).find((x) => names(x)(p));
           if (c && !seen.has(c)) { seen.add(c); all.push(c); continue; }
           errors.push(`${where}: the page lint finds${c ? " again" : ""}: ${p.slice(0, 260)} Or, for a choice made on purpose, add it with its reason to CHOICES in tooling/checks/apps.mjs.`);
         }
       }
-      for (const c of CHOICES.filter((x) => !all.includes(x))) errors.push(`tooling/checks/apps.mjs: on the home page (apps/docs/index.html) and the chrome, the page lint no longer finds "${c[0]}" (${c[2]}). Fix: take it out of CHOICES.`);
+      for (const c of [...CHOICES, ...PRODUCT].filter((x) => !all.includes(x))) errors.push(`tooling/checks/apps.mjs: on the home page (apps/docs/index.html) and the chrome, the page lint no longer finds "${c[0]}" (${c[2]}). Fix: take it out of CHOICES.`);
     } catch (e) { errors.push(`apps/docs/index.html: the page lint couldn't run on it or the chrome (${e.message.split("\n")[0]}). Fix: packages/tools/src/lint.mjs.`); }
     finally { rmSync(dir, { recursive: true, force: true }); }
   }
@@ -361,10 +389,11 @@ export const BREAKS = [
   ["first-line row at another size", "apps/docs/build/component_docs.mjs", (s) => s.replace("border-s-4 text-lg border-info-7", "border-s-4 text-base border-info-7"), "items-first-line row text is text-base"],
   ["hover that keeps the text colour", "apps/docs/components.html", (s) => s.replace("fg-danger-11 hover:fg-danger-12", "fg-danger-11"), "keeps its text colour"],
   ["hover tint in place of state", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
+  ["hover tint on a product card", "apps/docs/index.html", (s) => s.replace("text-lg state hover:border-neutral-7", "text-lg hover:bg-neutral-2"), "published home: the page lint finds: <a> tints its fill"],
 ];
 
 // The chat's and the gateway's unit tests are this suite's alone.
-const OWN = [...CHECKERS, "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs"];
+const OWN = [...CHECKERS, "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS: OWN };
 

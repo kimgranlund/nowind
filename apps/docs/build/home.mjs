@@ -20,7 +20,6 @@ export function homeSources(root) {
   const logo = source("nowind.svg").trim();
   const mark = logo.replace('role="img" aria-label="Nowind"', 'aria-hidden="true" class="size-5"');
   const icon = (key, size = "size-5") => icons[key].replace("<svg ", `<svg aria-hidden="true" class="${size} shrink-0" `);
-  const aliases = { wind: "squares-four", moon: "cloud-sun", desktop: "squares-four", palette: "squares-four" };
   const page = text("apps/docs/index.html")
     .replace(/((?:href|src)=)"([^"]*)"/g, (full, a, ref) => {
       if (/^(?:#|\/|\w+:)/.test(ref)) return full;
@@ -28,9 +27,7 @@ export function homeSources(root) {
       if (!target.startsWith(home.url)) throw Error("Home link outside the project: " + ref);
       const path = target.slice(home.url.length);
       return a + '"' + (path === "site/index.html" ? "./" : path) + '"';
-    })
-    .replace(/<i class="icon ph(?:-bold)? ph-([a-z-]+)[^"]*"><\/i>/g, (_, key) =>
-      icon(aliases[key] || (icons[key] ? key : key + "-bold")));
+    });
   const inputs = Object.entries(starter).map(([key, value]) => `  ${key}: ${value};`).join("\n");
   const themes = Object.fromEntries(accents.map((hue) => [hue, `:root {
 ${inputs}
@@ -43,17 +40,18 @@ ${inputs}
     headline: attr(share.headline), headlineBreak: escape(share.headline).replace(". ", ".<br>"),
     support: escape(share.support), alt: attr(share.alt), version, mark, logo, accent,
     button: example.html, prompt: escape(example.prompt),
-    markup: escape(example.html).replace("bg-accent-1-9", "<mark>bg-accent-1-9</mark>"),
+    markup: attr(example.html).replace("bg-accent-1-9", "<mark>bg-accent-1-9</mark>"),
     theme: escape(themes.orange).replace(accent, "<span>" + accent + "</span>"),
     themeMarkup: `:root {\n  --accent-1-9: <mark>${accent}</mark>;\n}`,
+    iconFonts: page.split("\n").filter(line => line.startsWith('<link rel="stylesheet"') && line.includes("@phosphor-icons/web")).join("\n"),
     settingsScript: block(page, "<!--nowind:head-->", '<link rel="stylesheet"'),
     settings: block(page, '<div id="site-settings"', '<div class="flex items-center gap-3 px-6 py-2 border-b'),
     siteMap: block(page, '<dialog id="site-map"', "<!--/nowind:top-->"),
     destinations: block(page, '<section id="go"', "</main>")
       .replaceAll('class="flex items-first-line gap-3 p-6 rounded-md', 'class="flex h-full items-first-line gap-3 p-3 rounded-lg')
-      .replaceAll("state hover:border-neutral-7", "hover:bg-neutral-2")
+      .replaceAll("state hover:border-neutral-7", "state")
       .replaceAll("size-10 p-0 shrink-0 rounded-sm", "size-10 p-0 shrink-0 rounded-inner"),
-    footer: block(page, "<!--nowind:bottom-->", "</body>").replace('<footer class="flex', '<footer class="wrap flex')
+    footer: block(page, "<!--nowind:bottom-->", "</body>").replace('<footer class="flex', '<footer data-home-wrap class="flex')
       .replace("gap-1 px-6 py-6 border-t", "gap-1 py-6 border-t").replace(" Every page here is built from Nowind utility classes only.", ""),
   };
   const fill = (template) => source(template).replace(/\{\{([^{}]+)\}\}/g, (_, key) => {

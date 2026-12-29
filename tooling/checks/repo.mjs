@@ -574,6 +574,14 @@ export const BREAKS = [
   ["old docs browser title", "apps/docs/docs/c-color-picker.html", (s) => s.replace("<title>Color picker", "<title>Colour picker"), "reviewed docs metadata reaches the page head"],
   ["stale provider separator", "apps/docs/docs/p-sign-in.html", (s) => s.replace("grow border-t border-neutral-5", "grow border-t border-neutral-2"), "sign-in separators match the rendered Divider"],
   ["obsolete playground heading", "apps/playground/studio/index.html", (s) => s.replace('<h1 class="sr-only">NOWIND Studio', '<h1 class="sr-only">Design studio'), "the two public playground links name their destinations"],
+  ["product icons missing", "apps/docs/build/home.html", (s) => s.replace("{{iconFonts}}", ""), "settings and search use the shared Phosphor glyphs"],
+  ["stale sitemap allowed", "tooling/checks/links.mjs", (s) => s.replace('read("sitemap.xml") !== sitemap', 'false'), "publication checks reject altered pages, sitemap, agent files and share image"],
+  ["stale share card allowed", "tooling/checks/links.mjs", (s) => s.replace('compare("nowind-share.png", render(dir, card()));', ''), "publication checks reject altered pages, sitemap, agent files and share image"],
+  ["calendar action in navigation", "apps/docs/shared/search.json", (s) => {
+    const rows = JSON.parse(s);
+    rows.find(([, url, kind]) => url === "docs/c-calendar.html" && kind === "Page")[0] = "Choose a date";
+    return JSON.stringify(rows);
+  }, "calendar browser titles stay out of navigation and the agent chooser"],
   ["a class gone without a deprecation", "packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-7-x"'), "class h-7 (core) disappeared without a deprecation entry"],
   ["a variant gone without a deprecation", "packages/core/dist/nowind.min.css", (s) => s.replaceAll(".hover\\:bg-neutral-4", ".hover\\:bg-neutral-4x"), "class hover:bg-neutral-4 disappeared without a deprecation entry"],
   ["an export gone without a deprecation", "packages/nowind-ui/package.json", (s) => s.replace('    "./all.css": "./dist/nowind.all.min.css",\n', ""), "export nowind-ui ./all.css disappeared without a deprecation entry"],
@@ -703,7 +711,7 @@ export const BREAKS = [
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],
 ];
 
-const OWN = [...CHECKERS, "tooling/build/discovery.mjs", "tooling/checks/links.mjs", "tooling/build/home.test.mjs", "apps/docs/build/home.mjs", "tooling/build/surfaces.test.mjs"];
+const OWN = [...CHECKERS, "tooling/build/pages.mjs", "tooling/build/site-home.mjs", "tooling/build/discovery.mjs", "tooling/checks/links.mjs", "tooling/build/home.test.mjs", "apps/docs/build/home.mjs", "tooling/build/surfaces.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "repo", file: join(repo, "tooling/checks/repo.mjs"), check, BREAKS, CHECKERS: OWN };
 

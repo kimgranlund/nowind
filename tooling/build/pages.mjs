@@ -14,7 +14,7 @@ import { stageHome } from "./site-home.mjs";
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SKIP_DIRS = new Set(["node_modules", "__pycache__"]);
 
-export function stage(out, root = repo) {
+export function stage(out, root = repo, render) {
   let n = 0;
   const copy = (disk, url) => {
     if (disk === "packages/tools/fixtures") return;
@@ -32,7 +32,7 @@ export function stage(out, root = repo) {
     n++;
   };
   for (const [url, disk] of MOUNTS) copy(disk.replace(/\/$/, ""), url.replace(/\/$/, ""));
-  n += stageHome(out, root);
+  n += stageHome(out, root, render);
   return n + stageDiscovery(out, root);
 }
 

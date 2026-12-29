@@ -1,5 +1,5 @@
 // The mount table: which folder on disk serves each part of the site's URL space. The URL space is the published one
-// (kimgranlund.github.io/nowind/site/…), so every href in a page stays as it is while the files live under apps/.
+// (nowind.nonoun.io/site/…), so every href in a page stays as it is while the files live under apps/.
 // The dev server, the review, the link check and the Pages staging all resolve through it.
 
 // URL prefix, disk prefix (repository-relative), longest URL prefix first.

@@ -80,3 +80,10 @@ test("the Search Console tag belongs only to the public product head", () => {
   assert.equal(page.split("</head>")[0].match(tag)?.length, 1);
   assert.ok(!files["site/index.html"].includes("google-site-verification"));
 });
+
+test("settings and search use the shared Phosphor glyphs", () => {
+  for (const weight of ["regular", "bold", "fill"]) assert.ok(page.includes("/src/" + weight + "/style.css"));
+  for (const icon of ["moon", "desktop", "palette"]) assert.ok(page.includes("ph-" + icon));
+  assert.ok(page.includes("text-lg state no-underline"));
+  assert.doesNotMatch(files["home.css"], /border[^;{}]*var\(--neutral-4\)/);
+});

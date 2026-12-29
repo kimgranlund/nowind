@@ -2,4 +2,4 @@
 - **Calendar and Calendar widget** have distinct browser titles. The date example identifies the static selection. Dashboard describes the sample invoice controls.
 - **NOWIND Studio and Agent chat** have updated page titles and summaries.
 - **Sign-in and sign-up examples** use Divider for the labeled rules around the providers.
-- **Find the right example.** Docs, the component showcase and the playground have clearer browser titles and descriptions. The textarea example explains its static hint.
+- **Find the right example.** Docs, the component showcase and the playground have clearer browser titles and descriptions. The textarea example explains its static hint. The agent catalog keeps component summaries separate from page descriptions and no longer promises a countdown for Textarea.

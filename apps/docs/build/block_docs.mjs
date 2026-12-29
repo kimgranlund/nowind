@@ -438,7 +438,7 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
     {
         "slug": "dashboard", "since": "0.20.0", "name": "Dashboard", "icon": "ph-gauge", "group": "Application",
         "components": ["stat", "table"], "patterns": ["page-header", "filter-bar"],
-        "summary": "See how the dashboard groups summary figures, invoice filters and a table of recent invoices.",
+        "summary": "A page header, a row of figures, then the table the figures summarise under a search and a status filter, with a link to see all of it.",
         "html": `<div class="flex flex-col gap-8">
   <div class="flex flex-wrap items-center gap-4">
     <div class="grow min-w-0 flex flex-col gap-1"><h2 class="text-lg font-semibold">Overview</h2><span class="text-sm fg-neutral-11">March 2027</span></div>

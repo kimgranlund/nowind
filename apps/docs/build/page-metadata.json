@@ -5,6 +5,10 @@
   "b-call-to-action.html": {
     "description": "End a landing page with one main action and an email sign-up form."
   },
+  "b-dashboard.html": {
+    "description": "See how the dashboard groups summary figures, invoice filters and a table of recent invoices.",
+    "intro": "See how the dashboard groups summary figures, invoice filters and a table of recent invoices."
+  },
   "b-feature-section.html": {
     "description": "Introduce a group of features with a heading and a short lead above a grid."
   },
@@ -62,6 +66,11 @@
   },
   "c-button.html": {
     "description": "Compare button sizes and see when to use a neutral primary action or the product’s accent color."
+  },
+  "c-calendar.html": {
+    "description": "See how a calendar marks today with aria-current and the selected day with aria-pressed.",
+    "title": "Choose a date",
+    "intro": "See how a calendar marks today with <code>aria-current</code> and the selected day with <code>aria-pressed</code>."
   },
   "c-callout.html": {
     "description": "Set a note apart from the surrounding text with a title, a tinted background and a line along one edge."
@@ -252,7 +261,8 @@
     "description": "Open a control from a plain text label that lines up with the text around it."
   },
   "c-textarea.html": {
-    "description": "Set a multiline field’s height with rows and connect its character limit hint with aria-describedby."
+    "description": "Set a multiline field’s height with rows and connect its character limit hint with aria-describedby.",
+    "intro": "Set the height of a multiline field with <code>rows</code>. The hint below the field shows the character limit."
   },
   "c-timeline.html": {
     "description": "List events from newest to oldest with a marker, title and timestamp for each one."
@@ -424,6 +434,11 @@
   },
   "type-space.html": {
     "description": "See how type sizes and spacing grow with the viewport and how each step relates to the base size."
+  },
+  "w-calendar.html": {
+    "description": "Compare three calendar sizes. The smallest shows today’s date, the next lists events and the largest shows the month.",
+    "title": "Calendar widget",
+    "intro": "Compare three calendar sizes. The smallest shows today’s date, the next lists events and the largest shows the month."
   },
   "w-choice.html": {
     "description": "Compare a short list of answers, a row of chips and a larger poll with a Vote button."

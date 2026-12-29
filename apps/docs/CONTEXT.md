@@ -20,7 +20,7 @@ The [homepage template](build/home.html) holds the public Google verification ta
 
 ## Builder
 
-For a generated page, edit the browser description and any title override in [page metadata](build/page-metadata.json). Use the output filename and omit the product suffix from the title. Without a record the builder uses the introduction. Keep the menu and on-page heading independent. The three hand pages own their head tags directly.
+For a generated page, edit the browser description and any title override in [page metadata](build/page-metadata.json). Use the output filename and omit the product suffix from the title. Without a record the builder uses the introduction. Use `intro` for visitor copy when it differs from the component summary that feeds agent catalogs. Keep the menu, search label, neighboring links and on-page heading independent. The three hand pages own their head tags directly.
 
 `apps/docs/build/` holds the docs builder and its data, which no URL serves (`UNSERVED` in `apps/mounts.mjs`). Each builder reads the repository root three folders up; `site_file` in `templates.mjs` maps a site path to its file the way the two /site/ mounts do. The examples rules in [`apps/docs/INSTRUCTIONS.md`](INSTRUCTIONS.md) hold for every snippet here.
 

@@ -95,8 +95,6 @@ Object.assign(TITLES, Object.fromEntries(BLOCKS.map((x) => [`docs/b-${x["slug"]}
 TITLES["docs/blocks-index.html"] = "Blocks";
 Object.assign(TITLES, Object.fromEntries(WIDGETS.map((x) => [`docs/w-${x["slug"]}.html`, x["name"]])));
 TITLES["docs/widgets-index.html"] = "Widgets";
-TITLES["docs/c-calendar.html"] = "Choose a date";
-TITLES["docs/w-calendar.html"] = "Calendar widget";
 // Each contract's alternatives and rendered don'ts, by docs slug (tooling/checks/contracts.mjs renders them).
 let _EXTRAS = null;
 
@@ -1521,7 +1519,7 @@ ${html_}
   const use = c["use"].map((t) => `            <li class="flex items-first-line gap-1"><i class="icon ph ph-check fg-success-11"></i><span>${t}</span></li>`).join("\n");
   const avoid = c["avoid"].map((t) => `            <li class="flex items-first-line gap-1"><i class="icon ph ph-x fg-danger-11"></i><span>${t}</span></li>`).join("\n");
   const art = [
-        page_head(c["group"], c["name"], c["summary"]),
+        page_head(c["group"], c["name"], pageMetadata[name]?.intro ?? c["summary"]),
         example("example", "Example", c["html"], c.exampleNote),
         ...extras.map((x) => example(x["id"], x["label"], x["html"], x["summary"])),
         section("usage", "Usage", `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1540,7 +1538,7 @@ ${avoid}
         ...(built.length ? [section("built-from", "Built from", p(`The components${(c["patterns"]?.length ? " and patterns" : "")} this ${({"b": "block", "w": "widget"}[prefix] ?? "pattern")} puts together. Each page has the parts on their own, with what to use them for.`), `<div class="flex flex-wrap gap-2">` + (c["components"] ?? []).flatMap((s) => COMPONENTS.filter((cc) => cc["slug"] === s).map((cc) => `<a href="c-${s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon ph ${cc["icon"]} fg-accent-1-11 size-6 p-1.5 -ms-px"></i><span>${cc["name"]}</span></a>`)).join(" ") + (c["patterns"] ?? []).flatMap((s) => PATTERNS.filter((pp) => pp["slug"] === s).map((pp) => `<a href="p-${s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon ph ${pp["icon"]} fg-accent-1-11 size-6 p-1.5 -ms-px"></i><span>${pp["name"]}</span></a>`)).join(" ") + "</div>")] : []),
         section("classes", "Classes", p(`Every class in the examples, ${classes_of(all_html).length} in all. Each one links to its declarations in <a href="classes.html">Classes</a> or <a href="roles.html">Role classes</a>.`), `<div class="flex flex-wrap gap-2">${chips}</div>`),
     ].join("\n        ");
-  return doc_page(name, TITLES["docs/" + name] ?? c.name, art, { toc_items: toc_items });
+  return doc_page(name, c["name"], art, { toc_items: toc_items });
 }
 
 // What a registry entry records beyond its prose: the release it shipped in, whether its examples carry a script,

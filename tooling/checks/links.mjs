@@ -125,7 +125,7 @@ export function discoveryErrors(dir, root = repo) {
 }
 
 // A staged root is a release artifact. Reproduce it from the checkout, including its offline image.
-export function publicationErrors(dir, root = repo) {
+export function publicationErrors(dir, root = repo, render = renderCard) {
   const { files, card, mark, name } = homeSources(root);
   const errors = [];
   const compare = (file, expected) => {
@@ -133,7 +133,7 @@ export function publicationErrors(dir, root = repo) {
     if (!isFile(path) || !readFileSync(path).equals(Buffer.from(expected))) errors.push(file + ": stale or missing Pages output");
   };
   for (const [file, content] of Object.entries(files)) compare(file, file === "index.html" ? pageLinks(content, file) : content);
-  compare("nowind-share.png", renderCard(dir, card()));
+  compare("nowind-share.png", render(dir, card()));
   if (existsSync(join(dir, "packages/tools/fixtures"))) errors.push("Tools fixtures in Pages output");
   errors.push(...discoveryErrors(dir, root));
   for (const file of walk(join(dir, "site")).filter((p) => p.endsWith(".html"))) {

@@ -60,7 +60,7 @@ for (const control of document.querySelectorAll('[data-copy]')) {
   const label = control.getAttribute('aria-label')
   const icon = control.innerHTML
   const key = control.dataset.copy
-  const source = key === "token" ? document.querySelector("#rule") : control.closest('[role=tabpanel], .snippet, .declaration').querySelector('code, #prompt-text')
+  const source = key === "token" ? document.querySelector("#rule") : control.closest('[role=tabpanel], [data-home-snippet], [data-home-declaration]').querySelector('code, #prompt-text')
   let timer
   const reset = () => {
     clearTimeout(timer)

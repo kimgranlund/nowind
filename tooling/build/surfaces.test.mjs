@@ -2,18 +2,27 @@
 // Run with node tooling/build/surfaces.test.mjs after npm run build.
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { publicationErrors } from "../checks/links.mjs";
 import { stage } from "./pages.mjs";
 import { loadContracts } from "../checks/contracts.mjs";
 import { render, renderTree } from "../../packages/components/lib/render.mjs";
 
+// A deterministic stand-in keeps unit checks browser-free. The Pages workflow renders and compares the real PNG.
+const testCard = (_dir, html) => Buffer.from(html);
 let out;
 function read(path) {
   if (!out) {
-    out = mkdtempSync(join(tmpdir(), "nowind-pages-check-"));
-    stage(out);
+    const dir = mkdtempSync(join(tmpdir(), "nowind-pages-check-"));
+    try {
+      stage(dir, ".", testCard);
+      out = dir;
+    } catch (error) {
+      rmSync(dir, { recursive: true, force: true });
+      throw error;
+    }
   }
   return readFileSync(join(out, path), "utf8");
 }
@@ -85,4 +94,38 @@ test("reviewed docs metadata reaches the page head", () => {
     head(html, title ? title + " · Nowind" : actual, encoded);
   }
   assert.doesNotMatch(docs("c-textarea"), /help line under it counts down/);
+});
+
+test("calendar browser titles stay out of navigation and the agent chooser", () => {
+  const rows = JSON.parse(read("site/shared/search.json"));
+  assert.equal(rows.find(([, url, kind]) => url === "docs/c-calendar.html" && kind === "Page")[0], "Calendar");
+  assert.doesNotMatch(docs("c-date-time-field"), />Choose a date</);
+  const { items } = JSON.parse(read("packages/catalogs/dist/components.index.json"));
+  for (const [kind, id] of [["component", "calendar"], ["widget", "calendar"], ["block", "dashboard"], ["component", "textarea"]]) {
+    const item = items.find((x) => x.kind === kind && x.id === id);
+    assert.ok(item?.purpose);
+    assert.doesNotMatch(item.purpose, /^(See how|Compare three|Set the height)/);
+  }
+});
+
+test("publication checks reject altered pages, sitemap, agent files and share image", () => {
+  read("index.html");
+  const errors = () => publicationErrors(out, ".", testCard);
+  assert.deepEqual(errors(), []);
+  const changes = [
+    ["index.html", (s) => s.replace("google-site-verification", "missing")],
+    ["site/docs/c-button.html", (s) => s.replace('rel="canonical"', 'rel="alternate"')],
+    ["site/playground/studio/canvas.html", (s) => s.replace("noindex", "index")],
+    ["sitemap.xml", (s) => s.replace("</urlset>", "<url><loc>private</loc></url></urlset>")],
+    ["packages/core/agents.json", () => "{}"],
+    ["nowind-share.png", () => "wrong image"],
+  ];
+  const originals = changes.map(([path]) => read(path));
+  try {
+    changes.forEach(([path, change], i) => writeFileSync(join(out, path), change(originals[i])));
+    const findings = errors();
+    for (const [path] of changes) assert.ok(findings.some((f) => f.startsWith(path + ":")), path);
+  } finally {
+    changes.forEach(([path], i) => writeFileSync(join(out, path), originals[i]));
+  }
 });

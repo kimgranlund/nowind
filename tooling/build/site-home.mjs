@@ -35,10 +35,10 @@ export function renderCard(dir, document) {
   }
 }
 
-export function stageHome(out, root) {
+export function stageHome(out, root, render = renderCard) {
   const { files, card, mark, name } = homeSources(root);
   for (const [file, content] of Object.entries(files)) writeFileSync(join(out, file), content);
-  writeFileSync(join(out, "nowind-share.png"), renderCard(out, card()));
+  writeFileSync(join(out, "nowind-share.png"), render(out, card()));
   const site = join(out, "site");
   for (const file of readdirSync(site, { recursive:true }).filter((p) => p.endsWith(".html"))) {
     const path = join(site, file), prefix = relative(dirname(path), out).replaceAll("\\", "/") + "/";
