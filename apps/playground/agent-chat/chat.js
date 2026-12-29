@@ -321,7 +321,8 @@
     try { await connect(); } finally { reaching = false; }
     if (config?.hasKey) {
       standing = [config.note || "", ""];
-      if (known && !config.note) { setMode("live", ...standing); return true; }
+      setMode("live", ...standing);
+      if (known && !config.note) return true;
       if (!known) { const kept = slot.querySelector("[data-input]").value; composer(); const input = slot.querySelector("[data-input]"); input.value = kept; syncComposer(); input.focus(); }
       own("live", `${config.note || "A live agent is here now."} Your message is still in the box. Send it again to ask.`);
       return false;
@@ -408,7 +409,7 @@
     const ctrl = new AbortController(), began = mode;
     t.busy = ctrl;
     t.failed = false;
-    if (note.dataset.cap) { note.hidden = true; note.textContent = ""; delete note.dataset.cap; }
+    if (note.dataset.cap) { delete note.dataset.cap; setMode(mode, ...standing); }
     setStatus(t, "busy");
     slot.querySelectorAll("[popover]").forEach((p) => p.matches(":popover-open") && p.hidePopover());
     try {
