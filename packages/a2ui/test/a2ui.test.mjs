@@ -297,6 +297,20 @@ test("a Control-click releases the primary button even when the menu reports a s
   assert.deepEqual(opened, ["show", ["11px", "22px"]]);
 });
 
+test("holding the Menu key keeps its follow-up event covered", () => {
+  const { area, doc, popup, send } = contextArea();
+  send(area, "keydown", { key: "ContextMenu" });
+  send(doc, "keydown", { key: "ContextMenu", repeat: true });
+  assert.equal(send(popup, "contextmenu"), false);
+});
+test("a right-click while holding the primary button waits for the last release", () => {
+  const { opened, press, release } = contextArea();
+  press(2, 3);
+  assert.deepEqual(opened, []);
+  release(0);
+  assert.deepEqual(opened, ["show", ["34px", "56px"]]);
+});
+
 test("a Surface's menu keeps a check in its options and sends it with the action, and opening a submenu sends nothing", () => {
   const options = [{ label: "Grid", check: "checkbox" }, { label: "Export" }, { label: "PNG", under: "Export" }], sent = [];
   const m = drawn("action-menu", { id: "m", label: "More", options });

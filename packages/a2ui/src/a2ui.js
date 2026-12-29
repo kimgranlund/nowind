@@ -197,7 +197,10 @@ function menus(el) {
     if (e.type === "contextmenu" && !e.buttons) return open();
     const pending = new AbortController(), options = { capture: true, signal: pending.signal };
     const cancel = () => pending.abort();
-    for (const type of ["pointercancel", "pointerdown", "keydown"]) doc.addEventListener(type, cancel, options);
+    for (const type of ["pointercancel", "pointerdown"]) doc.addEventListener(type, cancel, options);
+    doc.addEventListener("keydown", (key) => {
+      if (!key.repeat || key.key !== e.key) cancel();
+    }, options);
     doc.defaultView.addEventListener("blur", cancel, { signal: pending.signal });
     if (e.type === "keydown") {
       open();
@@ -210,7 +213,9 @@ function menus(el) {
     doc.addEventListener("contextmenu", cancel, options);
     doc.addEventListener("pointerup", (up) => {
       cancel();
-      const primary = e.ctrlKey && e.buttons === 1 && up.button === 0;
+      // Chorded mouse buttons produce one pointerup, when the last button
+      // comes up. A Control-click can also report a secondary menu on a primary press.
+      const primary = up.button === 0 && (e.ctrlKey || (e.buttons & 1));
       if ((up.button === e.button || primary) && area.isConnected && popup.isConnected) open();
     }, options);
   };
