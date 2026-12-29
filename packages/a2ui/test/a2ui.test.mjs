@@ -222,6 +222,8 @@ test("a wrong code is tied to its cells, which count from 1", () => {
   const cells = (props) => [...render(read("components/components/otp.json"), { id: "x", label: "Code", cells: ["1", "2"], ...props }).matchAll(/<input[^>]*>/g)].map(([t]) => ["aria-label", "aria-invalid", "aria-describedby"].map((k) => new RegExp(`${k}="([^"]*)"`).exec(t)?.[1]));
   same([cells({}), cells({ error: "No match" })], [[["Digit 1", undefined, undefined], ["Digit 2", undefined, undefined]], [["Digit 1", "true", "x-error"], ["Digit 2", "true", undefined]]]);
 });
+// The catalog the bundle loads, which drops what drawing doesn't read: what the runtime does must need nothing more.
+const lean = read("catalogs/dist/nowind.catalog.runtime.json");
 // A surface of one component, on a stand-in that makes its fields anew at every draw, as innerHTML does.
 function fieldsOn(component, tags, props = {}, type = "text") {
   globalThis.CSS = { escape: String };
@@ -234,7 +236,7 @@ function fieldsOn(component, tags, props = {}, type = "text") {
     getRootNode: () => root, focus() { if (!this.disabled) root.activeElement = this; }, setSelectionRange(a, b, d) { Object.assign(this, { selectionStart: a, selectionEnd: b, selectionDirection: d }); } }));
   const el = { addEventListener(t, f) { (on[t] ||= []).push(f); }, getRootNode: () => root, contains: (e) => fields.includes(e), querySelector: (s) => (s.startsWith("[data-a2ui-node=") ? wrap : null), querySelectorAll: () => [], get innerHTML() { return ""; }, set innerHTML(_) { fields = gone ? [] : make(); root.activeElement = null; },
     hasAttribute: (k) => k in attrs, setAttribute(k, v) { attrs[k] = v; }, focus() { if ("tabindex" in attrs) root.activeElement = this; } };
-  const s = new R.Surface(/** @type {any} */ (el), { catalog, contracts: { [component]: read(`components/components/${{ TextField: "text-field", TextArea: "textarea", PasswordField: "password-field" }[component]}.json`) } }, { onAction: (a) => sent.push([a.name, a.context]), onError: (e) => assert.fail(e.join()) });
+  const s = new R.Surface(/** @type {any} */ (el), { catalog, contracts: lean.contracts }, { onAction: (a) => sent.push([a.name, a.context]), onError: (e) => assert.fail(e.join()) });
   s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
   s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value: "Ada" } });
   s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component, label: "Name", value: { path: "/v" }, ...props }] } });
@@ -256,7 +258,7 @@ test("a redraw that takes the focused field away gives the focus to the surface"
 test("Enter in a field sends its action with the value typed, and not while a word is composed, in a text area or without an action", () => {
   const action = { name: "go", context: { name: { path: "/v" } } }, went = [["go", { name: "Ada" }]];
   const f = fieldsOn("TextField", ["input"], { action });
-  same([f.key(0), f.key(0, { isComposing: true }), f.key(0, { key: "a" }), fieldsOn("TextField", ["input"]).key(0), fieldsOn("TextArea", ["textarea"]).key(0)], [went, [], [], [], []]);
+  same([f.key(0), f.key(0, { isComposing: true }), f.key(0, { keyCode: 229 }), f.key(0, { key: "a" }), fieldsOn("TextField", ["input"]).key(0), fieldsOn("TextArea", ["textarea"]).key(0)], [went, [], [], [], [], []]);
 });
 test("the key that shows a password doesn't send its field's action", () => {
   const f = fieldsOn("PasswordField", ["input", "button"], { action: { name: "go" } });

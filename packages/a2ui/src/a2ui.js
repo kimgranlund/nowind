@@ -387,7 +387,7 @@ export class Surface {
         if (!this.el.hasAttribute("tabindex")) this.el.setAttribute("tabindex", "-1");
         return this.el.focus({ preventScroll: true, focusVisible: false });
       }
-      if (typeof start === "number") next.setSelectionRange(start, end, direction);
+      if (typeof start === "number" && typeof next.selectionStart === "number") next.setSelectionRange(start, end, direction);
       else if (tag === "input" && type === "email") { next.type = "text"; next.setSelectionRange(next.value.length, next.value.length); next.type = type; }
     };
   }
@@ -671,17 +671,17 @@ export class Surface {
     if (isPath(node.options)) this.onData(this.data);
   }
 
-  // Enter in a field with an action (a submit event) sends it; the Enter that ends an input method's word doesn't.
+  // Enter in a field with an action (its contract's a2ui.action is enter) sends it; the Enter that ends an input method's word doesn't.
   #submit(e) {
     const node = this.nodes.get(e.target.closest?.("[data-a2ui-node]")?.dataset.a2uiNode);
-    if (e.key !== "Enter" || e.isComposing || e.target.tagName !== "INPUT" || !node?.action || !this.contracts[node.component]?.events?.submit) return;
+    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229 || e.target.tagName !== "INPUT" || !node?.action || this.contracts[node.component]?.a2ui?.action !== "enter") return;  // 229: Safari ends a composed word with isComposing already off
     e.preventDefault();
     this.#send(node, this.#context(node));
   }
   #press(e) {
     const wrap = e.target.closest("[data-a2ui-node]");
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
-    if (this.contracts[node?.component]?.events?.submit) return;  // a field's action is its Enter, not its Show password key
+    if (this.contracts[node?.component]?.a2ui?.action === "enter") return;  // a field's action is its Enter, not its Show password key
     if (!node?.action || !e.target.closest("button, a, [role=option]") || e.target.closest("[data-for], [data-close]") || popupOf(e.target.closest("[aria-haspopup=menu]"))) return;  // a filter chooses and a button with a menu opens it, neither acts, nor does a toast's close button  // a button's press, or a link that sends an action instead of going
     if (this.contracts[node.component]?.behaviour === "composer" && !e.target.closest('[data-when="text"]')) return;  // a composer's action is its Send
     e.preventDefault();

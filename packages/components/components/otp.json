@@ -9,7 +9,8 @@
     "name": "OneTimeCode",
     "bind": {
       "value": "code"
-    }
+    },
+    "action": "enter"
   },
   "description": "A one-time code as a row of single-digit cells: typing moves to the next, a pasted or autofilled code spreads across them, and the digits join into one value.",
   "props": {

@@ -9,7 +9,7 @@
     {"state": "on", "trigger": "aria-pressed, aria-selected, aria-checked, aria-current, aria-expanded, open, :checked", "rule": "The inverse surface with its text, neutral-12 with neutral-1 (rows, options, pages, segments, chips), or a heavy neutral line (tabs), so a chosen item never reads as a hovered one. Each on-state variant has the attribute that fires it."},
     {"state": "disabled", "trigger": ":disabled, aria-disabled", "rule": "Does not react to hover or press, shows cursor not-allowed, and fades (opacity) or quiets its text."},
     {"state": "invalid", "trigger": "aria-invalid=true, :user-invalid", "rule": "Shows on the field or its box: a danger border."},
-    {"state": "placeholder", "trigger": "::placeholder", "rule": "Quieter than a typed value (fg step 8 or 9 against 12)."}
+    {"state": "placeholder", "trigger": "::placeholder", "rule": "Quieter than a typed value: the reset draws it in neutral-10, against 12."}
   ],
   "motion": [
     {"id": "animated", "rule": "A change in colour, opacity, shadow or transform between states transitions: interactive elements get it from the reset, anything else names a transition class."},
