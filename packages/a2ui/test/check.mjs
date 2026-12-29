@@ -25,6 +25,7 @@ export const BREAKS = [
   ["palette click that leaves the old active result named", "packages/a2ui/src/a2ui.js", (s) => s.replace('?.behaviour === "palette") this.#active(wrap);', '?.behaviour === "palette") ;'), "a palette's field names the result clicked"],
   ["password key that changes only its own state", "packages/a2ui/src/a2ui.js", (s) => s.replace('field.type = on ? "text" : "password";', ""), "a password's key shows it, and hides it again"],
   ["redraw that drops the focus", "packages/a2ui/src/a2ui.js", (s) => s.replace("    focused?.();\n", ""), "a redraw keeps the focus on the same field"],
+  ["number half typed lost in a redraw", "packages/a2ui/src/a2ui.js", (s) => s.replace("        next.replaceWith(active);\n", ""), "a redraw keeps a number being typed"],
   ["Enter lost from the catalog the bundle loads", "packages/catalogs/dist/nowind.catalog.runtime.json", (s) => s.replaceAll('"action":"enter"', '"action":"none"'), "Enter in a field sends its action"],
   ["Enter that ends a composed word sends", "packages/a2ui/src/a2ui.js", (s) => s.replace("|| e.isComposing || e.keyCode === 229 ", ""), "Enter in a field sends its action"],
   ["a password's key that sends its field's action", "packages/a2ui/src/a2ui.js", (s) => s.replace('if (this.contracts[node?.component]?.a2ui?.action === "enter") return;', ""), "the key that shows a password doesn't send"],

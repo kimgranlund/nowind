@@ -371,20 +371,28 @@ export class Surface {
   }
 
   // What has the focus inside the surface, and a call that gives it back once the surface is drawn again: the element with
-  // its id, else the same one of its kind in its component. A text field's caret goes back where it was; a type that
-  // tells no caret (email) takes it at the end.
+  // its id, else the same one of its kind in its component. A text field's caret goes back where it was, an
+  // email's at the end. A number field stays itself, unless the data changed its number: it tells neither its caret nor a
+  // number half typed (1. or -). A date or a time gets no focus back: which part was being typed is lost, so the next
+  // digit would change another.
   #focused() {
     const active = /** @type {any} */ (this.el.getRootNode?.())?.activeElement, id = active?.closest?.("[data-a2ui-node]")?.dataset.a2uiNode;
-    if (id === undefined || !this.el.contains(active)) return null;
+    if (id === undefined || !this.el.contains(active) || /^(date|time|datetime-local|month|week)$/.test(active.type)) return null;
     const find = () => /** @type {HTMLElement} */ (this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`)), tag = active.localName;
-    const nth = [...find().querySelectorAll(tag)].indexOf(active), { selectionStart: start, selectionEnd: end, selectionDirection: direction, type } = active;
-    const ring = active.matches(":focus-visible");
+    const nth = [...find().querySelectorAll(tag)].indexOf(active), { selectionStart: start, selectionEnd: end, selectionDirection: direction, type, value: typed } = active;
+    const ring = active.matches(":focus-visible"), partial = active.validity?.badInput;
     return () => {
-      const next = /** @type {any} */ ((active.id && this.el.querySelector(`#${CSS.escape(active.id)}`)) || find()?.querySelectorAll(tag)[nth]);
+      let next = /** @type {any} */ ((active.id && this.el.querySelector(`#${CSS.escape(active.id)}`)) || find()?.querySelectorAll(tag)[nth]);
       if (!next) return;
+      if (type === "number" && next.type === type && (partial || Number(next.value) === Number(typed))) {
+        for (const { name } of [...active.attributes]) if (name !== "value" && !next.hasAttribute(name)) active.removeAttribute(name);
+        for (const { name, value } of next.attributes) if (name !== "value" && active.getAttribute(name) !== value) active.setAttribute(name, value);
+        next.replaceWith(active);
+        next = active;
+      }
       next.focus({ preventScroll: true, focusVisible: ring });
       if (typeof start === "number" && typeof next.selectionStart === "number") next.setSelectionRange(start, end, direction);
-      else if (tag === "input" && type === "email") { next.type = "text"; next.setSelectionRange(next.value.length, next.value.length); next.type = type; }
+      else if (next !== active && tag === "input" && /^(email|number)$/.test(next.type)) { const own = next.type; next.type = "text"; next.setSelectionRange(next.value.length, next.value.length); next.type = own; }
     };
   }
 
