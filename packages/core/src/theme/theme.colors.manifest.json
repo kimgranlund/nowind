@@ -538,7 +538,7 @@
       {
         "job": "text",
         "classes": "fg-{palette}-N on text",
-        "steps": "11–12; 8 for quiet text (placeholder, faint, disabled); contrast, white or black on a solid; 1–2 on an inverse surface, 6 there when quiet (an unselected link in a dark bar)",
+        "steps": "11–12; 10 for a field's placeholder, from the reset; 8 for quiet text (faint, disabled); contrast, white or black on a solid; 1–2 on an inverse surface, 6 there when quiet (an unselected link in a dark bar)",
         "exception": ""
       },
       {
