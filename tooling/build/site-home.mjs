@@ -45,7 +45,7 @@ export function stageHome(out, root, render = renderCard) {
     const source = readFileSync(path, "utf8");
     const revised = source.replace('<link rel="icon" href="data:,">', `<link rel="icon" type="image/svg+xml" href="${prefix}nowind.svg">`)
       .replace(/<a href="[^"]*index.html" class="inline-flex items-center [^"]+"><i class="icon ph-bold ph-wind"><\/i>.*?<\/a>/,
-        `<a href="${prefix}" class="inline-flex items-center gap-2 py-4 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors" aria-label="${name}">${mark}<span class="font-display font-extrabold text-lg tracking-tight">${name}</span></a>`);
+        `<a href="${prefix}" class="inline-flex items-center gap-2 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors" aria-label="${name}">${mark}<span class="font-display font-extrabold text-lg tracking-tight">${name}</span></a>`);
     if (revised !== source) writeFileSync(path, revised);
   }
   return Object.keys(files).length - 2 + 1;

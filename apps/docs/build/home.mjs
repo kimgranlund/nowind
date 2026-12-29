@@ -11,6 +11,15 @@ const block = (html, start, end) => {
   return html.slice(i, j).trimEnd();
 };
 
+const iconRenderer = (icons) => (key, size = "size-5") => icons[key].replace("<svg ", `<svg aria-hidden="true" class="${size} shrink-0" `);
+
+export function headerActions(icons) {
+  const icon = iconRenderer(icons);
+  const control = "inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer";
+  return `<button type="button" popovertarget="site-settings" class="${control}" aria-label="Display settings">${icon("sliders-horizontal-bold")}</button>
+        <a href="https://github.com/kimgranlund/nowind" class="${control} no-underline" aria-label="Nowind on GitHub">${icon("github-logo")}</a>`;
+}
+
 export function homeSources(root) {
   const text = (name) => readFileSync(join(root, name), "utf8");
   const source = (name) => text("apps/docs/build/" + name);
@@ -19,7 +28,7 @@ export function homeSources(root) {
   const { icons } = JSON.parse(text("packages/components/icons/phosphor.json"));
   const logo = source("nowind.svg").trim();
   const mark = logo.replace('role="img" aria-label="Nowind"', 'aria-hidden="true" class="size-5"');
-  const icon = (key, size = "size-5") => icons[key].replace("<svg ", `<svg aria-hidden="true" class="${size} shrink-0" `);
+  const icon = iconRenderer(icons);
   const page = text("apps/docs/index.html")
     .replace(/((?:href|src)=)"([^"]*)"/g, (full, a, ref) => {
       if (/^(?:#|\/|\w+:)/.test(ref)) return full;
@@ -43,6 +52,7 @@ ${inputs}
     markup: attr(example.html).replace("bg-accent-1-9", "<mark>bg-accent-1-9</mark>"),
     theme: escape(themes.orange).replace(accent, "<span>" + accent + "</span>"),
     themeMarkup: `:root {\n  --accent-1-9: <mark>${accent}</mark>;\n}`,
+    headerActions: headerActions(icons),
     iconFonts: page.split("\n").filter(line => line.startsWith('<link rel="stylesheet"') && line.includes("@phosphor-icons/web")).join("\n"),
     settingsScript: block(page, "<!--nowind:head-->", '<link rel="stylesheet"'),
     settings: block(page, '<div id="site-settings"', '<div class="flex items-center gap-3 px-6 py-2 border-b'),

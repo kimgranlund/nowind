@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileS
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { headerActions } from "./home.mjs";
 import { COMPONENTS } from "./component_docs.mjs";
 import { PATTERNS } from "./pattern_docs.mjs";
 import { BLOCKS } from "./block_docs.mjs";
@@ -52,6 +53,7 @@ const isLower = (c) => c !== c.toUpperCase() && c === c.toLowerCase();
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(HERE, "..", "..", "..");
+const actions = headerActions(JSON.parse(readFileSync(join(ROOT, "packages/components/icons/phosphor.json"), "utf8")).icons);
 const pageMetadata = JSON.parse(readFileSync(join(HERE, "page-metadata.json"), "utf8"));
 
 export const OUT = process.argv.length > 2 && !process.argv[2].startsWith("--") ? process.argv[2] : join(HERE, "..", "docs");
@@ -241,8 +243,8 @@ export function site_map(path) {
 export function top(path) {
   let i, arrow, prev_a, next_a;
   const cur = section_of(path);
-  const band_on = "inline-flex items-center py-4 border-b-2 border-accent-1-7 no-underline fg-neutral-12 text-base font-medium";
-  const band_off = "inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-11 hover:fg-neutral-12 hover:border-neutral-6 text-base font-medium transition-colors";
+  const band_on = "inline-flex items-center border-b-2 border-accent-1-7 no-underline fg-neutral-12 text-base font-medium";
+  const band_off = "inline-flex items-center border-b-2 border-transparent no-underline fg-neutral-11 hover:fg-neutral-12 hover:border-neutral-6 text-base font-medium transition-colors";
   const secs = SECTIONS.map(([name, pages]) => `<a href="${rel(pages[0][0], path)}"${(name === cur ? CUR_SEC : "")} class="${(name === cur ? band_on : band_off)}">${name}</a>`).join("");
   const where = (cur ? `<span class="hidden sm:inline fg-neutral-11">${cur}</span><span class="hidden sm:inline fg-neutral-8">/</span><span class="truncate">${LABELS[path]}</span>` : "<span>Site map</span>");
   let step = "";
@@ -255,11 +257,10 @@ export function top(path) {
   }
   return `<div class="sticky top-0 z-30">
 <header class="bg-page fg-neutral-12">
-  <div class="flex items-stretch gap-8 px-6">
-    <a href="${rel("index.html", path)}" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">__VERSION__</span></a>
+  <div class="flex items-stretch gap-8 px-6 py-2">
+    <a href="${rel("index.html", path)}" class="inline-flex items-center gap-0.5 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">__VERSION__</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-stretch gap-8">${secs}</nav>
-    <span class="flex items-center gap-2 ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal size-6 p-1 -m-px"></i></button>
-    <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent no-underline fg-neutral-11 hover:fg-neutral-12 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo size-6 p-1 -m-px"></i></a></span>
+    <span class="flex items-center gap-1 ms-auto">${actions}</span>
   </div>
 </header>
 <div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-6 rounded-md bg-neutral-1 fg-neutral-12 border border-neutral-3 shadow-lg">
@@ -463,7 +464,7 @@ export function guide() {
 <html class="scroll-pt-32">
 <div class="sticky top-0 z-30">
 <header class="bg-page fg-neutral-12">
-  <div class="flex items-stretch gap-8 px-6">…wordmark, sections, settings, each py-4…</div>
+  <div class="flex items-stretch gap-8 px-6 py-2">…wordmark, sections, settings and GitHub…</div>
 </header>
 <div class="flex items-center gap-3 px-6 py-2 border-b border-neutral-5 bg-page">…site map button, search, previous and next…</div>
 </div>
@@ -471,7 +472,7 @@ export function guide() {
 <main class="tier-product">
   <div class="grid grid-cols-12 gap-x-3">…page head, blocks…</div>
 </main>
-</div>`), p("The band is as tall as its links: each is padded <code>py-4</code> around its text, so the band follows the base size and grows with the type from a phone to a wide screen. <code>scroll-pt-32</code> on <code>html</code> keeps a linked block clear of the band and the bar."), callout("note", "Keep one scroller: the page. Don't make <code>main</code> a scroll box; browsers paint very tall nested scrollers badly, and in-page links, find and the back button work against the window.")),
+</div>`), p("Settings and GitHub use <code>size-8</code> controls. The wordmark and section links stretch to the same height. Both rows use <code>py-2</code> for vertical padding. <code>scroll-pt-32</code> on <code>html</code> keeps a linked block clear of the band and the bar."), callout("note", "Keep one scroller: the page. Don't make <code>main</code> a scroll box; browsers paint very tall nested scrollers badly, and in-page links, find and the back button work against the window.")),
         section("grid", "The block", p("Every block hangs from a label column: its label in the first three of twelve columns, its content in the other nine. A component's example, a palette and a release in the changelog all have this one shape. Below 768px the label sits above the content."), code("block.html", "HTML", `
 <section class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-5">
   <div class="col-span-12 md:col-span-3"><h2 class="text-xl font-bold font-display tracking-tight">Example</h2></div>
@@ -748,8 +749,8 @@ ${cols}
         [`<span class="text-sm">Aa</span>`, "Small", "<code>text-caption</code> · <code>text-label</code> · <code>text-kicker</code> · <code>text-mono-sm</code>", "<code>--text-sm</code>", "Metadata, labels, code"],
     ];
   const parts = [
-        ["Band", "Inside a <code>sticky top-0 z-30</code> wrapper with the bar: <code>bg-page fg-neutral-12</code>; inner <code>flex items-stretch gap-8 px-6</code>"],
-        ["Section link", "<code>py-4 border-b-2 border-transparent fg-neutral-11 text-base font-medium</code>; current: <code>border-accent-1-7 fg-neutral-12</code>"],
+        ["Band", "Inside a <code>sticky top-0 z-30</code> wrapper with the bar: <code>bg-page fg-neutral-12</code>; inner <code>flex items-stretch gap-8 px-6 py-2</code>"],
+        ["Section link", "<code>inline-flex items-center border-b-2 border-transparent fg-neutral-11 text-base font-medium</code>; current: <code>border-accent-1-7 fg-neutral-12</code>"],
         ["Site map", "A <code>commandfor</code> button naming the section and page; a full-screen <code>dialog</code>, <code>w-full h-dvh max-w-none max-h-none rounded-none</code>"],
         ["Search field", "A button that looks like a field: <code>grow min-w-0 h-8 ps-0 pe-4 border border-transparent bg-neutral-a2 cursor-text</code> with <code>data-search-open</code>"],
         ["Bar", "<code>flex items-center gap-3 px-6 py-2 border-b border-neutral-5</code>; previous and next <code>size-8 p-0 border border-transparent bg-neutral-4</code>"],

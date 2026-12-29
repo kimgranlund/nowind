@@ -129,3 +129,22 @@ test("publication checks reject altered pages, sitemap, agent files and share im
     changes.forEach(([path], i) => writeFileSync(join(out, path), originals[i]));
   }
 });
+
+test("docs share the product header actions and one control row", () => {
+  function actions(header) {
+    const start = header.indexOf('<button type="button" popovertarget="site-settings"');
+    assert.ok(start >= 0);
+    const end = header.indexOf("</a>", start);
+    assert.ok(end > start);
+    return header.slice(start, end + 4);
+  }
+  const product = actions(read("index.html").split("</header>")[0]);
+  for (const path of ["site/docs/colour.html", "site/components.html"]) {
+    const header = read(path).split("<header ")[1].split("</header>")[0];
+    assert.match(header, /items-stretch gap-8 px-6 py-2/);
+    assert.doesNotMatch(header, /\bpy-4\b/);
+    assert.equal(actions(header), product);
+    assert.equal(header.match(/\bsize-8 p-0 rounded-sm\b/g)?.length, 2);
+    assert.match(header, /aria-label="NOWIND"/);
+  }
+});

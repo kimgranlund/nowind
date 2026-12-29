@@ -16,7 +16,7 @@ Human check: the page on the dev server (`node apps/playground/serve.mjs`, port 
 
 ## Pages output
 
-The [homepage template](build/home.html) holds the public Google verification tag for the Nowind URL prefix. Keep it on the root when changing the layout. The published root reuses the settings, menu, destinations and footer from the hand page. Edit product copy and the recorded example in [the home record](build/home.json). The accent demo changes one fill. The starter preview and both theme.css downloads add the same font, base size and radius inputs from the home record. Fonts are optional. The same N supplies header and browser artwork. For the public layout use the [Pages stage](../../tooling/build/CONTEXT.md) and run the staged link check. The normal dev mounts keep the hand page for local docs work.
+The [homepage template](build/home.html) holds the public Google verification tag for the Nowind URL prefix. Keep it on the root when changing the layout. The published root reuses the settings, menu, destinations and footer from the hand page. Both headers use the same settings and GitHub actions from `apps/docs/build/home.mjs`. In the docs the two rows share vertical padding and the wordmark stretches to the height of the actions. Edit product copy and the recorded example in [the home record](build/home.json). The accent demo changes one fill. The starter preview and both theme.css downloads add the same font, base size and radius inputs from the home record. Fonts are optional. The same N supplies header and browser artwork. For the public layout use the [Pages stage](../../tooling/build/CONTEXT.md) and run the staged link check. The normal dev mounts keep the hand page for local docs work.
 
 ## Builder
 
