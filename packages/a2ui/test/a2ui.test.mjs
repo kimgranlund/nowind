@@ -245,7 +245,7 @@ function contextArea() {
   R.controls(area);
   const send = (target, type, props) => target.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), props));
   const press = (button = 2, buttons = 2) => send(area, "contextmenu", { button, buttons, clientX: 34, clientY: 56 });
-  const release = (button = 2) => send(doc, "pointerup", { button });
+  const release = (button = 2, buttons = 0) => send(doc, "pointerup", { button, buttons });
   return { doc, area, popup, opened, send, press, release };
 }
 test("a context menu waits for release and opens just once at the press", () => {
@@ -306,6 +306,7 @@ test("holding the Menu key keeps its follow-up event covered", () => {
 test("a right-click while holding the primary button waits for the last release", () => {
   const { opened, press, release } = contextArea();
   press(2, 3);
+  release(2, 1);
   assert.deepEqual(opened, []);
   release(0);
   assert.deepEqual(opened, ["show", ["34px", "56px"]]);

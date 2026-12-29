@@ -212,9 +212,10 @@ function menus(el) {
     }
     doc.addEventListener("contextmenu", cancel, options);
     doc.addEventListener("pointerup", (up) => {
+      // Some engines also send an intermediate pointerup during a chord.
+      if (up.buttons) return;
       cancel();
-      // Chorded mouse buttons produce one pointerup, when the last button
-      // comes up. A Control-click can also report a secondary menu on a primary press.
+      // A Control-click can report a secondary menu on a primary press.
       const primary = up.button === 0 && (e.ctrlKey || (e.buttons & 1));
       if ((up.button === e.button || primary) && area.isConnected && popup.isConnected) open();
     }, options);
