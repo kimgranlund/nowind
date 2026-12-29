@@ -14,9 +14,9 @@
     copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/>'
   };
   function action(kind) {
-    return `<button type="button" class="example-button inline-flex items-center justify-center border border-transparent gap-2 h-8 rounded-sm font-medium px-4 text-base cursor-pointer bg-accent-1-9 fg-accent-1-contrast">
-      <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" class="size-4" aria-hidden="true">${icons[kind]}</svg>
-      <span>${kind==='invite'?'Send invite':'Copy link'}</span></button>`;
+    return `<button type="button" class="example-button inline-flex items-center justify-between gap-0 border border-transparent h-8 rounded-sm font-medium ps-0 pe-4 text-base cursor-pointer bg-accent-1-9 fg-accent-1-contrast">
+      <span class="icon-cell size-8 -ms-px inline-flex items-center justify-center shrink-0"><svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" class="size-4" aria-hidden="true">${icons[kind]}</svg></span>
+      <span class="action-label">${kind==='invite'?'Send invite':'Copy link'}</span></button>`;
   }
   function controls(label, attr, entries) {
     return `<div class="proof-tabs" role="group" aria-label="${label}">${Object.entries(entries).map(([key,name]) =>
@@ -66,11 +66,12 @@
     $('#new-action button').onclick=()=>$('.demo-message').textContent='Preview for Alex Chen. No email sent.';
   }
 
-  const parts={icon:'Icon',gap:'Gap',padding:'Padding',margin:'Margin',gutter:'Gutter'};
+  const parts={cell:'Cell',icon:'Icon',gap:'Gap',padding:'Padding',margin:'Margin',gutter:'Gutter'};
   const descriptions={
+    cell:'The square cell is as tall as the button. Its center lines up with the icon in a text field of the same size.',
     icon:'The icon box follows the type size. The drawing sits inside that box.',
-    gap:'This gap separates the icon from the label. Hide the icon and the gap disappears.',
-    padding:'Padding sits between the border and the contents. It stays when you hide the icon.',
+    gap:'The icon sits in the center of its cell. The space up to the label is part of the cell. A wider button can put extra space here with justify-between.',
+    padding:'End padding separates the label from the border. Hide the icon and the button adds matching padding at the start.',
     margin:'The margin lies outside the button. The dashed outline includes that extra space on both sides.',
     gutter:'The gutter belongs to the grid. It ends where the button’s margin begins.'
   };
@@ -78,7 +79,7 @@
   function buildView(host){
     const row=host.id==='row-detail';
     const find=s=>host.querySelector(s);
-    const choices=row?['gutter','margin','padding','gap']:['icon','gap','padding','margin'];
+    const choices=row?['gutter','margin','padding','gap']:['icon','cell','gap','padding','margin'];
     const unit=`<div class="button-slot">${action('invite')}</div>`;
     const specimen=row?`<div class="staff-row gap-6"><div class="person"><b>Alex Chen</b><small>Box office</small></div>${unit}</div>`:unit;
     host.innerHTML=`<div class="part-bar">
@@ -116,11 +117,14 @@
       const slot=box('.button-slot');
       const stacked=row&&person.bottom<slot.top;
       const icon=box('.magnified svg');
-      const text=box('.magnified button span');
-      const absent=button.querySelector('svg').hasAttribute('hidden')&&['icon','gap'].includes(part);
+      const text=box('.magnified .action-label');
+      const absent=button.querySelector('.icon-cell').hidden&&['icon','cell','gap'].includes(part);
       const css=getComputedStyle(button);
       let {left,top,width,height}=bounds;
       switch(part){
+        case 'cell':
+          ({left,top,width,height}=box('.magnified .icon-cell'));
+          break;
         case 'icon':
           ({left,top,width,height}=icon);
           break;
@@ -129,8 +133,8 @@
           width=text.left-left;
           break;
         case 'padding':
-          left+=parseFloat(css.borderInlineStartWidth)*scale;
-          width=parseFloat(css.paddingInlineStart)*scale;
+          width=parseFloat(css.paddingInlineEnd)*scale;
+          left=bounds.right-width-parseFloat(css.borderInlineEndWidth)*scale;
           break;
         case 'margin':
           left=slot.left;
@@ -146,9 +150,10 @@
       const vertical=part==='gutter'&&stacked;
       const original=getComputedStyle(actual);
       const metrics={
+        cell:['size-8','span',8,actual.querySelector('.icon-cell').getBoundingClientRect().width],
         icon:['size-4','svg',4,actual.querySelector('svg').getBoundingClientRect().width],
-        gap:['gap-2','button',2,parseFloat(original.columnGap)],
-        padding:['px-4','button',4,parseFloat(original.paddingInlineStart)],
+        gap:['justify-between','button',2,actual.querySelector('.action-label').getBoundingClientRect().left-actual.querySelector('svg').getBoundingClientRect().right],
+        padding:['pe-4','button',4,parseFloat(original.paddingInlineEnd)],
         margin:['mx-3','button',3,parseFloat(original.marginInlineStart)]
       };
       if(row){
@@ -160,7 +165,7 @@
       find('.anatomy-code code').textContent=`<${tag} class="${utility}">`;
       find('.anatomy-code span').textContent=absent
         ? (part==='gap'?'One item · no gap':'Icon hidden')
-        : `${units} × var(--spacing)`;
+        : part==='gap'?'Space from icon to label':`${units} × var(--spacing)`;
       mark.hidden=absent;
       mark.classList.toggle('between-rows',vertical);
       mark.dataset.label=value;
@@ -169,7 +174,7 @@
       const reading=parts[part]+' · '+value;
       find('.drawing-values b').textContent=reading;
       find('.drawing-values span').textContent=Math.round(scale*100)+'% view';
-      const note=absent?'The icon and its gap are gone. The label keeps its padding.':
+      const note=absent?'The cell and its icon are gone. Both ends now have the same padding.':
         vertical?'The staff row now stacks. The grid puts the gutter between the name and the button.':descriptions[part];
       find('.explanation').innerHTML=`<span class="sr-only">${reading}. </span>${note}`;
     }
@@ -188,14 +193,18 @@
     views.push(draw);
   }
   function showIcon(visible){
-    all('.anatomy .example-button svg').forEach(svg=>svg.toggleAttribute('hidden',!visible));
+    all('.anatomy .example-button').forEach(button=>{
+      button.querySelector('.icon-cell').hidden=!visible;
+      button.classList.toggle('ps-0',visible);
+      button.classList.toggle('ps-4',!visible);
+    });
     all('.toggle-icon').forEach(btn=>btn.textContent=visible?'Hide icon':'Show icon');
     views.forEach(draw=>draw());
   }
   if(design){
     all('.anatomy').forEach(buildView);
     all('.toggle-icon').forEach(btn=>btn.onclick=()=>{
-      const show=$('.magnified svg').hasAttribute('hidden');
+      const show=$('.magnified .icon-cell').hidden;
       showIcon(show);
       updateURL({icon:show?null:'off'});
     });

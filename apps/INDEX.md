@@ -10,7 +10,7 @@ What each file in `apps/` is, and whether it is edited by hand. The routes and r
 | `apps/brand-system/index.html` | Brand idea, playbill, voice and logo | yes |
 | `apps/brand-system/gull.svg` | Illustrated paper gull and sun | yes |
 | `apps/design-system/index.html` | Interactive anatomy, theme starter, box office and form | yes |
-| `apps/design-system/guide.css` | Shared guide presentation | yes |
+| `apps/design-system/guide.css` | Shared guide presentation, nested navigation controls and staff action grid | yes |
 | `apps/design-system/guide.js` | Chapter navigation, search, token selection and form | yes |
-| `apps/design-system/proof.js` | Theater editions, anatomy measurements and theme selector | yes |
+| `apps/design-system/proof.js` | Theater editions, edge icon cells, measured spacing and theme selector | yes |
 | `apps/design-system/theatre.js` | Show listings, editorial examples and HTML download | yes |
