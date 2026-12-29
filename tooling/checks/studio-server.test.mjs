@@ -29,7 +29,7 @@ function open({ vars = {}, up = () => reply(said()), clock = { t: Date.parse("20
   const Desk = desk(data, { now: () => clock.t, fetch: async (url, init) => { sent.push({ url, ...init, body: JSON.parse(init.body) }); return up(sent.length); } });
   const one = new Desk({ storage, blockConcurrencyWhile: (fn) => (queue = queue.then(fn, fn)), waitUntil() {} }, env);
   env.DESK = { idFromName: (n) => n, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) };
-  const call = (path, { body, ip = "1.2.3.4", origin = PAGE, method = body ? "POST" : "GET" } = {}) => worker.fetch(new Request(`https://server.test/api/playground/studio/${path}`, { method, headers: { ...(origin ? { origin } : {}), "cf-connecting-ip": ip }, ...(body ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}) }), env);
+  const call = (path, { body, ip = "1.2.3.4", origin = PAGE, pass, method = body ? "POST" : "GET" } = {}) => worker.fetch(new Request(`https://server.test/api/playground/studio/${path}`, { method, headers: { ...(origin ? { origin } : {}), "cf-connecting-ip": ip, ...(pass ? { "x-studio-pass": pass } : {}) }, ...(body ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}) }), env);
   const ask = async (extra = {}, opt = {}) => {
     const res = await call("chat", { body: { messages: [{ role: "user", content: "Hi" }], context: { sources: ["classes"] }, ...extra }, ...opt });
     const text = await res.text();
@@ -119,6 +119,24 @@ test("a declined request says so", async () => {
   const s = open({ up: () => reply([said()[0], { type: "message_delta", delta: { stop_reason: "refusal" }, usage: { output_tokens: 5 } }]) }), got = await s.ask();
   assert.deepEqual([got.events.at(-1).type, got.events.at(-1).message], ["error", "The model declined to answer this."]);
   assert.equal(s.kept.get("spent"), 10 * 2 + 500 * 2.5 + 5 * 10);
+});
+
+const PASS = "0123456789abcdef0123456789abcdef";
+test("the owner's pass lifts both limits, and takes nothing from the visitors' day", async () => {
+  const s = open({ vars: { STUDIO_OWNER_PASS: PASS, DOLLARS_PER_DAY: "0" } });
+  assert.equal((await s.ask()).status, 429);
+  for (let i = 0; i < 5; i++) assert.equal((await s.ask({}, { pass: PASS })).events.at(-1).type, "complete");
+  const c = await (await s.call("config", { pass: PASS })).json();
+  assert.deepEqual([c.hasKey, c.pass, s.kept.get("spent"), [...s.kept.keys()].filter((k) => k.startsWith("v:"))], [true, true, undefined, []]);
+  assert.doesNotMatch(JSON.stringify([...s.kept]), new RegExp(PASS));
+});
+
+test("a wrong pass, or one short enough to guess, lifts nothing", async () => {
+  for (const [own, pass] of [[PASS, PASS.slice(1)], [PASS, `${PASS}0`], [undefined, "undefined"], ["", "none"], ["none", "none"]]) {
+    const s = open({ vars: { STUDIO_OWNER_PASS: own, ANSWERS_PER_VISITOR: "1" } });
+    await s.ask({}, { pass });
+    assert.deepEqual([(await s.ask({}, { pass })).status, (await (await s.call("config", { pass })).json()).pass], [429, false], `${own} / ${pass}`);
+  }
 });
 
 test("a new day starts the counts again", async () => {

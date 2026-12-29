@@ -1,0 +1,2 @@
+- **The design studio says plainly when the day's live answers are used up.** A warning over the message box takes the place of the small line under it.
+- **The studio's owner can lift its daily limits.** A private link holds a pass that the public server checks. `apps/playground/CONTEXT.md` says how it is set.
