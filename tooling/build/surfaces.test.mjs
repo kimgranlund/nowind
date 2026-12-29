@@ -14,7 +14,7 @@ import { render, renderTree } from "../../packages/components/lib/render.mjs";
 // A deterministic stand-in keeps unit checks browser-free. The Pages workflow renders and compares the real PNG.
 const testCard = (_dir, html) => Buffer.from(html);
 let out;
-function read(path) {
+function stagedRoot() {
   if (!out) {
     const dir = mkdtempSync(join(tmpdir(), "nowind-pages-check-"));
     try {
@@ -25,7 +25,10 @@ function read(path) {
       throw error;
     }
   }
-  return readFileSync(join(out, path), "utf8");
+  return out;
+}
+function read(path) {
+  return readFileSync(join(stagedRoot(), path), "utf8");
 }
 after(() => { if (out) rmSync(out, { recursive: true, force: true }); });
 const docs = (slug) => read(`site/docs/${slug}.html`);
@@ -152,21 +155,33 @@ test("docs share the product header actions and one control row", () => {
   }
 });
 
-test("every docs page has working section links and portable examples", () => {
-  const pages = JSON.parse(readFileSync(new URL("../../apps/docs/build/page-metadata.json", import.meta.url), "utf8"));
-  for (const file of Object.keys(pages)) {
-    const html = read("site/docs/" + file);
-    assert.match(html, /<main [^>]*data-reading>/, file);
-    const nav = html.match(/<nav aria-label="On this page"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
-    assert.ok(nav, file);
+function docFiles() {
+  return readdirSync(join(stagedRoot(), "site/docs")).filter(f => f.endsWith(".html"));
+}
+
+function checkSections() {
+  const generated = docFiles().map(f => "site/docs/" + f);
+  assert.ok(generated.includes("site/docs/guide.html"));
+  const hand = readdirSync(join(stagedRoot(), "site")).filter(f => f.endsWith(".html")).map(f => "site/" + f);
+  for (const path of [...generated, ...hand]) {
+    const html = read(path);
+    const nav = html.match(/<nav\b[^>]*\saria-label="On this page"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+    const built = path.startsWith("site/docs/");
+    if (built) assert.match(html, /<main [^>]*data-reading>/, path);
+    if (!built && nav === undefined && !["site/components.html", "site/utilities.html", "site/specimen.html"].includes(path)) continue;
+    assert.ok(nav, path);
+    // Specimen builds its links and sections together in the browser.
+    if (path === "site/specimen.html" && !nav.includes("href=")) continue;
     const targets = [...nav.matchAll(/href="#([^"]+)"/g)].map(m => m[1]);
-    assert.ok(targets.length > 0, file);
+    assert.ok(targets.length > 0, path);
     const ids = [...html.matchAll(/<([\w-]+)\b[^<>]*?\sid="([^"]+)"/g)];
     for (const target of targets) {
       const tags = ids.filter(([, , id]) => id === target).map(([, tag]) => tag);
-      const isFilter = target === "filter" && (file === "classes.html" || file === "roles.html");
-      assert.deepEqual(tags, [isFilter ? "div" : "section"], `${file}#${target}`);
+      const isFilter = target === "filter" && (path === "site/docs/classes.html" || path === "site/docs/roles.html");
+      assert.deepEqual(tags, [isFilter ? "div" : "section"], `${path}#${target}`);
     }
+    if (!built) continue;
+    const file = path.slice("site/docs/".length);
     if (!/^[bcpw]-/.test(file)) continue;
     const example = html.split('<section id="example"')[1];
     assert.ok(example?.includes('href="docs-home.html#start"'), file);
@@ -175,6 +190,18 @@ test("every docs page has working section links and portable examples", () => {
       assert.ok(!source.includes("../../packages/"), file);
       if (source.includes("controls(document)")) assert.match(source, /@nowind-ui\/a2ui@[\d.]+\/dist\/js\/a2ui\.bundle\.js/, file);
     }
+  }
+}
+
+test("every docs page has working section links and portable examples", checkSections);
+
+test("section checks include a staged page before it has metadata", () => {
+  const file = join(stagedRoot(), "site/docs/sample-without-metadata.html");
+  writeFileSync(file, '<main data-reading><nav id="nav" aria-label="On this page"><a href="#missing">Sample</a></nav></main>', { flag: "wx" });
+  try {
+    assert.throws(checkSections, /sample-without-metadata\.html#missing/);
+  } finally {
+    rmSync(file);
   }
 });
 
@@ -196,7 +223,7 @@ test("a new example uses its summary before it has a metadata entry", () => {
 });
 
 test("Setup and preview load the icon weights used by each example", () => {
-  const files = readdirSync(new URL("../../apps/docs/docs/", import.meta.url)).filter(f => /^[bcpw]-.*\.html$/.test(f));
+  const files = docFiles().filter(f => /^[bcpw]-.*\.html$/.test(f));
   assert.ok(files.includes("c-media-card.html"));
   for (const file of files) {
     const html = read("site/docs/" + file);
@@ -225,6 +252,50 @@ test("background swatches match the searchable name and declaration in both list
       assert.ok(row.trimStart().startsWith("<code ") && row.includes(`>.${k}`), k);
       assert.match(row, /<\/code>\s*<span [^>]*>background-color: /, k);
       assert.ok(row.includes(` ${k}"></span>`), k);
+    }
+  }
+});
+
+test("each class has one destination shared by search and the manifest", () => {
+  const entries = JSON.parse(readFileSync(new URL("../../packages/core/generated/classes.manifest.json", import.meta.url), "utf8")).classes;
+  const search = JSON.parse(read("site/shared/search.json")).filter(([, , kind]) => kind === "Class");
+  const links = new Map(search.map(([name, url]) => [name, "site/" + url]));
+  const destinations = new Map();
+  for (const page of ["classes", "roles"]) {
+    for (const [, id, name] of docs(page).matchAll(/<li id="([^"]+)" data-row[^>]*>\s*<code [^>]*>(\.[^\s<]+)/g)) {
+      const url = `site/docs/${page}.html#${id}`;
+      assert.ok(!destinations.has(url), `${url} shared by ${destinations.get(url)} and ${name}`);
+      destinations.set(url, name);
+    }
+  }
+  for (const file of docFiles()) {
+    for (const [, link, name] of docs(file.slice(0, -5)).matchAll(/<a href="((?:classes|roles)\.html#class-[^"]+)"[^>]*>([^<]+)<\/a>/g)) {
+      assert.equal(destinations.get("site/docs/" + link), "." + name.split(":").at(-1), `${file} links ${name} to ${link}`);
+    }
+  }
+  assert.equal(destinations.size, entries.length);
+  assert.equal(search.length, entries.length);
+  for (const entry of entries) {
+    const name = "." + entry.class;
+    assert.equal(destinations.get(entry.page), name, entry.page);
+    assert.equal(links.get(name), entry.page, name);
+  }
+  for (let i = 1; i <= 4; i++) {
+    assert.equal(links.get(`.w-${i}.5`), `site/docs/classes.html#class-w-${i}_5`);
+    assert.equal(links.get(`.w-${i}/5`), `site/docs/classes.html#class-w-${i}-of-5`);
+  }
+});
+
+test("the button comparisons include live examples and preserve the native reset", () => {
+  for (const [page, id] of [["colour", "solid"], ["resets", "reset"]]) {
+    const section = docs(page).split(`<section id="${id}"`)[1].split("</section>")[0];
+    const preview = section.split("<figure data-doc-code")[0];
+    assert.equal(preview.match(/<button\b/g)?.length, 2, page);
+    // A first frame on Color would exclude all other sections from the browser audits.
+    if (page === "colour") assert.doesNotMatch(docs(page), /<[^>]+\sdata-example\b/);
+    if (page === "resets") {
+      assert.match(preview, /<div data-example\b/);
+      assert.deepEqual(preview.match(/<button[^>]*>/g), ['<button type="submit">', '<button type="submit" class="rounded-none">']);
     }
   }
 });
