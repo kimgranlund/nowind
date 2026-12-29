@@ -1,7 +1,8 @@
 name: Deploy the studio's public server
 
 # The Cloudflare Worker the design studio on GitHub Pages talks to (apps/playground/server/). By hand and from main only: it
-# goes live, and its answers are paid for. Its three secrets live in the environment `cloudflare`, which only main may use.
+# goes live, and its answers are paid for. Its three secrets live in the environment `cloudflare`, which only main may use, with a
+# fourth that may be unset: STUDIO_OWNER_PASS, the pass in the owner's own link.
 
 on:
   workflow_dispatch:
@@ -61,3 +62,14 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: printf '%s' "$KEY" | npx --yes "$WRANGLER" secret put NOWIND_ANTHROPIC_API_KEY
+
+      # Unset, a word too short to count replaces it, so taking the secret away here takes the pass away there.
+      - name: Give the Worker the owner's pass
+        working-directory: apps/playground/server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PASS: ${{ secrets.STUDIO_OWNER_PASS }}
+        run: |
+          if [ -n "$PASS" ] && [ "${#PASS}" -lt 32 ]; then echo "::warning::STUDIO_OWNER_PASS is under 32 characters, so it lifts nothing"; fi
+          printf '%s' "${PASS:-none}" | npx --yes "$WRANGLER" secret put STUDIO_OWNER_PASS

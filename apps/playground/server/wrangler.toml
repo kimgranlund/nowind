@@ -11,6 +11,7 @@ ALLOWED_ORIGINS = "https://nowind.nonoun.io"
 # The owner's limits, for one UTC day: what every visitor together may spend, and the answers one visitor gets.
 DOLLARS_PER_DAY = "5"
 ANSWERS_PER_VISITOR = "3"
+# The secret STUDIO_OWNER_PASS lifts both for the owner's own link; the deploy sets it.
 
 [[durable_objects.bindings]]
 name = "DESK"

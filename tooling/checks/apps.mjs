@@ -351,6 +351,7 @@ export const BREAKS = [
   ["public server on a model with no price", "apps/playground/server/server.mjs", (s) => s.replace('model: "sonnet-5.6", thinking: "low"', 'model: "haiku-5.5", thinking: "off"'), "no price for"],
   ["public server deployed by a push", ".github/workflows/studio-server.yml", (s) => s.replace("  workflow_dispatch:\n", "  workflow_dispatch:\n  push:\n    branches: [main]\n"), "starts by something besides a person"],
   ["public server that ends the day over a repair", "apps/playground/server/server.mjs", (s) => s.replace('if (full === "visitor" && ask.repair) return', "if (false) return"), "a repair is counted beside the answers"],
+  ["public server lifted by a pass short enough to guess", "apps/playground/server/server.mjs", (s) => s.replace("!pass || own.length < PASS_LENGTH", "!pass"), "a wrong pass, or one short enough to guess, lifts nothing"],
   ["playground gateway off its schema", "apps/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
   ["example style setting a property that isn't data", "apps/docs/build/component_docs.mjs", (s) => s.replace('<table class="w-full">', '<table class="w-full" style="left: 2px; --w: 1%">'), "style sets left"],
   ["small control beside full-size ones", "apps/docs/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-6 p-0" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],

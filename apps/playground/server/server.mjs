@@ -6,6 +6,7 @@
 // A page's origin is checked, which stops other sites in a browser and no script, since a script sends any origin. So the
 // limits hold the spend: each model call's worst cost is counted before it is made and what it did cost after, in one place
 // (Desk). A missing key, setting or count refuses the request; none lets one through.
+// The owner's own link carries a pass that lifts the day's limits for them alone.
 import { answer } from "../playground-agent.mjs";
 
 // What a page may not choose. Each is an input to a day's cost, with DOLLARS_PER_DAY and ANSWERS_PER_VISITOR in wrangler.toml.
@@ -18,6 +19,9 @@ const FULL = {
   all: "The studio has used its live answers for today. They start again at midnight UTC; until then it plays its sample.",
 };
 const OPEN = (each) => `Claude answers here, ${each} time${each === 1 ? "" : "s"} a day for each visitor. What you write goes to Anthropic to be answered, so leave out anything private.`;
+const OWNED = "Your link lifts the daily limits. What you write goes to Anthropic to be answered.";
+// The owner's pass is as long as a random one, so no script guesses it. Anything shorter lifts nothing.
+export const PASS_LENGTH = 32;
 const ROUTE = /^\/api\/playground\/studio\/(config|context|chat)$/;
 const enc = new TextEncoder();
 
@@ -99,6 +103,14 @@ export const desk = (data, { fetch: up, now = Date.now } = {}) => class Desk {
     return "v:" + [...new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(`visitor:${addressOf(ip)}`)))].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
   }
 
+  // Whether the page sent the owner's pass (STUDIO_OWNER_PASS). Hashes are compared, so the time taken tells nothing of it.
+  async owner(pass) {
+    const own = String(this.env.STUDIO_OWNER_PASS ?? "");
+    if (!pass || own.length < PASS_LENGTH) return false;
+    const [a, b] = await Promise.all([own, pass].map(async (s) => new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(s)))));
+    return a.reduce((n, x, i) => n | (x ^ b[i]), 0) === 0;
+  }
+
   async fetch(request) {
     const say = (status, json) => new Response(JSON.stringify(json), { status, headers: { "content-type": "application/json; charset=utf-8" } });
     const key = this.env.NOWIND_ANTHROPIC_API_KEY, dollars = whole(this.env.DOLLARS_PER_DAY), each = whole(this.env.ANSWERS_PER_VISITOR);
@@ -107,15 +119,17 @@ export const desk = (data, { fetch: up, now = Date.now } = {}) => class Desk {
     const { provider, model, thinking, sources, session } = data;
     const url = new URL(request.url), what = url.pathname.match(ROUTE)[1];
 
+    const pass = request.headers.get("x-pass"), owner = await this.owner(pass);
+
     if (what === "context" && request.method === "GET") {
       const s = sources.find((x) => x.id === url.searchParams.get("source"));
       return s ? say(200, { id: s.id, label: s.label, characters: s.text.length, cut: s.cut }) : say(404, { error: "no such source" });
     }
     if (what === "config" && request.method === "GET") {
       const v = ready ? await this.visitor(request.headers.get("x-visitor")) : "";
-      const full = ready ? await this.count(async (store) => (((await store.get(v))?.asked || 0) >= each ? "visitor" : ((await store.get("spent")) || 0) + data.least > limit ? "all" : "")) : "";
+      const full = ready && !owner ? await this.count(async (store) => (((await store.get(v))?.asked || 0) >= each ? "visitor" : ((await store.get("spent")) || 0) + data.least > limit ? "all" : "")) : "";
       return say(200, {
-        defaults: { model: model.value, thinking: thinking.value }, hasKey: ready && !full, ...(ready ? { note: full ? FULL[full] : OPEN(each) } : {}),
+        defaults: { model: model.value, thinking: thinking.value }, hasKey: ready && !full, ...(ready ? { note: full ? FULL[full] : owner ? OWNED : OPEN(each) } : {}), ...(pass ? { pass: owner } : {}),
         models: [{ value: model.value, label: model.label, thinkingOptions: [{ value: thinking.value, label: thinking.label }] }],
         sources: sources.map(({ id, label, type }) => ({ id, label, type })),
       });
@@ -130,9 +144,10 @@ export const desk = (data, { fetch: up, now = Date.now } = {}) => class Desk {
     const ask = readRequest(body, data.maxMessageChars);
     if (typeof ask === "string") return say(400, { error: ask });
 
-    // A visitor's answers, and the canvas's own repairs beside them, at most LIMITS.repairs for each.
+    // A visitor's answers, and the canvas's own repairs beside them, at most LIMITS.repairs for each. The
+    // owner's are counted nowhere: they take nothing from the visitors' day, and only the key's own spend limit holds them.
     const v = await this.visitor(request.headers.get("x-visitor"));
-    const full = await this.count(async (store) => {
+    const full = owner ? "" : await this.count(async (store) => {
       const had = (await store.get(v)) || { asked: 0, repaired: 0 };
       if (ask.repair ? had.repaired >= had.asked * LIMITS.repairs : had.asked >= each) return "visitor";
       if (((await store.get("spent")) || 0) + data.least > limit) return "all";
@@ -144,8 +159,9 @@ export const desk = (data, { fetch: up, now = Date.now } = {}) => class Desk {
     if (full) return say(429, { error: FULL[full], code: "limit" });
 
     let held = 0, heldOn = "";
-    const budget = {
-      excuse: "The model couldn't answer just now. Try again in a minute.",
+    const excuse = "The model couldn't answer just now. Try again in a minute.";
+    const budget = owner ? { excuse, before: () => "", started() {}, after() {} } : {
+      excuse,
       before: async (req) => this.count(async (store, today) => {
         const spent = (await store.get("spent")) || 0, most = worst(req);
         if (spent + most > limit) return FULL.all;
@@ -198,10 +214,10 @@ export const worker = {
     const cors = { "access-control-allow-origin": origin };
     const url = new URL(request.url);
     if (!ROUTE.test(url.pathname)) return reply(404, { error: "no such path" }, cors);
-    if (request.method === "OPTIONS") return reply(204, null, { ...cors, "access-control-allow-methods": "GET, POST", "access-control-allow-headers": "content-type", "access-control-max-age": "86400" });
+    if (request.method === "OPTIONS") return reply(204, null, { ...cors, "access-control-allow-methods": "GET, POST", "access-control-allow-headers": "content-type, x-studio-pass", "access-control-max-age": "86400" });
     try {
       const res = await env.DESK.get(env.DESK.idFromName("all")).fetch(url.href, {
-        method: request.method, headers: { "content-type": "application/json", "x-visitor": request.headers.get("cf-connecting-ip") || "" },
+        method: request.method, headers: { "content-type": "application/json", "x-visitor": request.headers.get("cf-connecting-ip") || "", "x-pass": request.headers.get("x-studio-pass") || "" },
         ...(request.method === "POST" ? { body: request.body, duplex: "half" } : {}), signal: request.signal,
       });
       return new Response(res.body, { status: res.status, headers: { "content-type": res.headers.get("content-type"), "cache-control": "no-store", vary: "origin", ...cors } });
