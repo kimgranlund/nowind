@@ -735,8 +735,8 @@ const reset = `@layer nowind.reset {
   :where(:not(select):is(${TRIM_ALL.map((c) => "." + c).join(", ")})) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(${TRIM_H.map((c) => "." + c).join(", ")}):not(:has(> *)) { text-box: trim-both cap alphabetic; }
   :where(:not(select):is(${TRIM_ALL.map((c) => "." + c).join(", ")})) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
 
+  :where(html:not(.light, .dark, [data-color-mode])) { color-scheme: light dark; }
   :where(html) {
-    color-scheme: light dark;
     interpolate-size: allow-keywords;
     -webkit-text-size-adjust: none;
     text-size-adjust: none;

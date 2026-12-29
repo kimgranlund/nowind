@@ -344,6 +344,13 @@ export function check(root, { until } = {}) {
     }
   }
 
+  // 2k. The reset comes after the theme, whose [data-color-mode] and .light, .dark rules pick a page's mode: a color-scheme
+  // the reset or the defaults set leaves out a page that picks one.
+  for (const f of ["packages/core/generated/reset.css", "packages/core/generated/defaults.css"]) {
+    for (const m of readFileSync(join(root, f), "utf8").matchAll(/([^{};]+)\{[^{}]*\bcolor-scheme\s*:/g)) {
+      if (!m[1].includes(":not(.light, .dark, [data-color-mode])")) errors.push(`${f}: ${m[1].trim()} sets color-scheme after the theme, so data-color-mode no longer switches the page. Fix: :where(html:not(.light, .dark, [data-color-mode])) in tooling/build/utilities.mjs.`);
+    }
+  }
   // 2j. Every token the theme declares is in nowind.theme: one outside a layer would beat a pack and an app's own earlier value.
   for (const m of readFileSync(join(root, "packages/core/src/theme.css"), "utf8").matchAll(/@import\s+"([^"]+)"([^;]*);/g)) {
     if (m[2].trim() !== "layer(nowind.theme)") errors.push(`packages/core/src/theme.css: imports ${m[1]} outside nowind.theme, so its tokens beat a pack and an app's own. Fix: @import "${m[1]}" layer(nowind.theme);`);
@@ -481,6 +488,7 @@ export const BREAKS = [
   ["a hover wash rounder than its control", "packages/core/generated/nowind.css", (s) => s.replace("border-radius: inherit; corner-shape: inherit", "border-radius: inherit"), "without corner-shape: inherit"],
   ["a control-height link off the control face", "packages/core/generated/defaults.css", (s) => s.replace("a:is(.h-6,", "a:is(.h-60,"), "a link at a control's height doesn't take --font-control"],
   ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
+  ["a reset that beats a page's colour mode", "packages/core/generated/reset.css", (s) => s.replace("html:not(.light, .dark, [data-color-mode])", "html"), "so data-color-mode no longer switches the page"],
   ["a theme group outside its layer", "packages/core/src/theme.css", (s) => s.replace('theme.motion.css" layer(nowind.theme)', 'theme.motion.css"'), "outside nowind.theme, so its tokens beat a pack"],
   ["a shipped token outside any layer", "packages/core/dist/nowind.theme.min.css", (s) => s + ":root{--F:17px}\n", "sets --F on :root outside any layer"],
   ["a library step split into its two modes", "packages/core/generated/theme/colors-raw/blue.css", (s) => s.replace(":root {", ":root {\n  --colors-blue-1-light: oklch(0.9 0 0);"), "declares --colors-blue-1-light, which nothing reads"],
