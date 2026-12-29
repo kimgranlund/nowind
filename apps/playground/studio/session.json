@@ -44,6 +44,6 @@
   "a2ui": {
     "source": "a2ui",
     "catalog": "../../../packages/catalogs/dist/a2ui.catalog.json",
-    "maxRounds": 4
+    "maxRounds": 8
   }
 }
