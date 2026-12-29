@@ -159,17 +159,19 @@ function docFiles() {
   return readdirSync(join(stagedRoot(), "site/docs")).filter(f => f.endsWith(".html"));
 }
 
-test("every docs page has working section links and portable examples", () => {
+function checkSections() {
   const generated = docFiles().map(f => "site/docs/" + f);
   assert.ok(generated.includes("site/docs/guide.html"));
   const hand = readdirSync(join(stagedRoot(), "site")).filter(f => f.endsWith(".html")).map(f => "site/" + f);
   for (const path of [...generated, ...hand]) {
     const html = read(path);
-    const nav = html.match(/<nav aria-label="On this page"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+    const nav = html.match(/<nav\b[^>]*\saria-label="On this page"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
     const built = path.startsWith("site/docs/");
     if (built) assert.match(html, /<main [^>]*data-reading>/, path);
-    if (!built && !nav && path !== "site/utilities.html") continue;
+    if (!built && nav === undefined && !["site/components.html", "site/utilities.html", "site/specimen.html"].includes(path)) continue;
     assert.ok(nav, path);
+    // Specimen builds its links and sections together in the browser.
+    if (path === "site/specimen.html" && !nav.includes("href=")) continue;
     const targets = [...nav.matchAll(/href="#([^"]+)"/g)].map(m => m[1]);
     assert.ok(targets.length > 0, path);
     const ids = [...html.matchAll(/<([\w-]+)\b[^<>]*?\sid="([^"]+)"/g)];
@@ -188,6 +190,18 @@ test("every docs page has working section links and portable examples", () => {
       assert.ok(!source.includes("../../packages/"), file);
       if (source.includes("controls(document)")) assert.match(source, /@nowind-ui\/a2ui@[\d.]+\/dist\/js\/a2ui\.bundle\.js/, file);
     }
+  }
+}
+
+test("every docs page has working section links and portable examples", checkSections);
+
+test("section checks include a staged page before it has metadata", () => {
+  const file = join(stagedRoot(), "site/docs/sample-without-metadata.html");
+  writeFileSync(file, '<main data-reading><nav id="nav" aria-label="On this page"><a href="#missing">Sample</a></nav></main>', { flag: "wx" });
+  try {
+    assert.throws(checkSections, /sample-without-metadata\.html#missing/);
+  } finally {
+    rmSync(file);
   }
 });
 
@@ -276,8 +290,11 @@ test("the button comparisons include live examples and preserve the native reset
   for (const [page, id] of [["colour", "solid"], ["resets", "reset"]]) {
     const section = docs(page).split(`<section id="${id}"`)[1].split("</section>")[0];
     const preview = section.split("<figure data-doc-code")[0];
-    assert.match(preview, /<div data-example\b/, page);
+    assert.equal(preview.match(/<button\b/g)?.length, 2, page);
+    // A first frame on Color would exclude all other sections from the browser audits.
+    if (page === "colour") assert.doesNotMatch(docs(page), /<[^>]+\sdata-example\b/);
     if (page === "resets") {
+      assert.match(preview, /<div data-example\b/);
       assert.deepEqual(preview.match(/<button[^>]*>/g), ['<button type="submit">', '<button type="submit" class="rounded-none">']);
     }
   }

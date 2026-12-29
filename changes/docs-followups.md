@@ -1,2 +1,2 @@
 - **Find the right width.** Links from Chart, Weather and search now distinguish fractional widths such as `w-1/5` from decimal steps such as `w-1.5`. The Card link in Utilities has one destination.
-- **Guide, Type and Color examples follow the same sizing rules as components.** The Resets comparison still shows what a plain button gets by default.
+- **Guide, Reference, Type and Color examples follow the same sizing rules as components.** The Resets comparison still shows what a plain button gets by default.

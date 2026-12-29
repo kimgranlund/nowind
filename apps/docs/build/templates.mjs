@@ -456,6 +456,9 @@ const GUIDE_SECTION = `<section class="grid grid-cols-12 gap-x-3 gap-y-2 py-4 bo
   </div>
 </section>`;
 
+const TIER_CONTENT = `  <h2 class="text-lg font-semibold tracking-tight">Saturday shows</h2>
+  <p>Doors open 30 minutes before each performance.</p>`;
+
 const PRICE_EXAMPLE = `<div class="flex flex-col gap-1">
   <p class="text-3xl font-display font-extrabold tracking-tight">$24</p>
   <span class="text-sm fg-neutral-11">Per month</span>
@@ -580,8 +583,7 @@ export function reference() {
                 ["<code>tier-brand</code>", "+ 4px", "× 2"],
             ]), code("tier.html", "HTML", `
 <article class="tier-content flex flex-col gap-6 py-8 max-w-text">
-  <h2 class="text-xl font-bold">Saturday shows</h2>
-  <p>Doors open 30 minutes before each performance.</p>
+${TIER_CONTENT}
 </article>`)),
         radius_section(),
         lengths_section(),
@@ -727,12 +729,12 @@ function optionalLink(label, file, link) {
           </details>`;
 }
 
-function comparison(filename, items) {
+function comparison(filename, items, { frame = false } = {}) {
   const cells = items.map(([label, markup], i) => `<div class="flex flex-col items-center gap-3 py-6 min-w-0 bg-neutral-1${i ? " border-s border-neutral-3" : ""}">
               <span class="font-mono text-sm fg-neutral-11">${label}</span>
               ${markup}
             </div>`);
-  return [`<div data-example class="grid grid-cols-2 rounded-md overflow-hidden">${cells.join("")}</div>`,
+  return [`<div${frame ? " data-example" : ""} class="grid grid-cols-2 rounded-md overflow-hidden">${cells.join("")}</div>`,
           code(filename, "HTML", items.map(([, markup]) => markup).join("\n"))];
 }
 
@@ -1452,7 +1454,7 @@ export function resets_page() {
           [["reset", "Reset"], ["override", "Overrides"], ["defaults", "Defaults"], ["page", "Pages"], ["dialog", "Dialogs"], ["layers", "Layers"], ["tokens", "Tokens"]]),
         section("reset", "The reset",
           p("Start with a plain submit button. Add <code>rounded-none</code> to square its corners."),
-          ...comparison("buttons.html", RESET_BUTTONS),
+          ...comparison("buttons.html", RESET_BUTTONS, { frame: true }),
           p('The reset removes the browser’s button padding and background. The defaults give both buttons their primary fill. Only the corners change. <a href="c-button.html">See all button styles</a>.')),
         section("override", "Override a default",
           p("For rounder corners on all buttons, set <code>--button-radius</code> on the root. Move the same rule to a form to change only its buttons."),
@@ -1898,9 +1900,10 @@ function showcase_sections() {
   return out;
 }
 
-// The same snippets feed the visible previews, their copied source and the audits.
+// Audit the same snippets that readers can copy.
 const GUIDE_EXAMPLES = [
   ["guide section", GUIDE_SECTION],
+  ["reference tier", TIER_CONTENT],
   ["type price", PRICE_EXAMPLE],
   ...COLOR_BUTTONS.map(([label, html]) => [`color ${label}`, html]),
 ].map(([name, html]) => [`apps/docs/build/templates.mjs ${name}`, html]);
