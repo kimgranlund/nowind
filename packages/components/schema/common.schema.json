@@ -105,7 +105,8 @@
           "description": "The part's name in the anatomy."
         },
         "element": {
-          "type": "string"
+          "type": "string",
+          "description": "The tag. It may read an enum prop (h{level}); a value the enum doesn't list draws the default."
         },
         "when": {
           "type": "string",
@@ -401,6 +402,12 @@
             "type": "string"
           },
           "description": "Two-way bindings: prop → the DOM property the runtime reads back into the data model when it changes (value, checked)."
+        },
+        "action": {
+          "enum": [
+            "enter"
+          ],
+          "description": "enter: a field that takes an action, which the runtime sends when Enter is pressed in it."
         }
       }
     },

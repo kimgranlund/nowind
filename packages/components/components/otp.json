@@ -9,7 +9,8 @@
     "name": "OneTimeCode",
     "bind": {
       "value": "code"
-    }
+    },
+    "action": "enter"
   },
   "description": "A one-time code as a row of single-digit cells: typing moves to the next, a pasted or autofilled code spreads across them, and the digits join into one value.",
   "props": {
@@ -27,6 +28,10 @@
     "value": {
       "type": "string",
       "description": "The code so far, bound."
+    },
+    "error": {
+      "type": "string",
+      "description": "What is wrong with the code, under the cells; sets aria-invalid on every cell. Keep the digits, so people can fix the one they got wrong."
     },
     "cells": {
       "type": "options",
@@ -77,10 +82,22 @@
               "maxlength": "6",
               "autocomplete": "{?index=0:one-time-code:off}",
               "value": "{item}",
-              "aria-label": "Digit {index}"
+              "aria-label": "Digit {ordinal}",
+              "aria-invalid": "{error?true}",
+              "aria-describedby": "{?index=0&error:{id}-error:}"
             }
           }
         ]
+      },
+      {
+        "part": "error",
+        "element": "span",
+        "when": "error",
+        "class": "text-sm fg-danger-11",
+        "attrs": {
+          "id": "{id}-error"
+        },
+        "text": "{error}"
       }
     ]
   },
@@ -89,16 +106,18 @@
       "trigger": ":focus-visible on a cell"
     },
     "invalid": {
-      "trigger": ":invalid on a cell"
+      "trigger": ":invalid or aria-invalid on a cell",
+      "prop": "error"
     }
   },
   "events": {
-    "change": "input"
+    "change": "input",
+    "submit": "keydown"
   },
   "a11y": {
     "role": "group of text fields",
-    "name": "The label; each cell by its digit.",
-    "keyboard": "Typing moves to the next cell; Backspace in an empty cell to the one before; arrow keys move."
+    "name": "The label; each cell by its digit, from Digit 1.",
+    "keyboard": "Typing moves to the next cell; Backspace in an empty cell to the one before; arrow keys move; Enter sends its action, when it has one."
   },
   "alternatives": [
     {
@@ -112,6 +131,15 @@
       "props": {
         "id": "cx-otp",
         "label": "Verification code"
+      }
+    },
+    {
+      "id": "error",
+      "props": {
+        "id": "cx-otp-error",
+        "label": "Verification code",
+        "value": "482913",
+        "error": "That code doesn't match. Check the latest email, or send a new one."
       }
     }
   ]

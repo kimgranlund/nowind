@@ -25,6 +25,16 @@
       "required": true,
       "description": "The dialog's title, which names it."
     },
+    "level": {
+      "type": "enum",
+      "values": [
+        "2",
+        "3",
+        "4"
+      ],
+      "default": "3",
+      "description": "The title's heading level, from the page's outline: one under the heading it sits below. It never changes the look."
+    },
     "children": {
       "type": "children",
       "required": true,
@@ -80,7 +90,7 @@
             "children": [
               {
                 "part": "title",
-                "element": "h3",
+                "element": "h{level}",
                 "class": "text-lg font-semibold",
                 "attrs": {
                   "id": "{id}-title"

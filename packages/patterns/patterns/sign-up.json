@@ -119,6 +119,7 @@
       "component": "text-field",
       "label": "Work email",
       "type": "email",
+      "autocomplete": "email",
       "icon": "envelope-simple",
       "placeholder": "Your work email",
       "value": {
