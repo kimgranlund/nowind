@@ -377,10 +377,9 @@ export class Surface {
 
   draw() {
     if (this.nodes.size && !this.nodes.has("root")) this.onError([`surface ${this.id}: no component has id root, so nothing is drawn`]);
-    const html = this.#html("root"), focused = this.#focused();
+    const plain = this.#html("root"), html = this.icons ? inlineIcons(plain, this.icons) : plain, focused = this.#focused();
     this._drawing = true;
-    this.el.innerHTML = this.icons ? inlineIcons(html, this.icons) : html;
-    this._drawing = false;
+    try { this.el.innerHTML = html; } finally { this._drawing = false; }
     for (const [id, node] of this.nodes) {
       const bind = this.contracts[node.component]?.a2ui?.bind || {};
       if (this.contracts[node.component]?.behaviour === "calendar") {
