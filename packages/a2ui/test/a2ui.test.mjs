@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import * as K from "../src/kernel.js";
 import * as R from "../src/a2ui.js";
-import { render, renderTree, withChildren } from "../../components/lib/render.mjs";
+import { render, renderTree, withChildren, holds } from "../../components/lib/render.mjs";
 import { cellValue, dots, menu, parts, span, tableBars } from "../../components/lib/chart-geometry.mjs";
 import { bridge } from "../src/bridge.js";
 import { serve } from "../src/mcp.mjs";
@@ -82,7 +82,23 @@ test("a value that is an object draws as none, live and still", () => {
     s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component, ...props, value: { path: "/v" } }] } });
     assert.match(el.innerHTML, /data-a2ui-node="root"/, component);
   }
+  const days = render(contracts.Calendar, { month: "2027-02", days: [bad, "1"], value: "2027-02-01" });
+  same(days.match(/aria-pressed="\w+"/g), ['aria-pressed="false"', 'aria-pressed="true"']);
+  same(["x=1", "x!=1", "x<1", "x>1"].map((c) => holds(c, { x: bad })), [false, true, false, false]);
   same(renderTree([{ id: "root", component: "OneTimeCode", label: "L", cells: 5, value: "1" }], contracts).includes("L"), true);
+});
+test("a live choice list checks the options its data holds, a number as its word and an object as none", () => {
+  const { contracts } = read("catalogs/dist/nowind.catalog.runtime.json"), inputs = ["1", "2", "[object Object]"].map((value) => ({ value, checked: value === "1" }));
+  const el = { innerHTML: "", addEventListener() {}, querySelector: () => null, querySelectorAll: (q) => (/\] input$/.test(q) ? inputs : []) };
+  globalThis.CSS = { escape: String };
+  const s = new R.Surface(/** @type {any} */ (el), { catalog, contracts }, { onError: (e) => assert.fail(e.join()) });
+  s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
+  s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value: 2 } });
+  s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component: "ChoicePicker", label: "L", options: inputs.map((i) => i.value), value: { path: "/v" } }] } });
+  for (const [value, want] of [[2, [false, true, false]], [["1", 2], [true, true, false]], [{ toString: 1 }, [false, false, false]], [[{}], [false, false, false]], ["1", [true, false, false]]]) {
+    s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value } });
+    same(inputs.map((i) => i.checked), want, JSON.stringify(value));
+  }
 });
 test("a cell whose word every object has, or a tone or dot state with that name, reads as any unknown word", () => {
   same(["2 constructor", "2 widgets", "2 h"].map(cellValue), [null, null, 7200]);
