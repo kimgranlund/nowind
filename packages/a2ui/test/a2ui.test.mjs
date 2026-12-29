@@ -733,6 +733,18 @@ for (const [what, edit] of Object.entries({
   const again = s.run(s.proposals[n].steps, { caller: "agent" });
   same([again.status, s.accept(again.proposal).status, label("wait")], ["proposed", "applied", "A"]);
 });
+test("a proposal is stale after two redos that restore its base", () => {
+  const { s, state } = asked();
+  s.run('set #wait label="B"');
+  s.run('set #wait label="Wait"');
+  s.undo(); s.undo();
+  const base = structuredClone(s.doc);
+  const { proposal } = s.run('set #wait label="C"', { caller: "agent" });
+  s.redo(); s.redo();
+  same(s.doc, base);
+  const before = state(), result = s.accept(proposal);
+  same([result.status, result.stale, state()], ["refused", true, before]);
+});
 test("a proposal applies once, as it was read", () => {
   const { s, n, label } = asked(), shown = s.run('set #reserve label="Book"', { caller: "agent" });
   shown.steps[0].args.props.label = "Changed after it was made";
@@ -890,6 +902,14 @@ test("messages refuse a path that isn't a string and a root that isn't an object
 // ---- nowind-surface ------------------------------------------------------------------------------------------------
 
 const ADD = 'add Button #b in #root label="Send"';
+// save() uses compact JSON, so even a rewrite of the same data would change the bytes.
+test("nowind-surface reports an unchanged edit and skips the write", () => {
+  const f = save(surface({ wait: button("Wait") })), bytes = readFileSync(f);
+  const command = 'set #wait label="Wait"';
+  const out = cli([f, command, "--write", "--json"]), body = JSON.parse(out.stdout);
+  same([out.status, body.status, body.unchanged, readFileSync(f)], [0, "applied", true, bytes]);
+  assert.match(cli([f, command]).stdout, /no change/);
+});
 test("nowind-surface --write saves what applied and exits 0", () => { const f = save(surface()); same([exit(f, ADD, "--write"), childrenOf(JSON.parse(readFileSync(f, "utf8")))], [0, ["b"]]); });
 test("nowind-surface exits 1 on a refused step and leaves the file", () => { const f = save(surface()); same([exit(f, "add Button #b in #root label=3", "--write"), JSON.parse(readFileSync(f, "utf8"))], [1, surface()]); });
 test("nowind-surface --plan writes nothing", () => { const f = save(surface()); same([exit(f, ADD, "--plan", "--write"), JSON.parse(readFileSync(f, "utf8"))], [0, surface()]); });
@@ -927,6 +947,11 @@ test("the MCP server runs, plans, prints, undoes and redoes on one session", () 
   assert.equal(all.length, 7);
   same([words(4), body(5).undone.why, body(6).redone.why], ['add Text #t in #root text="Hi" -- greet', "greet", "greet"]);
   same(body(7).components.map((c) => c.id), ["root", "t"], "the plan kept nothing");
+});
+test("the MCP server reports an unchanged edit and skips the write", () => {
+  const f = save(surface({ wait: button("Wait") })), bytes = readFileSync(f);
+  const { status, body } = mcp(f, ["--write"], [call(1, "surface_run", { commands: ['set #wait label="Wait"'] })]);
+  same([status, body(1).status, body(1).unchanged, readFileSync(f)], [0, "applied", true, bytes]);
 });
 test("the MCP server saves each applied change with --write", () => {
   const f = save(surface());

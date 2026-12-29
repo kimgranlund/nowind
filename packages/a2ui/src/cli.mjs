@@ -10,7 +10,7 @@
 //   --mcp              serve the file as an MCP server on stdio (mcp.mjs): surface_run, surface_plan, surface_undo,
 //                      surface_redo, surface_script and surface_snapshot over one Session, edits an agent's unless
 //                      --as person; with --write each change that applies is saved
-//   --json             print the result as JSON: status, reason, errors, steps, the undo steps, the diff and the surface
+//   --json             print the result as JSON: status, reason, unchanged when nothing changed, errors, steps, the undo steps, the diff and the surface
 // Exit codes: 0 applied or planned, 1 refused, 2 bad usage or a missing file, 3 proposed.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { run, print, fromMessages, toMessages, DEFAULTS, KernelError, Session } from "./kernel.js";
