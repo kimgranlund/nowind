@@ -29,7 +29,7 @@
   "root": {
     "part": "root",
     "element": "span",
-    "class": "group relative inline-block",
+    "class": "group relative inline-flex size-8 shrink-0",
     "children": [
       {
         "part": "trigger",
