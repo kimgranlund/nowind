@@ -69,7 +69,7 @@ export function componentRecord(entry, { contract: c, alternatives, donts }, env
   const meta = env.metadata[file + ".html"] ?? {};
   const intro = meta.intro ?? meta.description ?? entry.summary;
   const since = c?.since ?? entry.since;
-  const status = !since || since === "unreleased" ? "Unreleased" : (since === env.version ? "New" : "Stable") + " · since " + since;
+  const status = !since || since === "unreleased" ? "Unreleased" : (since === env.version ? "New · " : "") + "Experimental · since " + since;
   const links = c ? {
     Contract: "https://cdn.jsdelivr.net/npm/@nowind-ui/components@" + env.version + "/components/" + c.id + ".json",
     Source: "https://github.com/kimgranlund/nowind/blob/main/packages/components/components/" + c.id + ".json",
