@@ -234,6 +234,8 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
   errors.push(...unitErrors(root, "tooling/checks/markdown.test.mjs", until));
   // 10c. The playground gateway (apps/playground/playground-gateway.mjs) ends each chat answer as its unit tests say.
   errors.push(...unitErrors(root, "tooling/checks/gateway.test.mjs", until));
+  // 10e. The Signals fixture's stream (apps/signals-prototype/) refuses what is cut short, out of order or too long, as its unit tests say.
+  errors.push(...unitErrors(root, "apps/signals-prototype/tests/stream.test.mjs", until));
   // 10d. The studio's public server (apps/playground/server/) holds its limits as its unit tests say, and its bundle gathers.
   errors.push(...unitErrors(root, "tooling/checks/studio-server.test.mjs", until));
   try { execFileSync(process.execPath, [join(root, "apps/playground/server/bundle.mjs"), "/dev/null"], { encoding: "utf8", stdio: "pipe" }); }
@@ -356,6 +358,7 @@ export const BREAKS = [
   ["public server deployed by a push", ".github/workflows/studio-server.yml", (s) => s.replace("  workflow_dispatch:\n", "  workflow_dispatch:\n  push:\n    branches: [main]\n"), "starts by something besides a person"],
   ["public server that ends the day over a repair", "apps/playground/server/server.mjs", (s) => s.replace('if (full === "visitor" && ask.repair) return', "if (false) return"), "a repair is counted beside the answers"],
   ["public server lifted by a pass short enough to guess", "apps/playground/server/server.mjs", (s) => s.replace("!pass || own.length < PASS_LENGTH", "!pass"), "a wrong pass, or one short enough to guess, lifts nothing"],
+  ["a stream cut short read as a whole plan", "apps/signals-prototype/public/gateway.js", (s) => s.replace("if (size || next !== 4)", "if (size && next !== 4)"), "reader validates every frame and waits for EOF"],
   ["playground gateway off its schema", "apps/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
   ["example style setting a property that isn't data", "apps/docs/build/component_docs.mjs", (s) => s.replace('<table class="w-full">', '<table class="w-full" style="left: 2px; --w: 1%">'), "style sets left"],
   ["small control beside full-size ones", "apps/docs/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-6 p-0" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],
@@ -406,8 +409,8 @@ export const BREAKS = [
   ["component variants missing their fill", "apps/docs/build/component-reference.mjs", (s) => s.replace("p-4 bg-neutral-1 border border-neutral-3 rounded-sm", "p-4 border border-neutral-3 rounded-sm"), "component-reference.mjs: border-neutral-3 on a frame with no fill"],
 ];
 
-// The chat's and the gateway's unit tests are this suite's alone.
-const OWN = [...CHECKERS, "tooling/checks/component-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs"];
+// The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.
+const OWN = [...CHECKERS, "tooling/checks/component-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS: OWN };
 
