@@ -17,28 +17,38 @@ export function check(root, { until } = {}) {
   // combination, and match the docs examples (tooling/checks/contracts.mjs).
   if (existsSync(join(root, "packages", "components", "components"))) { try { checkContracts(root, { parts: ["contracts"], errors }); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
   // The agent files keep contract IDs, even when a component's page has another slug.
-  {
+  try {
     const read = (name) => JSON.parse(readFileSync(join(root, "packages/catalogs/dist", name), "utf8"));
     const docs = read("components.manifest.json").components;
     const items = read("components.index.json").items.filter((x) => x.kind === "component");
     const pages = read("chooser.json").pages;
-    const jobs = Object.values(pages).flatMap((p) => p.jobs).filter((j) => j.kind === "component");
-    for (const { contract: { id, docs: slug = id } } of loadContracts(root)) {
+    const route = {
+      Actions: "form", Forms: "form", Navigation: "navigation", Overlays: "navigation", Disclosure: "navigation",
+      Status: "status", Feedback: "status", "Data display": "report", Media: "report", Agent: "agent",
+    };
+    for (const { contract } of loadContracts(root)) {
+      const { id, docs: slug = id } = contract;
       const item = items.find((x) => x.id === id);
-      const job = jobs.find((j) => j.use === id);
       const entry = slug === "none" ? undefined : docs.find((d) => d.slug === slug);
       if (slug !== "none" && !entry) {
         errors.push(`components.manifest.json: missing docs entry ${slug} for ${id}. Fix: check the component's docs slug and rebuild.`);
         continue;
       }
-      if (!item || item.docs !== entry?.page || item.group !== (entry?.group || "Layout") ||
-          (entry && (!entry.summary.startsWith(item.purpose) || item.avoid !== entry.avoid[0] || Boolean(item.load?.includes("a2ui")) !== entry.scripted))) {
+      const group = entry?.group || "Layout";
+      const job = pages[route[group] || "layout"]?.jobs.find((j) => j.kind === "component" && j.use === id);
+      const summary = entry?.summary || contract.description || "";
+      const purpose = (summary.match(/^.*?[.!?](?=\s|$)/)?.[0] || summary).trim();
+      const avoid = entry?.avoid?.[0] || contract.donts?.[0]?.label || null;
+      if (!item || item.docs !== entry?.page || item.group !== group || item.purpose !== purpose ||
+          item.avoid !== avoid || Boolean(item.load?.includes("a2ui")) !== Boolean(entry?.scripted)) {
         errors.push(`components.index.json: ${id} does not match its docs entry (${slug}). Fix: use the contract's docs slug in tooling/build/agents.mjs.`);
       }
-      if (!job || job.when !== (entry?.use[0] || null) || job.job !== item?.purpose || (entry?.group === "Forms" && !pages.form.jobs.includes(job))) {
+      if (!job || job.when !== (entry?.use?.[0] || null) || job.job !== purpose) {
         errors.push(`chooser.json: ${id} does not match its docs entry (${slug}). Fix: use the same docs group and guidance as the index in tooling/build/agents.mjs.`);
       }
     }
+  } catch (e) {
+    errors.push(`Component guidance unavailable (${e.message.split("\n")[0]}). Fix: run npm run build and check the catalog files.`);
   }
   // The inline icons (packages/components/icons/phosphor.json, from tooling/build/icons.mjs): an SVG for every icon the
   // contracts and trees can draw, and inlineIcons swapping a font icon for its SVG while keeping its size classes.
