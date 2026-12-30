@@ -79,7 +79,7 @@ export const patternGuidance = {
     task: "Show a new monthly price for the Team plan and one extra benefit.",
     adapt: "Change €12 to €15 in the Team card. Copy its Email support list item and change the copy to “Guest access”.",
     result: "Team shows €15 per seat a month and four benefits. Its accent border still marks it as the recommended plan.",
-    behavior: "CSS places the cards side by side on wide screens. Your app supplies prices and starts checkout for the plan someone chooses.",
+    behavior: "The grid fits as many cards as the container allows and wraps the rest onto the next row. Your app supplies prices and starts checkout for the plan someone chooses.",
   },
   "comment-thread": {
     task: "Add a follow-up to the discussion about March returns.",
@@ -101,7 +101,7 @@ export const patternGuidance = {
   },
   "data-table": {
     task: "Show customers in reverse alphabetical order.",
-    adapt: "Set the Customer header’s aria-sort to descending and swap ph-caret-up for ph-caret-down. Reverse the three rows in the table body.",
+    adapt: "Set the Customer header’s aria-sort to descending and change the icon in that header from ph-caret-up to ph-caret-down. Reverse the three rows in the table body.",
     result: "Northwind comes first, followed by Fabrikam and Contoso. The Customer arrow points down and Contoso stays checked.",
   },
   "details-panel": {
