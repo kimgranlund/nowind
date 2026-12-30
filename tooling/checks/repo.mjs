@@ -461,7 +461,7 @@ export function check(root, { twice = false, until } = {}) {
     const wf = join(root, ".github/workflows");
     const jobs = new Set(readdirSync(wf).filter((f) => f.endsWith(".yml")).map((f) => readFileSync(join(wf, f), "utf8")).filter((t) => /^ {2}pull_request(_target)?:/m.test(t)).flatMap((t) => [...(t.split(/^jobs:\n/m)[1] || "").matchAll(/^ {2}([\w-]+):|\/statuses\/.* -f context=([\w-]+)/gm)].map((m) => m[1] || m[2])));
     // The lane is a status, pending while a PR waits. A job of that name would be a second, green check beside it.
-    for (const f of readdirSync(wf).filter((f) => f.endsWith(".yml"))) if (/^ {2}lane:/m.test(readFileSync(join(wf, f), "utf8").split(/^jobs:.*\n/m)[1] || "")) errors.push(`.github/workflows/${f}: has a job named lane, whose green would read as the lane gate's while the status lane is pending. Fix: another job id.`);
+    for (const f of readdirSync(wf).filter((f) => f.endsWith(".yml"))) if (/^ {2}lane:|^ {4}name:\s*["']?lane["']?\s*$/m.test(readFileSync(join(wf, f), "utf8").split(/^jobs:.*\n/m)[1] || "")) errors.push(`.github/workflows/${f}: has a job named lane, whose green would read as the lane gate's while the status lane is pending. Fix: another job id.`);
     // The type check needs TypeScript, so a job that runs it installs first: a tag's publish job would fail with nothing
     // published. A step that may be skipped or fail (soft) installs nothing the job can count on, nor does npm ci without
     // the development dependencies. A package's own suite (npm test -w) reads no types.
@@ -476,6 +476,11 @@ export function check(root, { twice = false, until } = {}) {
         installed ||= !s.soft && INSTALLS.test(run);
       }
     }
+    // The lane's status: pending first, so no older success outlives a run that stops, then what lane.mjs decided.
+    const laneSteps = steps(readFileSync(join(wf, "lane.yml"), "utf8")).map((s) => [s, [...s.run.matchAll(/\/statuses\/.* -f context=lane -f state=(\S+)/g)].map((m) => m[1])]);
+    const [first, ...rest] = laneSteps, posts = rest.filter(([, p]) => p.length);
+    if (first?.[0].soft || first?.[1].join() !== "pending") errors.push(`.github/workflows/lane.yml: its first step doesn't post the status lane as pending, so a run that stops leaves an older success standing. Fix: that post, in the first step, with nothing that skips it.`);
+    if (posts.length !== 1 || posts[0][0].soft || posts[0][1].join() !== '"$state"' || !/lane\.mjs/.test(posts[0][0].run)) errors.push(`.github/workflows/lane.yml: after the first step, the status lane isn't posted once, with the state tooling/checks/lane.mjs decided. Fix: -f state="$state", in the step that runs it.`);
     const rules = JSON.parse(readFileSync(join(root, ".github/rulesets/main.json"), "utf8")).rules || [];
     if (!/^ {2}pull_request_target:/m.test(readFileSync(join(wf, "lane.yml"), "utf8"))) errors.push(`.github/workflows/lane.yml: doesn't run on pull_request_target, so a PR runs its own copy of the lane gate and can loosen it. Fix: on: pull_request_target, with no checkout of the PR's head.`);
     // GitHub alone runs the whole self-test before a merge (AGENTS.md, After a change), so one job of ci.yml runs all three
@@ -720,6 +725,10 @@ export const BREAKS = [
   ["a stopped release that leaves its changes staged", "tooling/release/restore.mjs", (s) => s.replace('git("reset", "-q", "--hard");', 'git("checkout", "--", ".");'), "tooling/release/restore.mjs: restore leaves"],
   ["a stopped release that says a failed restore worked", "tooling/release/restore.mjs", (s) => s.replace("catch { return false; }", "catch { return true; }"), "tooling/release/restore.mjs: restore leaves"],
   ["a lane job that reads as the lane gate", ".github/workflows/lane.yml", (s) => s.replace("  decide:\n", "  lane:\n"), "has a job named lane"],
+  ["a lane job shown as the lane gate", ".github/workflows/lane.yml", (s) => s.replace("  decide:\n", "  decide:\n    name: lane\n"), "has a job named lane"],
+  ["a lane run that starts on an older success", ".github/workflows/lane.yml", (s) => s.replace("-f state=pending", "-f state=success"), "its first step doesn't post the status lane as pending"],
+  ["a lane status that isn't the decision", ".github/workflows/lane.yml", (s) => s.replace('-f state="$state"', "-f state=success"), "the status lane isn't posted once"],
+  ["a lane gate that waits on a verdict it can't read", "tooling/checks/lane.mjs", (s) => s.replace("(pending|fail\\b.*)?$/", "/"), 'case "a verdict with a full stop"'],
   ["a lane gate that passes a PR waiting for its review", "tooling/checks/lane.mjs", (s) => s.replace('waits.length ? "pending" : "success"', '"success"'), 'case "standard without review" should be pending'],
   ["a lane gate that posts no status", ".github/workflows/lane.yml", (s) => s.replaceAll("context=lane", "context=lint"), "requires the check lane"],
   ["a required check no workflow runs", ".github/rulesets/main.json", (s) => s.replace('"context": "lane"', '"context": "lint"'), "requires the check lint"],

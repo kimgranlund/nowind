@@ -66,7 +66,14 @@ export function decide({ body = "", labels = [], files = [], draft = false, head
   const reviewed = Boolean(sha && head && head.toLowerCase().startsWith(sha));
   if (!lane) errors.push(`no lane: the body needs one line "Lane: ", then one of ${LANES.join(", ")} and nothing else (.github/pull_request_template.md)`);
   if (lane === "quick" && files.length > QUICK_FILES) errors.push(`${files.length} files is more than a quick PR (${QUICK_FILES}); make it standard`);
-  if ((lane === "standard" || lane === "deep") && !reviewed) waits.push(sha ? `the review passed another commit: a push after the review needs it again, then "Review: pass (<model>) ${(head || "").slice(0, 7) || "<sha>"}"` : `a ${lane} PR waits for its review: the body needs one line "Review: pass (<model>) <head sha>" and nothing else on it (AGENTS.md, Lanes and merging)`);
+  if ((lane === "standard" || lane === "deep") && !reviewed) {
+    const form = `"Review: pass (<model>) ${(head || "").slice(0, 7) || "<head sha>"}"`;
+    // No verdict yet, a fail to act on, or a pass for an older commit is waiting. Anything else was meant as a verdict and
+    // can't be read, so it fails: as a wait it would look like any other, and the PR would never merge.
+    if (sha) waits.push(`the review passed another commit: a push after the review needs it again, then ${form}`);
+    else if (!reviewLines.length || (reviewLines.length === 1 && /^(pending|fail\b.*)?$/.test(reviewLines[0]))) waits.push(`a ${lane} PR waits for its review, then the body's one Review line says ${form} (AGENTS.md, Lanes and merging)`);
+    else errors.push(`the Review line can't be read: the body needs one line ${form} and nothing else on it, or "Review: pending"`);
+  }
   if (lane) for (const f of files) {
     const floor = LANE_FLOORS.find(([re]) => re.test(f));
     if (floor && LANES.indexOf(lane) < LANES.indexOf(floor[1])) errors.push(`${lane} is too small a lane for ${floor[2]} (${f}); make it ${floor[1]}`);
@@ -89,10 +96,10 @@ export const CASES = [
   ["quick too big", PR("quick", "none", ["a.mjs", "b.mjs", "c.mjs", "d.mjs", "CHANGELOG.md"]), ["more than a quick PR"]],
   ["standard without review", PR("standard", "pending", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
   ["standard reviewed merges", PR("standard", "pass (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), []],
-  ["standard reviewed with no sha", PR("standard", "pass (fable)", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
+  ["standard reviewed with no sha", PR("standard", "pass (fable)", ["packages/tools/src/lint.mjs"]), ["can't be read"]],
   ["a push after the review", PR("standard", "pass (fable) 2fb5fc2", ["packages/tools/src/lint.mjs"]), ["the review passed another commit"]],
   ["a dated model, then the head's sha", PR("standard", "pass (claude-opus-4-20250514) 4f2e08c", ["packages/tools/src/lint.mjs"]), []],
-  ["a dated model and no sha", PR("standard", "pass (claude-opus-4-20250514)", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
+  ["a dated model and no sha", PR("standard", "pass (claude-opus-4-20250514)", ["packages/tools/src/lint.mjs"]), ["can't be read"]],
   ["a dated model, then another commit", PR("standard", "pass (claude-opus-4-20250514) 2fb5fc2", ["packages/tools/src/lint.mjs"]), ["the review passed another commit"]],
   ["a body with CRLF line ends", { body: "Lane: standard\r\nReview: pass (fable) 4f2e08c\r\n", files: ["packages/tools/src/lint.mjs"], head: HEAD }, []],
   ["a token in a quick PR", PR("quick", "none", ["packages/core/src/theme/theme.colors.css", "CHANGELOG.md"]), ["quick is too small a lane for a token"]],
@@ -135,14 +142,18 @@ export const CASES = [
   ["a new type file in a package's source in a quick PR", PR("quick", "none", ["packages/core/src/theme/globals.d.ts"]), ["a script or a type the type check reads"]],
   ["a package's suite in a quick PR", PR("quick", "none", ["packages/core/test/check.mjs"]), ["a check"]],
   ["a docs snippet merges quick", PR("quick", "none", ["apps/docs/build/pattern_docs.mjs", "CHANGELOG.md"]), []],
-  ["a hedged verdict", PR("standard", "pass/fail (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
-  ["a verdict with words after it", PR("standard", "pass? no, fail 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
-  ["a fail, then a pass", PR("standard", "fail (fable) 4f2e08c\nReview: pass (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
-  ["a pass, then a fail", PR("standard", "pass (fable) 4f2e08c\nReview: fail (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
-  ["a fail where the model goes", PR("standard", "pass (fail) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
-  ["a hedge beside the model", PR("standard", "pass (fable, but see the fail below) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
-  ["a review with no model", PR("standard", "pass 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
+  ["a hedged verdict", PR("standard", "pass/fail (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["can't be read"]],
+  ["a verdict with words after it", PR("standard", "pass? no, fail 4f2e08c", ["packages/tools/src/lint.mjs"]), ["can't be read"]],
+  ["a fail, then a pass", PR("standard", "fail (fable) 4f2e08c\nReview: pass (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["can't be read"]],
+  ["a pass, then a fail", PR("standard", "pass (fable) 4f2e08c\nReview: fail (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["can't be read"]],
+  ["a fail where the model goes", PR("standard", "pass (fail) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["can't be read"]],
+  ["a hedge beside the model", PR("standard", "pass (fable, but see the fail below) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["can't be read"]],
+  ["a review with no model", PR("standard", "pass 4f2e08c", ["packages/tools/src/lint.mjs"]), ["can't be read"]],
   ["the template's lane choices pasted", PR("quick | standard | deep", "none", ["README.md"]), ["no lane"]],
+  ["a failed review waits for the next one", PR("standard", "fail (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
+  ["no review line", { body: "Lane: standard\n", files: ["packages/tools/src/lint.mjs"], head: HEAD }, ["waits for its review"]],
+  ["a verdict with a full stop", PR("standard", "pass (fable) 4f2e08c.", ["packages/tools/src/lint.mjs"]), ["can't be read"]],
+  ["none on a standard PR", PR("standard", "none", ["packages/tools/src/lint.mjs"]), ["can't be read"]],
   ["two lane lines", PR("quick\nLane: deep", "none", ["README.md"]), ["no lane"]],
   ["held", PR("quick", "none", ["README.md"], ["hold"]), ["held"]],
   ["draft", { ...PR("quick", "none", ["README.md"]), draft: true }, ["a draft PR"]],
