@@ -13,6 +13,9 @@ const props = (css) => [...css.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((m) => m[1]
 
 // ---- Tokens, read from the theme so the classes follow it ----
 const paletteProps = [...new Set(props(read("packages/core/generated/theme/theme.palettes.css")))].filter((p) => !p.endsWith("-seed"));
+// By palette name, so of two colour classes on one element the same one wins in every release.
+const family = (p) => p.replace(/-(?:a?\d+|contrast.*)$/, "");
+paletteProps.sort((a, b) => (family(a) < family(b) ? -1 : family(a) > family(b) ? 1 : 0));
 const colorProps = props(read("packages/core/src/theme/theme.colors.css"));
 const COLORS = [...paletteProps, ...colorProps]
   .filter((p) => !/-contrast-(white|black)$/.test(p) && !/^--shadow/.test(p))

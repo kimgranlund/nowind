@@ -125,7 +125,7 @@ function system({id,name,css,paper,ink,spot,alt,story,weight,width,voice,shape},
       ${img(id,"hero",alt,"system-art")}
     </div>
     <section><h2>Palette</h2>
-      <div class="palette">${palette.map(([role,token,color])=>`<button type="button" data-copy="${token}: ${color};" aria-label="Copy ${role} declaration, ${token}, ${color}">
+      <div class="theme-colors">${palette.map(([role,token,color])=>`<button type="button" data-copy="${token}: ${color};" aria-label="Copy ${role} declaration, ${token}, ${color}">
         <span class="chip"></span><span class="swatch-name">${role} ${copy}</span>
         <code>${token}</code><code>${color}</code></button>`).join("")}</div>
     </section>

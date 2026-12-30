@@ -53,6 +53,8 @@ export function stageGuides(out, root) {
       .map(([, id, name, terms]) => ({ chapter, id, name, words: [name, id, terms, chapter].join(" ").toLowerCase() }));
   });
   const colors = data("core/dist/manifests/tokens.registry.json").tokens.filter(t => /^--(neutral|accent-1|accent-4)-\d+$/.test(t.token));
+  // The form takes the brand example's seed, which works on a palette region only.
+  if (!/<form id="sample" class="[^"]*\bpalette\b/.test(read("design-system/index.html"))) throw Error("apps/design-system/index.html: the form #sample isn't a palette region, so the brand example's --accent-1-seed changes nothing there. Fix: give it the class palette.");
   const scopedCSS = read("packages/core/examples/brand.css").replace(":root", '#sample[data-theme="customer"]');
   const nightShift = Object.fromEntries(["catnap", "signal", "moonpool"].map(id => [id, {
     comparison: comparison(id, "../packages/core/dist/", "../"+base+"/"+id+"/theme.css", "../"+base+"/site.css"),

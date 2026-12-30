@@ -361,7 +361,8 @@ function describer() {
     if ((m = /^(--[\w-]+?)--([\w-]+)$/.exec(token)) && roles.has(m[1])) return `The ${m[2].replace(/-/g, " ")} of the ${m[1].slice(2)} type role (${roles.get(m[1]).replace(/\.$/, "")}).`;
     if ((m = new RegExp(`^--(${palettes.join("|")})-(a?)(\\d+)$`).exec(token))) {
       const p = colors.palettes[m[1]];
-      return `${p.use}. ${m[2] ? "Alpha step" : "Step"} ${m[3]} of ${p.family}.`;
+      const from = m[1] === "neutral" ? "--paper-seed and --ink-seed" : `--${m[1]}-seed`;
+      return `${p.use}. ${m[2] ? "Alpha step" : "Step"} ${m[3]}, ${m[1] !== "neutral" && m[3] === "9" && !m[2] ? "which is" : "mixed from"} ${from}.`;
     }
     if ((m = /^--colors-([a-z]+)-(a?)(\d+)$/.exec(token))) return `The colour library's ${m[1]}, ${m[2] ? "alpha step" : "step"} ${m[3]}.`;
     const hit = patterns.find(([re]) => re.test(token));

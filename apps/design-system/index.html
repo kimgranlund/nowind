@@ -157,7 +157,7 @@
 </div>
 <div class="workspace">
 <div class="stage grid-paper">
-<form id="sample" class="scope" data-theme="default" novalidate autocomplete="off" aria-label="Example sign in"></form>
+<form id="sample" class="scope palette" data-theme="default" novalidate autocomplete="off" aria-label="Example sign in"></form>
 <pre id="markup" hidden tabindex="0"></pre>
 </div>
 <div class="meter">
@@ -211,9 +211,9 @@
 <section id="tokens" data-nav="Color & tokens" data-terms="accent-1-9 color palette neutral orange sand crimson --F light dark theme">
 <h2>Color &amp; tokens</h2>
 <p class="lead">Choose Orange 11 to find the matinee link color. Switch between light and dark mode to see how the same token reads in each.</p>
-<div class="frame palette"><div id="swatches"></div><div id="token-info" aria-live="polite"></div></div>
-<p>Set an <strong>input</strong> such as <code>--accent-1-9</code>. Read a <strong>public token</strong> such as <code>--spacing</code>. Leave internal calculations to Core. The palette uses <code>light-dark()</code> to follow the color scheme.</p>
-<p>In the default palette, Orange 9 fills <a href="#sign-in">Continue</a> when you choose Accent. Primary uses Sand 12 (<code>--neutral-12</code>). The <a href="../packages/core/examples/brand.css">customer example</a> redirects the full accent family, including alpha steps, and changes geometry. In this guide those overrides stay inside the form.</p>
+<div class="frame swatch-frame"><div id="swatches"></div><div id="token-info" aria-live="polite"></div></div>
+<p>Set an <strong>input</strong> such as <code>--accent-1-seed</code>. Read a <strong>public token</strong> such as <code>--spacing</code>. Leave internal calculations to Core. The palette uses <code>light-dark()</code> to follow the color scheme.</p>
+<p>In the default palette, Orange 9 fills <a href="#sign-in">Continue</a> when you choose Accent. Primary uses Sand 12 (<code>--neutral-12</code>). The <a href="../packages/core/examples/brand.css">customer example</a> sets one seed, which recolors the full accent family, including alpha steps, and changes geometry. In this guide those overrides stay inside the form.</p>
 </section>
 <section id="layers" data-nav="CSS layers" data-terms="cascade defaults styles recipe utilities class btn">
 <h2>CSS layers</h2>
