@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import * as K from "../src/kernel.js";
 import * as R from "../src/a2ui.js";
 import { render, renderTree, withChildren, holds } from "../../components/lib/render.mjs";
-import { cellValue, dots, menu, parts, span, tableBars } from "../../components/lib/chart-geometry.mjs";
+import { cellValue, chosenDay, dots, menu, parts, span, tableBars } from "../../components/lib/chart-geometry.mjs";
 import { bridge } from "../src/bridge.js";
 import { serve } from "../src/mcp.mjs";
 
@@ -85,10 +85,74 @@ test("a value that is an object draws as none, live and still", () => {
     s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component, ...props, value: { path: "/v" } }] } });
     assert.match(el.innerHTML, /data-a2ui-node="root"/, component);
   }
+  same(chosenDay({ month: "2027-02", value: bad }), "");
   const days = render(contracts.Calendar, { month: "2027-02", days: [bad, "1"], value: "2027-02-01" });
   same(days.match(/aria-pressed="\w+"/g), ['aria-pressed="false"', 'aria-pressed="true"']);
   same(["x=1", "x!=1", "x<1", "x>1"].map((c) => holds(c, { x: bad })), [false, true, false, false]);
   same(renderTree([{ id: "root", component: "OneTimeCode", label: "L", cells: 5, value: "1" }], contracts).includes("L"), true);
+});
+test("every bound field clears an object and takes the next value, live and still", () => {
+  const { contracts } = read("catalogs/dist/nowind.catalog.runtime.json"), bad = { toString: 1 };
+  globalThis.CSS = { escape: String };
+  const date = "2027-03-02", examples = { Calendar: date, DateTimeInput: date, DateRange: date, ColorPicker: "#224466", OneTimeCode: "12", ResponseActions: "up" };
+  let tested = 0;
+  for (const [component, contract] of Object.entries(contracts)) for (const [prop, dom] of Object.entries(contract.a2ui?.bind || {})) {
+    const name = `${component}.${prop}`, { type, default: start } = contract.props[prop];
+    const good = examples[component] ?? { number: 2, boolean: true, string: "b", options: ["b"] }[type];
+    const node = { component, [prop]: { path: "/v" } }, labels = ["a", "b", "[object Object]"];
+    for (const [k, p] of Object.entries(contract.props)) {
+      if (k === prop || p.a2ui === "omit" || k === "choices") continue;
+      if (p.type === "items") node[k] = labels.map((label) => p.fields.href ? { label, href: "#" } : { label });
+      else if (p.type === "options") node[k] = labels;
+      else if (p.required) node[k] = { label: "Field", brand: "Brand", month: "2027-03", low: 0, high: 8, max: 10 }[k];
+    }
+    const { components } = surface({ field: node, next: button("Next") });
+    const still = (v) => renderTree(components, contracts, { data: { v } });
+    const empty = still(), valid = still(good);
+    assert.notEqual(empty, valid, name);
+    assert.match(empty, />Next</, name);
+    if (component === "Rating") {
+      assert.doesNotMatch(empty, /ph-star fg-warning-9/);
+      same(valid.match(/ph-star fg-warning-9/g)?.length, good);
+    }
+
+    // Keep the same stand-ins across draws so an ignored update would leave the old value or mark.
+    const input = { value: "" }, wrap = { dataset: { a2uiNode: "field" }, querySelectorAll: () => [],
+      querySelector: (q) => q.startsWith("[role") ? null : q.startsWith("[data-bind") && q !== `[data-bind="${prop}"]` ? {} : input };
+    const options = [String(good), "[object Object]"].map((value) => ({ value, dataset: { value, for: prop }, closest: () => wrap, setAttribute(k, v) { this.on = v !== "false"; } }));
+    const el = { addEventListener() {}, querySelector: (q) => q.includes('"field"') ? wrap : null,
+      querySelectorAll: (q) => q.includes("[data-value]") ? options : q.endsWith("] input") ? options : [] };
+    const s = new R.Surface(el, { catalog, contracts }, { onError: (e) => assert.fail(e.join()) });
+    const update = (value) => s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value } });
+    s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
+    update(good);
+    s.apply({ updateComponents: { surfaceId: "s", components } });
+    const live = (value) => {
+      const html = render(contract, { ...node, id: "s-field", [prop]: value });
+      assert.ok(el.innerHTML.includes(html) && el.innerHTML.includes(">Next<"), name);
+      if (["pressed", "selected", "current"].includes(dom)) same(options.map((o) => o.on), [value === good, false], name);
+      else if (dom === "group") same(options.map((o) => o.checked), [value === good, false], name);
+      else if (!["day", "code", "tags"].includes(dom)) same(input[dom], value ?? start ?? "", name);
+    };
+    live(good);
+    for (const value of [bad, {}, [bad]]) {
+      update(value);
+      same(s.data.v, value, name);
+      live(undefined);
+      same(still(value), empty, name);
+      update(good);
+      live(good);
+      same(still(good), valid, name);
+    }
+    if (type === "number" || type === "boolean") {
+      const zero = type === "number" ? 0 : false;
+      update(zero);
+      live(zero);
+      same(still(zero), renderTree(components.map((c) => c.id === "field" ? { ...c, [prop]: zero } : c), contracts), name);
+    }
+    tested++;
+  }
+  assert.ok(tested >= 36, `${tested} bound props`);
 });
 test("a live choice list checks the options its data holds, a number as its word and an object as none", () => {
   const { contracts } = read("catalogs/dist/nowind.catalog.runtime.json"), inputs = ["1", "2", "[object Object]"].map((value) => ({ value, checked: value === "1" }));
@@ -292,6 +356,29 @@ test("a wrong code is tied to its cells, which count from 1", () => {
 });
 // The catalog the bundle loads, which drops what drawing doesn't read: what the runtime does must need nothing more.
 const lean = read("catalogs/dist/nowind.catalog.runtime.json");
+test("TagInput drops objects when adding and removing a bound tag", (t) => {
+  const css = globalThis.CSS;
+  globalThis.CSS = { escape: String };
+  t.after(() => { if (css === undefined) delete globalThis.CSS; else globalThis.CSS = css; });
+  const on = {}, saved = [];
+  const wrap = { dataset: { a2uiNode: "field" }, querySelector: () => null };
+  const host = { addEventListener(k, f) { (on[k] ||= []).push(f); }, querySelector: () => wrap };
+  const s = new R.Surface(host, lean, { onData: data => saved.push([...data.tags]) });
+  s.nodes.set("field", { id: "field", component: "TagInput", tags: { path: "/tags" } });
+  s.draw = () => {};
+  const input = { tagName: "INPUT", value: " b ", dataset: {}, matches: () => false,
+    closest: sel => sel === "[data-a2ui-node]" ? wrap : sel === "input:not([type])" ? input : null };
+  const remove = { tagName: "BUTTON", dataset: { remove: "a" }, matches: () => false,
+    closest: sel => sel === "[data-a2ui-node]" ? wrap : sel === "[data-remove]" ? remove : null };
+  s.data.tags = ["a", { toString: 1 }];
+  for (const fn of on.keydown) fn({ target: input, key: "Enter", preventDefault() {} });
+  same(s.data.tags, ["a", "b"]);
+  s.data.tags = ["a", { toString: 1 }, "b"];
+  for (const fn of on.click) fn({ target: remove, preventDefault() {} });
+  same(s.data.tags, ["b"]);
+  same(saved, [["a", "b"], ["b"]]);
+});
+
 // A surface of one component, on a stand-in that makes its fields anew at every draw, as innerHTML does.
 function fieldsOn(component, tags, props = {}, type = "text") {
   globalThis.CSS = { escape: String };
