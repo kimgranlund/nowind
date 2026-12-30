@@ -169,7 +169,7 @@
     {
       "token": "--{palette}-a{1..12}",
       "maps": "the same shares, mixed with transparent or a neutral alpha step",
-      "use": "Transparent versions of steps 1–12, close to the solid steps over --neutral-1. For overlays and varied surfaces."
+      "use": "Transparent versions of steps 1–12. Over --neutral-1 the pale ones come close to the solid steps; from a5 up an accent's don't match its solid ones. For overlays and varied surfaces."
     }
   ],
   "companions": {

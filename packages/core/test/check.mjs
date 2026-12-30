@@ -225,6 +225,8 @@ export function check(root, { until } = {}) {
     const built = /^packages\/core\/(generated\/theme\/theme\.palettes\.css|dist\/)/.test(rel(file));
     const steps = built ? css.replace(/--(?:accent-\d|neutral|danger|warning|success|info)-a?\d+\s*:[^;}]*/g, "") : css;
     if (/color-mix\(/.test(steps)) errors.push(`${rel(file)}: uses color-mix() outside the palette steps. Fix: use an alpha step (--{palette}-a1..a12).`);
+    // Chromium 158 and 159 lose the hue of a near-grey here, so the colour turns pink.
+    if (/oklch\(from [^;}]*\bh\b/.test(css)) errors.push(`${rel(file)}: keeps a hue in oklch(from …), which Chromium 158 and 159 lose on a near-grey. Fix: oklab(from … l a b).`);
   }
 
   // The colours manifest names the family each palette takes its default seed from (the docs and the token descriptions
@@ -533,6 +535,7 @@ export const BREAKS = [
   ["DTCG tokens missing a lock token", "packages/core/generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); delete j.spacing; return JSON.stringify(j, null, 2) + "\n"; }, "lacks --spacing, which packages/core/src/theme/tokens.lock.json has"],
   ["token registry missing a lock token", "packages/core/generated/tokens.registry.json", (s) => s.replace(/\n    \{"token":"--spacing",[^\n]*/, ""), "tokens.registry.json: lacks --spacing"],
   ["brand example setting an internal token", "packages/core/examples/brand.css", (s) => s.replace("--radius-units: 3;", "--radius-units: 3;\n  --q-slope: 2;"), "sets --q-slope, which is not an input"],
+  ["a page colour that loses its hue in Chromium 159", "packages/core/src/theme/theme.colors.css", (s) => s.replace("oklab(from var(--paper-seed) calc(l * 0.766) calc(a * 0.6) calc(b * 0.6))", "oklch(from var(--paper-seed) calc(l * 0.766) calc(c * 0.6) h)"), "keeps a hue in oklch(from"],
 ];
 
 export { CHECKERS };

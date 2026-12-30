@@ -12,7 +12,7 @@ Nowind is directly derived from four systems, and brings its own math to tie the
 
 - **[Prewind](https://github.com/codepilotsf/prewind)**: the no-build utility library Nowind grew from. Its shape (one CSS file, a reset layer before global styles before the utilities, t-shirt sizes, a theme file of CSS variables, global first) is Nowind's shape.
 - **[Tailwind CSS](https://tailwindcss.com)**: the class vocabulary and the runtime tag system: `property-value` names, v4 names where they differ (`rounded-xs`, `shadow-xs`, `h-dvh`), `hover:`, state and breakpoint variants, `group-*`, `@container` queries.
-- **[Radix Colors](https://www.radix-ui.com/colors)**: 12-step scales with alpha steps, regenerated in HCT, mapped to roles by contrast, light and dark through `light-dark()`.
+- **[Radix Colors](https://www.radix-ui.com/colors)**: 12-step scales with alpha steps, regenerated in HCT, as the colour library and the default seeds, mapped to roles by contrast, light and dark through `light-dark()`.
 - **[Utopia](https://utopia.fyi)**: fluid type and space scales that grow with the viewport between two sizes, with no media queries.
 - **Nowind's own scaling**: one input, `--F` (the body size), drives every length after Affine UI's geometry: control heights (2n at base size n: 32px at 16), insets, gutters, icon boxes and a radius scale that nests concentrically. The fluid scale follows the root font size too, and three tiers (product, content, brand) re-run the whole system at a larger rhythm for a region.
 
@@ -805,7 +805,7 @@ From 1.0.0, Nowind follows semantic versioning, and what it promises is names.
 
 ## Browser support
 
-Nowind uses `light-dark()`, `color-mix()`, relative colours (`oklch(from …)`), `@layer`, `@property`, `@container`, `clamp()` and `:where()`, which every current browser supports. Some features are progressive and fall back cleanly: CSS typed arithmetic (the root-scaled fluid term), anchor positioning, invoker commands (`commandfor`, which opens a dialog without script; where it isn't supported, call `dialog.showModal()` from the button's click handler), the customizable `select`, `field-sizing`, `interpolate-size`, `corner-shape` (where a browser lacks it, corners are small and round) and the glass lens (Chromium only).
+Nowind uses `light-dark()`, `color-mix()`, relative colours (`oklch(from …)`, `oklab(from …)`), `@layer`, `@property`, `@container`, `clamp()` and `:where()`, which every current browser supports. Some features are progressive and fall back cleanly: CSS typed arithmetic (the root-scaled fluid term), anchor positioning, invoker commands (`commandfor`, which opens a dialog without script; where it isn't supported, call `dialog.showModal()` from the button's click handler), the customizable `select`, `field-sizing`, `interpolate-size`, `corner-shape` (where a browser lacks it, corners are small and round) and the glass lens (Chromium only).
 
 ## Credits
 

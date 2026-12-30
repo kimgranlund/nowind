@@ -50,7 +50,8 @@ const paint = (role) => {
 
 // The glass face is the neutral fill at an alpha: step 1 in light (the page), step 3 in dark (one layer lighter than
 // the page, as Massimo's glass sits lighter than its host), read from the palette, so it follows a theme's page colour.
-const face = (alpha) => `light-dark(oklch(from var(--neutral-1) l c h / ${alpha}), oklch(from var(--neutral-3) l c h / ${alpha}))`;
+// In oklab: Chromium 158 and 159 lose the hue of a near-grey in oklch(from …).
+const face = (alpha) => `light-dark(oklab(from var(--neutral-1) l a b / ${alpha}), oklab(from var(--neutral-3) l a b / ${alpha}))`;
 
 const css = `:root {
 ${Object.entries(ROLES).map(([n, role]) => `  --paint-${n}: ${paint(role)};`).join("\n")}

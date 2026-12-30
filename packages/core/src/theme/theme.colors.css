@@ -13,7 +13,7 @@
 @import "../../generated/theme/theme.palettes.css";
 
 :root {
-  --bg-page: light-dark(var(--neutral-3), oklch(from var(--paper-seed) calc(l * 0.766) calc(c * 0.6) h));
+  --bg-page: light-dark(var(--neutral-3), oklab(from var(--paper-seed) calc(l * 0.766) calc(a * 0.6) calc(b * 0.6)));
 }
 
 :root, .palette, .scope, .tier-product, .tier-content, .tier-brand {

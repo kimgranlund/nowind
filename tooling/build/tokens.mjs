@@ -6,7 +6,7 @@
 // Values are resolved at the default base: a 16px root, --fluid 0, the product tier, no scope. A small evaluator
 // reads the theme CSS (packages/core/src/theme.css and what it imports), keeps the :root declarations, substitutes var() (with its
 // fallback), picks a light-dark() branch, evaluates calc(), min(), max() and clamp() in px (rem and em at 16px), and mixes
-// the palettes: color-mix(in oklab) and oklch(from …).
+// the palettes: color-mix(in oklab), oklch(from …) and oklab(from …).
 // The element defaults' tokens, which no CSS declares, resolve their fallback from packages/core/generated/nowind.defaults.manifest.json.
 // A token that reads a library colour (--colors-{family}-...) takes the family's own DTCG colour from packages/core/generated/theme/colors-raw/*.dtcg.json;
 // any other colour is converted to sRGB in the same shape. Every token resolves in light and dark; one whose value
@@ -256,18 +256,19 @@ function mixed(n, who) {
   const lx = oklab(x.components), ly = oklab(y.components);
   return srgb(alpha ? oklch(...polar(lx.map((c, i) => (c * x.alpha * p + ly[i] * y.alpha * (1 - p)) / alpha))) : [0, 0, 0], alpha);
 }
-// oklch(from <colour> l c h / alpha), each channel a number, a name or a calculation over the names.
+// oklch(from <colour> l c h / alpha) or oklab(from <colour> l a b / alpha), each channel a number, a name or a calculation over the names.
 function relative(n, who) {
-  const [, from, ...rest] = trim(n.args), c = colorOf([from], who), [l, ch, h] = polar(oklab(c.components)), names = { l, c: ch, h, alpha: c.alpha };
+  const [, from, ...rest] = trim(n.args), c = colorOf([from], who), lab = oklab(c.components), [l, ch, h] = polar(lab), rect = n.name === "oklab";
+  const names = rect ? { l, a: lab[1], b: lab[2], alpha: c.alpha } : { l, c: ch, h, alpha: c.alpha };
   const fill = (nodes) => nodes.map((x) => (x.t === "ident" && x.v in names ? { t: "num", v: names[x.v], u: "" } : x.t === "fn" ? { ...x, args: fill(x.args) } : x));
   const filled = fill(rest).filter((x) => !(x.t === "delim" && x.v === "/")).map((x) => quantity(x, who).v);
   if (filled.length < 3) throw new Error(`${who}: can't read ${serialize([n])}`);
-  return srgb(oklch(...filled), filled[3] ?? c.alpha);
+  return srgb(oklch(...(rect ? polar(filled.slice(0, 3)) : filled)), filled[3] ?? c.alpha);
 }
 
 // Math functions evaluated into numbers, anywhere in a value.
 const compute = (nodes, who) => nodes.map((n) => (n.t === "fn" && n.name === "color-mix" ? { t: "color", value: mixed(n, who) }
-  : n.t === "fn" && n.name === "oklch" && trim(n.args)[0]?.v === "from" ? { t: "color", value: relative(n, who) }
+  : n.t === "fn" && ["oklch", "oklab"].includes(n.name) && trim(n.args)[0]?.v === "from" ? { t: "color", value: relative(n, who) }
   : n.t === "fn" && MATH.has(n.name) ? { t: "num", ...math(n, who) } : n.t === "fn" ? { ...n, args: compute(n.args, who) } : n));
 
 const px = (q, who) => {
