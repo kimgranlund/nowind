@@ -7,10 +7,10 @@
 [data-rail] summary,[data-bar] summary{list-style:none}
 [data-rail] a,[data-bar] a{overflow-wrap:anywhere}
 [data-rail] a[aria-current=location],[data-bar] a[aria-current=location]{color:var(--accent-1-11)}
-main [id]{scroll-margin-top:0}
-main pre{white-space:pre-wrap;overflow-wrap:anywhere}
-main dl dt code,main :not(pre)>code{white-space:normal;overflow-wrap:anywhere}
-main dl dt,main dl dd{min-width:0}
+main [id]:not(:where([data-example], [data-example] *)){scroll-margin-top:0}
+main pre:not(:where([data-example] *)){white-space:pre-wrap;overflow-wrap:anywhere}
+main :is(dl dt code, :not(pre)>code):not(:where([data-example] *)){white-space:normal;overflow-wrap:anywhere}
+main dl :is(dt,dd):not(:where([data-example] *)){min-width:0}
 html{scroll-behavior:auto}
 [data-picker-only].grid{container:picker/inline-size}
 @container picker (width < 40em){[data-picker-only].grid>div{grid-column:span 2}}

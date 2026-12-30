@@ -1491,7 +1491,7 @@ export function resets_page() {
           code("layers.css", "CSS", `@layer nowind.styles {
   button { font-weight: 600; }
 }`),
-          p("For normal declarations, later layers win. Within <code>nowind</code> the order is <code>reset</code>, <code>defaults</code>, <code>styles</code>, <code>recipes</code>, then <code>utilities</code>. Unlayered author rules take precedence over all five."),
+          p("For normal declarations, later layers win. Within <code>nowind</code> the order is <code>theme</code>, <code>packs</code>, <code>reset</code>, <code>defaults</code>, <code>styles</code>, <code>recipes</code>, then <code>utilities</code>. Unlayered author rules take precedence over all seven."),
           p("The reset sets <code>box-sizing: border-box</code> and a zero-width solid border. A <code>border</code> utility only needs to set the width. The reset also supplies focus rings and respects reduced motion.")),
         section("tokens", "Default tokens", p("Set a token to change its default. If you leave it unset, the browser resolves the fallback on each element using the surrounding theme."), table(["Token", "Fallback", "Use"], rows)),
     ].join("\n        ");

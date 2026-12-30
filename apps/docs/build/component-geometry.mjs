@@ -262,15 +262,15 @@ function mountGeometry() {
     const description = [`width ${n(w)}`, `height ${n(h)}`, `corner ${n(radius)}`, `side padding ${n(end)}`];
     if (mark) description.push(`icon cell ${n(bounds(mark).width)}`, `icon ${n(glyph(mark))}`);
     if (split) description.push(`caret ${n(glyph(caret))}`, `menu button ${n(bounds(key).width)}`, `gap ${gap}`);
-    if (segmented) description.push(`inset ${length(group, "borderInlineStartWidth")}`, `inner button ${n(bounds(main).height)} px tall`);
+    if (segmented) description.push(`inset ${length(group, "borderInlineStartWidth")}`, `inner button height ${n(bounds(main).height)}`);
     if (grouped) {
       description.push(`gap ${gap}`);
       const textButton = group.querySelector("span")?.closest("button");
       if (textButton) description.push(`text padding ${n(length(textButton, "paddingInlineEnd"))}`);
     }
     if (squared) description.push(`icon padding ${length(mark, "paddingInlineStart")}`);
-    const name = group.getAttribute("aria-label") || label?.textContent || "Button";
-    box.setAttribute("aria-label", `${name} at ${base} px. Measurements in pixels, ${description.join(", ")} px.`);
+    const name = split ? label.textContent + " options" : group.getAttribute("aria-label") || label?.textContent || "Button";
+    box.setAttribute("aria-label", `${name} at ${base} px. Measurements in pixels, ${description.join(", ")}.`);
 
     const labels = panel.querySelector("[data-labels]");
     if (labels) {

@@ -735,8 +735,8 @@ const reset = `@layer nowind.reset {
   :where(:not(select):is(${TRIM_ALL.map((c) => "." + c).join(", ")})) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(${TRIM_H.map((c) => "." + c).join(", ")}):not(:has(> *)) { text-box: trim-both cap alphabetic; }
   :where(:not(select):is(${TRIM_ALL.map((c) => "." + c).join(", ")})) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
 
+  :where(html:not(.light, .dark, [data-color-mode])) { color-scheme: light dark; }
   :where(html) {
-    color-scheme: light dark;
     interpolate-size: allow-keywords;
     -webkit-text-size-adjust: none;
     text-size-adjust: none;
@@ -978,7 +978,7 @@ ${rings(BANDS, "var(--neutral-contrast-black)")}
 `;
 
 // Every Nowind layer sits under one nowind layer, so a page's own reset, defaults or styles layer never merges with one of them.
-const ORDER = "@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities;\n";
+const ORDER = "@layer nowind.theme, nowind.packs, nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities;\n";
 const out = [];
 out.push(ORDER);
 out.push("@property --_wash { syntax: \"*\"; inherits: false; }\n");
@@ -1394,7 +1394,7 @@ const manifest = {
   generated: "tooling/build/utilities.mjs",
   description: "Prewind-style utility classes over the Nowind theme, with Tailwind v4 names where they overlap. One plain stylesheet, no build step for consumers: every class already exists. Regenerate after changing theme tokens, then rebuild the bundle.",
   setup: {
-    order: "@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; (declared at the top of every layer file, with the utilities' sublayers after it; every layer sits under one nowind layer, so a page's own reset or styles layer never merges with Nowind's; nowind.defaults styles bare elements, and your CSS in nowind.styles beats it; nowind.recipes is empty unless dist/nowind.recipes.css is linked)",
+    order: "@layer nowind.theme, nowind.packs, nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; (declared at the top of every layer file, with the utilities' sublayers after it; every layer sits under one nowind layer, so a page's own reset or styles layer never merges with Nowind's; nowind.defaults styles bare elements, and your CSS in nowind.styles beats it; nowind.recipes is empty unless dist/nowind.recipes.css is linked)",
     link: ["dist/nowind.min.css"],
     linkWhileDeveloping: ["packages/core/src/theme.css", "packages/core/generated/nowind.css"],
     bundle: "node tooling/build/bundle.mjs writes dist/nowind.bundle.css and dist/nowind.min.css: packages/core/src/theme.css with every @import inlined, then this file. Run it after this script.",

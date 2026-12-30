@@ -79,12 +79,15 @@ export function check(root, { until } = {}) {
   // contract allows a container or a rule, never step 4 (a fill's). A frame with no fill of its own shows the page,
   // which is step 3 in light mode, so it takes step 5: step 3 would not show there.
   const inDir = (dir, re) => readdirSync(join(root, dir), { recursive: true }).filter((n) => re.test(n)).map((n) => join(root, dir, n));
-  for (const file of [product, ...readdirSync(join(root, "apps", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", n)), join(root, "apps", "docs", "build", "templates.mjs"),
+  for (const file of [product, ...readdirSync(join(root, "apps", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", n)),
+    ...inDir("apps/docs/build", /^(?:templates|component-[\w-]+)\.mjs$/),
     ...inDir("apps/playground", /\.(html|m?js)$/), ...inDir("evals", /\.mjs$/)]) {
     const off = pageText(file).match(/\bborder(-[a-z])?-neutral-4\b/);
     if (off) errors.push(`${rel(file)}: ${off[0]} on the site's own frame or rule. Fix: border-neutral-3, or border-neutral-5 on a step 3 fill (paintContract in packages/core/src/theme/theme.colors.manifest.json).`);
-    for (const [cls] of pageText(file).matchAll(/[^"`<>]*\b(?:rounded-md|tier-product p-4 rounded-sm) border border-neutral-3\b[^"`<>]*/g))
-      if (!/(?<![\w:-])bg-/.test(cls)) errors.push(`${rel(file)}: border-neutral-3 on a frame with no fill, which is the page's own colour in light mode. Fix: border-neutral-5, or give the frame a fill.`);
+    // Docs use small frames too. The small radius in the eval report belongs to screenshots.
+    const frame = rel(file).startsWith("apps/docs/") ? /\brounded-(?:sm|md)\b/ : /\brounded-md\b/;
+    for (const [cls] of pageText(file).matchAll(/[^"`<>]*\bborder border-neutral-3\b[^"`<>]*/g))
+      if (frame.test(cls) && !/(?<![\w:-])bg-/.test(cls)) errors.push(`${rel(file)}: border-neutral-3 on a frame with no fill, which is the page's own colour in light mode. Fix: border-neutral-5, or give the frame a fill.`);
   }
 
   // 5d. A docs example that holds a panel (step 0 or 1, a radius, no visible border or shadow) sits on the page, not on
@@ -398,6 +401,9 @@ export const BREAKS = [
   ["Color button without its height", "apps/docs/build/templates.mjs", (s) => s.replace('["Neutral", \'<button type="button" class="inline-flex items-center justify-center h-8', '["Neutral", \'<button type="button" class="inline-flex items-center justify-center'), "color Neutral: control: no height class"],
   ["unknown utility in reset comparison", "apps/docs/build/templates.mjs", (s) => s.replace('class="rounded-none">Save', 'class="rounded-unknown">Save'), "resets rounded-none: class rounded-unknown"],
   ["Markdown drops a component section", "apps/docs/docs/c-split-button.md", (s) => s.replace("## Geometry", "### Geometry"), "component pages and Markdown follow the same ordered sections"],
+  ["code frame missing its fill", "apps/docs/build/templates.mjs", (s) => s.replace("rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden", "rounded-sm border border-neutral-3 overflow-hidden"), "templates.mjs: border-neutral-3 on a frame with no fill"],
+  ["picker preview uses a fill step as its border", "apps/docs/build/component-picker.mjs", (s) => s.replace("p-4 rounded-sm border border-neutral-3 bg-neutral-1", "p-4 rounded-sm border border-neutral-4 bg-neutral-1"), "component-picker.mjs: border-neutral-4 on the site's own frame"],
+  ["component variants missing their fill", "apps/docs/build/component-reference.mjs", (s) => s.replace("p-4 bg-neutral-1 border border-neutral-3 rounded-sm", "p-4 border border-neutral-3 rounded-sm"), "component-reference.mjs: border-neutral-3 on a frame with no fill"],
 ];
 
 // The chat's and the gateway's unit tests are this suite's alone.

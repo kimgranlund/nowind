@@ -11,7 +11,7 @@
 // --tokens), force (true runs it in development too; false never), root (default Vite's root, or the working folder).
 //
 // The stylesheet it purges is Nowind's: a CSS file the app imports from nowind-ui, or a sheet whose text opens with
-// Nowind's layer order (`@layer reset, defaults` or `@layer nowind.reset`). Vite's transform runs after Vite's own CSS
+// Nowind's layer order (`@layer nowind.theme`, `@layer nowind.reset` before 1.12.0, or `@layer reset, defaults`). Vite's transform runs after Vite's own CSS
 // step, so a CSS file that @imports Nowind first arrives with it inlined and is purged whole; when no module was, a CSS
 // asset that still opens with the layer order is purged at the end. Tokens are pruned only in a sheet that
 // holds the theme and the rules together (the core, all.css, classless.css): a part's tokens are read by other parts,
@@ -31,13 +31,15 @@ export const DEFAULT_CONTENT = ["index.html", "src/**/*.{html,js,jsx,ts,tsx,vue,
 // Nowind's sheet opens with its layer order, before or after the rename to nowind.* layers. Comments, @charset,
 // @import statements and @font-face blocks may come first: a CSS file that imports the fonts before Nowind arrives
 // with their Google Fonts @import hoisted and Inter Field's face ahead of the layer order.
-const ORDER = /@layer\s+(?:reset\s*,\s*defaults\b|nowind\.reset\b)/;
+const ORDER = /@layer\s+(?:reset\s*,\s*defaults\b|nowind\.(?:theme|reset)\b)/;
 const LAYER_ORDER = new RegExp(/^\uFEFF?\s*(?:\/\*[\s\S]*?\*\/\s*|@charset\s[^;]*;\s*|@import\s+(?:url\([^)]*\)|"[^"]*"|'[^']*')[^;]*;\s*|@font-face\s*\{[^{}]*\}\s*)*/.source + ORDER.source);
 export const isNowind = (css) => LAYER_ORDER.test(css);
 export const fromNowind = (file) => /[\\/]node_modules[\\/](nowind-ui|@nowind-ui[\\/]core)[\\/][^?#]*\.css$/.test(file || "");
 const declaresTheme = (css) => /(?:^|[{;\s])--F\s*:/.test(css);
-// A sheet whose tokens may be pruned: it opens with the layer order and declares the theme (--F) itself.
-const selfContained = (css) => isNowind(css) && declaresTheme(css);
+// A sheet whose tokens may be pruned: it opens with the layer order, declares the theme (--F) itself, and holds the rules
+// that read it (the defaults or the utilities). The theme part alone opens with the order too, and every other part reads it.
+const holdsRules = (css) => /@layer\s+(?:nowind\.)?(?:defaults|utilities)[\w.-]*\s*\{/.test(css);
+const selfContained = (css) => isNowind(css) && declaresTheme(css) && holdsRules(css);
 // Vite loads a CSS id with ?raw, ?url or ?worker as a JavaScript module, so a plugin's transform sees JavaScript; a
 // plain id, or one marked ?direct, ?used or ?inline, is still CSS there (?inline becomes a string later, in vite:css-post).
 const cssQuery = (id) => { const q = String(id).match(/\?([^#]*)/)?.[1]; return !q || q.split("&").every((k) => /^(?:direct|used|inline|t=\d+|v=[\w.-]+|lang\.css)$/.test(k)); };
@@ -242,6 +244,8 @@ function selfTest() {
   ok(nowindPostcss.postcss === true && nowindPostcss().postcssPlugin === "nowind-purge", "postcss: a plugin creator PostCSS accepts");
   ok(viaPostcss({ keep: "tier-*", tokens: true }, core, "/app/src/main.css") === tight, "postcss: a root that opens with Nowind's layer order purges as the command does with --keep and --tokens");
   ok(viaPostcss({}, core, "/app/node_modules/nowind-ui/dist/nowind.min.css") === plain, "postcss: an import from nowind-ui purges as the command does");
+  ok(viaPostcss({ tokens: true }, theme, "/app/node_modules/nowind-ui/dist/nowind.theme.min.css") === cli("nowind.theme.min.css"), "postcss: tokens leave the theme part's tokens alone, since other parts read them");
+  ok(viaPostcss({ tokens: true }, text("nowind.classless.min.css"), "/app/src/main.css").length < cli("nowind.classless.min.css").length, "postcss: tokens prune a sheet that holds the theme and the defaults");
   ok(viaPostcss({}, ".x{color:red}", "/app/src/app.css") === ".x{color:red}", "postcss: the app's own CSS is left alone");
   ok(helpers.result.messages.some((m) => m.type === "dependency" && m.file.endsWith("index.html")), "postcss: each content file is a dependency, so a watcher rebuilds on it");
   const env = process.env.NODE_ENV;
@@ -249,7 +253,7 @@ function selfTest() {
   const dev = viaPostcss({}, core, "/app/src/main.css"), forced = viaPostcss({ force: true }, core, "/app/src/main.css");
   if (env === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = env;
   ok(dev === core && forced === plain, "postcss: nothing runs when NODE_ENV is development, unless forced");
-  ok(isNowind("@layer reset, defaults, styles;") && isNowind("@layer nowind.reset,nowind.defaults;") && !isNowind(".a{}@layer reset,defaults;"), "Nowind's sheet is known by its layer order, before and after the nowind.* rename");
+  ok(isNowind("@layer reset, defaults, styles;") && isNowind("@layer nowind.reset,nowind.defaults;") && isNowind("@layer nowind.theme,nowind.packs,nowind.reset;") && !isNowind(".a{}@layer reset,defaults;"), "Nowind's sheet is known by its layer order, in each release's form");
   console.log(failed ? `plugins self-test: ${failed} failed` : "plugins self-test: every check passed");
   process.exit(failed ? 1 : 0);
 }
