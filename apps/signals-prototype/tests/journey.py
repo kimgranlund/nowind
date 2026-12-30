@@ -49,6 +49,9 @@ class Queue:
     def said(self): return self.page.inner_text('#result')
     def revision(self): return int(self.page.inner_text('#count').rsplit(' ', 1)[1])
     def key(self, *keys): [self.page.keyboard.press(k) for k in keys]
+    # WebKit's Tab stops at fields only, as Safari's does; with Option it stops at every control.
+    def tab(self): self.key('Alt+Tab' if self.page.context.browser.browser_type.name == 'webkit' else 'Tab')
+    def tab_back(self): self.key('Alt+Shift+Tab' if self.page.context.browser.browser_type.name == 'webkit' else 'Shift+Tab')
     def run(self): self.page.click('#run')
     def settle(self): self.page.wait_for_function('document.querySelector("#stop").hidden')
     def wait(self, text): self.page.wait_for_function('t => document.querySelector("#result").textContent.includes(t)', arg=text)
@@ -148,7 +151,7 @@ def pause_rows_that_would_cross(browser, fallback):
     }""")
     # The title saved meanwhile is in a row that keeps the two apart: any row above for the first, NW-104 itself for the second.
     for arrange, saved in [(focus_leaves, 'NW-102'), (details_leave, 'NW-104')]:
-        for ending in ['release', 'cancel', 'save']:
+        for ending in ['release', 'save', 'panel cancel', 'inline cancel', 'keyboard cancel']:
             q = Queue(browser, fallback)
             q.watch()
             q.run()
@@ -164,10 +167,27 @@ def pause_rows_that_would_cross(browser, fallback):
                 q.key('Escape')
                 q.settle()
                 assert q.order() == MOVED and q.revision() == 1 and 'moved from' in q.said()
-            elif ending == 'cancel':
-                q.page.click('#stop')
+            elif ending == 'keyboard cancel':
+                # On from the row above to the notice in NW-104, or back to it from NW-104's title.
+                step = q.tab if arrange is focus_leaves else q.tab_back
+                for _ in range(12):
+                    step()
+                    if q.page.evaluate('document.activeElement.matches(".nearby button")'):
+                        break
+                q.page.wait_for_timeout(300)
+                assert 'paused' in q.said() and q.revision() == 0, q.said()
+                q.key('Enter')
                 q.settle()
-                assert q.order() == QUEUED and q.revision() == 0
+                assert q.page.locator('.nearby:focus').count() == 1
+                assert q.order() == QUEUED and q.revision() == 0 and 'Stopped' in q.said() and q.page.is_disabled('#undo')
+            elif ending.endswith('cancel'):
+                # A person holds the button far longer than a test's click does.
+                q.page.hover('#stop' if ending == 'panel cancel' else '.nearby button')
+                q.page.mouse.down()
+                q.page.wait_for_timeout(250)
+                q.page.mouse.up()
+                q.settle()
+                assert q.order() == QUEUED and q.revision() == 0 and 'Stopped' in q.said() and q.page.is_disabled('#undo'), q.said()
             else:
                 q.title(saved).evaluate("""el => { el.focus(); el.value = 'Test the lamps'; el.dispatchEvent(new Event('input', {bubbles: true})) }""")
                 q.key('Enter')
@@ -196,7 +216,7 @@ def stay_in_reach_on_a_phone(browser, fallback):
     # Every Tab stop from the ticket to the end of the page, with the details open throughout.
     stops = 0
     for _ in range(60):
-        q.key('Tab')
+        q.tab()
         q.page.wait_for_timeout(400)
         state = q.page.evaluate("""() => {
           const el = document.activeElement, r = el.getBoundingClientRect()
@@ -207,7 +227,7 @@ def stay_in_reach_on_a_phone(browser, fallback):
             break
         assert not state, state
         stops += 1
-    assert stops > 5 and q.page.locator(':popover-open').count() == 1, stops
+    assert stops > 15 and q.page.locator(':popover-open').count() == 1, stops
     q.page.click('.nearby button')
     q.in_view('.nearby')
     assert 'Move undone' in q.page.inner_text('.nearby') and q.page.locator('.nearby:focus').count() == 1 and q.order() == QUEUED

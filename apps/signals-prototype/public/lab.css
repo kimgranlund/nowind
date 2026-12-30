@@ -164,6 +164,8 @@ h1,.desk h1{letter-spacing:-.04em}
 #intro{margin-bottom:0}
 #pending{font-size:14px}
 .nearby{display:none}
+.nearby.paused{display:flex;flex-basis:100%;align-items:center;justify-content:space-between;color:var(--hot);font-size:13px}
+#tickets li:has(>.paused){flex-wrap:wrap}
 @media(max-width:840px){
 #tickets li{flex-wrap:wrap}
 .nearby{display:flex;flex-basis:100%;align-items:center;justify-content:space-between;margin-block-end:6px;color:var(--hot);font-size:13px}

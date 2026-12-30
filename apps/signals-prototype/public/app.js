@@ -93,7 +93,7 @@ document.addEventListener('keydown',e=>{
   }
 },true)
 document.addEventListener('pointerdown',e=>{
-  if(pop&&!pop.parentNode.contains(e.target)&&!e.target.closest('#sort,#undo,#run'))hide()
+  if(pop&&!pop.parentNode.contains(e.target)&&!e.target.closest('#sort,#undo,#run,'+cancels))hide()
 })
 function mount(el,{id},signal){
   const input=el.querySelector('input'), save=el.querySelector('.save'), more=el.querySelector('.more'), details=el.querySelector('.pop')
@@ -146,6 +146,13 @@ hydrate($('#tickets'),{
   },
   onRender(info){lastRender=info;$('#pending').hidden=!info.pending;position()}
 })
+// The controls that stop a request. Reaching for one can end what a paused move waits for (the focus leaves its row), so
+// the pause holds while one is pressed, until its click has had time to arrive, or has the focus.
+const cancels='#stop,.nearby button'
+let heldUntil=0
+document.addEventListener('pointerdown',e=>{if(e.target.closest(cancels))heldUntil=Infinity},true)
+for(const type of ['pointerup','pointercancel'])document.addEventListener(type,()=>{if(heldUntil===Infinity)heldUntil=performance.now()+400},true)
+const cancelling=()=>performance.now()<heldUntil || document.activeElement.matches(cancels)
 const form=$('#request')
 function guide(){
   const items=queue.get()
@@ -290,10 +297,12 @@ function waitForRelease(plan,ctrl){
     :'Move paused. Press Escape to close the details of '+pop.parentNode.dataset.key+'.')
   $('#stop').textContent='Cancel move'
   mark(plan.id,'Paused. Close details to move.','Cancel',()=>$('#stop').click())
+  marker.classList.add('paused')
+  position()
   return new Promise((resolve,reject)=>{
     function check(){
       if(ctrl.signal.aborted)return reject(ctrl.signal.reason)
-      if(!conflicts() || plan.base!==revision)return resolve()
+      if(plan.base!==revision || (!conflicts() && !cancelling()))return resolve()
       setTimeout(check,50)
     }
     check()
@@ -343,8 +352,16 @@ async function start(request,guided){
     if(guided)apply(plan,true)
     else{draft=plan;finish(describe(plan)+(plan.action==='promote'?' and show all tickets':'')+'?')}
   }catch(e){
+    // The pressed control goes away. Its message takes the focus, or the run button when the panel's own was pressed.
+    const inline=marker?.contains(document.activeElement), panel=document.activeElement===$('#stop')
     if(guided)mark(request.id,ctrl.signal.aborted?'Stopped. No changes.':'Move skipped.')
     finish(ctrl.signal.aborted?'Stopped. No agent changes.':e.message+' No agent changes.')
+    if(panel)$('#run').focus({preventScroll:true})
+    if(inline&&marker.isConnected){
+      marker.classList.add('paused')
+      marker.tabIndex=-1
+      marker.focus({preventScroll:true})
+    }
   }
 }
 $('#run').onclick=()=>start({id:target,action:'promote',base:revision},true)
