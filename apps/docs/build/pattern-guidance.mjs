@@ -4,37 +4,34 @@ export const patternGuidance = {
     task: "Offer two sign-in providers alongside a passkey and email.",
     adapt: "Remove the Apple and Microsoft buttons from the provider grid. Keep Google and GitHub in the same grid.",
     result: "Google and GitHub share one row above Use a passkey. The email field stays below the divider.",
-    behavior: "The email field accepts typing. The example sends nothing. Connect the buttons to your sign-in service and give the account links real destinations.",
   },
   "sign-in-password": {
     task: "Help someone confirm the account before entering a password.",
     adapt: "Replace ada@example.com with sam@example.com and change the password placeholder to “Enter your current password”.",
     result: "Sam’s address appears beside “Not you?” and the empty field prompts for the current password.",
-    behavior: "The browser masks the password. The Nowind controls module powers the eye button. Your app handles sign-in, account changes and password recovery.",
+    behavior: "Keep the Nowind controls module for the eye button.",
   },
   "sign-in-code": {
     task: "Let someone paste a sign-in code from a work inbox.",
     adapt: "Replace ada@example.com with sam@example.com. Keep the six inputs and their script, then paste 123456 into the first field.",
     result: "Sam’s address appears above the code. The first group contains 123 and the second contains 456.",
-    behavior: "The inputs accept text. The script distributes digits and moves focus. Your sign-in service sends, resends and verifies codes.",
+    behavior: "Keep the script for automatic focus movement.",
   },
   "sign-up": {
     task: "Tell a small team how many people can join for free before they sign up.",
     adapt: "Change “Free for teams of up to three” to “Free for teams of up to five” in the introduction.",
     result: "The five-person limit appears above the provider buttons alongside the note about payment cards.",
-    behavior: "The work email field accepts input. The example sends nothing. Your account service handles each sign-up method and enforces the team limit.",
   },
   "account-details": {
     task: "Show how the password feedback looks at full strength.",
     adapt: "Set the meter value to 4. Change the text inside the meter and the help line below it to “Strong”.",
     result: "The meter fills to its maximum and the password field’s description reads “Strong”.",
-    behavior: "The browser draws the meter from its value. Your app assesses the password, updates both the meter and its description, and handles account creation.",
   },
   "verify-email": {
     task: "Tell a new member how long they have to verify their address.",
     adapt: "Change “10 minutes” to “5 minutes” in the sentence above the verification fields.",
     result: "The five-minute limit appears next to the recipient’s address. The “Change it” link follows the expiration notice.",
-    behavior: "The script spreads pasted digits across the fields. The time limit is static text. Your service sends the code, checks it and enforces expiration.",
+    behavior: "The script distributes pasted digits. The service must enforce the time limit.",
   },
   "joined-workspace": {
     task: "Confirm a new member’s role and show how many teammates are already in the workspace.",
@@ -52,7 +49,7 @@ export const patternGuidance = {
     task: "Show which invoices matched a client search.",
     adapt: "Set the search input’s value to “Contoso”, keep only invoice 1041 in the table body and change the status to “Showing 1 of 3 invoices”.",
     result: "The field shows Contoso and the count matches the single €860 row.",
-    behavior: "The search field accepts text. Your app applies the query and status filter, sets aria-pressed on the buttons and updates the rows and count together.",
+    behavior: "Set aria-pressed on the selected status.",
   },
   "member-list": {
     task: "Show that a pending invitee has joined as an editor.",
@@ -76,7 +73,7 @@ export const patternGuidance = {
     task: "Ask someone to confirm the exact report they’re about to delete.",
     adapt: "Replace “Q3 report” with “Q4 report” in the heading and input placeholder. Add disabled to the Delete report button.",
     result: "Both prompts name Q4 report. The Delete report button stays disabled even after you type the name.",
-    behavior: "This example displays the dialog body inline. Your app opens and closes the dialog, enables deletion on an exact match and handles the delete request.",
+    behavior: "The example shows the dialog body inline. Your app opens and closes the dialog.",
   },
   "pricing": {
     task: "Show a new monthly price for the Team plan and one extra benefit.",
@@ -100,13 +97,12 @@ export const patternGuidance = {
     task: "Show which folders an archive or delete action would affect.",
     adapt: "Remove checked from Contracts and change the status line to “1 folder selected”.",
     result: "Only Invoices starts checked and highlighted. The bar reports one selected folder.",
-    behavior: "Checkboxes toggle natively and CSS highlights checked rows. Your app handles Select all, updates the count and applies each action to the selected folders.",
+    behavior: "The browser toggles each checkbox and CSS highlights the checked rows.",
   },
   "data-table": {
     task: "Show customers in reverse alphabetical order.",
     adapt: "Set the Customer header’s aria-sort to descending and swap ph-caret-up for ph-caret-down. Reverse the three rows in the table body.",
     result: "Northwind comes first, followed by Fabrikam and Contoso. The Customer arrow points down and Contoso stays checked.",
-    behavior: "The browser handles typing and individual checkboxes. Your app sorts and filters the records, manages selection and supplies the page links and range.",
   },
   "details-panel": {
     task: "Include the payment date on a paid invoice.",
@@ -124,13 +120,12 @@ export const patternGuidance = {
     task: "Show the progress of one file while another needs a retry.",
     adapt: "For team-photo.jpg, change the progress value from 45 to 75 and update both occurrences of 45% to 75%.",
     result: "The photo’s bar is three-quarters full. Its Cancel button and the error for poster.tiff remain visible.",
-    behavior: "The browser draws the bar from its value. Your app uploads the files, reports progress and connects Cancel and Retry to the correct file.",
+    behavior: "Keep the progress value and the displayed percentage in sync.",
   },
   "invite-form": {
     task: "Offer read-only access as the default for new invitees.",
     adapt: "Add selected to the Viewer option and change the help text to “Viewers can read projects.”",
     result: "The role starts on Viewer and the line below the form explains its permissions.",
-    behavior: "The browser handles role selection and checks the format of a nonempty email. Your app updates the hint and sends the invitation with the chosen role.",
   },
   "faq": {
     task: "Show the CMS answer first while keeping the questions in their original order.",
@@ -154,7 +149,7 @@ export const patternGuidance = {
     task: "Let readers inspect how the agent prepared a release summary.",
     adapt: "Add open to the outer details element above the agent’s answer. Leave the two nested details elements unchanged.",
     result: "Both steps and their durations appear above the answer. Each step still expands to show its own details.",
-    behavior: "The browser toggles the trace. The composer script updates the model label and clears the draft on submit. Your app sends messages, switches threads and handles response actions.",
+    behavior: "The browser toggles the trace. The script updates the model label and clears the draft on submit.",
   },
   "floating-agent-session": {
     task: "Give people a movable help chat they can reopen without losing a draft.",
@@ -172,18 +167,17 @@ export const patternGuidance = {
     task: "Move a documentation task into active work and keep both column counts accurate.",
     adapt: "Move the entire “Write the release notes” article from To do to In progress. Set the To do count to 1 and In progress to 2.",
     result: "The release notes appear with the toolbar task. The Docs tag and Ada’s initials move with the card.",
-    behavior: "CSS stacks the columns on narrow screens. Your app provides a way to move cards, updates counts and saves each task’s stage.",
   },
   "editable-grid": {
     task: "Increase the desk lamp quantity and reconcile the order total.",
     adapt: "Change the Desk lamp quantity value from 2 to 3, its line total to $144.00 and the footer total to $328.50.",
     result: "The first line shows three lamps at $48.00 each. The footer shows three lines totaling $328.50.",
-    behavior: "Inputs accept edits and the Nowind controls module handles toolbar navigation. Your app adds, duplicates and deletes lines, recalculates totals and saves the order.",
+    behavior: "The Nowind controls module handles toolbar navigation. Your app adds, duplicates and deletes lines.",
   },
   "text-editor": {
     task: "Trim the release notes toolbar to the three inline formatting tools.",
     adapt: "Keep Bold, Italic and Code. Remove both dividers and the remaining buttons from the Formatting toolbar, including their wrapping spans.",
     result: "Three buttons remain above the draft. With the module loaded, pressing End on Bold moves focus to Code.",
-    behavior: "The browser handles text editing. The Nowind controls module handles arrow keys and toggles pressed states. Your app applies Markdown to the selection and saves the draft.",
+    behavior: "The Nowind controls module handles toolbar navigation and toggles pressed states.",
   },
 };

@@ -18,7 +18,7 @@ import { article, markdown, variants } from "./component-reference.mjs";
 import { geometry, geometryScript } from "./component-geometry.mjs";
 import { picker } from "./component-picker.mjs";
 import { navigation } from "./component-nav.mjs";
-import { COMPONENTS, CONTROLS_SCRIPT } from "./component_docs.mjs";
+import { COMPONENTS, CONTROLS_SCRIPT, drawn } from "./component_docs.mjs";
 import { PATTERNS } from "./pattern_docs.mjs";
 import { BLOCKS } from "./block_docs.mjs";
 import { WIDGETS } from "./widget_docs.mjs";
@@ -1764,8 +1764,13 @@ export function component_record(c) {
 }
 
 export function composition_record(c) {
+  const file = "p-" + c.slug + ".html";
+  const metadata = pageMetadata[file];
+  const treeHTML = drawn(c.slug);
   return compositionRecord(c, {
-    intro: readerSummary("p-" + c.slug + ".html", c), version: VERSION, directory: directories.p, requirements, ground, code, external,
+    intro: metadata?.intro ?? readerSummary(file, c), exampleNote: c.exampleNote ?? metadata?.exampleNote,
+    drawn: Boolean(treeHTML && c.html.startsWith(treeHTML)),
+    version: VERSION, directory: directories.p, requirements, ground, code, external,
     setup: html => [coreLink, ...iconLinks(html)].join("\n"),
     related: slug => ({ name: ALT_NAME(slug), url: ALT_PAGE(slug) + "#example" }),
     classes: html => classes_of(html).map(name => {

@@ -85,12 +85,13 @@ function linkedParagraph(items) {
 }
 
 export function compositionRecord(c, ui) {
-  const guide = patternGuidance[c.slug];
-  if (!guide || ["task", "adapt", "result", "behavior"].some(k => !guide[k]?.trim())) throw Error("Missing guidance for " + c.slug);
+  const guidance = patternGuidance[c.slug];
+  const guide = { ...guidance, behavior: [ui.exampleNote, guidance?.behavior].filter(Boolean).join(" ") };
+  if (!guidance || ["task", "adapt", "result", "behavior"].some(k => !guide[k]?.trim())) throw Error("Missing guidance for " + c.slug);
   const file = "p-" + c.slug;
   const unit = compositionTree(patterns[c.slug], { contracts });
   const resolved = catalog(unit);
-  const note = ["kanban", "editable-grid", "text-editor"].includes(c.slug)
+  const note = ui.drawn
     ? "The preview renders this catalog tree. Each path identifies a part and its position in the tree."
     : "The preview uses hand-written HTML. The catalog gives agents a separate version of this pattern. Its parts and settings can differ from the preview.";
   const source = `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@${ui.version}/patterns/${c.slug}.json`;

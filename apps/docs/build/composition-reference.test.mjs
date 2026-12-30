@@ -15,6 +15,25 @@ const entries = ITEMS.filter(([, prefix]) => families[prefix]);
 const contracts = Object.fromEntries(loadContracts().map(({ contract }) => [contract.id, contract]));
 const patterns = loadPatterns();
 
+test("approved introductions and example notes reach both reference formats", () => {
+  const metadata = JSON.parse(read("apps/docs/build/page-metadata.json"));
+  for (const [entry, prefix] of entries) {
+    const file = prefix + "-" + entry.slug;
+    const { intro, exampleNote } = metadata[file + ".html"] ?? {};
+    const html = docs(file + ".html").split("<main ")[1];
+    const md = docs(file + ".md");
+    if (intro) {
+      assert.ok(html.split('<section id="example"')[0].includes(intro), file);
+      assert.ok(md.split("## Example")[0].includes(intro), file);
+    }
+    const note = entry.exampleNote ?? exampleNote;
+    if (note) {
+      assert.ok(html.split('<section id="example"')[1].split('<section id="adapt"')[0].includes(note), file);
+      assert.ok(md.split("## Example")[1].split("### Complete page")[0].includes(note), file);
+    }
+  }
+});
+
 test("composition pages share sections, copy and links with Markdown", () => {
   const search = new Set(JSON.parse(read("apps/docs/shared/search.json")).map(row => row[1]));
   assert.equal(entries.length, 31);

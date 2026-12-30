@@ -36,7 +36,7 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 | `apps/docs/build/composition-reference.mjs` | Builds the example, complete document, second instance, adaptation and catalog sections for HTML and Markdown | yes |
 | `apps/docs/build/composition-reference.test.mjs` | Checks HTML, Markdown, search, copy, slot identity and component links against catalogs and the agent index | yes |
 | `apps/docs/build/composition-tree.mjs` | Resolves the catalog parts, slots, counts, bindings and inherited settings before the agent index exists | yes |
-| `apps/docs/build/pattern-guidance.mjs` | One task, edit, visible result and behavior note for each pattern preview | yes |
+| `apps/docs/build/pattern-guidance.mjs` | One task, edit, visible result and any behavior beyond the metadata for each pattern preview | yes |
 | `apps/docs/build/component-record.mjs` | Resolves each component page from its authored examples, contract, metadata and registry entries | yes |
 | `apps/docs/build/component-reference.mjs` | Writes the reference article and Markdown from the same ordered sections and variants | yes |
 | `apps/docs/build/component-nav.mjs` | Builds the grouped reference rail and compact topic menu | yes |

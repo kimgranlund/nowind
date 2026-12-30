@@ -422,6 +422,8 @@ export const BREAKS = [
   ["component with too few cases", "apps/docs/build/component_docs.mjs", (s) => s.replace("if (spec) break;", 'if (spec && entry.slug === "badge") spec.cases = spec.cases.slice(0, 2); if (spec) break;'), "Missing component examples for badge."],
   ["pattern Markdown loses the editing task", "apps/docs/docs/p-sign-in.md", s => s.replace("## Try a change", "### Try a change"), "composition pages share sections, copy and links with Markdown"],
   ["pattern table drops a nested slot", "apps/docs/build/composition-tree.mjs", s => s.replace('slot + ".child"', 'slot + ".wrong"'), "table cells retain slot identity and distinguish overrides from defaults"],
+  ["pattern loses its approved introduction", "apps/docs/docs/p-pricing.html", s => s.replace("Use the same billing unit", "Use the wrong billing unit"), "approved introductions and example notes reach both reference formats"],
+  ["catalog dependency points to the wrong page", "apps/docs/build/composition-tree.mjs", s => s.replace('contract.docs ?? component', 'contract.docs ?? "missing"'), "composition paths and dependencies match the catalog and agent index"],
 ];
 
 // The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.
