@@ -13,26 +13,26 @@
     }
   },
   "behaviour": "composer",
-  "description": "A message box: chips for what is attached to this message, a text area that grows with what is typed, then Attach at the start and, at the end, the model and one round key: Dictate while the box is empty, Send once something is typed.",
+  "description": "A message field with an optional row of attachments and a model picker. The final button changes from Dictate to Send when the draft contains text.",
   "props": {
     "id": {
       "type": "id",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "description": "The text area’s ID and the prefix for related controls. A2UI supplies it.",
       "required": true,
       "a2ui": "omit"
     },
     "placeholder": {
       "type": "string",
-      "description": "The box's hint.",
+      "description": "A hint that disappears when the user starts typing.",
       "default": "How can I help you today?"
     },
     "value": {
       "type": "string",
-      "description": "What is typed, bound."
+      "description": "The current draft."
     },
     "chips": {
       "type": "options",
-      "description": "What is attached to this one message (a file's name). Standing context, sent with every message, is better behind one button than as a chip each."
+      "description": "Names of files attached to this message."
     },
     "models": {
       "type": "options",
@@ -49,11 +49,11 @@
         "flush"
       ],
       "default": "box",
-      "description": "box (a filled box, rounded-lg, so the round keys at its foot, held two units in, sit inside its corners) or flush (no box: a rule above it, for a composer at the foot of a panel that already frames it, such as a floating chat)."
+      "description": "Use box for a standalone field. Use flush for a field at the foot of a panel that already has a border."
     },
     "levels": {
       "type": "options",
-      "description": "Thinking levels, least first (Off, Low, Medium, High): with two or more, the model button names the level too (not the first, which means none: Off) and its menu sets it with a stepped slider."
+      "description": "Thinking levels in order of effort. Two or more levels add a slider to the model menu. The first level, such as Off, stays out of the model button’s label."
     },
     "level": {
       "type": "string",
@@ -370,12 +370,12 @@
     }
   },
   "events": {
-    "press": "click or Enter"
+    "press": "Send submits the form. In A2UI, only Send triggers the configured action."
   },
   "a11y": {
     "role": "group (form)",
     "name": "Message.",
-    "keyboard": "Enter sends once something is typed; Shift+Enter adds a line."
+    "keyboard": "With the Utility script or A2UI, Enter activates Send for a draft with text. Shift+Enter adds a line."
   },
   "alternatives": [
     {

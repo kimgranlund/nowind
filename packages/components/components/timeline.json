@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Timeline"
   },
-  "description": "Events in order down a rule: a small round marker with an icon for each, its title and when it happened.",
+  "description": "An ordered list of events with a marker, title and timestamp for each event.",
   "props": {
     "items": {
       "type": "items",
@@ -122,9 +122,9 @@
   "states": {},
   "events": {},
   "a11y": {
-    "role": "list",
-    "name": "None; a heading above names it.",
-    "keyboard": "None."
+    "role": "An ordered list with one list item per event.",
+    "name": "The list has no explicit accessible name. Use a heading to introduce the history and include each outcome in the event text.",
+    "keyboard": "The list has no keyboard action."
   },
   "alternatives": [
     {

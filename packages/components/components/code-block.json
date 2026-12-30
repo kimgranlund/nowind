@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "CodeBlock"
   },
-  "description": "A <figure> with a caption naming the file and a copy button, over a <pre> that scrolls sideways rather than wrap.",
+  "description": "A code sample with a file name and a Copy button. Text that cannot wrap scrolls horizontally.",
   "props": {
     "file": {
       "type": "string",
@@ -75,9 +75,9 @@
     "press": "click on copy"
   },
   "a11y": {
-    "role": "figure",
-    "name": "Its caption.",
-    "keyboard": "Tab reaches Copy; the code scrolls with the arrow keys once focused."
+    "role": "A figure with a caption.",
+    "name": "The caption shows the file name. The button is named Copy code.",
+    "keyboard": "Tab to Copy code and press Enter or Space. In the Utility example, Tab again to focus the code and use the arrow keys to scroll."
   },
   "examples": [
     {

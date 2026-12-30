@@ -280,7 +280,7 @@ function select({ key, title, options, initial }) {
   const items = options.map(([value, label]) =>
     `<option value="${esc(value)}"${value === initial ? " selected" : ""}>${esc(label)}</option>`).join("");
   return `<div class="flex flex-col gap-2 min-w-0"><label for="pick-${key}" class="text-sm font-semibold">${title}</label>
-    <select id="pick-${key}" data-prop="${key}" class="select-base w-full h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base">${items}</select></div>`;
+    <select id="pick-${key}" data-prop="${key}" class="select-base w-full min-w-0 h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base">${items}</select></div>`;
 }
 
 function setup(version, menu, weights, segmented, toolbar) {

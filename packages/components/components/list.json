@@ -56,7 +56,8 @@
   "events": {},
   "a11y": {
     "role": "list",
-    "name": "None, or aria-label when the list stands alone."
+    "name": "A heading can introduce the list. In HTML, use aria-label to name a standalone list.",
+    "keyboard": "Static items stay out of the Tab order. Tab reaches links and controls inside items in document order."
   },
   "alternatives": [
     {

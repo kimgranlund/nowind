@@ -24,6 +24,8 @@ const TYPES = {
   ".md": "text/markdown; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".wav": "audio/wav",
+  ".webm": "video/webm",
   ".jpg": "image/jpeg",
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
@@ -54,7 +56,7 @@ createServer(async (req, res) => {
     if (path === null) throw new Error("not mounted");
     if ((await stat(path)).isDirectory()) path = join(path, "index.html");
     const body = await readFile(path);
-    res.writeHead(200, { "Content-Type": TYPES[extname(path)] ?? "application/octet-stream", "X-Nowind-Root": encodeURIComponent(root), ...NO_CACHE });
+    res.writeHead(200, { "Content-Length": body.length, "Content-Type": TYPES[extname(path)] ?? "application/octet-stream", "X-Nowind-Root": encodeURIComponent(root), ...NO_CACHE });
     res.end(req.method === "HEAD" ? undefined : body);
     console.log(`200 ${pathname}`);
   } catch {

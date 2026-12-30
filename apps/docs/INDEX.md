@@ -6,7 +6,10 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 
 | Path | What it is | Edit by hand? |
 |---|---|---|
-| `apps/docs/shared/` | Files every page or demo shares, and nothing else: `site.js` and `search.json` below (the A2UI runtime the demos import is in [`packages/a2ui/CONTEXT.md`](../../packages/a2ui/CONTEXT.md)). Put any new shared file here | yes |
+| `apps/docs/shared/` | Site scripts, shared example media and search data: `site.js` and `search.json` below (the A2UI runtime the demos import is in [`packages/a2ui/CONTEXT.md`](../../packages/a2ui/CONTEXT.md)). Put any new shared file here | yes |
+| `apps/docs/shared/media/sunrise.svg` | First frame shared by the Image and Video examples | original asset |
+| `apps/docs/shared/media/sunrise.webm` | Silent sunrise clip for Video | original asset |
+| `apps/docs/shared/media/knock.wav` | Short door knock for Audio player | original asset |
 | `apps/docs/shared/component-nav.css` | Responsive component navigation, in-flow compact menu without JavaScript and wrapping for narrow examples | yes |
 | `apps/docs/shared/component-nav.js` | Enables sticky compact navigation and tracks the current section and the space occupied by the header and menu | yes |
 | `apps/docs/shared/site.js` | The script keeps keyboard focus visible in scrolling example tab strips. On generated pages the script adds a Copy action to each marked Docs code frame, with manual selection if the clipboard is unavailable. The one script every page loads: the ⌘K command palette over `apps/docs/shared/search.json` (filter chips, grouped one-line results), the site map dialog (one section's pages at a time, chosen by its tabs), the display settings panel (theme light, dark or system; base size 12 to 18px on the root; fluid scale on or off (`--fluid` on the root, copied into example frames); tier product, content or brand on the main region and example frames, each region keeping its own until one is chosen; a fixed 14px `scope text-chrome` panel; each saved in `localStorage` once chosen, the theme, size and fluid scale applied before paint by a head script; a page may start from its own size and fluid scale through `style` on its root, as the design studio does) and loads the glass lens (`packages/core/src/lens.js`) | yes |
@@ -30,10 +33,24 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 | `apps/docs/build/component-reference.mjs` | Writes the component article and Markdown from the same ordered sections and variants | yes |
 | `apps/docs/build/component-nav.mjs` | Builds the grouped component rail and compact topic menu | yes |
 | `apps/docs/build/component-actions.test.mjs` | Tests Text trigger, Link, Toolbar and Context menu examples, accessible labels, copyable code and catalog entries through `tooling/checks/component-reference.test.mjs` | yes |
-| `apps/docs/build/field-reference.mjs` | Builds the Forms and Overlays picker, scoped example scripts and matching Utility, Props and A2UI snippets for HTML and Markdown | yes |
-| `apps/docs/build/field-reference.test.mjs` | Tests the 24 Forms and Overlays references, example markup and catalog properties via `tooling/checks/component-reference.test.mjs` | yes |
+| `apps/docs/build/field-reference.mjs` | Builds the component family picker, scoped example scripts and matching Utility, Props and A2UI snippets for HTML and Markdown | yes |
+| `apps/docs/build/field-reference.test.mjs` | Tests the 74 references that use named cases, example markup and catalog properties via `tooling/checks/component-reference.test.mjs` | yes |
 | `apps/docs/build/field-geometry.mjs` | Measures the selected control and its icon cells, insets and dimensions for the diagram and table | yes |
 | `apps/docs/build/examples-choices.mjs` | Form controls, Choice group, Select and Combobox examples, measurements and theme inputs | yes |
+| `apps/docs/build/examples-wayfinding.mjs` | Breadcrumbs, Steps and Pagination examples, measurements and theme inputs | yes |
+| `apps/docs/build/examples-navigation.mjs` | Navbar, Sidebar navigation and Navigation menu examples, measurements and theme inputs | yes |
+| `apps/docs/build/examples-composites.mjs` | Tree, Tabs, Menubar and Accordion examples, measurements and theme inputs | yes |
+| `apps/docs/build/examples-conversation.mjs` | Composer, Attachment, Suggestions and Chat list examples, measurements and theme inputs | yes |
+| `apps/docs/build/examples-evidence.mjs` | Citation, Sources and Response actions examples, measurements and theme inputs | yes |
+| `apps/docs/build/examples-activity.mjs` | Trace, Approval and Tool call examples, measurements and theme inputs | yes |
+| `apps/docs/build/examples-status.mjs` | Alert, Badge, Meter, Tag and Toast examples, measurements and theme inputs | yes |
+| `apps/docs/build/examples-feedback.mjs` | Banner, Callout, Empty state and Loading examples, measurements and theme inputs | yes |
+| `apps/docs/build/examples-layout.mjs` | Card, Media card and Resizable split examples, measurements and theme inputs | yes |
+| `apps/docs/build/examples-data.mjs` | Chart, Progress bar, Stat and Timeline examples, measurements and theme inputs | yes |
+| `apps/docs/build/examples-content.mjs` | Description list, List, Table and Divider examples, measurements and theme inputs | yes |
+| `apps/docs/build/examples-graphics.mjs` | Avatar, Icon, Keyboard key and Code block examples, measurements and theme inputs | yes |
+| `apps/docs/build/examples-gallery.mjs` | Carousel and the example-only Rich text and Sortable table examples, measurements and theme inputs | yes |
+| `apps/docs/build/examples-playback.mjs` | Video, Audio player and Image examples, measurements and theme inputs | yes |
 | `apps/docs/build/examples-dates.mjs` | Date range, Date time field and Calendar examples, measurements and theme inputs | yes |
 | `apps/docs/build/examples-fields.mjs` | Text field and Password field examples, measurements and theme inputs | yes |
 | `apps/docs/build/examples-inputs.mjs` | Textarea, Tag input and OTP examples, measurements and theme inputs | yes |
@@ -41,10 +58,10 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 | `apps/docs/build/examples-media.mjs` | Color picker and File upload examples, measurements and theme inputs | yes |
 | `apps/docs/build/examples-overlays.mjs` | Menu, Dialog and Drawer examples, measurements and theme inputs | yes |
 | `apps/docs/build/examples-popups.mjs` | Tooltip, Popover card and Command palette examples, measurements and theme inputs | yes |
-| `apps/docs/build/component-picker.mjs` | Shares the picker frame with Forms and Overlays. Builds interactive Button, Split button, Icon button, Button group, Segmented control, Action menu, Text trigger, Link, Toolbar and Context menu examples with copyable code and static fallbacks | yes |
+| `apps/docs/build/component-picker.mjs` | Shares the picker frame with the other component families. Builds interactive Button, Split button, Icon button, Button group, Segmented control, Action menu, Text trigger, Link, Toolbar and Context menu examples with copyable code and static fallbacks | yes |
 | `apps/docs/build/component-geometry.mjs` | Derives dimensions from component classes and measures the diagram in the browser | yes |
 | `apps/docs/build/templates.mjs` | All generated pages include section navigation. Section IDs take priority over the default main ID. Code frames support copying. Directory cards link to examples and the class lists support filtering and deep links. Guide, Reference, Type and Color examples share their source with the example audits. The Resets comparison shows native defaults. Background colors show a leading swatch and stack the CSS under the name in narrow lists. Examples load and list the Phosphor weights they use. The docs title map distinguishes the two calendar pages. The docs builder (`node apps/docs/build/templates.mjs [output folder]`): writes the docs pages in `apps/docs/docs/` from the manifests, `packages/core/generated/classes.md`, `CHANGELOG.md` and the `*_docs.mjs` data, the marked parts of the hand pages, `apps/docs/shared/search.json`, `packages/catalogs/dist/components.manifest.json` and `packages/core/generated/classes.manifest.json`. `--lint` and `--lint-file` are the examples lint; `--geometry-report`, `--type-report` and `--paint-report` are the reports in [Checks and audits](../../tooling/checks/CONTEXT.md#checks-and-audits) | yes |
-| `apps/docs/build/component_docs.mjs` | Joins field examples to pages by Docs slug. An optional `exampleNote` labels a static example. `drawnWith` draws a contract with page-specific properties, including the labeled separators in provider forms. Each component's snippet (rendered live and shown as code), summary, use and avoid; `drawn(id, example)` draws a contract's example with `packages/components/lib/render.mjs`, so a snippet can be written once, in the contract | yes |
+| `apps/docs/build/component_docs.mjs` | Joins component examples to pages by Docs slug and requires three or more cases outside Actions and Action menu. An optional `exampleNote` labels a static example. `drawnWith` draws a contract with page-specific properties, including the labeled separators in provider forms. Each component's snippet (rendered live and shown as code), summary, use and avoid; `drawn(id, example)` draws a contract's example with `packages/components/lib/render.mjs`, so a snippet can be written once, in the contract | yes |
 | `apps/docs/build/widget_docs.mjs` | Each widget (a glanceable card at three sizes: small, medium, large): slug, `since`, name, icon, group, summary, `components`, use and avoid. Its examples are its trees in `packages/patterns/widgets/{slug}.json`, which `tooling/checks/contracts.mjs --docs-extras` draws at each size for `apps/docs/build/templates.mjs`, so the markup is never written twice | yes |
 | `apps/docs/build/block_docs.mjs` | Each block (a whole section of a page: hero, footer, app shell, dashboard): the same shape as a pattern, plus `patterns`, the pattern slugs it is built from | yes |
 | `apps/docs/build/pattern_docs.mjs` | Each pattern (a task put together from components: sign in, settings, filtering, confirming): the same shape as a component, plus `components`, the slugs it is built from | yes |

@@ -19,8 +19,26 @@ import { media } from "./examples-media.mjs";
 import { inputs } from "./examples-inputs.mjs";
 import { overlays } from "./examples-overlays.mjs";
 import { popups } from "./examples-popups.mjs";
+import { wayfinding } from "./examples-wayfinding.mjs";
+import { navigation } from "./examples-navigation.mjs";
+import { composites } from "./examples-composites.mjs";
+import { conversation } from "./examples-conversation.mjs";
+import { evidence } from "./examples-evidence.mjs";
+import { activity } from "./examples-activity.mjs";
+import { status } from "./examples-status.mjs";
+import { feedback } from "./examples-feedback.mjs";
+import { layout } from "./examples-layout.mjs";
+import { data } from "./examples-data.mjs";
+import { content } from "./examples-content.mjs";
+import { graphics } from "./examples-graphics.mjs";
+import { gallery } from "./examples-gallery.mjs";
+import { playback } from "./examples-playback.mjs";
 
-const groups = [fields, choices, dates, numbers, media, inputs, overlays, popups];
+const groups = [
+  fields, choices, dates, numbers, media, inputs, overlays, popups,
+  wayfinding, navigation, composites, conversation, evidence, activity,
+  status, feedback, layout, data, content, graphics, gallery, playback,
+];
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 
 export const BTN = "inline-flex items-center justify-center h-8 px-4 rounded-sm";
@@ -191,7 +209,7 @@ export function composer({ running = false, context = true, ident = "doc-compose
   // Standing context, sent with every message: one button with a count opens a switch for each source.
   const picker = (context ? `
     <button class="inline-flex items-center h-8 ps-0 pe-4 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base cursor-pointer" type="button" popovertarget="${ident}-context" aria-haspopup="dialog" aria-label="Context: ${CONTEXT.filter((c) => c[3]).length} of ${CONTEXT.length} sources on" data-context><i class="icon ph ph-stack size-8 p-1.5 -ms-px" aria-hidden="true"></i><span class="font-medium tabular-nums" data-context-count>${CONTEXT.filter((c) => c[3]).length}</span></button>
-    <div id="${ident}-context" popover role="dialog" aria-labelledby="${ident}-context-title" class="anchor-bottom w-80 p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
+    <div id="${ident}-context" popover role="dialog" aria-labelledby="${ident}-context-title" class="anchor-bottom w-80 max-w-screen p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
       <div class="px-4 pt-3 pb-1"><span class="text-lg font-semibold" id="${ident}-context-title">Context</span></div>${CONTEXT.map(([icon, label, what, on], k) => `
       <label class="flex flex-col gap-0.5 px-4 py-2 fg-neutral-12 hover:fg-accent-1-11 cursor-pointer transition-colors">
         <span class="flex items-center gap-3"><i class="icon ph ${icon} size-6 p-0.5 fg-neutral-11" aria-hidden="true"></i><span class="grow text-sm font-medium">${label}</span><input type="checkbox" role="switch" aria-label="${label}" aria-describedby="${ident}-context-${k}"${on ? " checked" : ""}></span>
@@ -523,32 +541,19 @@ ${CONTROLS_SCRIPT}`},
     },
     {
         "slug": "badge", "since": "0.6.0", "name": "Badge", "icon": "ph-tag", "group": "Status",
-        "summary": "A short label for a status or category, at the nested control size.",
-        "html": `<div class="flex flex-wrap items-center gap-2">
-  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border bg-neutral-a3 border-neutral-6 fg-neutral-11 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Draft</span></span>
-  <span class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full border bg-success-3 border-success-6 fg-success-11 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><i class="icon ph-bold ph-check size-6 p-1.5 -ms-px"></i><span>Paid</span></span>
-  <span class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full border bg-warning-3 border-warning-6 fg-warning-11 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><i class="icon ph-bold ph-clock size-6 p-1.5 -ms-px"></i><span>Pending</span></span>
-  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-info-9 fg-info-contrast text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>New</span></span>
-</div>`,
-        "use": ["Pair a status color with its word, never color alone."],
-        "avoid": ["A badge as a button; badges aren't interactive."],
+        "summary": "Show an item’s status in a word or two.",
+        "use": [
+            "Keep the label short enough to fit on one line. Place it beside the item it describes.",
+            "Use the same words and icons for the same states throughout a list. Save the solid fill for a state that needs attention.",
+        ],
+        "avoid": [
+            "A badge has no action. Use a button to change a filter.",
+            "Use a tag for a category someone assigns.",
+        ],
     },
     {
         "slug": "alert", "since": "0.6.0", "name": "Alert", "icon": "ph-warning-circle", "group": "Status",
-        "summary": "A message about the page or a task, tinted by its status. One line sits in the geometry of a field; a titled alert puts a large icon beside its title and the detail below.",
-        "html": `<div class="flex flex-col gap-3 max-w-form">
-  <div class="flex items-center gap-3 p-3 rounded-md border border-info-6 bg-info-3" role="status">
-    <i class="icon ph ph-info fg-info-11 size-6"></i>
-    <span class="text-base fg-info-12">A new version is available.</span>
-  </div>
-  <div class="flex flex-col gap-1 p-3 rounded-md border border-warning-6 bg-warning-3" role="status">
-    <div class="flex items-center gap-3">
-      <i class="icon ph ph-warning fg-warning-11 size-6"></i>
-      <span class="text-lg font-semibold fg-warning-12">Your trial ends in 3 days</span>
-    </div>
-    <p class="ps-9 text-base fg-warning-11">Add a payment method to keep your projects active.</p>
-  </div>
-</div>`,
+        "summary": "Explain a change or a problem near the task it affects.",
         "examples": [
             {"id": "single-line", "label": "One line",
              "summary": "One sentence, no title: the alert takes a field's height and padding (py-3, ps-3 at the icon edge) and the titled alert's corner (rounded-md) and the large icon size, so it lines up with the controls around it.",
@@ -557,7 +562,7 @@ ${CONTROLS_SCRIPT}`},
   <span class="text-base fg-success-12">Payment received.</span>
 </div>`},
             {"id": "titled", "label": "Title, detail and actions",
-             "summary": "A title, a line of detail and actions: a large icon (<code>icon size-6</code>) sits on the title row, centred on it; the detail starts where the title does (<code>ps-9</code>: the icon's <code>size-6</code> plus the row's <code>gap-3</code>) and the actions sit at the end (<code>justify-end</code>). <code>p-3</code> in <code>rounded-md</code>, the toast's padding, and its actions are full-size buttons (<code>h-8 rounded-sm</code>).",
+             "summary": "This static example lines up the detail with the title. The icon and gap take nine spacing units, so the detail starts at <code>ps-9</code>. Connect the buttons to your app.",
              "html": `<div class="flex flex-col gap-1 p-3 rounded-md border border-danger-6 bg-danger-3 max-w-form" role="alert">
   <div class="flex items-center gap-3">
     <i class="icon ph ph-warning-octagon fg-danger-11 size-6"></i>
@@ -570,26 +575,28 @@ ${CONTROLS_SCRIPT}`},
   </div>
 </div>`},
         ],
-        "use": ["One line for a single sentence; a title row with a large icon (<code>icon size-6</code>) when there is detail or an action.", `<code>role="status"</code> for information, <code>role="alert"</code> only for errors that need attention now.`],
-        "avoid": ["Stacking several alerts; merge them into one.", "A base icon in an alert, one line or titled; both take <code>size-6</code>."],
+        "use": [
+            "Include the outcome in the text. Choose the icon and tone separately to match it.",
+            "For live updates, put an empty <code>role=\"status\"</code> region on the page before you insert the message. Keep focus on the task.",
+            "Reserve <code>role=\"alert\"</code> for urgent errors. Changing the tone to danger leaves the role set to status.",
+        ],
+        "avoid": [
+            "Combine related updates so readers have one clear next step.",
+            "For a brief confirmation after an action, use a toast.",
+        ],
     },
     {
         "slug": "toast", "since": "0.6.0", "name": "Toast", "icon": "ph-bell-ringing", "group": "Status",
-        "summary": "A brief confirmation on the inverse colours. One line keeps its action inline; a toast with detail stacks title, detail and actions in one text column, with the icon and dismiss on the first line.",
-        "html": `<div class="flex items-center gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
-  <i class="icon ph ph-check-circle fg-success-9 size-6"></i>
-  <span class="text-base fg-neutral-1">Changes saved</span>
-  <button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer"><span>Undo</span></button>
-</div>`,
+        "summary": "Confirm an action and offer a way to undo it.",
         "examples": [
             {"id": "timed", "label": "One that closes by itself",
              "summary": "Toasts gather in a corner, newest at the bottom, each with a close button. This script gives each its time (6 seconds) and stops the clock while the pointer or the focus is on any of them; Escape closes the newest. In a surface the A2UI runtime keeps the time of a toast with <code>seconds</code> the same way; the corner and Escape are the page's.",
-             "html": `<button type="button" id="copy-link" class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Copy link</span></button>
+             "html": `<button type="button" id="show-toast" class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Show toast</span></button>
 <ol id="toasts" role="list" aria-label="Notifications" class="fixed bottom-4 end-4 z-50 flex flex-col items-end gap-2 m-0 p-0 list-none"></ol>
 <template id="toast">
   <li class="flex items-center gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
     <i class="icon ph ph-check-circle fg-success-9 size-6"></i>
-    <span class="text-base fg-neutral-1">Link copied</span>
+    <span class="text-base fg-neutral-1">Changes saved</span>
     <button type="button" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-inner state border-0 bg-transparent fg-neutral-8 cursor-pointer hover:fg-neutral-12" aria-label="Close"><i class="icon ph-bold ph-x p-0.5"></i></button>
   </li>
 </template>
@@ -607,10 +614,10 @@ function toast(message, seconds = 6) {
   }, 250);
 }
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") corner.lastElementChild?.remove(); });
-document.getElementById("copy-link").onclick = () => toast("Link copied");
+document.getElementById("show-toast").onclick = () => toast("Changes saved");
 </script>`},
             {"id": "stack", "label": "A stack",
-             "summary": `Several toasts at once sit in one list at the end edge, newest at the bottom, a small gap apart (<code>gap-2</code>), each its own width. An error takes <code>role="alert"</code>; the others stay <code>status</code>.`,
+             "summary": `This static example shows how several toasts sit in one list at the end edge, newest at the bottom, a small gap apart (<code>gap-2</code>), each its own width. An error takes <code>role="alert"</code>; the others stay <code>status</code>.`,
              "html": `<ol role="list" aria-label="Notifications" class="flex flex-col items-end gap-2">
     <li class="flex items-center gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="alert">
       <i class="icon ph ph-x-circle fg-danger-9 size-6"></i>
@@ -628,7 +635,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
     </li>
 </ol>`},
             {"id": "detail", "label": "Title, detail and action",
-             "summary": "Fixed slots: icon, a text column (title, detail, actions) and dismiss. <code>items-start</code> keeps the icon and dismiss on the title's line however the text wraps (the icon box and the title's line are both one slot tall). The toast pads <code>p-3</code> on every side and the dismiss nests its corner with <code>rounded-inner</code>.",
+             "summary": "This static example shows the icon, title, detail, actions and dismiss button. Connect the buttons to your app. <code>items-start</code> keeps the icon and dismiss on the title's line however the text wraps (the icon box and the title's line are both one slot tall). The toast pads <code>p-3</code> on every side and the dismiss nests its corner with <code>rounded-inner</code>.",
              "html": `<div class="flex flex-col gap-2 max-w-form">
   <div class="flex items-start gap-3 p-3 rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
     <i class="icon ph ph-check-circle fg-success-9 size-6"></i>
@@ -650,8 +657,15 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
   </div>
 </div>`},
         ],
-        "use": ["Confirm an action that already happened, with Undo when it can be reversed.", "One line when the message is a few words; title and detail when it needs a second sentence."],
-        "avoid": ["Errors the person must fix; use an alert near the problem."],
+        "use": [
+            "Show the message once the action succeeds. Leave focus on the control that started it.",
+            "Keep any action short. Allow enough time to reach it and pause dismissal while the pointer or keyboard focus is inside.",
+            "The A2UI runtime handles closing and timing. If you render HTML directly, wire the buttons and any timer in your own script.",
+        ],
+        "avoid": [
+            "Keep instructions and errors that require a fix near the relevant field or task. An alert can stay there until the problem is resolved.",
+            "Offer another way to reach any action that disappears with the message.",
+        ],
     },
     {
         "slug": "text-field", "since": "0.6.0", "name": "Text field", "icon": "ph-textbox", "group": "Forms",
@@ -890,21 +904,19 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
     },
     {
         "slug": "card", "since": "0.6.0", "name": "Card", "icon": "ph-cards", "group": "Layout",
-        "summary": "A surface that groups related content, padded at the surface level.",
-        "html": `<article class="p-6 rounded-md bg-neutral-0 border border-transparent shadow-sm max-w-form space-y-4">
-  <div class="space-y-1">
-    <span class="block text-xs font-mono uppercase tracking-widest fg-neutral-11">Guide</span>
-    <h3 class="text-lg font-semibold">Designing with fluid type</h3>
-    <p class="text-base fg-neutral-11">Sizes that grow with the screen, without a single media query.</p>
-  </div>
-  <div class="flex gap-4"><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Read</span></button></div>
-</article>`,
-        "use": ["<code>p-6</code> for padding, the same on every card.", "Space by relation: <code>space-y-1</code> between the lines of one text group (kicker, title, body), <code>space-y-4</code> between groups (the text and the actions)."],
-        "avoid": ["Cards inside cards; use a divider or a subtle background instead."],
+        "summary": "Group a title, short description and optional actions for one item.",
+        "use": [
+            "Choose the heading level from the surrounding page. The title keeps the same size at every level.",
+            "Set <code>p-6</code> on the card. Keep lines in a text group close with <code>space-y-1</code> and separate groups with <code>space-y-4</code>.",
+            "Give each action its own button or link. The card itself stays out of the Tab order.",
+        ],
+        "avoid": [
+            "Keep one card per item. Use a heading or divider to separate details within it.",
+        ],
     },
     {
         "slug": "tabs", "since": "0.6.0", "name": "Tabs", "icon": "ph-tabs", "group": "Navigation",
-        "summary": "Switches between views of the same thing. The selected tab is styled by <code>aria-selected</code>.",
+        "summary": "Show one panel at a time and use arrow keys to switch between related views.",
         "html": `<div class="flex gap-3 border-b border-neutral-2 overflow-x-auto" role="tablist">
   <button role="tab" aria-selected="true" class="inline-flex items-center h-8 ps-0 pe-4 border-t-0 border-x-0 border-b-4 border-transparent selected:border-neutral-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none"><i class="icon ph ph-user size-8 p-1.5"></i><span>Profile</span></button>
   <button role="tab" aria-selected="false" class="inline-flex items-center h-8 ps-0 pe-4 border-t-0 border-x-0 border-b-4 border-transparent selected:border-neutral-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none"><i class="icon ph ph-credit-card size-8 p-1.5"></i><span>Billing</span></button>
@@ -913,31 +925,37 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
         "examples": [
             {"id": "links", "label": "Tab links",
              "summary": `When each tab is a page of its own, use links in a <code>&lt;nav&gt;</code>: the look is the same, read from <code>aria-current</code>, and the back button works.`,
-             "html": `<nav class="flex gap-3 border-b border-neutral-2 overflow-x-auto" aria-label="Account">
-  <a href="#" aria-current="page" class="inline-flex items-center h-8 px-4 border-t-0 border-x-0 border-b-4 border-transparent current:border-neutral-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 current:fg-neutral-12 text-base font-medium no-underline rounded-none">Profile</a>
-  <a href="#" class="inline-flex items-center h-8 px-4 border-t-0 border-x-0 border-b-4 border-transparent current:border-neutral-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 current:fg-neutral-12 text-base font-medium no-underline rounded-none">Billing</a>
-  <a href="#" class="inline-flex items-center h-8 px-4 border-t-0 border-x-0 border-b-4 border-transparent current:border-neutral-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 current:fg-neutral-12 text-base font-medium no-underline rounded-none">Members</a>
+             "html": `<nav class="flex gap-3 border-b border-neutral-2 overflow-x-auto" aria-label="Navigation components">
+  <a href="c-tabs.html" aria-current="page" class="inline-flex items-center h-8 px-4 border-t-0 border-x-0 border-b-4 border-transparent current:border-neutral-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 current:fg-neutral-12 text-base font-medium no-underline rounded-none">Tabs</a>
+  <a href="c-tree.html" class="inline-flex items-center h-8 px-4 border-t-0 border-x-0 border-b-4 border-transparent current:border-neutral-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 current:fg-neutral-12 text-base font-medium no-underline rounded-none">Tree</a>
+  <a href="c-menubar.html" class="inline-flex items-center h-8 px-4 border-t-0 border-x-0 border-b-4 border-transparent current:border-neutral-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 current:fg-neutral-12 text-base font-medium no-underline rounded-none">Menubar</a>
 </nav>`},
         ],
-        "use": ["Moving <code>aria-selected</code> is all the script a tab needs for its look."],
-        "avoid": ["More than six tabs; use a sidebar."],
+        "use": [
+            "Give each tab its own panel. Match <code>aria-controls</code> to the panel ID and <code>aria-labelledby</code> to the tab ID.",
+            "Keep only the selected tab in the Tab order. The example script moves focus and updates both the selection and the visible panel.",
+        ],
+        "avoid": [
+            "Loading a new page when someone presses an arrow key. Use links for separate URLs.",
+            "Using tabs for a task that must be completed in order. Use steps.",
+        ],
     },
     {
         "slug": "breadcrumbs", "since": "0.6.0", "name": "Breadcrumbs", "icon": "ph-caret-right", "group": "Navigation",
-        "summary": "Shows where a page sits in the hierarchy.",
-        "html": `<nav aria-label="Breadcrumb">
-  <ol role="list" class="flex flex-wrap items-center gap-1 text-base fg-neutral-11">
-    <li class="inline-flex items-center gap-1"><a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Projects</a><i class="icon ph-bold ph-caret-right fg-neutral-8 p-0.5" aria-hidden="true"></i></li>
-    <li class="inline-flex items-center gap-1"><a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Nowind</a><i class="icon ph-bold ph-caret-right fg-neutral-8 p-0.5" aria-hidden="true"></i></li>
-    <li class="fg-neutral-12" aria-current="page">Settings</li>
-  </ol>
-</nav>`,
-        "use": ["Three or more levels deep."],
-        "avoid": ["Repeating the page title right below it."],
+        "summary": "Link to the sections above the current page.",
+        "use": [
+            "List parents from broadest to nearest. Use the same names as the pages they open.",
+            "Mark the current page with <code>aria-current=\"page\"</code> and leave it as plain text. Tab visits only the parent links. Enter opens the focused link.",
+            "Hide decorative separators from screen readers with <code>aria-hidden=\"true\"</code>.",
+        ],
+        "avoid": [
+            "A trail of recently visited pages can misrepresent the site hierarchy. Use the browser’s Back action for history.",
+            "For views at the same level, use tabs.",
+        ],
     },
     {
         "slug": "pagination", "since": "0.6.0", "name": "Pagination", "icon": "ph-dots-three", "group": "Navigation",
-        "summary": "Moves through pages of results. The current page is styled by <code>aria-current</code>.",
+        "summary": "Jump to a page of results or move one page at a time.",
         "html": `<nav aria-label="Pagination" class="inline-flex items-center gap-1">
   <a href="#" class="inline-flex items-center justify-center size-8 p-0 shrink-0 state border border-transparent rounded-sm fg-neutral-11 no-underline hover:fg-neutral-12" aria-label="Previous"><i class="icon ph ph-caret-left size-8 p-2 -m-px"></i></a>
   <a href="#" class="inline-flex items-center justify-center size-8 p-0 shrink-0 border border-transparent rounded-sm fg-neutral-11 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1 no-underline text-base font-medium tabular-nums leading-none">2</a>
@@ -945,8 +963,15 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
   <a href="#" class="inline-flex items-center justify-center size-8 p-0 shrink-0 border border-transparent rounded-sm fg-neutral-11 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1 no-underline text-base font-medium tabular-nums leading-none">4</a>
   <a href="#" class="inline-flex items-center justify-center size-8 p-0 shrink-0 state border border-transparent rounded-sm fg-neutral-11 no-underline hover:fg-neutral-12" aria-label="Next"><i class="icon ph ph-caret-right size-8 p-2 -m-px"></i></a>
 </nav>`,
-        "use": ["Long lists where people jump to a page; show the total near it."],
-        "avoid": ["Feeds people scroll through; load more instead."],
+        "use": [
+            "Show the result range and total near the links. Give each number a name such as Page 2 and each arrow a label.",
+            "Tab moves between links. Press Enter to open a page. If you replace results in place, move focus to the new results.",
+            "The examples use fragment links so the results stay reachable without JavaScript. The component’s <code>pages</code> prop holds labels only. Connect its navigation events to your own results or supply real URLs in the markup.",
+        ],
+        "avoid": [
+            "Omit Previous on the first page and Next on the last. Avoid wrapping around to the other end of a list.",
+            "For a feed with no known last page, offer a Load more button.",
+        ],
     },
     {
         "slug": "menu", "since": "0.6.0", "name": "Popover menu", "icon": "ph-list", "group": "Overlays",
@@ -983,7 +1008,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
     },
     {
         "slug": "accordion", "since": "0.6.0", "name": "Accordion", "icon": "ph-rows", "group": "Disclosure",
-        "summary": "Sections that open and close, built from <code>&lt;details&gt;</code>.",
+        "summary": "Let readers expand and collapse sections independently or keep one open at a time.",
         "html": `<div class="max-w-form">
   <details class="group border-b border-neutral-2" open>
     <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Do I need a build step?<i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></summary>
@@ -1001,18 +1026,17 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
 ${[["Do I need a build step?", "No. Link one stylesheet; every class already exists.", true], ["Does it work in a CMS?", "Yes. Any class works in any HTML."], ["Can I change the colours?", "Yes. Set the accent tokens; everything follows."]].map(([title, body, open]) => ACCORDION(title, body, open)).join("\n")}
 </div>`},
         ],
-        "use": ["<code>list-none</code> on the summary hides the marker, including Safari's."],
-        "avoid": ["Hiding content most people need; show it."],
+        "use": [
+            "Put a short, specific title in each summary. Enter and Space both open and close the section.",
+            "Leave sections independent when people may want to compare answers. Give each exclusive group a unique name on the page.",
+        ],
+        "avoid": [
+            "Hiding required instructions or an error message inside a closed section.",
+        ],
     },
     {
         "slug": "avatar", "since": "0.6.0", "name": "Avatar and group", "icon": "ph-user-circle", "group": "Data display",
         "summary": "Initials on a solid, charcoal or an accent, one control height square; a group overlaps them.",
-        "html": `<div class="flex items-center">
-  <span class="relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-neutral-12 fg-neutral-1 text-sm font-medium leading-none">AL</span>
-  <span class="relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-2-9 fg-accent-2-contrast text-sm font-medium -ms-2 leading-none">GH</span>
-  <span class="relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-3-9 fg-accent-3-contrast text-sm font-medium -ms-2 leading-none">KJ</span>
-  <span class="relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-neutral-4 fg-neutral-11 text-sm font-medium -ms-2 leading-none">+5</span>
-</div>`,
         "examples": [
             {"id": "picture", "label": "Picture",
              "summary": `The picture sits over the initials, so they show while it loads. When it can't, the A2UI runtime's <code>controls()</code> takes the picture away (<code>data-fallback</code>), or some browsers would draw a broken image over them. Its <code>alt</code> is empty: the initials already say who it is.`,
@@ -1021,78 +1045,67 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
   ${drawn("avatar", "person")}
 </div>` + "\n" + CONTROLS_SCRIPT},
         ],
-        "use": ["A border in the panel's colour separates overlapping avatars."],
-        "avoid": ["More than five in a row; end with a count."],
+        "use": [
+            "Show the person’s full name beside the avatar when people need to identify them. The name property adds a title that appears on hover.",
+            "Use a border in the surrounding color to separate overlapping circles.",
+        ],
+        "avoid": [
+            "Relying on color or initials alone to tell two people apart.",
+            "Showing more than five circles in a row. End with a count and give the group an accessible name.",
+        ],
     },
     {
         "slug": "progress", "since": "0.6.0", "name": "Progress bar", "icon": "ph-chart-bar-horizontal", "group": "Data display",
-        "summary": "Native <code>progress</code> and <code>meter</code>, themed by the reset, or a track and a fill sized with a fraction class.",
-        "html": `<div class="flex flex-col gap-4 max-w-form">
-  <div class="flex flex-col gap-2">
-    <div class="flex justify-between text-sm font-medium"><label for="doc-upload">Uploading</label><span class="fg-neutral-11 tabular-nums">64%</span></div>
-    <progress id="doc-upload" value="64" max="100">64%</progress>
-  </div>
-  <div class="flex flex-col gap-2">
-    <div class="flex justify-between text-sm font-medium"><label for="doc-disk">Disk</label><span class="fg-neutral-11 tabular-nums">9.1 of 10 GB</span></div>
-    <meter id="doc-disk" value="9.1" min="0" max="10" low="6" high="8.5" optimum="2">9.1 of 10 GB</meter>
-  </div>
-  <div class="flex flex-col gap-2">
-    <div class="flex justify-between text-sm font-medium"><span>Storage</span><span class="fg-neutral-11 tabular-nums">6.4 of 10 GB</span></div>
-    <div class="h-2 rounded-full bg-neutral-4 overflow-hidden" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" aria-label="Storage used">
-      <div class="w-2/3 h-full rounded-full bg-neutral-12"></div>
-    </div>
-  </div>
-</div>`,
+        "summary": "A native progress bar with a task label and optional status text.",
         "examples": [
             {"id": "unknown", "label": "Unknown time",
              "summary": `Leave out <code>value</code> and the bar moves from end to end: work is under way, for a time nobody knows. With reduced motion it fills the track, still and faded.`,
              "html": `<div class="max-w-form">${drawn("progress", "unknown")}</div>`},
         ],
-        "use": ["Always print the value next to the bar.", "<code>progress</code> for a task under way; <code>meter</code> for a level within a range, which turns warning or danger past its <code>high</code> and <code>low</code>."],
-        "avoid": ["A bar for something that isn't a share of a whole."],
+        "use": [
+            "Name the task in a label and match its <code>for</code> attribute to the progress element’s ID.",
+            "Use the same unit for the value and the maximum. Show the count or percentage beside the label.",
+        ],
+        "avoid": [
+            "Setting the value to zero when the total is unknown. Zero means the task has a known starting point.",
+            "Showing a level such as disk space used as task progress. Use a meter for a measurement within a range.",
+        ],
     },
     {
         "slug": "table", "since": "0.6.0", "name": "Table", "icon": "ph-table", "group": "Data display",
         "summary": "Rows of records in a surface that scrolls sideways on narrow screens.",
-        "html": `<div class="rounded-md bg-neutral-0 border border-transparent overflow-x-auto">
-  <table class="w-full">
-    <thead>
-      <tr><th class="text-start py-2 ps-5 pe-4 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Invoice</th><th class="text-start py-2 ps-4 pe-4 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Status</th><th class="text-end py-2 ps-4 pe-5 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Amount</th></tr>
-    </thead>
-    <tbody>
-      <tr class="transition state"><td class="py-2 ps-5 pe-4 font-mono border-b border-neutral-2 whitespace-nowrap">INV-1042</td><td class="py-2 ps-4 pe-4 border-b border-neutral-2">Paid</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums border-b border-neutral-2 whitespace-nowrap">$1,280.00</td></tr>
-      <tr class="transition state"><td class="py-2 ps-5 pe-4 font-mono whitespace-nowrap">INV-1043</td><td class="py-2 ps-4 pe-4">Pending</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums whitespace-nowrap">$640.50</td></tr>
-    </tbody>
-  </table>
-</div>
-<div class="mt-8">${drawn("table", "queue")}</div>`,
-        "use": ["<code>font-mono tabular-nums</code> for figures so columns line up.", "<code>stack</code> when a phone needs every column (a queue, a list of people): below 768px each row stacks, the <code>primary</code> cell first and the others as one supporting line. Narrow the window to see it."],
-        "avoid": ["A table for layout."],
+        "use": [
+            "Give the table a name and each column a clear heading. Align figures to the end with <code>align=\"end\"</code>.",
+            "Use <code>stack</code> to keep every field on a phone. Set <code>primary</code> on the column that identifies the row.",
+        ],
+        "avoid": [
+            "Using a table for page layout.",
+            "Marking a column as sorted before its rows match that order. The Props example renders the rows in the order you supply.",
+        ],
     },
     {
         "slug": "empty-state", "since": "0.6.0", "name": "Empty state", "icon": "ph-folder-open", "group": "Feedback",
-        "summary": "What a view shows before it has content, with the action that fills it.",
-        "html": `<div class="flex flex-col items-center justify-center text-center gap-3 p-16 rounded-md border-2 border-dashed">
-  <span class="inline-flex items-center justify-center p-4 shrink-0 rounded-full bg-neutral-3 fg-neutral-11"><i class="icon ph ph-folder-open size-6"></i></span>
-  <h3 class="text-lg font-semibold">No projects yet</h3>
-  <p class="text-base fg-neutral-11 max-w-text">Create a project to collect designs, notes and feedback in one place.</p>
-  <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><i class="icon ph ph-plus size-8 p-1.5 -ms-px"></i><span>New project</span></button>
-</div>`,
-        "use": ["Say what will appear here and how to start."],
-        "avoid": ["Jokes or illustrations that hide the action."],
+        "summary": "Show why a list is empty and what people can do next.",
+        "use": [
+            "Choose the heading level that fits the surrounding page. Mention any filter that explains the empty result.",
+            "Give the button a specific action and handle its click in your app. If the button disappears, move focus to the new content.",
+        ],
+        "avoid": [
+            "Wait for the request to finish before showing an empty state. Use a spinner or skeleton while it runs.",
+            "If the request fails, explain what went wrong and how to retry.",
+        ],
     },
     {
         "slug": "loading", "since": "0.6.0", "name": "Spinner and skeleton", "icon": "ph-circle-notch", "group": "Feedback",
-        "summary": "<code>animate-spin</code> for a short wait, <code>animate-pulse</code> placeholders for content that's on its way.",
-        "html": `<div class="flex flex-col gap-4 max-w-form">
-  <div class="flex items-center gap-4"><i class="icon ph-bold ph-circle-notch animate-spin fg-accent-1-11 p-0.5" aria-hidden="true"></i><span class="text-sm fg-neutral-11">Saving changes…</span></div>
-  <div class="flex items-center gap-4 animate-pulse" aria-hidden="true">
-    <span class="p-3 rounded-full bg-neutral-4"></span>
-    <span class="flex flex-col gap-2 grow"><span class="w-1/2 py-2 rounded-full bg-neutral-4"></span><span class="w-3/4 py-2 rounded-full bg-neutral-4"></span></span>
-  </div>
-</div>`,
-        "use": ["Shape skeletons like the content that replaces them."],
-        "avoid": ["A spinner for a wait longer than a few seconds; show progress."],
+        "summary": "Show a brief wait with a spinner or reserve room for content with a skeleton.",
+        "use": [
+            "Set <code>label</code> to name the task next to the spinner. For a skeleton, supply a status message outside the hidden shapes.",
+            "Keep focus on the control that started the task. Replace the placeholder with the result or explain how to retry.",
+        ],
+        "avoid": [
+            "Use a progress bar when you know how much work remains.",
+            "Avoid a separate announcement for every row in a list. One message for the whole list is enough.",
+        ],
     },
     {
         "slug": "tooltip", "since": "0.8.0", "name": "Tooltip", "icon": "ph-chat-centered-text", "group": "Overlays",
@@ -1134,24 +1147,15 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "sortable-table", "since": "0.8.0", "name": "Sortable table", "icon": "ph-sort-ascending", "group": "Data display",
-        "summary": "Column headers hold buttons; <code>aria-sort</code> on the header says which column sorts the rows and in which order.",
-        "html": `<div class="rounded-md bg-neutral-0 border border-transparent overflow-x-auto">
-  <table class="w-full">
-    <thead>
-      <tr>
-        <th aria-sort="ascending" class="text-start py-2 ps-5 pe-4 border-b border-neutral-2"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-8 hover:fg-neutral-12 text-sm font-medium cursor-pointer"><span>Name</span><i class="icon ph-bold ph-caret-up p-0.5"></i></button></th>
-        <th aria-sort="none" class="text-end py-2 ps-4 pe-5 border-b border-neutral-2"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-8 hover:fg-neutral-12 text-sm font-medium cursor-pointer"><i class="icon ph-bold ph-caret-up-down p-0.5"></i><span>Seats</span></button></th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr class="transition state"><td class="py-2 ps-5 pe-4 border-b border-neutral-2">Contoso</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums border-b border-neutral-2 whitespace-nowrap">48</td></tr>
-      <tr class="transition state"><td class="py-2 ps-5 pe-4 border-b border-neutral-2">Fabrikam</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums border-b border-neutral-2 whitespace-nowrap">12</td></tr>
-      <tr class="transition state"><td class="py-2 ps-5 pe-4">Northwind</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums whitespace-nowrap">7</td></tr>
-    </tbody>
-  </table>
-</div>`,
-        "use": ["Show the sort direction with an icon and in <code>aria-sort</code>.", "Sorting itself is a script's job; the classes only show the state."],
-        "avoid": ["Sorting columns nobody compares."],
+        "summary": "Reorder rows by activating a button in a column heading.",
+        "use": [
+            "Put a button inside each sortable header so people can use Enter or Space. Keep focus on the button when the rows move.",
+            "Keep the script with the table. It enables the buttons, moves whole rows and announces the new order.",
+        ],
+        "avoid": [
+            "Use plain headings for columns that have no meaningful order, such as row actions.",
+            "If the table shows one page of a larger set, sort the whole set before displaying the page.",
+        ],
     },
     {
         "slug": "date-range", "since": "0.8.0", "name": "Date range", "icon": "ph-calendar-blank", "group": "Forms",
@@ -1161,7 +1165,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "media-card", "since": "0.8.0", "name": "Media card", "icon": "ph-image", "group": "Layout",
-        "summary": "A card led by a 16:9 media area, then a title, a line of detail and its author.",
+        "summary": "Place an image or icon above the title on narrow cards and beside it on wider cards.",
         "html": `<div class="@container">
 <article class="flex flex-col @md:flex-row rounded-md bg-neutral-0 border border-transparent overflow-hidden">
   <div class="aspect-video @md:basis-1/3 shrink-0 flex items-center justify-center bg-accent-2-a4 fg-accent-2-11"><i class="icon ph-light ph-mountains size-6"></i></div>
@@ -1175,8 +1179,15 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
   </div>
 </article>
 </div>`,
-        "use": ["<code>aspect-video</code> keeps the media area's shape before the image loads.", "<code>@container</code> on the wrapper lets the card lay itself out by its own width: <code>@md:flex-row</code> puts the media beside the text once the card is 448px wide, wherever it sits."],
-        "avoid": ["Text over the image without a scrim."],
+        "use": [
+            "Put <code>@container</code> on the wrapper so the card responds to its own available width.",
+            "Use a title that makes sense without the picture. Keep the author’s name visible alongside any initials.",
+            "Use Utility to set <code>alt</code> on the image. Describe what an informative picture adds. Use <code>alt=\"\"</code> for decoration.",
+        ],
+        "avoid": [
+            "Keep text off the image so a tighter crop cannot hide it.",
+            "Choose Card for an item that needs only text.",
+        ],
     },
     {
         "slug": "textarea", "since": "0.20.0", "name": "Textarea", "icon": "ph-text-align-left", "group": "Forms",
@@ -1224,103 +1235,61 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "sidebar-nav", "since": "0.20.0", "name": "Sidebar navigation", "icon": "ph-sidebar-simple", "group": "Navigation",
-        "summary": `A column of links at the control height, each an icon and a label. <code>aria-current="page"</code> marks where you are, and <code>current:</code> paints it.`,
-        "html": `<nav aria-label="Workspace" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-transparent">
-  <span class="ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
-  <a href="#" aria-current="page" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
-  <a href="#" aria-current="false" class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-tray size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Inbox</span><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-xs font-medium tabular-nums leading-none">3</span></a>
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Projects</span></a>
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-gear-six size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Settings</span></a>
-</nav>`,
-        "use": ["In an app shell, <code>w-sidebar</code> gives it the shell's sidebar width.", "A count sits at the end of its row, in a small round marker."],
-        "avoid": ["More than about eight links without a heading between groups."],
+        "summary": "Group links under a heading and highlight the current page in a vertical list.",
+        "use": [
+            "Give each group a short, distinct heading. Give each link a unique label so only one matches <code>value</code> and gets <code>aria-current=\"page\"</code>.",
+            "Use the card frame for a short list, the rail for a column with an end border, or flush when the surrounding layout supplies the border.",
+            "If the sidebar collapses, make its links available in the navbar at the same breakpoint.",
+        ],
+        "avoid": [
+            "An uninterrupted list of unrelated pages is hard to scan. Split it into named groups.",
+            "Icons alone can be ambiguous. Keep labels visible when space allows.",
+        ],
         "examples": [
-            {"id": "groups", "label": "Groups and dividers",
-             "summary": "A heading names each group, and an <code>&lt;hr&gt;</code> (<code>border-t border-neutral-2</code>, spaced by the list's own gap) sets a last group apart without one.",
-             "html": `<nav aria-label="Workspace, grouped" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-transparent">
-  <span class="ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
-  <a href="#" aria-current="page" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-tray size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Inbox</span></a>
-  <hr class="border-t border-neutral-2">
-  <span class="ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Library</span>
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Projects</span></a>
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-file-text size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Documents</span></a>
-  <hr class="border-t border-neutral-2">
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-gear-six size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Settings</span></a>
-</nav>`},
-            {"id": "nested", "label": "Expanding groups",
-             "summary": "A <code>&lt;details&gt;</code> per group: its summary is a row at the control height with a caret that turns when it opens, and its links sit under a start rule, one step in. Open the group that holds the current page.",
-             "html": `<nav aria-label="Workspace, nested" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-transparent">
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
-  <details class="group" open>
-    <summary class="flex items-center h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none cursor-pointer text-base fg-neutral-12 gap-1"><i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Projects</span><i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></summary>
-    <div class="flex flex-col gap-1 mt-1 ms-6 ps-1 border-s border-neutral-2">
-      <a href="#" aria-current="page" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Nowind</span></a>
-      <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Massimo</span></a>
-      <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Archive</span></a>
-    </div>
-  </details>
-  <details class="group">
-    <summary class="flex items-center h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none cursor-pointer text-base fg-neutral-12 gap-1"><i class="icon ph ph-users size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Team</span><i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></summary>
-    <div class="flex flex-col gap-1 mt-1 ms-6 ps-1 border-s border-neutral-2">
-      <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Members</span></a>
-      <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Roles</span></a>
-    </div>
-  </details>
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-gear-six size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Settings</span></a>
-</nav>`},
-            {"id": "rail", "label": "Rail",
-             "summary": "Icons only, as <code>size-8</code> squares, for a collapsed sidebar. Each link keeps its name in <code>aria-label</code> and <code>title</code>.",
-             "html": `<nav aria-label="Workspace, rail" class="flex flex-col w-fit gap-1 p-inset rounded-md bg-neutral-1 border border-transparent">
-  <a href="#" aria-current="page" aria-label="Home" title="Home" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -m-px"></i></a>
-  <a href="#" aria-current="false" aria-label="Inbox" title="Inbox" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-tray size-8 p-1.5 -m-px"></i></a>
-  <a href="#" aria-current="false" aria-label="Projects" title="Projects" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-folder-simple size-8 p-1.5 -m-px"></i></a>
-  <hr class="border-t border-neutral-2">
-  <a href="#" aria-current="false" aria-label="Settings" title="Settings" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-gear-six size-8 p-1.5 -m-px"></i></a>
-</nav>`},
+            {
+                "id": "groups",
+                "label": "Groups and dividers",
+                "summary": "Headings group related links. A divider separates the Guide from the component links.",
+                "html": "<nav aria-label=\"Component links\" class=\"flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-transparent\">\n  <span class=\"ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11\">Navigation</span>\n  <a href=\"c-sidebar-nav.html\" aria-current=\"page\" class=\"flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><i aria-hidden=\"true\" class=\"icon ph ph-sidebar-simple size-8 p-1.5 -ms-px -my-1.5\"></i><span class=\"grow\">Sidebar</span></a>\n  <a href=\"c-navbar.html\" aria-current=\"false\" class=\"flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><i aria-hidden=\"true\" class=\"icon ph ph-browser size-8 p-1.5 -ms-px -my-1.5\"></i><span class=\"grow\">Navbar</span></a>\n  <hr class=\"border-t border-neutral-2\">\n  <span class=\"ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11\">Actions</span>\n  <a href=\"c-button.html\" aria-current=\"false\" class=\"flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><i aria-hidden=\"true\" class=\"icon ph ph-cursor-click size-8 p-1.5 -ms-px -my-1.5\"></i><span class=\"grow\">Button</span></a>\n  <a href=\"c-link.html\" aria-current=\"false\" class=\"flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><i aria-hidden=\"true\" class=\"icon ph ph-link size-8 p-1.5 -ms-px -my-1.5\"></i><span class=\"grow\">Link</span></a>\n  <hr class=\"border-t border-neutral-2\">\n  <a href=\"guide.html\" aria-current=\"false\" class=\"flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><i aria-hidden=\"true\" class=\"icon ph ph-book-open size-8 p-1.5 -ms-px -my-1.5\"></i><span class=\"grow\">Guide</span></a>\n</nav>"
+            },
+            {
+                "id": "nested",
+                "label": "Expanding groups",
+                "summary": "Open the group that contains the current page. Focus a group heading and press Space or Enter to show or hide its links.",
+                "html": "<nav aria-label=\"Component sections\" class=\"flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-transparent\">\n  <a href=\"docs-home.html\" aria-current=\"false\" class=\"flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><i aria-hidden=\"true\" class=\"icon ph ph-house size-8 p-1.5 -ms-px -my-1.5\"></i><span class=\"grow\">Docs</span></a>\n  <details class=\"group\" open>\n    <summary class=\"flex items-center h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none cursor-pointer text-base fg-neutral-12 gap-1\"><i aria-hidden=\"true\" class=\"icon ph ph-folder-simple size-8 p-1.5 -ms-px -me-1\"></i><span class=\"grow\">Navigation</span><i class=\"icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 size-8 p-2 -me-px -ms-1\" aria-hidden=\"true\"></i></summary>\n    <div class=\"flex flex-col gap-1 mt-1 ms-6 ps-1 border-s border-neutral-2\">\n      <a href=\"c-sidebar-nav.html\" aria-current=\"page\" class=\"flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><span class=\"grow\">Sidebar</span></a>\n      <a href=\"c-navbar.html\" aria-current=\"false\" class=\"flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><span class=\"grow\">Navbar</span></a>\n      <a href=\"c-navigation-menu.html\" aria-current=\"false\" class=\"flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><span class=\"grow\">Site menu</span></a>\n    </div>\n  </details>\n  <details class=\"group\">\n    <summary class=\"flex items-center h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none cursor-pointer text-base fg-neutral-12 gap-1\"><i aria-hidden=\"true\" class=\"icon ph ph-users size-8 p-1.5 -ms-px -me-1\"></i><span class=\"grow\">Actions</span><i class=\"icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 size-8 p-2 -me-px -ms-1\" aria-hidden=\"true\"></i></summary>\n    <div class=\"flex flex-col gap-1 mt-1 ms-6 ps-1 border-s border-neutral-2\">\n      <a href=\"c-button.html\" aria-current=\"false\" class=\"flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><span class=\"grow\">Button</span></a>\n      <a href=\"c-link.html\" aria-current=\"false\" class=\"flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><span class=\"grow\">Link</span></a>\n    </div>\n  </details>\n  <a href=\"guide.html\" aria-current=\"false\" class=\"flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><i aria-hidden=\"true\" class=\"icon ph ph-book-open size-8 p-1.5 -ms-px -my-1.5\"></i><span class=\"grow\">Guide</span></a>\n</nav>"
+            },
+            {
+                "id": "rail",
+                "label": "Icon links",
+                "summary": "Give every icon link a name with <code>aria-label</code>. The matching <code>title</code> gives mouse users a hint. This compact example uses custom HTML. The rail frame property keeps the text labels.",
+                "html": "<nav aria-label=\"Component shortcuts\" class=\"flex flex-col w-fit gap-1 p-inset rounded-md bg-neutral-1 border border-transparent\">\n  <a href=\"c-sidebar-nav.html\" aria-current=\"page\" aria-label=\"Sidebar\" title=\"Sidebar\" class=\"inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><i aria-hidden=\"true\" class=\"icon ph ph-sidebar-simple size-8 p-1.5 -m-px\"></i></a>\n  <a href=\"c-navbar.html\" aria-current=\"false\" aria-label=\"Navbar\" title=\"Navbar\" class=\"inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><i aria-hidden=\"true\" class=\"icon ph ph-browser size-8 p-1.5 -m-px\"></i></a>\n  <a href=\"c-navigation-menu.html\" aria-current=\"false\" aria-label=\"Site menu\" title=\"Site menu\" class=\"inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><i aria-hidden=\"true\" class=\"icon ph ph-compass size-8 p-1.5 -m-px\"></i></a>\n  <hr class=\"border-t border-neutral-2\">\n  <a href=\"guide.html\" aria-current=\"false\" aria-label=\"Guide\" title=\"Guide\" class=\"inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1\"><i aria-hidden=\"true\" class=\"icon ph ph-book-open size-8 p-1.5 -m-px\"></i></a>\n</nav>"
+            }
         ],
     },
     {
         "slug": "navbar", "since": "0.20.0", "name": "Navbar", "icon": "ph-browser", "group": "Navigation",
-        "summary": "The app's top bar: a wordmark, the main links, then actions at the end. When the bar is narrower than <code>@lg</code> (its own width) the links move into a menu behind a button at the start.",
-        "html": `<div class="@container">
-<header class="flex items-center gap-3 px-3 py-3 bg-neutral-1 border-b border-neutral-2">
-  <div class="@lg:hidden">
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer" popovertarget="doc-nav-menu" aria-label="Menu"><i class="icon ph ph-list size-8 p-1.5 -m-px"></i></button>
-    <div id="doc-nav-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
-      <nav aria-label="Main" class="flex flex-col">
-        <a href="#" aria-current="page" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span>Projects</span></a>
-        <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span>Reports</span></a>
-        <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span>Team</span></a>
-      </nav>
-    </div>
-  </div>
-  <a href="#" class="inline-flex items-center gap-1 px-3 no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold"><i class="icon ph-bold ph-wind fg-accent-1-9"></i><span>Acme</span></a>
-  <nav aria-label="Main" class="hidden @lg:flex items-center gap-1">
-    <a href="#" aria-current="page" class="inline-flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span>Projects</span></a>
-    <a href="#" aria-current="false" class="inline-flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span>Reports</span></a>
-    <a href="#" aria-current="false" class="inline-flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span>Team</span></a>
-  </nav>
-  <span class="grow"></span>
-  <div class="flex items-center gap-3">
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Notifications"><i class="icon ph ph-bell size-8 p-1.5 -m-px"></i></button>
-    <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full bg-accent-2-9 fg-accent-2-contrast text-sm font-medium leading-none">AL</span>
-  </div>
-</header>
-</div>`,
-        "use": ["In an app shell give it <code>h-header</code>, and keep its content on one line: that is the height the rest of the shell assumes.", "The same links twice: <code>hidden @lg:flex</code> in the bar, and in a popover behind an <code>@lg:hidden</code> menu button. The bar is its own <code>@container</code>, so it switches by its own width, in a sidebar layout or a narrow pane as well as on a phone."],
-        "avoid": ["More than one primary action in the bar."],
+        "summary": "Keep the site name in view and move the main links into a menu on a narrow bar.",
+        "use": [
+            "Use the same labels, destinations and current page in the bar and the compact menu. The container query switches between them at <code>@lg</code>.",
+            "Use <code>links=\"menu\"</code> only with a sidebar that shows the same links on wider screens.",
+            "Set the wordmark link to your home page in the HTML. The component has no property for this address, so the examples show Utility only.",
+        ],
+        "avoid": [
+            "Several actions beside a long site name can push the menu off screen. Keep one frequent action visible and move the others into the list.",
+        ],
     },
     {
         "slug": "steps", "since": "0.20.0", "name": "Steps", "icon": "ph-list-numbers", "group": "Navigation",
-        "summary": `A numbered row of the steps in a task: done steps show a check, the current one carries <code>aria-current="step"</code>, and a rule joins each to the next.`,
-        "html": `<ol class="flex flex-col sm:flex-row sm:items-center gap-3 list-none p-0 max-w-form">
-  <li class="flex items-center gap-3 grow"><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-neutral-12 fg-neutral-1"><i class="icon ph-bold ph-check p-0.5"></i></span><span class="text-base fg-neutral-12">Account</span><span class="hidden sm:block grow border-t border-accent-1-7" aria-hidden="true"></span></li>
-  <li class="flex items-center gap-3 grow" aria-current="step"><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full border border-accent-1-8 fg-accent-1-11 text-xs font-medium tabular-nums leading-none">2</span><span class="text-base fg-neutral-12">Team</span><span class="hidden sm:block grow border-t border-neutral-2" aria-hidden="true"></span></li>
-  <li class="flex items-center gap-3"><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full border border-neutral-6 fg-neutral-11 text-xs font-medium tabular-nums leading-none">3</span><span class="text-base fg-neutral-12">Billing</span></li>
-</ol>`,
-        "use": ["Three to five steps; name each by what it collects."],
-        "avoid": ["Steps for a single form people fill in one go."],
+        "summary": "Show progress through a task with named stages.",
+        "use": [
+            "Name the task in a heading above the list. Keep stage names short so they fit beside their numbers.",
+            "Set one step to <code>current</code>. Update the list when the task advances and move focus to the new stage’s heading.",
+            "The list displays progress. Keep Back and Continue buttons with the form so keyboard users can move through the task.",
+        ],
+        "avoid": [
+            "Use a progress bar for a continuous task such as uploading a file.",
+            "Skip the list for a form people complete in one sitting on a single page.",
+        ],
     },
     {
         "slug": "drawer", "since": "0.20.0", "name": "Drawer", "icon": "ph-sidebar", "group": "Overlays",
@@ -1377,89 +1346,86 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "carousel", "since": "0.21.0", "name": "Carousel", "icon": "ph-slideshow", "group": "Data display",
-        "summary": "Slides in a row that snap into place as you swipe or scroll, the neighbours peeking in at each side, with previous and next keys over the peeking edges and a dot per slide, all in CSS: <code>snap-x snap-mandatory</code> on the scroller, <code>snap-center basis-3/4</code> on each slide, <code>scroll-buttons</code> and <code>scroll-markers</code> for the keys and dots.",
-        "html": `<div class="relative">
-  <ul class="scroll-buttons scroll-markers flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth scrollbar-none list-none p-0" aria-label="What's in Nowind">
-    <li class="snap-center shrink-0 basis-3/4 flex flex-col justify-end gap-2 min-h-0 p-12 rounded-md bg-accent-1-3">
-      <i class="icon ph ph-palette fg-accent-1-11 size-6"></i>
-      <span class="text-lg font-semibold">Colour in light-dark()</span>
-      <p class="text-base fg-neutral-11">Every role switches with the mode, with no dark: variant to keep in step.</p>
-    </li>
-    <li class="snap-center shrink-0 basis-3/4 flex flex-col justify-end gap-2 min-h-0 p-12 rounded-md bg-accent-2-3">
-      <i class="icon ph ph-ruler fg-accent-2-11 size-6"></i>
-      <span class="text-lg font-semibold">Geometry from one size</span>
-      <p class="text-base fg-neutral-11">Controls, radii and gaps grow with the type, from a phone to a wide screen.</p>
-    </li>
-    <li class="snap-center shrink-0 basis-3/4 flex flex-col justify-end gap-2 min-h-0 p-12 rounded-md bg-accent-3-3">
-      <i class="icon ph ph-squares-four fg-accent-3-11 size-6"></i>
-      <span class="text-lg font-semibold">Components as contracts</span>
-      <p class="text-base fg-neutral-11">Each component is data an agent can draw, checked against its recipe.</p>
-    </li>
-  </ul>
-</div>`,
-        "use": ["A few things of the same kind that take turns in one place: highlights, a product's photos, onboarding steps.", "Give the list an <code>aria-label</code>; the keys are named Previous and Next, and each dot takes you to its slide.", "The keys and dots are CSS pseudo-elements (<code>::scroll-button</code>, <code>::scroll-marker</code>), in Chromium for now; elsewhere the slides still swipe and snap."],
-        "avoid": ["Anything people must not miss: most never see past the first slide.", "Turning slides on a timer."],
+        "summary": "Browse a few related cards one at a time in a row that snaps as you scroll.",
+        "use": [
+            "Give the list a name that describes the whole set. Give each slide a heading that makes sense on its own.",
+            "Put the list in the Tab order so people can scroll with the arrow keys. In browsers that support CSS markers, each dot gets its name from the list item. Use <code>aria-labelledby</code> to point the item to its heading.",
+        ],
+        "avoid": [
+            "Use a list when everyone needs to see every item. Use a table when people need to compare values across items.",
+            "Let readers decide when to move on. A timer can take a slide away while someone is reading it.",
+        ],
     },
     {
         "slug": "list", "since": "0.21.0", "name": "List", "icon": "ph-list-bullets", "group": "Data display",
-        "summary": "A column (or row) of items, each in its own <code>&lt;li&gt;</code>, with an optional rule between them.",
-        "html": `<ul role="list" class="flex flex-col list-none p-0 max-w-form">
-  <li class="py-3 border-b border-neutral-2"><span class="text-base">Contoso</span></li>
-  <li class="py-3 border-b border-neutral-2"><span class="text-base">Fabrikam</span></li>
-  <li class="py-3"><span class="text-base">Northwind</span></li>
-</ul>`,
-        "use": ["Items of one kind, read in order: people, files, results."],
-        "avoid": ["A list for data people compare across columns; use a table."],
+        "summary": "A column or wrapping row of related items, each in its own <code>&lt;li&gt;</code>.",
+        "use": [
+            "Pass one child per item. The component wraps each child in an <code>&lt;li&gt;</code>.",
+            "Use <code>spacing=\"lines\"</code> for short text. It reduces the padding above and below each item.",
+        ],
+        "avoid": [
+            "Using a list for records people compare across columns. Use a table.",
+            "Passing untrusted text as HTML in the renderer’s children. Escape it first.",
+        ],
     },
     {
         "slug": "divider", "since": "0.21.0", "name": "Divider", "icon": "ph-minus", "group": "Data display",
         "summary": "A one-border rule between groups: across, or upright between items in a row.",
-        "html": `<div class="flex flex-col gap-4 max-w-form">
-  <p class="text-base">Account</p>
-  <hr class="border-t border-neutral-5">
-  <div class="flex items-center gap-4"><span class="text-base">Edit</span><span class="self-stretch border-s border-neutral-5" role="separator" aria-orientation="vertical"></span><span class="text-base">Share</span></div>
-</div>`,
-        "use": ["Between groups whose spacing alone doesn't separate them."],
-        "avoid": ["A divider under every row of a list that already has room between items."],
+        "use": [
+            "Put space around the rule in its parent so both groups have room.",
+            "Give a vertical divider a row whose content sets its height.",
+        ],
+        "avoid": [
+            "Adding a rule between every item when spacing already makes the groups clear.",
+            "Combining a label with a vertical divider. A label always draws a horizontal rule.",
+        ],
     },
     {
         "slug": "image", "since": "0.21.0", "name": "Image", "icon": "ph-image", "group": "Media",
-        "summary": "A picture with alt text, fitted to its box (<code>object-cover</code> fills and crops, <code>object-contain</code> fits whole), at a feature size or as an avatar.",
-        "html": `<div class="flex flex-wrap items-end gap-6">
-  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%233b82f6'/%3E%3Cpath d='M0 70 50 35l30 25 25-15 55 45H0z' fill='%231e3a8a'/%3E%3Ccircle cx='120' cy='22' r='9' fill='%23fde68a'/%3E%3C/svg%3E" alt="A blue landscape with hills and a sun" class="block w-full max-w-form aspect-video object-cover rounded-md">
-  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%233b82f6'/%3E%3Cpath d='M0 70 50 35l30 25 25-15 55 45H0z' fill='%231e3a8a'/%3E%3Ccircle cx='120' cy='22' r='9' fill='%23fde68a'/%3E%3C/svg%3E" alt="Ada Lovelace" class="block size-8 p-0 shrink-0 object-cover rounded-full">
-</div>`,
-        "use": [`Write alt text that says what the picture shows, or alt="" when it only decorates.`],
-        "avoid": ["Text set in an image; it can't be read, searched or translated."],
+        "summary": "Fit an image to a frame and describe what matters in the picture.",
+        "use": [
+            "Describe the information the image adds in this context. Check that the description still matches the crop.",
+            "For a decorative image, use the Utility example with <code>alt=\"\"</code>. The component renderer omits attributes with empty values.",
+        ],
+        "avoid": [
+            "Keep headings and instructions in text so readers can select, resize and translate them.",
+            "Avoid cropping maps or diagrams when a label near the edge could disappear.",
+        ],
     },
     {
         "slug": "icon", "since": "0.21.0", "name": "Icon", "icon": "ph-shapes", "group": "Data display",
         "summary": "A Phosphor glyph in Nowind's icon box, at the small, base or large size, taking the colour of its text.",
-        "html": `<div class="flex items-center gap-6 fg-neutral-12">
-  <i class="icon ph ph-house p-0.5" aria-hidden="true"></i>
-  <i class="icon ph ph-house" aria-hidden="true"></i>
-  <i class="icon ph ph-house size-6" aria-hidden="true"></i>
-  <span class="inline-flex items-center gap-1 text-base"><i class="icon ph ph-envelope-simple" aria-hidden="true"></i><span>Inbox</span></span>
-</div>`,
-        "use": ["A step above the text beside it: <code>icon p-0.5</code> with text-sm, <code>icon</code> with text-base, <code>icon size-6</code> with a title. In a control the cell is the control&#39;s height (<code>size-8</code>) and a padding step picks the glyph: <code>p-1.5</code>, or <code>p-1</code> large and <code>p-2</code> small.", "Hide it from screen readers (aria-hidden) when a word says the same."],
-        "avoid": ["An icon alone for an action nobody would guess; add a label."],
+        "use": [
+            "Hide the icon from screen readers when the words beside it already explain it. For an icon alone, set <code>label</code> to its meaning.",
+            "Inside a button, make the icon cell as tall as the button and use padding to size the glyph.",
+        ],
+        "avoid": [
+            "Using an icon alone as a clickable control. Use an <a href=\"c-icon-button.html\">icon button</a> and name the action.",
+        ],
     },
     {
         "slug": "video", "since": "0.21.0", "name": "Video", "icon": "ph-film-strip", "group": "Media",
-        "summary": "A video with the browser's controls, a poster frame and a 16:9 box, so the layout doesn't jump when it loads.",
-        "html": `<video controls preload="none" poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%233b82f6'/%3E%3Cpath d='M0 70 50 35l30 25 25-15 55 45H0z' fill='%231e3a8a'/%3E%3Ccircle cx='120' cy='22' r='9' fill='%23fde68a'/%3E%3C/svg%3E" class="block w-full max-w-form aspect-video rounded-md bg-neutral-12" aria-label="Product tour"></video>`,
-        "use": ["Give it captions (a track) and a poster.", "Let people start it: no autoplay with sound."],
-        "avoid": ["A video for something a few lines of text say faster."],
+        "summary": "Show a video with native controls and an optional poster in a 16:9 frame.",
+        "use": [
+            "Choose a poster that represents the clip. Name the video even when it has a poster.",
+            "For speech or meaningful sounds, add a captions track in HTML. Describe important visual information in words.",
+        ],
+        "avoid": [
+            "Leave autoplay off so viewers can choose when to start.",
+            "Keep essential instructions in the page text so people can follow them without playing the video.",
+        ],
     },
     {
         "slug": "audio-player", "since": "0.21.0", "name": "Audio player", "icon": "ph-speaker-high", "group": "Media",
-        "summary": "Audio with the browser's controls, as wide as its column, with a name for assistive technology.",
-        "html": `<figure class="flex flex-col gap-2 max-w-form">
-  <figcaption><span class="text-sm fg-neutral-11">Episode 12 · Fluid type</span></figcaption>
-  <audio controls preload="none" class="block w-full" aria-label="Episode 12, Fluid type"></audio>
-</figure>`,
-        "use": ["Name what it is in a caption, and link a transcript."],
-        "avoid": ["Playing sound on load."],
+        "summary": "Play a recording with native controls and a name that identifies the clip.",
+        "use": [
+            "Put the title beside the player when several recordings share a page. Use the same words in the player’s accessible name.",
+            "Provide a transcript for speech and describe sounds that carry meaning.",
+        ],
+        "avoid": [
+            "Let listeners start playback. Unexpected sound can interrupt a screen reader.",
+            "Skip generic names like “Audio” or “Play”. Identify the recording itself.",
+        ],
     },
     {
         "slug": "choice-group", "since": "0.21.0", "name": "Choice group", "icon": "ph-list-checks", "group": "Forms",
@@ -1476,115 +1442,98 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "description-list", "since": "0.20.0", "name": "Description list", "icon": "ph-list-dashes", "group": "Data display",
         "summary": "Terms and their values in a <code>&lt;dl&gt;</code>: one column on a phone, the term beside its value from <code>sm</code> up.",
-        "html": `<dl class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-3 max-w-form">
-  <dt class="text-sm font-medium fg-neutral-11">Plan</dt>
-  <dd class="sm:col-span-2">Team, billed yearly</dd>
-  <dt class="text-sm font-medium fg-neutral-11">Seats</dt>
-  <dd class="sm:col-span-2 tabular-nums">7 of 10</dd>
-  <dt class="text-sm font-medium fg-neutral-11">Renews</dt>
-  <dd class="sm:col-span-2">2 March 2027</dd>
-</dl>`,
-        "use": ["Read-only facts about one thing: an account, an order, a file."],
-        "avoid": ["A description list for data people compare across rows; use a table."],
+        "use": [
+            "Write a short term in <code>&lt;dt&gt;</code> and its value in the following <code>&lt;dd&gt;</code>.",
+            "Keep units with the value. For amounts and counts, set <code>figures</code> to use equal-width digits.",
+        ],
+        "avoid": [
+            "Repeating the same terms for several records that readers need to compare. Use a table.",
+        ],
     },
     {
         "slug": "stat", "since": "0.20.0", "name": "Stat", "icon": "ph-chart-line-up", "group": "Data display",
         "summary": "One figure in a card: what it counts, the value in tabular figures, and how it moved.",
-        "html": `<div class="p-6 rounded-md bg-neutral-0 border border-transparent max-w-form space-y-1">
-  <span class="block text-sm fg-neutral-11">Monthly revenue</span>
-  <span class="block text-3xl font-display font-extrabold tracking-tight tabular-nums">$48,210</span>
-  <div class="flex flex-wrap items-baseline gap-x-1.5">
-    <span class="inline-flex items-baseline text-sm fg-success-11"><i class="icon -ms-1 ph-bold ph-trend-up p-0.5"></i><span>12%</span></span>
-    <span class="text-sm fg-neutral-11 text-pretty">vs. last month</span>
-  </div>
-</div>`,
-        "use": ["Say what the change compares against.", "Put the direction in an icon as well as the colour."],
-        "avoid": ["More than four stats in a row; people stop reading them."],
+        "use": [
+            "Write the direction of change in words so it makes sense without the arrow or color.",
+            "Name the comparison period. A monthly total might be up since last month but down since last year.",
+        ],
+        "avoid": [
+            "Assuming an increase is always good. For wait times, a decrease is an improvement.",
+            "Showing a change without a baseline. Use a note with the reporting period when there is no earlier value.",
+        ],
     },
     {
         "slug": "chart", "since": "0.24.0", "name": "Chart", "icon": "ph-chart-bar", "group": "Data display",
         "summary": "One series in HTML and CSS: columns, a line, an area or low-to-high ranges, each mark placed by a custom property so the chart fills its container.",
-        "html": `<div class="grid grid-cols-1 gap-8">
-  ${drawn("chart", "revenue")}
-  ${drawn("chart", "histogram")}
-  ${drawn("chart", "stacked")}
-  ${drawn("chart", "members")}
-  ${drawn("chart", "price")}
-  ${drawn("chart", "forecast")}
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-    ${drawn("chart", "snapshot-revenue")}
-    ${drawn("chart", "snapshot-histogram")}
-    ${drawn("chart", "snapshot-stacked")}
-    ${drawn("chart", "snapshot-members")}
-    ${drawn("chart", "snapshot")}
-  </div>
-</div>`,
-        "use": ["Title it in a word or two; put the period and the unit in the description, which narrow cards drop.", "Fit the scale to the data for a price or a temperature; start columns at zero.", `Give it fit="fill" and size="snapshot" in a widget: the marks alone, at the height the widget gives them.`, "Write a summary: what the chart says, in a sentence.", "Name the series on a large chart; its legend sits beside the title. A small chart leaves it out."],
-        "avoid": ["A chart for one or two values; a stat says it better.", "Colour as the only difference between a rise and a fall: say it in the caption or the value too."],
+        "use": [
+            "Name the measure in the title. Include the unit there or with each value, since narrow cards hide the description.",
+            "Summarize the main finding in a sentence and keep the table of values with the chart.",
+            "Use Props to redraw a chart with new data. The Utility example contains the positions for the sample values.",
+        ],
+        "avoid": [
+            "Putting essential information only in a hover tooltip. Use a visible table when people need exact values.",
+            "Filling a missing observation with zero. Keep its label and leave out its value.",
+        ],
     },
     {
         "slug": "timeline", "since": "0.20.0", "name": "Timeline", "icon": "ph-git-commit", "group": "Data display",
         "summary": "Events in order down a rule: a small round marker for each, its title and when it happened.",
-        "html": `<ol class="flex flex-col list-none p-0 max-w-form">
-  <li class="flex gap-4">
-    <div class="flex flex-col items-center"><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-success-3 fg-success-11"><i class="icon ph-bold ph-check p-0.5"></i></span><span class="grow border-s border-neutral-2" aria-hidden="true"></span></div>
-    <div class="flex flex-col gap-1 pb-6"><span class="text-base fg-neutral-12">Deployed to production</span><span class="text-sm fg-neutral-11">Today, 14:02</span></div>
-  </li>
-  <li class="flex gap-4">
-    <div class="flex flex-col items-center"><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-neutral-3 fg-neutral-11"><i class="icon ph-bold ph-git-pull-request p-0.5"></i></span><span class="grow border-s border-neutral-2" aria-hidden="true"></span></div>
-    <div class="flex flex-col gap-1 pb-6"><span class="text-base fg-neutral-12">Pull request merged</span><span class="text-sm fg-neutral-11">Today, 13:48</span></div>
-  </li>
-  <li class="flex gap-4">
-    <div class="flex flex-col items-center"><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-neutral-3 fg-neutral-11"><i class="icon ph-bold ph-chat-circle p-0.5"></i></span></div>
-    <div class="flex flex-col gap-1"><span class="text-base fg-neutral-12">Review requested</span><span class="text-sm fg-neutral-11">Yesterday, 17:20</span></div>
-  </li>
-</ol>`,
-        "use": ["Newest first, unless the order of steps matters more than recency."],
-        "avoid": ["A timeline for events people need to filter or sort; use a table."],
+        "use": [
+            "Name the history in a heading above the list. Start each event with a short description of what happened.",
+            "Include dates when events span multiple days. If readers work across time zones, state the time zone.",
+        ],
+        "avoid": [
+            "Relying on the marker color to identify a failure. Say what failed in the title.",
+            "Mixing future steps into the history. Use a step indicator to show what comes next.",
+        ],
     },
     {
         "slug": "code-block", "since": "0.20.0", "name": "Code block", "icon": "ph-code", "group": "Data display",
         "summary": "A <code>&lt;figure&gt;</code> with a caption naming the file and a copy button, over a <code>&lt;pre&gt;</code> that scrolls sideways rather than wrap.",
-        "html": `<figure class="flex flex-col rounded-md bg-neutral-0 border border-transparent overflow-hidden max-w-form">
-  <figcaption class="flex items-center justify-between gap-4 ps-5 pe-3 py-1 border-b border-neutral-2">
-    <span class="text-sm font-mono fg-neutral-11">index.html</span>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Copy code"><i class="icon ph ph-copy size-8 p-1.5 -m-px"></i></button>
-  </figcaption>
-  <pre class="px-5 py-3 overflow-x-auto"><code class="font-mono">&lt;link rel="stylesheet" href="nowind.min.css"&gt;</code></pre>
-</figure>`,
-        "use": ["Name the file or language in the caption.", "Let long lines scroll (<code>overflow-x-auto</code>) so the code keeps its shape."],
-        "avoid": ["Wrapping code lines; it changes what the code looks like."],
+        "use": [
+            "Pass the code as plain text. The component escapes HTML and preserves indentation.",
+            "Keep the Utility script with the example for keyboard scrolling, clipboard feedback and manual selection when copying fails.",
+        ],
+        "avoid": [
+            "Including a shell prompt in a command people will copy.",
+            "Reporting success before the browser confirms the copy.",
+        ],
     },
     {
         "slug": "kbd", "since": "0.20.0", "name": "Keyboard key", "icon": "ph-keyboard", "group": "Data display",
         "summary": "A key in running text, at the nested height with the keycap's padding and corner, set in the mono face.",
-        "html": `<p class="text-base max-w-text">Press <kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono">⌘+K</kbd> to search, or <kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono">/</kbd> from anywhere on the page.</p>`,
-        "use": ["One <code>&lt;kbd&gt;</code> per key, a space between the keys of a shortcut."],
-        "avoid": ["Keycaps for words that aren't keys."],
+        "use": [
+            "Match each label to the key people see on their keyboard.",
+            "Say which keys to hold and which to press in sequence.",
+        ],
+        "avoid": [
+            "Using keycaps for clickable actions. Use a button for a command.",
+        ],
     },
     {
         "slug": "banner", "since": "0.20.0", "name": "Banner", "icon": "ph-megaphone", "group": "Feedback",
-        "summary": "A message across the top of a page or region, on the inverse surface (charcoal, off-white in dark), and one link.",
-        "html": `<div role="status" class="flex flex-wrap items-center gap-1 py-3 ps-3 pe-4 rounded-md bg-neutral-12 fg-neutral-1">
-  <i class="icon ph ph-megaphone"></i>
-  <span class="grow text-base">Element defaults and a new command palette are out.</span>
-  <a href="#" class="hover:opacity-70 text-base font-medium fg-neutral-1">Read the release notes</a>
-</div>`,
-        "use": ["One banner at a time, for news that concerns everyone on the page."],
-        "avoid": ["A banner for an error in a form; put that next to the field."],
+        "summary": "Share news with everyone on a page and link to the details.",
+        "use": [
+            "Place one banner above the content it affects. Include dates and times in the notice itself.",
+            "Set <code>linkLabel</code> and <code>href</code> together. Name the destination so the link makes sense on its own.",
+            "When the news changes, update the text inside the existing status region and leave focus where it is.",
+        ],
+        "avoid": [
+            "For a problem with one field, put the error beside that field.",
+            "Use a toast for a brief confirmation after someone completes an action.",
+        ],
     },
     {
         "slug": "callout", "since": "0.20.0", "name": "Callout", "icon": "ph-lightbulb", "group": "Feedback",
-        "summary": "A note set apart from the text around it by a start rule and a soft fill, with a title and its detail.",
-        "html": `<aside class="flex items-first-line gap-1 p-6 rounded-md border-s-4 text-lg border-info-7 bg-info-2 max-w-form">
-  <i class="icon ph ph-lightbulb fg-info-11"></i>
-  <div class="flex flex-col gap-1">
-    <span class="text-lg font-semibold">Tip</span>
-    <p class="text-base fg-neutral-11">Wrap a control's label in a span, so the reset can trim it to its cap height.</p>
-  </div>
-</aside>`,
-        "use": ["Asides in long text: a tip, a caveat, a note on an older version."],
-        "avoid": ["A callout for a status the reader must act on; use an alert."],
+        "summary": "Set a tip, warning or other note beside the instruction it explains.",
+        "use": [
+            "Place the note beside the step it explains. For a warning, describe the risk before readers reach the action.",
+            "Choose a tone and a matching icon. Make the meaning clear in words as well.",
+        ],
+        "avoid": [
+            "Keep required steps in the main instructions so readers can follow them in order.",
+            "Use an alert for a change in status that needs attention.",
+        ],
     },
     {
         "slug": "context-menu", "since": "0.21.0", "name": "Context menu", "icon": "ph-cursor-click", "group": "Actions",
@@ -1603,17 +1552,28 @@ ${contextMenuExample("layer")}
     },
     {
         "slug": "navigation-menu", "since": "1.7.0", "name": "Navigation menu", "icon": "ph-compass", "group": "Navigation",
-        "summary": "A site's main links in a row, where some open a panel of further links with a line about each. It needs no script: a panel is a popover, so opening one closes the other, and Escape or a press outside closes it.",
-        "html": drawn("navigation-menu", "site"),
-        "use": ["Panels for sections with several pages people choose between; plain links for the rest.", "One line about each page in a panel, when its name alone doesn't say what is there.", "Under a narrow header, or in a page's own bar: the row wraps."],
-        "avoid": ["Commands; use a menubar or an action menu.", "A panel for one or two pages; link them directly."],
+        "summary": "Mix direct links with buttons that open panels of related pages.",
+        "use": [
+            "Give each group a unique label. Set <code>under</code> on each child link to that label, and leave <code>href</code> off the group button.",
+            "Add a short description when readers might need help choosing between similar pages.",
+            "Tab moves through buttons and links. Enter or Space opens a panel, and Escape closes it.",
+        ],
+        "avoid": [
+            "A panel adds a step for a single destination. Link directly to the page.",
+            "Use a menubar or action menu for commands such as Save and Print.",
+        ],
     },
     {
         "slug": "menubar", "since": "1.7.0", "name": "Menubar", "icon": "ph-list-dashes", "group": "Navigation",
-        "summary": "An app's commands in a row of menus, as a desktop app has them. Tab reaches the bar once; Left and Right move along it, and with a menu open they, or the pointer, open the next one.",
-        "html": drawn("menubar", "editor") + "\n" + CONTROLS_SCRIPT,
-        "use": ["Menus people know from desktop apps, in their order: File, Edit, View.", "The shortcut at the end of a command that has one.", "Commands people also reach another way; a bar of menus is where they look when they don't know it."],
-        "avoid": ["Links to pages; use a navbar.", "A bar for one or two menus; use action menus."],
+        "summary": "Group app commands in a row of menus and move between them with the arrow keys.",
+        "use": [
+            "Name the bar for the tool it controls. Group commands under familiar labels such as File, Edit and View.",
+            "Use checkboxes for independent settings and radio items for a single choice. Show a shortcut only when the app handles it.",
+        ],
+        "avoid": [
+            "Using menus of commands for page links. Use a navbar for those.",
+            "Burying frequent actions in submenus. Give them a place in the toolbar.",
+        ],
     },
     {
         "slug": "action-menu", "since": "0.20.0", "name": "Action menu", "icon": "ph-dots-three-vertical", "group": "Overlays",
@@ -1640,24 +1600,15 @@ ${contextMenuExample("layer")}
     },
     {
         "slug": "tree", "since": "0.20.0", "name": "Tree", "icon": "ph-tree-structure", "group": "Navigation",
-        "summary": `Folders as <code>&lt;details&gt;</code>, each a row at the control height whose caret turns when it opens, and its files indented one step. <code>aria-current="page"</code> marks the open file.`,
-        "html": `<nav aria-label="Files" class="flex flex-col w-fit p-inset rounded-md bg-neutral-1 border border-transparent">
-  <details open class="group">
-    <summary class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer"><i class="icon ph-bold ph-caret-right transition group-open:rotate-90 size-8 p-2 -ms-px -me-1" aria-hidden="true"></i><i class="icon ph ph-folder-simple"></i><span class="grow">theme</span></summary>
-    <div class="flex flex-col ps-6">
-      <a href="#" aria-current="page" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-file-css size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">colors.css</span></a>
-      <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-file-css size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">geometry.css</span></a>
-    </div>
-  </details>
-  <details class="group">
-    <summary class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer"><i class="icon ph-bold ph-caret-right transition group-open:rotate-90 size-8 p-2 -ms-px -me-1" aria-hidden="true"></i><i class="icon ph ph-folder-simple"></i><span class="grow">scripts</span></summary>
-    <div class="flex flex-col ps-6">
-      <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-file-js size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">bundle.mjs</span></a>
-    </div>
-  </details>
-</nav>`,
-        "use": ["One level of folders; deeper trees need a script for the arrow keys a tree role promises."],
-        "avoid": ["A tree for fewer than a dozen items; a list is quicker to scan."],
+        "summary": "Group related links in folders that readers can expand and collapse with the keyboard.",
+        "use": [
+            "Give the navigation a name that describes the collection. Keep each folder name short.",
+            "Use Tab to move between visible links and folder names. Enter opens a folder or follows a link.",
+        ],
+        "avoid": [
+            "Adding <code>role=\"tree\"</code> to this list. That role calls for arrow key navigation and focus management.",
+            "Hiding a short list of unrelated links in folders. Use a sidebar instead.",
+        ],
     },
     {
         "slug": "calendar", "since": "0.20.0", "name": "Calendar", "icon": "ph-calendar", "group": "Forms",
@@ -1701,33 +1652,27 @@ ${groupedButtons("button-group", "zoom", 1)}
     },
     {
         "slug": "tag", "since": "0.20.0", "name": "Tag", "icon": "ph-tag", "group": "Status",
-        "summary": "A label someone added, at the nested height on a full round, in a neutral, tinted, solid or draft (dashed) face. A removable tag ends in its own small round key.",
-        "html": `<div class="flex flex-wrap items-center gap-2">
-  <span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 bg-neutral-2 fg-neutral-12 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Design</span></span>
-  <span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-accent-2-6 bg-accent-2-3 fg-accent-2-11 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Research</span></span>
-  <span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-transparent bg-accent-3-9 fg-accent-3-contrast text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Launch</span></span>
-  <span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-dashed border-neutral-7 bg-transparent fg-neutral-11 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Draft</span></span>
-  <span class="inline-flex items-center w-fit h-6 ps-2.5 pe-0 rounded-full border border-neutral-6 bg-neutral-2 fg-neutral-12 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Tokens</span><button type="button" class="inline-flex items-center justify-center size-6 p-0 -me-px shrink-0 rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Remove Tokens"><i class="icon ph-bold ph-x p-0.5"></i></button></span>
-</div>`,
-        "use": ["Tags for what people file things under; badges for a status the system sets.", "Name each remove key after its tag (Remove Tokens)."],
-        "avoid": ["Colour as the only meaning of a tag; the label says it."],
+        "summary": "Show a category someone assigned to an item.",
+        "use": [
+            "Pick short, distinct names. When a group runs out of room, let whole tags wrap onto another line.",
+            "For removal, add a button named for its tag, such as Remove Design. Move focus to a remaining button or to a way to add tags again.",
+        ],
+        "avoid": [
+            "Use a badge for a status that the system sets.",
+            "Include a word such as Unsaved when the draft state matters. A dashed border alone can be easy to miss.",
+        ],
     },
     {
         "slug": "rich-text", "since": "0.20.0", "name": "Rich text", "icon": "ph-article", "group": "Data display",
-        "summary": "Formatted prose, such as rendered Markdown or an agent's answer: a heading, paragraphs, a list, a quote and code, each block a step apart in one column at a readable measure.",
-        "html": `<article class="flex flex-col gap-4 max-w-text">
-  <h3 class="text-lg font-semibold">Release summary</h3>
-  <p class="text-base">This release is a <strong>draft</strong>. It adds element defaults and a command palette, and changes one class name.</p>
-  <ul class="flex flex-col gap-1 ps-6 list-disc text-base">
-    <li>Buttons and fields are styled without classes.</li>
-    <li>Press <kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono">⌘+K</kbd> to search every page.</li>
-    <li><code class="font-mono">text-sm-label</code> is now <code class="font-mono">text-label</code>.</li>
-  </ul>
-  <blockquote class="relative ps-6 fg-neutral-11"><span class="absolute top-0 bottom-0 start-0 w-1 bg-neutral-5" aria-hidden="true"></span>Link one stylesheet and every class already exists.</blockquote>
-  <pre class="p-4 rounded-sm bg-neutral-2 overflow-x-auto"><code class="font-mono">&lt;link rel="stylesheet" href="nowind.min.css"&gt;</code></pre>
-</article>`,
-        "use": ["One column, <code>gap-4</code> between blocks, at <code>max-w-text</code>.", "Let code scroll sideways rather than wrap."],
-        "avoid": ["Headings larger than the page's own; rich text sits inside a page."],
+        "summary": "Set headings, paragraphs, lists, quotes and code in a single reading column.",
+        "use": [
+            "Choose heading levels that fit the surrounding page. Use an ordered list for steps people need to follow in sequence.",
+            "Put a class on a block to customize it. The prose styles leave the contents of a classed block alone.",
+        ],
+        "avoid": [
+            "Keep forms and toolbars outside the reading column when they need their own spacing.",
+            "Sanitize untrusted HTML before displaying it. The prose styles only affect presentation.",
+        ],
     },
     {
         "slug": "color-picker", "since": "0.20.0", "name": "Colour picker", "icon": "ph-palette", "group": "Forms",
@@ -1737,39 +1682,50 @@ ${groupedButtons("button-group", "zoom", 1)}
     },
     {
         "slug": "response-actions", "since": "0.20.0", "name": "Response actions", "icon": "ph-thumbs-up", "group": "Agent",
-        "summary": "The row under a generated answer: copy, helpful and not helpful as pressed toggles, retry, the version switcher, then a quiet line of when and how long.",
-        "html": response_actions(),
+        "summary": "Let readers copy, rate and compare answers.",
         "examples": [
             {"id": "history", "label": "An older answer",
              "summary": "Only the line of when and what, with no actions, for an answer that can't be changed any more.",
              "html": `<span class="text-sm fg-neutral-11">Yesterday · Archived response</span>`},
         ],
-        "use": ["Helpful and Not helpful as <code>aria-pressed</code> toggles; pressing again clears it.", "Disable Previous and Next at the ends; hide the switcher with one version."],
-        "avoid": ["Labels on every action; the icons are common enough, and each has an <code>aria-label</code>."],
+        "use": [
+            "Give each icon button a short accessible name. Use <code>aria-pressed</code> to report the current rating.",
+            "Keep a separate rating for each version. Let readers change their choice or press it again to clear it.",
+            "Disable Previous and Next at the ends of the list. Leave out both buttons when there is only one version.",
+        ],
+        "avoid": [
+            "Showing a success message before the clipboard write finishes.",
+            "Offering Retry on archived answers. Keep the date and archive status visible.",
+        ],
     },
     {
         "slug": "trace", "since": "0.20.0", "name": "Trace", "icon": "ph-path", "group": "Agent",
         "summary": "What an agent did, one step to a row: a round mark for its state (done, running, waiting, failed), its name, its time or status, and the detail behind a <code>&lt;details&gt;</code>. A rule joins each mark to the next: solid after a finished step, dashed after one still to come.",
-        "html": TRACE,
         "examples": [
             {"id": "rolled", "label": "Rolled up",
              "summary": "With a summary, the steps fold under one line: its mark is the trace's state, its text what the turn did, its time the whole turn's. It opens by itself when a step failed.",
              "html": TRACE_ROLLED},
         ],
-        "use": ["Each row's <code>aria-label</code> joins the name and the state, so it reads as one.", "Open the running step, closed the rest.", "Roll a finished turn up to one line, and put one fact on each line of a step's detail."],
+        "use": ["Each row's <code>aria-label</code> joins the name and the state, so it reads as one.", "Open the running step and leave the others closed.", "Roll a finished turn up to one line, and put one fact on each line of a step's detail."],
         "avoid": ["The trace instead of the answer; it explains how, the answer says what."],
     },
     {
         "slug": "composer", "since": "0.20.0", "name": "Composer", "icon": "ph-chat-text", "group": "Agent",
-        "summary": "A message box: a text area that grows with what is typed (<code>field-sizing-content</code>), then one row with Attach and the context button at the start and, at the end, the model as a quiet text trigger and one round key at the full control size: Dictate while the box is empty, Send once something is typed (a few lines of script swap their <code>hidden</code>).",
-        "html": composer(),
+        "summary": "Write a message, attach a file and choose which sources to use.",
         "examples": [
             {"id": "running", "label": "While answering",
-             "summary": "The end key turns into Stop, and the text area and the model are disabled until the answer is done.",
+             "summary": "This static example shows the controls during a reply. Connect Stop to the request that generates the reply.",
              "html": composer({ running: true, context: false, ident: "doc-composer-running", value: "Summarize the changes in this release." })},
         ],
-        "use": ["A <code>&lt;form&gt;</code>, so Send submits it; the script adds Enter to send and keeps Shift+Enter for a new line.", "Name Send and Stop in <code>aria-label</code>; they are icons.", "Put standing context (the sources sent with every message) behind one button with a count: its list has a switch and a line for each source. Name the count in the button's <code>aria-label</code>.", "Keep chips for what is attached to this one message. The component contract, and so A2UI, draws those (<code>chips</code>); the context button is markup on this page.", "Stop Enter on a switch, as the script does: inside a form it would send the draft."],
-        "avoid": ["A placeholder as the only label.", "A chip for every standing source: the row wraps in a narrow panel and pushes the message down."],
+        "use": [
+            "Give the text area an accessible name. Use the placeholder for a writing prompt.",
+            "Handle Send on form submission so Enter and the button use the same code. Keep Shift+Enter for new lines and let the input method finish composing text.",
+            "Use chips for files attached to one message. The Persistent sources example adds a separate menu for sources that apply to every message.",
+        ],
+        "avoid": [
+            "Clearing a real draft before your service accepts it. Keep the text available if delivery fails.",
+            "Using a composer for a multiline field in a larger form. Use Textarea so Enter can add a line.",
+        ],
     },
     {
         "slug": "otp", "since": "0.20.0", "name": "One-time code", "icon": "ph-password", "group": "Forms",
@@ -1919,7 +1875,6 @@ COMPONENTS.push(...[
     {
         "slug": "approval", "since": "0.34.0", "name": "Approval", "icon": "ph-shield-check", "group": "Agent",
         "summary": "An agent asks before it acts: what it wants to do, why, the exact command or change as code, and Allow and Deny. The tone says how much is at stake; once answered, the buttons give way to the answer, so the turn keeps a record.",
-        "html": _max(drawn("approval", "command")),
         "examples": [
             {"id": "answered", "label": "Answered",
              "summary": "After an answer the buttons go, and a status line says what was chosen, by whom and when. A request that can't be undone takes the danger tone, and its allow button says what it does.",
@@ -1933,77 +1888,79 @@ COMPONENTS.push(...[
     {
         "slug": "tool-call", "since": "0.34.0", "name": "Tool call", "icon": "ph-wrench", "group": "Agent",
         "summary": "One call an agent made to a tool: its icon and name, what it acted on, and where it stands, with the input it was given and the output it returned behind a <code>&lt;details&gt;</code>.",
-        "html": _max(drawn("tool-call", "read")),
         "examples": [
             {"id": "states", "label": "Failed and running",
              "summary": "A failed call says so in its row and shows its error as the output; a running one spins until it returns. Waiting marks a call held for an approval.",
-             "html": _max(drawn("tool-call", "states") + "\n" + drawn("tool-call", "running"), "max-w-form flex flex-col gap-3")},
+             "html": _max(drawn("tool-call", "states") + "\n" + drawnWith("tool-call", { name: "web_search", target: "container queries support", icon: "globe", state: "running", input: "container queries support" }), "max-w-form flex flex-col gap-3")},
         ],
         "use": ["Name the tool as the agent calls it, and what it acted on in a few words.", "Open a failed call, so its error shows; keep finished ones closed.", "A run of several calls reads better as a trace."],
         "avoid": ["Raw output pages long; trim it and link to the whole."],
     },
     {
         "slug": "chat-list", "since": "0.44.0", "name": "Chat list", "icon": "ph-chats", "group": "Agent",
-        "summary": `A column of conversations, newest first: each row its title and when it last moved, the last message cut to one line, and a count of answers not yet read. <code>aria-current="page"</code> marks the open one, and <code>current:</code> gives it a neutral fill.`,
-        "html": drawn("chat-list", "recent"),
-        "use": ["Put a working conversation's state where its time goes (Working), so the list says which are still answering.", "Cut the title and the preview to one line each (<code>truncate</code>); the row keeps one height.", "In an app shell's sidebar, <code>frame</code> flush fills the column."],
-        "avoid": ["Timestamps to the second; the hour, or the day once it is past.", "A preview of the agent's tool calls; show what was said."],
+        "summary": "Find a conversation by title, preview or unread count.",
+        "use": [
+            "Give each chat a distinct title. Set the list’s value to the open chat’s title so one link has <code>aria-current=\"page\"</code>.",
+            "Replace the example links with conversation URLs. In your app, clear the unread count once the replies are visible.",
+            "Use the time slot for a short status such as Working while the agent is responding.",
+        ],
+        "avoid": [
+            "Showing a tool log as the preview. Use the last message readers will recognize.",
+            "Using chat titles for permanent destinations. Use Sidebar nav for fixed sections.",
+        ],
     },
 ]);
-
-// An answer's paragraph with its citation marks, and the Sources list under it.
-function _cited() {
-  return `<div class="max-w-text space-y-4">
-<p class="text-base">Container queries size a component by its container, not the viewport${drawn("citation", "one")}, and every current engine supports them${drawn("citation", "two")}.</p>
-${drawn("sources", "two")}
-</div>`;
-}
 
 COMPONENTS.push(...[
     {
         "slug": "citation", "since": "0.34.0", "name": "Citation", "icon": "ph-quotes", "group": "Agent",
-        "summary": "A numbered mark in an answer's text that links to the source behind a claim. Its number is the source's place in the Sources list under the answer, and its name reads the source's title.",
-        "html": _cited(),
-        "use": ["Put the mark straight after the claim it backs, before the full stop.", "Number sources in the order they're first cited, and list them in that order."],
-        "avoid": ["A mark with no source listed under the answer.", "Citing the same source twice with two numbers."],
+        "summary": "Link a claim to its source with a numbered mark.",
+        "use": [
+            "Put the mark just after the claim and before the punctuation.",
+            "Use the same number and title for every reference to a page. Keep the numbers in order of first mention.",
+        ],
+        "avoid": [
+            "Linking to a page that only mentions the topic. Choose one that supports the claim.",
+            "Adding a number when the sentence already names the source. Link the title directly.",
+        ],
     },
     {
         "slug": "sources", "since": "0.34.0", "name": "Sources", "icon": "ph-books", "group": "Agent",
-        "summary": "The sources under an answer, one to a row: the number its citations carry, its title and its site, each row a link.",
-        "html": _cited(),
-        "use": ["Keep each row to its title and site; the page itself has the rest."],
-        "avoid": ["Listing pages the answer didn't use."],
+        "summary": "Give readers a numbered list of the pages an answer cites.",
+        "use": [
+            "Order the items to match the citation numbers. The list numbers each item by its position.",
+            "Start each title with the words that distinguish it. Narrow rows shorten the end of the title.",
+        ],
+        "avoid": [
+            "Listing pages the answer never cites.",
+            "Changing the order of the list without updating the numbers in the answer.",
+        ],
     },
     {
         "slug": "suggestions", "since": "0.34.0", "name": "Suggestions", "icon": "ph-lightning", "group": "Agent",
-        "summary": "A row of follow-up prompts under an answer, or over an empty composer. Pressing one sends it as the action's value.",
-        "html": _max(drawn("suggestions", "follow-up")),
-        "use": ["Two to four prompts, each a question the reader might ask next, in their words.", "Clear them once a new message is sent."],
-        "avoid": ["Prompts that act on the answer (copy, retry); those are response actions."],
+        "summary": "Offer a few prompts to start or continue a conversation.",
+        "use": [
+            "Write two to four prompts in the reader’s voice. Use a short group label to say what the prompts are about.",
+            "Make it clear whether a choice sends a message or fills a draft. Remove old suggestions when the next message goes out.",
+        ],
+        "avoid": [
+            "Replacing someone’s work without warning. Offer starters when the draft is empty.",
+            "Mixing questions with commands such as Copy and Retry. Put those commands in Response actions.",
+        ],
     },
     {
         "slug": "attachment", "since": "0.34.0", "name": "Attachment", "icon": "ph-paperclip", "group": "Agent",
-        "summary": "A file in a message or the composer: a thumbnail or its type's icon, its name and size, and a button that removes it. While it uploads it spins; if it fails, it says so.",
-        "html": `<div class="flex flex-wrap gap-3">
-${drawn("attachment", "files")}
-${drawn("attachment", "uploading")}
-${drawn("attachment", "failed")}
-</div>`,
-        "use": ["The file type's icon when there's no thumbnail (file-pdf, file-csv).", "Remove only before the message is sent."],
-        "avoid": ["An attachment card for a form's files; use file upload, with its drop zone and list."],
+        "summary": "Show an attached file and its upload status.",
+        "use": [
+            "Use a thumbnail when it helps identify the file. Otherwise, pair the filename with an icon for the file type.",
+            "Include the filename in the Remove button’s accessible name. When the button disappears, move focus back to the draft or to the next file.",
+        ],
+        "avoid": [
+            "Relying on a spinner or warning color alone. Include the status in text.",
+            "Using an attachment as a file picker. Use File upload to choose files for a form.",
+        ],
     },
 ]);
-
-const _SPLIT_FILES = [["file-css", "theme.css"], ["file-css", "reset.css"], ["file-js", "site.js"], ["file-text", "README.md"]].map(([i, n]) => `<li><a href="#" class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent no-underline text-base fg-neutral-12"><i class="icon ph ph-${i} size-8 p-1.5 -ms-px"></i><span class="truncate">${n}</span></a></li>`).join("\n");
-
-function _split() {
-  let html = drawn("split", "panes");
-  html = html.replace(`style="--w: 40%"></div>`, () => `style="--w: 40%"><nav class="p-2" aria-label="Files"><ul class="flex flex-col list-none p-0">
-${_SPLIT_FILES}
-</ul></nav></div>`);
-  html = html.replace(`<div class="grow min-w-0 overflow-auto"></div>`, `<div class="grow min-w-0 overflow-auto"><div class="p-6 space-y-2"><h3 class="text-lg font-semibold">theme.css</h3><p class="text-base fg-neutral-11">Imports the four theme groups: colours, geometry, type roles and motion. Drag the handle, or focus it and press Left or Right.</p></div></div>`);
-  return html + "\n" + CONTROLS_SCRIPT;
-}
 
 COMPONENTS.push(...[
     {
@@ -2028,36 +1985,45 @@ COMPONENTS.push(...[
     },
     {
         "slug": "meter", "since": "0.34.0", "name": "Meter", "icon": "ph-gauge", "group": "Status",
-        "summary": "A measure within a known range, drawn with the native <code>&lt;meter&gt;</code>. Its fill turns from green to amber to red as the value crosses the range's <code>low</code> and <code>high</code> marks, by which side <code>optimum</code> says is good.",
-        "html": `<div class="flex flex-col gap-4 max-w-form">
-${drawn("meter", "storage")}
-${drawn("meter", "full")}
-${drawn("meter", "good")}
-</div>`,
-        "use": ["Set low, high and optimum, so the colour says whether the value is good.", "Write the value out beside the label (38 of 50 GB)."],
-        "avoid": ["A meter for a task moving toward done; use a progress bar."],
+        "summary": "Compare a measurement with the limits of its range.",
+        "use": [
+            "Set the minimum and maximum in the same units as the value. Keep the visible text up to date as the value changes.",
+            "Set <code>optimum</code> below <code>low</code> when smaller values are better, above <code>high</code> when larger values are better, or between them for a preferred middle range.",
+        ],
+        "avoid": [
+            "Use a progress bar to show how much of a task is complete.",
+            "When readers need to adjust the value, use a slider or a number field.",
+        ],
     },
     {
         "slug": "split", "since": "0.34.0", "name": "Resizable split", "icon": "ph-columns", "group": "Layout",
-        "summary": "Two panes side by side with a handle between them that resizes them: drag it, or focus it and press Left and Right (Home and End go to the limits). The start pane's width is a share of the whole (<code>--w</code>), kept between a minimum and a maximum.",
-        "html": _split(),
-        "use": ["Keep a minimum share, so neither pane can vanish.", "Name the handle for the pane it resizes (Resize the file list)."],
-        "avoid": ["A split on a phone; stack the panes, or open the second in a drawer."],
+        "summary": "Resize two adjacent panes with a draggable, keyboard-accessible divider.",
+        "use": [
+            "Give each split a distinct ID. Name the divider for the pane it resizes, such as Resize notes.",
+            "Choose a starting percentage between the minimum and maximum. Check both limits with the longest content you expect.",
+            "Load the controls script once. It keeps the start pane’s width and the divider’s accessible value in sync.",
+        ],
+        "avoid": [
+            "When the panes get too narrow to read together, stack them or open the second view in a drawer.",
+        ],
     },
 ]);
 
 loadDrawings();
-// The States guide also embeds the compact Form controls, Menu and Tooltip snippets.
-// All other fields draw their primary snippet from the same case as the reference page.
+// Keep the compact snippets used by the States and Materials guides.
+// Other pages draw their starting markup from the first case.
 for (const entry of COMPONENTS) {
-  if (!["Forms", "Overlays"].includes(entry.group) || entry.slug === "action-menu") continue;
+  if (entry.group === "Actions" || entry.slug === "action-menu") continue;
   const c = byPage.get(entry.slug);
+  let spec;
   for (const group of groups) {
-    const spec = group(c, entry, { BTN, BTN_PRIMARY, BTN_SECONDARY, FIELD, drawnWith });
-    if (!spec) continue;
-    entry.field = spec;
-    for (const item of spec.cases) item.markup = item.html ?? render(c, item.props);
-    entry.html ??= spec.cases[0].markup;
-    break;
+    spec = group(c, entry, { BTN, BTN_PRIMARY, BTN_SECONDARY, FIELD, drawnWith, composer });
+    if (spec) break;
   }
+  if (!Array.isArray(spec?.cases) || spec.cases.length < 3) {
+    throw new Error(`Missing component examples for ${entry.slug}. Supply at least three cases in apps/docs/build/examples-*.mjs.`);
+  }
+  entry.field = spec;
+  for (const item of spec.cases) item.markup = item.html ?? render(c, item.props);
+  entry.html ??= spec.cases[0].markup;
 }

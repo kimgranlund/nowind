@@ -34,7 +34,7 @@
   "a11y": {
     "role": "navigation",
     "name": "Its label.",
-    "keyboard": "Tab moves between folders and files; Enter opens a folder or follows a file."
+    "keyboard": "Tab moves through folder names and visible links. Enter or Space opens or closes a folder. Enter follows a link."
   },
   "alternatives": [
     {

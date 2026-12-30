@@ -10,11 +10,11 @@
       "value": "current"
     }
   },
-  "description": "A titled column of conversations, newest first: each row its title and when it last moved on one line, the last message cut to one line under it, and a count of unread answers; the open one takes a neutral fill.",
+  "description": "A list of recent conversations with optional previews, times and unread counts. The open conversation is highlighted.",
   "props": {
     "label": {
       "type": "string",
-      "description": "The column's title, and the navigation's name.",
+      "description": "The visible heading and accessible name of the navigation.",
       "required": true
     },
     "items": {
@@ -38,7 +38,7 @@
         },
         "time": {
           "type": "string",
-          "description": "When it last moved (09:41, Yesterday), or what it is doing (Working)."
+          "description": "A time, day or short status such as Working."
         },
         "count": {
           "type": "number",
@@ -48,7 +48,7 @@
     },
     "value": {
       "type": "string",
-      "description": "The open conversation's title, bound."
+      "description": "The title of the open conversation. Use distinct titles so only one link is current."
     },
     "frame": {
       "type": "enum",
@@ -57,7 +57,7 @@
         "flush"
       ],
       "default": "card",
-      "description": "card (a filled panel) or flush: no frame of its own, grown to fill a column that draws the rules (an app shell's sidebar)."
+      "description": "Use card for a standalone panel. Use flush to fill a sidebar that provides its own borders."
     }
   },
   "root": {
@@ -148,12 +148,12 @@
     }
   },
   "events": {
-    "navigate": "click"
+    "navigate": "Follow the conversation link or handle the selection in your app."
   },
   "a11y": {
     "role": "navigation",
     "name": "Its title (aria-label).",
-    "keyboard": "Tab moves between the conversations."
+    "keyboard": "Tab moves between conversation links. Enter activates the focused link."
   },
   "alternatives": [
     {

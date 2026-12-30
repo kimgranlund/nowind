@@ -101,8 +101,9 @@
     "press": "click"
   },
   "a11y": {
-    "role": "none",
-    "name": "Its title."
+    "role": "A heading and an optional button inside a plain container.",
+    "name": "The title supplies the heading text. The button takes its name from actionLabel.",
+    "keyboard": "Tab reaches the optional button. Enter or Space activates it."
   },
   "examples": [
     {

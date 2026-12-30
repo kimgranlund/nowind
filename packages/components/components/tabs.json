@@ -94,7 +94,7 @@
   "a11y": {
     "role": "tablist, tab and tabpanel",
     "name": "Each tab by its title; each panel by its tab.",
-    "keyboard": "Arrow keys move between tabs and show their panel; Tab moves into the panel."
+    "keyboard": "Left and Right select the previous or next tab and show its panel. Home and End select the first and last tabs. Make a text-only panel focusable with tabindex=\"0\" so Tab can reach it."
   },
   "alternatives": [
     {
