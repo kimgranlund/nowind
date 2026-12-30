@@ -426,6 +426,7 @@ export const BREAKS = [
   ["catalog dependency points to the wrong page", "apps/docs/build/composition-tree.mjs", s => s.replace('contract.docs ?? component', 'contract.docs ?? "missing"'), "composition paths and dependencies match the catalog and agent index"],
   ["dashboard loses a header omission", "apps/docs/docs/b-dashboard.md", s => s.replace("Omitted · crumbs, share, more", "Omitted · crumbs"), "block embeds preserve overrides, omissions and local data"],
   ["radio groups shared by two instances", "apps/docs/build/composition-reference.mjs", s => s.replace('name="second-', 'name="'), "second copies keep local references and radio groups separate"],
+  ["a copied chart points at the original tooltip", "apps/docs/docs/w-stocks.md", s => s.replace('interestfor="second-', 'interestfor="'), "copied widgets isolate their radio groups, tooltip targets and CSS anchors"],
 ];
 
 // The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.
