@@ -24,6 +24,7 @@ __pycache__/
 /packages/*/llms.txt
 /packages/*/agents.json
 /apps/docs/docs/*.html
+/apps/docs/docs/c-*.md
 /apps/docs/shared/search.json
 # Written by apps/playground/server/bundle.mjs before a deploy.
 /apps/playground/server/studio.json

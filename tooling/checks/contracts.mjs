@@ -338,7 +338,7 @@ export function checkContracts(root = defaultRoot, { parts: only = ["contracts",
         if (["item", "prev", "column"].includes(head) && fields[rest]) return { ...fields[rest], field: true, required: head !== "prev" && fields[rest].required };  // the first item has no prev
         if (head === "row") return REPEAT[rest];
       };
-      const nameOf = (t) => t.replace(/^!/, "").split(/!?=|[<>]/)[0].trim();
+      const nameOf = (t) => t.replace(/^!/, "").split(/!?=|[<>~]/)[0].trim();
       for (const part of parts(contract.root)) {
         for (const [key, values] of Object.entries(part.variants || {})) {
           const [prop, cond] = key.split("|");
@@ -478,7 +478,7 @@ export function checkContracts(root = defaultRoot, { parts: only = ["contracts",
   return errors;
 }
 
-// For the docs (apps/docs/build/templates.mjs): each contract's alternatives and rendered don'ts, by docs slug.
+// For the docs (apps/docs/build/templates.mjs): contracts with their alternatives and rendered don'ts, by docs slug.
 export function docsExtras(root = defaultRoot) {
   const all = loadContracts(root);
   const byId = Object.fromEntries(all.map(({ contract }) => [contract.id, contract]));
@@ -493,7 +493,9 @@ export function docsExtras(root = defaultRoot) {
   for (const { contract } of all) {
     const slug = contract.docs || contract.id;
     if (slug === "none") continue;
+    if (Object.hasOwn(out, slug)) throw new Error(`Multiple component contracts claim Docs page ${slug}`);
     out[slug] = {
+      contract,
       alternatives: contract.alternatives || [],
       donts: (contract.donts || []).map((d) => ({ ...d, html: d.html ?? (d.tree ? renderTree(d.tree, byId) : render(contract, d.props)) })),
     };

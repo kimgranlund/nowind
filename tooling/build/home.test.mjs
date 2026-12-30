@@ -53,7 +53,7 @@ test("the sitemap lists only standalone pages and matches their canonical URLs",
   const base = record.home.url;
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
   const pages = data("apps/docs/shared/search.json").filter(row => row[2] === "Page");
-  const expected = [base, ...pages.map(([, path]) => base + "site/" + path.replace(/(^|\/)index\.html$/, "$1"))];
+  const expected = [base, base + "brand-system/", base + "design-system/", ...pages.map(([, path]) => base + "site/" + path.replace(/(^|\/)index\.html$/, "$1"))];
   assert.deepEqual(locations, expected.sort());
   assert.equal(new Set(locations).size, locations.length);
   assert.equal(routes.get("site/index.html"), base);

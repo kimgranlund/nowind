@@ -83,7 +83,8 @@ export function controls(el) {
 // it; Right opens a submenu on its first item, and Left closes it. In a menubar Left and Right move between menus, and with
 // one open they, or the pointer, open the next. A checkable item changes its aria-checked and fires change; choosing an
 // item closes the menus, but Space on a checkable one leaves them open. A menu opened from the keyboard takes the focus.
-// An area with data-context-menu opens the menu it names at the pointer, or at its centre from the keyboard.
+// Tab closes the menus and goes on from what opened them. An area with data-context-menu opens the menu it names at the
+// pointer, or at its centre from the keyboard.
 const ITEM = "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]", MENU = "[role=menu], [role=menubar]";
 const menuItems = (menu) => [...menu.querySelectorAll(ITEM)].filter((i) => i.closest(MENU) === menu && !i.disabled);
 const popupOf = (button) => { const p = button?.getAttribute("popovertarget"); return p ? button.ownerDocument.getElementById(p) : null; };
@@ -91,12 +92,16 @@ const isOpen = (popup) => Boolean(popup?.matches(":popover-open"));
 // Opened through its button, so the popover is placed by it; a press of an open one would close it.
 const openMenu = (button, focus) => { const p = popupOf(button); if (!p) return; if (!isOpen(p)) button.click(); if (focus) menuItems(p.querySelector("[role=menu]") ?? p)[0]?.focus(); };
 const openerOf = (popup) => [...(popup?.ownerDocument.querySelectorAll("[aria-haspopup=menu]") ?? [])].find((b) => popupOf(b) === popup);
-// Closes a menu and gives the focus back to the button that opened it, unless what was chosen has moved it elsewhere.
+const PLACED = new WeakSet();  // context menus placed once, which already listen for their next opening
+const AREAS = new WeakMap();  // an open context menu, and the area that opened it: a button may open the same menu
+// Closes a menu and gives the focus back to what opened it, unless what was chosen has moved it elsewhere.
 const closeMenu = (popup) => {
   if (!isOpen(popup)) return;
-  const inside = popup.contains(popup.ownerDocument.activeElement);
+  const inside = popup.contains(popup.ownerDocument.activeElement), area = AREAS.get(popup);
   popup.hidePopover();
-  if (inside) openerOf(popup)?.focus();
+  if (!inside) return;  // WebKit focuses no button on a click: the area's own toggle listener, below, still gives it the focus
+  AREAS.delete(popup);
+  (area ?? openerOf(popup))?.focus();
 };
 const closeMenus = (item) => {
   let popup = item.closest(MENU)?.closest("[popover]"), up;
@@ -115,6 +120,7 @@ function check(item) {
 const show = (item, on) => { item.setAttribute("aria-checked", String(on)); item.querySelector("[data-check]")?.classList.toggle("invisible", !on); };
 function menus(el) {
   let keep = false, wait;
+  const pressed = new Map();  // Enter and Space, while down: the element each went down on
   el.addEventListener("click", (e) => {
     const item = e.target.closest?.(ITEM), button = item ?? e.target.closest?.("[aria-haspopup=menu]");
     if (button && popupOf(button)) {  // opens a menu; from the keyboard (a trusted click with no pointer) focus goes into it
@@ -124,10 +130,15 @@ function menus(el) {
     }
     if (!item) return;
     if (item.hasAttribute("aria-checked")) check(item);
-    if (!keep) closeMenus(item);
+    if (keep) return;
+    pressed.clear();  // a key still held presses nothing more, should it open the menu again
+    closeMenus(item);
   });
   el.addEventListener("keydown", (e) => {
     const item = e.target.closest?.(ITEM), menu = item?.closest(MENU);
+    const presses = e.key === "Enter" || e.key === " ";
+    if (presses && !e.repeat) pressed.set(e.key, e.target);
+    else if (presses && item && item !== pressed.get(e.key)) return e.preventDefault();  // held since before the menu opened: no press of its item
     if (!menu) {
       const button = e.target.closest?.("[aria-haspopup=menu]");
       if (button && e.key === "ArrowDown") { e.preventDefault(); openMenu(button, true); }
@@ -137,6 +148,7 @@ function menus(el) {
     const key = getComputedStyle(menu).direction === "rtl" ? ({ ArrowLeft: "ArrowRight", ArrowRight: "ArrowLeft" })[e.key] ?? e.key : e.key;
     const to = (n) => items[(n + items.length) % items.length];
     let next;
+    if (key === "Tab") { if (bar) closeMenu(popupOf(item)); else closeMenus(item); return; }  // the browser's own Tab goes on from there
     if (key === "Escape" && !bar) { const popup = menu.closest("[popover]"); if (popup) { e.preventDefault(); closeMenu(popup); } return; }  // one level at a time
     if (key === "Home") next = items[0];
     else if (key === "End") next = items.at(-1);
@@ -160,7 +172,11 @@ function menus(el) {
     rove(items, next); next.focus();
     if (was) { if (popupOf(next)) openMenu(next, true); else popupOf(item).hidePopover(); }
   });
-  el.addEventListener("keyup", (e) => { if (e.key === " " && e.target.closest?.(ITEM)?.hasAttribute("aria-checked")) e.preventDefault(); });  // Firefox presses a button as Space comes up
+  el.addEventListener("keyup", (e) => {  // Firefox presses a button as Space comes up
+    const item = e.target.closest?.(ITEM);
+    if (e.key === " " && item && (item !== pressed.get(e.key) || item.hasAttribute("aria-checked"))) e.preventDefault();
+    pressed.delete(e.key);
+  });
   el.addEventListener("pointerover", (e) => {  // a mouse over an item opens its submenu and closes another's; over a menubar with a menu open, the next menu
     const item = e.target.closest?.(ITEM), menu = item?.closest(MENU);
     if (!menu || e.pointerType === "touch") return;
@@ -174,20 +190,72 @@ function menus(el) {
     if (!e.target.matches?.("[popover]")) return;
     openerOf(e.target)?.setAttribute("aria-expanded", String(e.newState === "open"));
   }, true);
-  el.addEventListener("contextmenu", (e) => {
-    const area = e.target.closest?.("[data-context-menu]"), popup = area?.ownerDocument.getElementById(area.dataset.contextMenu);
+  const contextMenu = (e) => {
+    const inside = e.type === "keydown" && e.target.closest?.(ITEM)?.closest("[popover]");  // the Menu key in an open menu: it stays, and the browser's own doesn't come
+    const area = inside || e.target.closest?.("[data-context-menu]"), popup = inside || area?.ownerDocument.getElementById(area.dataset.contextMenu);
     if (!popup) return;
     e.preventDefault();
-    const r = area.getBoundingClientRect(), keyboard = e.button !== 2 && e.clientX === 0 && e.clientY === 0;  // Shift+F10 or the menu key: no pointer to open at
-    const x = keyboard ? r.left + r.width / 2 : e.clientX, y = keyboard ? r.top + r.height / 2 : e.clientY;
-    Object.assign(popup.style, { margin: "0", inset: "auto" });
-    popup.showPopover();
-    popup.style.left = `${Math.min(x, innerWidth - popup.offsetWidth - 8)}px`;
-    popup.style.top = `${Math.min(y, innerHeight - popup.offsetHeight - 8)}px`;
-    popup.querySelector(ITEM)?.focus();
-    const back = (t) => { if (t.target !== popup || t.newState !== "closed") return; popup.removeEventListener("toggle", back); area.focus(); };  // the open's own toggle passes by
-    popup.removeEventListener("toggle", popup._nwBack || back); popup._nwBack = back;
-    popup.addEventListener("toggle", back);
+    const doc = area.ownerDocument;
+    const open = () => {
+      const r = area.getBoundingClientRect(), keyboard = e.type === "keydown" || (e.button !== 2 && e.clientX === 0 && e.clientY === 0);
+      const x = keyboard ? r.left + r.width / 2 : e.clientX, y = keyboard ? r.top + r.height / 2 : e.clientY;
+      const { innerWidth, innerHeight } = doc.defaultView;
+      if (!PLACED.has(popup)) {
+        PLACED.add(popup);
+        popup.addEventListener("beforetoggle", (t) => {  // opened by a button next, it goes where its own classes put it
+          if (t.target !== popup || t.newState !== "open") return;
+          AREAS.delete(popup);
+          for (const side of ["margin", "inset", "left", "top"]) popup.style[side] = "";
+        });
+        popup.addEventListener("toggle", (t) => {  // closed by a press outside: the area takes the focus, unless something else has it
+          const from = AREAS.get(popup), at = doc.activeElement;
+          if (t.target !== popup || t.newState !== "closed" || !from) return;
+          AREAS.delete(popup);
+          if (!at || at === doc.body || popup.contains(at)) from.focus();
+        });
+      }
+      if (isOpen(popup)) popup.hidePopover();  // a button's: shown again it leaves the button's side
+      popup.showPopover();
+      AREAS.set(popup, area);
+      Object.assign(popup.style, { margin: "0", inset: "auto" });
+      popup.style.left = `${Math.min(x, innerWidth - popup.offsetWidth - 8)}px`;
+      popup.style.top = `${Math.min(y, innerHeight - popup.offsetHeight - 8)}px`;
+      popup.querySelector(ITEM)?.focus();
+    };
+    // An event delivered after release can open immediately. WebKit dismisses an
+    // automatic popover on release if we show it while the button is still down.
+    if (e.type === "contextmenu" && !e.buttons) return open();
+    const pending = new AbortController(), options = { capture: true, signal: pending.signal };
+    const cancel = () => pending.abort();
+    // A button pressed while another is held sends mousedown but no pointerdown.
+    for (const type of ["pointercancel", "pointerdown", "mousedown"]) doc.addEventListener(type, cancel, options);
+    // A repeat is no new press: the opening key's own does nothing, and a key held through a right-click cancels nothing.
+    doc.addEventListener("keydown", (key) => {
+      if (!key.repeat) cancel(); else if (key.key === e.key) key.preventDefault();
+    }, options);
+    doc.defaultView.addEventListener("blur", cancel, { signal: pending.signal });
+    if (e.type === "keydown") {
+      if (!inside) open();
+      // The Menu key can also send contextmenu on key-up to the newly focused
+      // item, outside the area. Consume it only until the next gesture or close.
+      popup.addEventListener("contextmenu", (next) => { cancel(); next.preventDefault(); }, options);
+      popup.addEventListener("beforetoggle", cancel, options);
+      return;
+    }
+    doc.addEventListener("contextmenu", cancel, options);
+    doc.addEventListener("pointerup", (up) => {
+      // Some engines also send an intermediate pointerup during a chord.
+      if (up.buttons) return;
+      cancel();
+      // The last button up may be any that was down at the press, and a
+      // Control-click can report a secondary menu on a primary press.
+      const held = e.buttons & [1, 4, 2, 8, 16][up.button], primary = up.button === 0 && e.ctrlKey;
+      if ((up.button === e.button || held || primary) && area.isConnected && popup.isConnected) open();
+    }, options);
+  };
+  el.addEventListener("contextmenu", contextMenu);
+  el.addEventListener("keydown", (e) => {
+    if (!e.repeat && (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) contextMenu(e);
   });
 }
 const rove = (items, on) => { for (const x of items) x.setAttribute("tabindex", x === on ? "0" : "-1"); };
@@ -243,14 +311,6 @@ export function setAt(data, path, value) {
   return data;
 }
 
-// A calendar month (YYYY-MM): its title and its days, blanks first so the 1st sits under its weekday (weeks start Monday).
-function monthOf(ym) {
-  const now = new Date();
-  const [y, m] = /^\d{4}-(0[1-9]|1[0-2])$/.test(String(ym)) ? String(ym).split("-").map(Number) : [now.getFullYear(), now.getMonth() + 1];  // a month the catalog would refuse draws this month, not nothing
-  const first = new Date(y, m - 1, 1), count = new Date(y, m, 0).getDate();
-  const blanks = (first.getDay() + 6) % 7;
-  return { title: first.toLocaleDateString("en", { month: "long", year: "numeric" }), days: [...Array(blanks).fill(""), ...Array.from({ length: count }, (_, i) => String(i + 1))] };
-}
 const pad = (n) => String(n).padStart(2, "0");
 
 export class Surface {
@@ -276,6 +336,9 @@ export class Surface {
     el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#shut(e); this.#sent(e); });
     el.addEventListener("submit", (e) => e.preventDefault());  // a composer's form sends through its action, never a page load
     el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#paletteKey(e); this.#submit(e); });
+    // Chromium ends the edit of a focused field that a redraw removes, and its change would write the old value over a new one.
+    // A date or a time half typed sends input too, with the whole value its data lacks, so input passes.
+    el.addEventListener("change", (e) => { if (this._drawing) e.stopImmediatePropagation(); }, true);
     el.addEventListener("input", (e) => this.#filter(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#compose(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#otp(e));
@@ -325,26 +388,22 @@ export class Surface {
       if ((p.type === "rows" || p.type === "items") && Array.isArray(props[k])) props[k] = withChildren(props[k], (c) => this.#html(c, trail));  // a component in a cell or a header
       if (p.type === "items" && Array.isArray(props[k])) props[k] = props[k].map((it) => Object.fromEntries(Object.entries(it || {}).map(([f, v]) => [f, p.fields?.[f]?.type === "url" && !SAFE_URL.test(String(v)) ? "#" : v])));
     }
-    if (contract.behaviour === "calendar") Object.assign(props, monthOf(node._month || props.month));
+    if (contract.behaviour === "calendar") props.month = node._month || props.month;  // the month a person turned to
     if (contract.behaviour === "sort" && props.sort && Array.isArray(props.rows)) {  // sorted by the chosen column, figures as numbers
       const i = (props.columns || []).findIndex((c) => c.label === props.sort);
       const key = (c) => (c && typeof c === "object" ? (c.html instanceof Markup ? c.html.html : "").replace(/<[^>]*>/g, "") : String(c));  // a component cell sorts by its text
       if (i >= 0) props.rows = [...props.rows].sort((a, b) => compareCells(key(a[i]), key(b[i])) * (props.direction === "descending" ? -1 : 1));
     }
-    if (contract.behaviour === "otp") { const code = String(props.value ?? ""); props.cells = Array.from({ length: (props.cells || [1, 2, 3, 4, 5, 6]).length }, (_, i) => code[i] || ""); }
     return `<div class="contents" data-a2ui-node="${esc(node.id)}">${render(contract, props)}</div>`;
   }
 
   draw() {
     if (this.nodes.size && !this.nodes.has("root")) this.onError([`surface ${this.id}: no component has id root, so nothing is drawn`]);
-    const html = this.#html("root"), focused = this.#focused();
-    this.el.innerHTML = this.icons ? inlineIcons(html, this.icons) : html;
+    const plain = this.#html("root"), html = this.icons ? inlineIcons(plain, this.icons) : plain, focused = this.#focused();
+    this._drawing = true;
+    try { this.el.innerHTML = html; } finally { this._drawing = false; }
     for (const [id, node] of this.nodes) {
       const bind = this.contracts[node.component]?.a2ui?.bind || {};
-      if (this.contracts[node.component]?.behaviour === "calendar") {
-        const chosen = this.resolve(node.value), month = node._month || this.resolve(node.month);
-        for (const b of this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] [data-day]`)) b.setAttribute("aria-pressed", String(chosen === `${month}-${pad(b.dataset.day)}`));
-      }
       for (const [prop, dom] of Object.entries(bind)) {
         if (dom === "code" || dom === "day") continue;  // drawn from the value itself
         if (MARKS[dom]) {  // options marked by their state: press, select or make current the one whose value is chosen
@@ -354,7 +413,7 @@ export class Surface {
         }
         if (dom === "group") {  // a choice group: check the inputs whose value is chosen
           const chosen = [].concat(node[prop] === undefined ? [] : this.resolve(node[prop]) ?? []);
-          for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] input`))) input.checked = chosen.includes(input.value);
+          for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] input`))) input.checked = chosen.some((v) => typeof v !== "object" && String(v) === input.value);
           continue;
         }
         const field = this.#field(id, prop);
@@ -370,27 +429,45 @@ export class Surface {
     focused?.();
   }
 
+  // The surface's element takes the focus, for as long as it has it: a tabindex left on would let a click on plain text focus
+  // it, and a key pressed there would draw the focus ring round the whole surface. An element with its own tabindex keeps both.
+  #hold() {
+    const { el } = this;
+    if (!el.hasAttribute("tabindex")) {
+      const outline = el.style.outline, end = () => {
+        if (/** @type {any} */ (el.getRootNode()).activeElement === el) return;  // the window lost the focus, not the element
+        el.removeEventListener("blur", end); el.removeAttribute("tabindex"); el.style.outline = outline;
+      };
+      el.setAttribute("tabindex", "-1"); el.style.outline = "none";
+      el.addEventListener("blur", end);
+    }
+    el.focus({ preventScroll: true });
+  }
   // What has the focus inside the surface, and a call that gives it back once the surface is drawn again: the element with
   // its id, else the same one of its kind in its component. A text field's caret goes back where it was, an
   // email's at the end. A number field stays itself, unless the data changed its number: it tells neither its caret nor a
-  // number half typed (1. or -). A date or a time gets no focus back: which part was being typed is lost, so the next
-  // digit would change another.
+  // number half typed (1. or -). When the field is gone, or can't take the
+  // focus (disabled), the surface itself takes it (#hold), so it doesn't fall to the page; so for a date or a time, since
+  // which part was being typed is lost and the next digit would change another.
   #focused() {
-    const active = /** @type {any} */ (this.el.getRootNode?.())?.activeElement, id = active?.closest?.("[data-a2ui-node]")?.dataset.a2uiNode;
-    if (id === undefined || !this.el.contains(active) || /^(date|time|datetime-local|month|week)$/.test(active.type)) return null;
+    const active = /** @type {any} */ (this.el.getRootNode?.())?.activeElement;
+    if (!active || active === this.el || !this.el.contains(active)) return null;
+    const id = active.closest("[data-a2ui-node]")?.dataset.a2uiNode;
+    if (id === undefined) return null;
     const find = () => /** @type {HTMLElement} */ (this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`)), tag = active.localName;
     const nth = [...find().querySelectorAll(tag)].indexOf(active), { selectionStart: start, selectionEnd: end, selectionDirection: direction, type, value: typed } = active;
     const ring = active.matches(":focus-visible"), partial = active.validity?.badInput;
     return () => {
       let next = /** @type {any} */ ((active.id && this.el.querySelector(`#${CSS.escape(active.id)}`)) || find()?.querySelectorAll(tag)[nth]);
-      if (!next) return;
-      if (type === "number" && next.type === type && (partial || Number(next.value) === Number(typed))) {
+      if (/^(date|time|datetime-local|month|week)$/.test(next?.type)) next = null;
+      if (type === "number" && next?.type === type && (partial || (Number(next.value) === Number(typed) && !typed === !next.value))) {
         for (const { name } of [...active.attributes]) if (name !== "value" && !next.hasAttribute(name)) active.removeAttribute(name);
         for (const { name, value } of next.attributes) if (name !== "value" && active.getAttribute(name) !== value) active.setAttribute(name, value);
         next.replaceWith(active);
         next = active;
       }
-      next.focus({ preventScroll: true, focusVisible: ring });
+      next?.focus({ preventScroll: true, focusVisible: ring });
+      if (!next || next.getRootNode().activeElement !== next) return this.#hold();
       if (typeof start === "number" && typeof next.selectionStart === "number") next.setSelectionRange(start, end, direction);
       else if (next !== active && tag === "input" && /^(email|number)$/.test(next.type)) { const own = next.type; next.type = "text"; next.setSelectionRange(next.value.length, next.value.length); next.type = own; }
     };

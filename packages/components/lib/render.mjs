@@ -12,7 +12,8 @@
 //   {item.field}       a field of the item (and prev.field, the item before; row.last, column.align in a nested repeat), when the prop is a list of items (type items: an icon and a label)
 // A part's when (and cond above) is one or more tests joined by &: prop (set), !prop (unset), prop=value, prop!=value,
 // and prop<value, prop>value for numbers. A name may be item.field, index or last (true on a repeat's last item), and
-// a value @prop compares with another prop (item.value=@value: this item is the chosen one).
+// a value @prop compares with another prop (item.value=@value: this item is the chosen one). prop~value holds when the
+// prop is that value or a list with it in it (value~@item: this option is chosen, or one of those chosen).
 // An attribute whose template is exactly {prop} for a boolean prop is present only when the prop is true, and any
 // attribute that comes out empty is left out. A variants key may carry a condition, prop|cond: the class set applies
 // only when cond holds (inheritSize|size!=icon). A part with a slot holds the children prop it names: an array of
@@ -36,17 +37,23 @@ const set = (v) => v !== undefined && v !== null && v !== "" && v !== false;
 // A dotted name reads a field of an object in scope: item (this repeat's item), prev (the one before it), row (the
 // outer repeat, inside a nested one: row.last) or column (the matching entry of the list a nested repeat runs along).
 export const get = (props, name) => { const i = name.indexOf("."); return i < 0 ? props[name] : props[name.slice(0, i)]?.[name.slice(i + 1)]; };
-const operand = (props, v) => (v.startsWith("@") ? String(get(props, v.slice(1))) : v);
+const plain = (v) => v !== null && typeof v !== "object";  // an object from the data is no word, and may not turn into one
+const word = (v) => { try { return String(v); } catch { return "[object Object]"; } };  // one whose toString is data can't turn into one
+const operand = (props, v) => (v.startsWith("@") ? word(get(props, v.slice(1))) : v);
 
 export function holds(cond, props) {
   if (!cond) return true;
   return cond.split("&").every((t) => {
     t = t.trim();
     let m;
-    if ((m = t.match(/^([\w.-]+)!=(.*)$/))) return String(get(props, m[1])) !== operand(props, m[2]);
+    if ((m = t.match(/^([\w.-]+)~(.*)$/))) {
+      const want = m[2].startsWith("@") ? get(props, m[2].slice(1)) : m[2];
+      return [].concat(get(props, m[1]) ?? []).some((v) => plain(v) && plain(want) && String(v) === String(want));
+    }
+    if ((m = t.match(/^([\w.-]+)!=(.*)$/))) return word(get(props, m[1])) !== operand(props, m[2]);
     if ((m = t.match(/^([\w.-]+)([=<>])(.*)$/))) {
-      const a = get(props, m[1]), b = operand(props, m[3]);
-      return m[2] === "=" ? String(a) === b : m[2] === "<" ? Number(a) < Number(b) : Number(a) > Number(b);
+      const a = get(props, m[1]), b = operand(props, m[3]), n = Number(a !== null && typeof a === "object" ? word(a) : a);
+      return m[2] === "=" ? word(a) === b : m[2] === "<" ? n < Number(b) : n > Number(b);
     }
     if (t.startsWith("!")) return !set(get(props, t.slice(1)));
     return set(get(props, t));

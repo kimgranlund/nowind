@@ -1,6 +1,6 @@
 {
   "name": "@nowind-ui/patterns",
-  "version": "1.10.0",
+  "version": "1.11.1",
   "description": "Reuse Nowind patterns, blocks and widgets as JSON component trees with matching schemas. Agents can start with llms.txt.",
   "keywords": [
     "design-system",
@@ -40,7 +40,7 @@
     "agents.json"
   ],
   "dependencies": {
-    "@nowind-ui/components": "1.10.0"
+    "@nowind-ui/components": "1.11.1"
   },
   "engines": {
     "node": ">=18"

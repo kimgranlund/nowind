@@ -562,8 +562,8 @@ const DEFAULT_TOKENS = [
   ["field-padding-block", "var(--margin)", "Textarea block padding"],
   ["field-radius", "var(--radius-sm)", "Field corner"],
   ["field-bg", "var(--neutral-a2)", "Field fill: a translucent wash, a step darker than whatever it sits on, so a field reads by its fill"],
-  ["field-border", "transparent", "Field border colour: none at rest (the border keeps its width, so the size never moves); hover and an invalid value colour it"],
-  ["field-border-hover", "var(--neutral-7)", "Field border colour on hover"],
+  ["field-border", "transparent", "Field border colour, on a bare field and on one drawn with border-transparent: none at rest (the border keeps its width, so the size never moves); hover and an invalid value colour it. var(--neutral-9) draws an edge that shows, initial takes it back in a region, transparent keeps the border away on hover and under more contrast too"],
+  ["field-border-hover", "var(--neutral-7)", "Field border colour on hover: the edge's own when only --field-border is set"],
   ["field-border-invalid", "var(--border-danger)", "Field border colour once the user leaves it invalid"],
   ["check-size", "var(--mark-md)", "Checkbox, radio, switch and slider size"],
   ["check-accent", "var(--bg-inverse)", "Checked fill of a checkbox or radio"],
@@ -612,6 +612,9 @@ const DEFAULT_TOKENS = [
   ["segment-pressed-bg", "var(--neutral-contrast-white)", "A pressed segment's fill"],
   ["segment-pressed-fg", "var(--neutral-contrast-black)", "A pressed segment's text"],
 ];
+// A field's border on hover, and both under more contrast: --field-border is the edge at rest, and hover never weakens it.
+const EDGE_HOVER = "var(--field-border-hover, var(--field-border, var(--neutral-7)))", EDGE_MORE = "var(--field-border, var(--neutral-9))", EDGE_MORE_HOVER = "var(--field-border-hover, var(--field-border, var(--neutral-10)))";
+const MORE = "(prefers-contrast: more)";
 const DT = Object.fromEntries(DEFAULT_TOKENS.map(([t, f]) => [t, `var(--${t}, ${f})`]));
 const DR = "";  // the defaults apply everywhere; each selector is :where(), so any class wins
 const TEXT_INPUT = 'input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"])';
@@ -643,7 +646,9 @@ const DEFAULTS_CSS = [
   `:where(textarea) { padding: ${DT["field-padding-block"]} ${DT["field-padding"]}; }`,
   `:where(${TEXT_INPUT}, select, textarea) { inline-size: ${DT["field-width"]}; border-radius: ${DT["field-radius"]}; corner-shape: var(--corner-shape); border-color: ${DT["field-border"]}; background-color: ${DT["field-bg"]}; }`,
   `:where(.cursor-text) > :where(${TEXT_INPUT}, textarea) { border-radius: 0; }`,
-  `@media (hover: hover) { :where(${TEXT_INPUT}, select, textarea):where(:not(:disabled)):hover { border-color: ${DT["field-border-hover"]}; } }`,
+  `@media (hover: hover) { :where(${TEXT_INPUT}, select, textarea):where(:not(:disabled)):hover { border-color: ${EDGE_HOVER}; } }`,
+  `@media ${MORE} { :where(${TEXT_INPUT}, select, textarea) { border-color: ${EDGE_MORE}; } }`,
+  `@media (hover: hover) and ${MORE} { :where(${TEXT_INPUT}, select, textarea):where(:not(:disabled)):hover { border-color: ${EDGE_MORE_HOVER}; } }`,
   `:where(${TEXT_INPUT}, select, textarea):user-invalid { border-color: ${DT["field-border-invalid"]}; }`,
   `:where(input[type="checkbox"], input[type="radio"], input[type="range"]) { --_mark: ${DT["check-size"]}; }`,
   `@media (forced-colors: none) { :where(input[type="checkbox"]:indeterminate, input[type="checkbox"]:checked, input[type="radio"]:checked) { background: ${DT["check-accent"]}; border-color: ${DT["check-accent"]}; } }`,
@@ -707,6 +712,16 @@ const DEFAULTS_CSS = [
   `:where(button[data-tone]):where(:not(:disabled)):active { background-color: var(--_tone-solid-hover, ${DT["button-bg-active"]}); }`,
 ].map((r) => "  " + r).join("\n");
 
+// The focus ring is the main accent, which hardly shows on an accent band: what sits on one takes the black that stays put
+// in both modes. It is set on a band's children, not on the band, since an accent button's own ring lies on what is
+// behind it, and an opaque neutral ground or an overlay on the band puts the accent ring back. An overlay that is a band
+// itself is a band, so the bands come last.
+const RING = "var(--_ring, var(--border-accent-1-strong))";
+// One rule a class: a recipe copies a whole rule for the one class it holds (recipes.mjs).
+const rings = (l, ring) => l.map((s) => `  :where(${s}) > :where(*) { --_ring: ${ring}; }`).join("\n");
+const BANDS = [1, 2, 3, 4].flatMap((n) => [`.bg-accent-${n}-9`, `.bg-accent-${n}-10`]);
+const GROUNDS = [...Array.from({ length: 13 }, (_, n) => `.bg-neutral-${n}`), ".bg-page", ".bg-white", ".bg-black"];
+const ROLE_BAND = /^bg-solid-accent-\d(-strong)?$/, ROLE_GROUND = /^bg(-strong|-component(-weak|-strong)?|-solid(-strong)?|-inverse)?$/;  // the roles pack's own
 const reset = `@layer nowind.reset {
   :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; }
   :where(hr) { block-size: 0; border-block-start-width: var(--border-width); color: inherit; }
@@ -720,8 +735,8 @@ const reset = `@layer nowind.reset {
   :where(:not(select):is(${TRIM_ALL.map((c) => "." + c).join(", ")})) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(${TRIM_H.map((c) => "." + c).join(", ")}):not(:has(> *)) { text-box: trim-both cap alphabetic; }
   :where(:not(select):is(${TRIM_ALL.map((c) => "." + c).join(", ")})) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
 
+  :where(html:not(.light, .dark, [data-color-mode])) { color-scheme: light dark; }
   :where(html) {
-    color-scheme: light dark;
     interpolate-size: allow-keywords;
     -webkit-text-size-adjust: none;
     text-size-adjust: none;
@@ -897,11 +912,13 @@ const reset = `@layer nowind.reset {
   :where(a:not([class])) { color: var(--fg-accent-1-weak); text-decoration-thickness: from-font; text-underline-offset: 0.15em; text-decoration-skip-ink: auto; }
   :where(a:not([class]):hover) { color: var(--fg-accent-1); }
 
-  :where(:focus-visible) { outline: 2px solid var(--border-accent-1-strong); outline-offset: 2px; }
+${rings(["dialog", "[popover]", ...GROUNDS], "initial")}
+${rings(BANDS, "var(--neutral-contrast-black)")}
+  :where(:focus-visible) { outline: 2px solid ${RING}; outline-offset: 2px; }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea, select):focus-visible { outline-offset: -1px; }
-  :where(.cursor-text:focus-within) { outline: 2px solid var(--border-accent-1-strong); outline-offset: -1px; }
+  :where(.cursor-text:focus-within) { outline: 2px solid ${RING}; outline-offset: -1px; }
   :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible) { outline: none; position: relative; }
-  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible)::before { content: ""; position: absolute; inset: 0 calc(-1.5 * var(--spacing)); border-radius: var(--radius-sm); corner-shape: var(--corner-shape); outline: 2px solid var(--border-accent-1-strong); pointer-events: none; }
+  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible)::before { content: ""; position: absolute; inset: 0 calc(-1.5 * var(--spacing)); border-radius: var(--radius-sm); corner-shape: var(--corner-shape); outline: 2px solid ${RING}; pointer-events: none; }
   :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:first-child))::before { inset-inline-start: calc(-1.5 * var(--spacing)); }
   :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:last-child))::before { inset-inline-end: calc(-1 * var(--spacing)); }
   :where(.cursor-text) :where(input, select, textarea):focus-visible { outline: none; }
@@ -961,7 +978,7 @@ const reset = `@layer nowind.reset {
 `;
 
 // Every Nowind layer sits under one nowind layer, so a page's own reset, defaults or styles layer never merges with one of them.
-const ORDER = "@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities;\n";
+const ORDER = "@layer nowind.theme, nowind.packs, nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities;\n";
 const out = [];
 out.push(ORDER);
 out.push("@property --_wash { syntax: \"*\"; inherits: false; }\n");
@@ -972,6 +989,18 @@ out.push(`\n@layer nowind.defaults {\n${DEFAULTS_CSS}\n}\n`);
 out.push("@layer nowind.utilities {");
 add("state", "isolation: isolate");
 for (const [c, d] of D) out.push(rule(c, d));
+// The same for the roles pack's grounds: the reset may name only classes the core ships.
+for (const c of D.keys()) {
+  if (ROLE_BAND.test(c)) out.push(`  :where(.${c}) > :where(*) { --_ring: var(--neutral-contrast-black); }`);
+  else if (ROLE_GROUND.test(c)) out.push(`  :where(.${c}) > :where(*) { --_ring: initial; }`);
+}
+// A field's edge: --field-border (the defaults' input token) reaches a field drawn with classes too, one that rests on
+// border-transparent, so a page or a region turns the edge on in one place. Someone who asks for more contrast gets it.
+// A box around a field is one by its cursor or by the border it takes with the focus; a field inside a box has the box's edge.
+const BOX = [".cursor-text", `.${esc("focus-within:border-accent-1-8")}`];
+const FIELD = `:where(:is(${TEXT_INPUT}, select, textarea):not(${BOX.map((b) => `${b} *`).join(", ")}), ${BOX.join(", ")})`;
+out.push(`  ${FIELD}.border-transparent { border-color: var(--field-border, transparent); }`);
+out.push(`  @media ${MORE} { ${FIELD}.border-transparent { border-color: ${EDGE_MORE}; } }`);
 
 // State layer (after Material's): .state lays a wash of the text colour over the element, under its content, at the
 // --state-* opacity for each state, so one class gives any element, in any palette, hover, focus, selected and
@@ -1004,7 +1033,8 @@ out.push("  .select-base optgroup { font-size: var(--text-sm); line-height: var(
 out.push("  .select-base optgroup option { font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: var(--font-weight-normal); }");
 out.push("  .select-base optgroup option:not(:disabled, :checked) { color: var(--fg); }");
 out.push("  .select-base option::checkmark { content: \"\"; flex: none; inline-size: var(--icon-box); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-check) center / var(--icon-sm) no-repeat; }");
-out.push("  .select-base option:hover, .select-base option:focus-visible { background: var(--component-weak); outline: none; }");
+// WebKit paints the value the field shows with its option's own rules, so a state's paint leaves that copy out.
+out.push("  .select-base option:is(:hover, :focus-visible):not(selectedcontent *) { background: var(--component-weak); outline: none; }");
 out.push("  .caret::before, .select-base::picker-icon { content: \"\"; flex: none; inline-size: var(--icon-sm); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-caret) center / contain no-repeat; transition: rotate var(--motion-duration) var(--motion-easing); }");
 out.push("  .select-base { min-inline-size: 0; }");
 // Two range inputs over one track, the lowest and the highest: the pair draws the track and the fill from --lo and --span,
@@ -1018,7 +1048,7 @@ out.push("  .range-pair:has(> input:disabled)::before, .range-pair:has(> input:d
 out.push("  .range-pair > input { z-index: 1; min-inline-size: 0; overflow: visible; pointer-events: none; }");
 out.push("  .range-pair > input:focus { z-index: 2; }");
 out.push("  .range-pair > input:focus-visible { outline: none; }");
-for (const thumb of ["-webkit-slider-thumb", "-moz-range-thumb"]) out.push(`  .range-pair > input:focus-visible::${thumb} { outline: 2px solid var(--border-accent-1-strong); outline-offset: 2px; }`);
+for (const thumb of ["-webkit-slider-thumb", "-moz-range-thumb"]) out.push(`  .range-pair > input:focus-visible::${thumb} { outline: 2px solid ${RING}; outline-offset: 2px; }`);
 out.push("  .range-pair > input::-webkit-slider-runnable-track { background: transparent; }");
 out.push("  .range-pair > input::-moz-range-track, .range-pair > input::-moz-range-progress { background: transparent; }");
 out.push("  .range-pair > input::-webkit-slider-thumb { border-image: none; pointer-events: auto; }");
@@ -1032,7 +1062,7 @@ out.push("  .select-base { gap: calc(var(--gutter) / 2); }");
 out.push("  .select-base::picker-icon { color: var(--fg-weak); align-self: stretch; inline-size: auto; block-size: auto; aspect-ratio: 1; mask-size: calc(var(--spacing) * 4); margin-inline: auto 0; }");  // an icon cell as tall as the select inside its border, so the caret centres where a button's trailing cell does; the glyph is the small step, the text's size, at every control size
 out.push("  :is([open] > summary, [aria-expanded=\"true\"]) .caret::before, .select-base:open::picker-icon { rotate: 180deg; }");
 out.push("  :root[data-lens=\"on\"] .lens { -webkit-backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); }");
-out.push("  .select-base option:checked { background: var(--bg-inverse); color: var(--fg-inverse); }");
+out.push("  .select-base option:checked:not(selectedcontent *) { background: var(--bg-inverse); color: var(--fg-inverse); }");
 {
   const md = BREAKPOINTS.find(([b]) => b === "md")[1];
   const P = ":is(td[data-primary], tr:not(:has(> [data-primary])) > td:first-child)";
@@ -1059,7 +1089,15 @@ out.push("  :where(:has(> .scroll-buttons)) { anchor-scope: --nw-carousel; }");
 out.push("  .scroll-buttons::scroll-button(*) { position: absolute; position-anchor: --nw-carousel; top: anchor(center); translate: 0 -50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-style: solid; line-height: 1; transition: opacity var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing); }");
 out.push("  .scroll-buttons::scroll-button(inline-start) { inset-inline-start: calc(anchor(start) + var(--space-xs)); }");
 out.push("  .scroll-buttons::scroll-button(inline-end) { inset-inline-end: calc(anchor(end) + var(--space-xs)); }");
-out.push("  .scroll-buttons::scroll-button(*):focus-visible, .scroll-markers > *::scroll-marker:focus-visible { outline: 2px solid var(--solid-accent-1); outline-offset: 2px; }");
+// The dots sit under the scroller, on what the scroller sits on, so they take the scroller's own ring, not its children's.
+out.push("  .scroll-markers { --_dot-ring: var(--_ring, var(--solid-accent-1)); }");
+out.push("  .scroll-buttons::scroll-button(*):focus-visible { outline: 2px solid var(--_ring, var(--solid-accent-1)); outline-offset: 2px; }");
+out.push("  .scroll-markers > *::scroll-marker:focus-visible { outline: 2px solid var(--_dot-ring); outline-offset: 2px; }");
+// A scroll button lies over the scroller but belongs to it, not to a child of it, so a scroller with a ground of its own says which ring.
+for (const c of D.keys()) {
+  const ring = BANDS.includes(`.${c}`) || ROLE_BAND.test(c) ? "neutral-contrast-black" : GROUNDS.includes(`.${c}`) || ROLE_GROUND.test(c) ? "solid-accent-1" : "";
+  if (ring) out.push(`  .${c}.scroll-buttons::scroll-button(*):focus-visible { outline-color: var(--${ring}); }`);
+}
 out.push("  .scroll-markers::scroll-marker-group { display: flex; justify-content: center; gap: var(--space-2xs); padding-block-start: var(--space-xs); }");
 out.push("  .scroll-markers > *::scroll-marker { content: \"\"; inline-size: calc(var(--nested-height) / 2.5); block-size: calc(var(--nested-height) / 2.5); transition: background-color var(--motion-duration) var(--motion-easing); }");
 {
@@ -1159,11 +1197,15 @@ out.push(...materialCss);
 out.push("  @media (hover: hover) {");
 // A disabled element never hovers; :where() keeps the rule as specific as before.
 for (const c of [...HOVER, "underline"]) out.push(`    .${esc(`hover:${c}`)}:hover:where(:not(:disabled, [aria-disabled="true"])) { ${D.get(c)}; }`);
+out.push(`    ${FIELD}.${esc("hover:border-neutral-7")}:hover:where(:not(:disabled, [aria-disabled="true"])) { border-color: ${EDGE_HOVER}; }`);
 out.push("  }");
 // On a screen that can't hover, a press shows what hover would have, so a tap is as clear as a click.
 out.push("  @media (hover: none) {");
 for (const c of [...HOVER, "underline"]) out.push(`    .${esc(`hover:${c}`)}:active:where(:not(:disabled, [aria-disabled="true"])) { ${D.get(c)}; }`);
+out.push(`    ${FIELD}.${esc("hover:border-neutral-7")}:active:where(:not(:disabled, [aria-disabled="true"])) { border-color: ${EDGE_HOVER}; }`);
 out.push("  }");
+
+for (const [can, state] of [["hover", "hover"], ["none", "active"]]) out.push(`  @media (hover: ${can}) and ${MORE} { ${FIELD}.${esc("hover:border-neutral-7")}:${state}:where(:not(:disabled, [aria-disabled="true"])) { border-color: ${EDGE_MORE_HOVER}; } }`);
 
 // ---- State variants (Tailwind v4 names). Like hover, they change color only, plus opacity and cursor for disabled.
 // Interaction states cover the neutral and accent roles; invalid covers the neutral and danger roles. Each rule is a
@@ -1352,7 +1394,7 @@ const manifest = {
   generated: "tooling/build/utilities.mjs",
   description: "Prewind-style utility classes over the Nowind theme, with Tailwind v4 names where they overlap. One plain stylesheet, no build step for consumers: every class already exists. Regenerate after changing theme tokens, then rebuild the bundle.",
   setup: {
-    order: "@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; (declared at the top of every layer file, with the utilities' sublayers after it; every layer sits under one nowind layer, so a page's own reset or styles layer never merges with Nowind's; nowind.defaults styles bare elements, and your CSS in nowind.styles beats it; nowind.recipes is empty unless dist/nowind.recipes.css is linked)",
+    order: "@layer nowind.theme, nowind.packs, nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; (declared at the top of every layer file, with the utilities' sublayers after it; every layer sits under one nowind layer, so a page's own reset or styles layer never merges with Nowind's; nowind.defaults styles bare elements, and your CSS in nowind.styles beats it; nowind.recipes is empty unless dist/nowind.recipes.css is linked)",
     link: ["dist/nowind.min.css"],
     linkWhileDeveloping: ["packages/core/src/theme.css", "packages/core/generated/nowind.css"],
     bundle: "node tooling/build/bundle.mjs writes dist/nowind.bundle.css and dist/nowind.min.css: packages/core/src/theme.css with every @import inlined, then this file. Run it after this script.",
@@ -1397,7 +1439,7 @@ const manifest = {
     tiers: "tier-product (1×), tier-content (font +2px, spacing 1.5×), tier-brand (font +4px, spacing 2×). Each is a scope: it sets its font size to the base plus its own step (var(--text-base)), never to what it inherits, so a tier inside another tier replaces it rather than adding to it; --F and everything derived recompute inside it.",
     animation: "animate-spin, animate-pulse, animate-none (cut by the reset under reduced motion).",
     anchor: "anchor-below (the whole area under the invoker: the full viewport width and down to its bottom, for a menu that covers the page under a bar; size it with w-full h-full), anchor-bottom, -bottom-end (below, aligned to the invoker's end edge), -top, -start, -end, -center: each starts flush with its invoker's edge, is at least the invoker's width (or height, beside it), sits a 3xs gap away; anchor-top-center centres a popover above its anchor (a point, not a box) an xs gap away, as a chart's tooltip. They place a popover against its invoker (or the anchor position-anchor-(--anchor) names) with CSS anchor positioning, flipping at the screen edge.",
-    select: "select-base: the customizable select (appearance: base-select), its picker and options in the theme: the picker is padded by the inset, its corner an option's plus --corner-factor times that inset and its border, opens below the field flush with its edge and at least its width (inside a field box, cursor-text, it anchors to the box, not the bare select), so its options (the select's own height and corner on the control ladder, h-7, h-8 or h-9, with rounded-sm at h-8; a small h-6 select inside a field opens full-size ones; a Phosphor check on the selected one) nest concentrically; an option's start padding is the field's icon padding less the picker's inset and border, and its gap the field's, so its check sits on the field's leading icon and its label on the field's value, and the picker icon is Phosphor's caret. The value is centred in the field and never wraps; a <button> holding <selectedcontent class=\"block truncate\"> lets a long value end in an ellipsis before the caret, which is drawn small and sits at the end. The highlighted option shows by its background, not a focus ring.",
+    select: "select-base: the customizable select (appearance: base-select), its picker and options in the theme: the picker is padded by the inset, its corner an option's plus --corner-factor times that inset and its border, opens below the field flush with its edge and at least its width (inside a field box, cursor-text, it anchors to the box, not the bare select), so its options (the select's own height and corner on the control ladder, h-7, h-8 or h-9, with rounded-sm at h-8; a small h-6 select inside a field opens full-size ones; a Phosphor check on the selected one) nest concentrically; an option's start padding is the field's icon padding less the picker's inset and border, and its gap the field's, so its check sits on the field's leading icon and its label on the field's value, and the picker icon is Phosphor's caret. The value is centred in the field and never wraps; a <button> holding <selectedcontent class=\"block truncate\"> lets a long value end in an ellipsis before the caret, which is drawn small and sits at the end. The highlighted option shows by its background, not a focus ring, and neither that nor the selected option's fill reaches the value in the field (WebKit draws it with the option's own rules).",
     motion: "transition, transition-colors, -opacity, -shadow, -transform, -none (state-change length and easing by default); duration-fade, -snappy, -smooth, -bouncy; ease-smooth, -snappy, -bouncy (Massimo springs as linear()), ease-standard, -out, -in. transition-all; duration-75 to duration-1000 (Tailwind's fixed lengths in ms), ease-linear, ease-in-out (the standard curve).",
     marks: "The reset draws checkboxes, radios, switches (<input type=checkbox role=switch>) and sliders at Affine's mark size (between F and the slot), filled with the inverse surface when checked; mark-sm and mark-lg pick another size.",
     state: "state: a state layer. An ::after wash under the content, at --state-hover (0.3), --state-focus (0.3), --state-selected (0.2, also pressed, expanded, current and a checked child) and --state-active (0.46); its colour follows the text class (a palette's step 9 under its step 11, black under a contrast colour, else currentColor); none when disabled. One class covers every state in any palette, in place of a hover: and active: class per step; the element keeps its own radius.",
@@ -1410,7 +1452,7 @@ const manifest = {
     "No m-full / p-full: margin and padding percentages are of the width, not a full size.",
     "Margins and padding x/y use logical properties (margin-inline, padding-block).",
     "text-{size} also sets the matching line height, as Tailwind v4.",
-    "The reset keeps link underlines, zeroes button padding as Tailwind's preflight does, before the defaults layer gives bare buttons control padding (p-0 zeroes it again beside size-8, for an icon-only button), and adds a 2026 baseline: :where() selectors (no specificity), interpolate-size, text-size-adjust, font-synthesis none, headings set from the type roles (h1 heading-xl … h6 title-sm) unless a text-{size} class sizes them, in which case they read as text at that size (body face, normal tracking; add font-heading or a weight to change it), text-wrap balance/pretty, field-sizing content, accent and caret colours, :focus-visible ring, :target scroll margin, [hidden] enforced, role=list, tabular table figures, ::backdrop, ::selection and ::placeholder (neutral-10, the same in every browser) from tokens, and reduced-motion handling, and a forced-colors (Windows High Contrast) block: controls and overlays keep an outline, selected, pressed and current items a Highlight outline, and checkboxes, radios, switches and sliders are redrawn in system colors. Focus: buttons, links and checkable controls get a 2px accent ring on :focus-visible, 2px out; text fields (text-like inputs, textarea, select) draw the same ring over their own border, a Highlight outline in forced colours. Native controls without a base appearance are themed in the reset: the file input's button looks like a secondary button, progress is an inverse-surface bar on a component track (with no value, a third of it moves from end to end), a range fills its track up to the thumb, mark takes the warning tint, and meter turns success, warning or danger from its low, high and optimum attributes; each gets system colours in forced colours. field-sizing-content and field-sizing-fixed size a field to its content or not (textareas grow by default). Controls share one recipe in utilities, enforced by tooling/checks/check.mjs: h-8 px-4 (or size-8 p-0), a border width (border-transparent on solid fills, never border-0), rounded-sm and a control type role. caret, on an icon box (icon caret), is the one disclosure chevron; select-base draws the same chevron as its picker icon, and both turn over when open. bg-dots paints a dot grid in currentColor (set the colour with fg-*), spaced by bg-dots-xs, -sm, -md or -lg. lens refracts the backdrop through an SVG displacement filter (id nowind-lens, a bend along the rim with an R/G/B fringe) when the page sets data-lens=\"on\" on the root; only Chromium applies an SVG filter in backdrop-filter, so the page sets it after checking the engine, and without it the material's own blur applies. Every interactive element (links, buttons, summaries, fields, labels and the button, tab, option, menuitem and switch roles) transitions its colours, opacity, shadow and transforms by default, at the motion duration and easing; prefers-reduced-motion cuts it to nothing. Indicators turn with state: rotate-* classes and group-open:rotate-180 on a caret inside a .group. Single-line controls (buttons, selects, inputs) never wrap their text; in select-base, a <button> holding <selectedcontent> (grow min-w-0 with a truncate child) lets a long value end in an ellipsis before the caret. Carets are always the small icon size, in caret, the select picker and the examples. Borders start at zero width and a solid style on every element, as Tailwind's preflight does, so border width classes set only the width; text fields, textareas and selects keep a default one-border-width border, and hr draws its top border.",
+    "The reset keeps link underlines, zeroes button padding as Tailwind's preflight does, before the defaults layer gives bare buttons control padding (p-0 zeroes it again beside size-8, for an icon-only button), and adds a 2026 baseline: :where() selectors (no specificity), interpolate-size, text-size-adjust, font-synthesis none, headings set from the type roles (h1 heading-xl … h6 title-sm) unless a text-{size} class sizes them, in which case they read as text at that size (body face, normal tracking; add font-heading or a weight to change it), text-wrap balance/pretty, field-sizing content, accent and caret colours, a :focus-visible ring (the main accent, black on an accent band), :target scroll margin, [hidden] enforced, role=list, tabular table figures, ::backdrop, ::selection and ::placeholder (neutral-10, the same in every browser) from tokens, and reduced-motion handling, and a forced-colors (Windows High Contrast) block: controls and overlays keep an outline, selected, pressed and current items a Highlight outline, and checkboxes, radios, switches and sliders are redrawn in system colors. Focus: buttons, links and checkable controls get a 2px accent ring on :focus-visible, 2px out; text fields (text-like inputs, textarea, select) draw the same ring over their own border, a Highlight outline in forced colours. Native controls without a base appearance are themed in the reset: the file input's button looks like a secondary button, progress is an inverse-surface bar on a component track (with no value, a third of it moves from end to end), a range fills its track up to the thumb, mark takes the warning tint, and meter turns success, warning or danger from its low, high and optimum attributes; each gets system colours in forced colours. field-sizing-content and field-sizing-fixed size a field to its content or not (textareas grow by default). Controls share one recipe in utilities, enforced by tooling/checks/check.mjs: h-8 px-4 (or size-8 p-0), a border width (border-transparent on solid fills, never border-0), rounded-sm and a control type role. caret, on an icon box (icon caret), is the one disclosure chevron; select-base draws the same chevron as its picker icon, and both turn over when open. bg-dots paints a dot grid in currentColor (set the colour with fg-*), spaced by bg-dots-xs, -sm, -md or -lg. lens refracts the backdrop through an SVG displacement filter (id nowind-lens, a bend along the rim with an R/G/B fringe) when the page sets data-lens=\"on\" on the root; only Chromium applies an SVG filter in backdrop-filter, so the page sets it after checking the engine, and without it the material's own blur applies. Every interactive element (links, buttons, summaries, fields, labels and the button, tab, option, menuitem and switch roles) transitions its colours, opacity, shadow and transforms by default, at the motion duration and easing; prefers-reduced-motion cuts it to nothing. Indicators turn with state: rotate-* classes and group-open:rotate-180 on a caret inside a .group. Single-line controls (buttons, selects, inputs) never wrap their text; in select-base, a <button> holding <selectedcontent> (grow min-w-0 with a truncate child) lets a long value end in an ellipsis before the caret. Carets are always the small icon size, in caret, the select picker and the examples. Borders start at zero width and a solid style on every element, as Tailwind's preflight does, so border width classes set only the width; text fields, textareas and selects keep a default one-border-width border, and hr draws its top border.",
     "No outline-{colour} classes, no text-/border- classes for alpha steps, and no class that pairs a role with another property (no bg-fg-*, text-bg-*, bg-border-*). Text-color roles are named by their token alone: fg, fg-weak, fg-accent-1-weak.",
     "Tailwind v4 names where v4 renamed v3 ones: rounded-xs/sm, shadow-xs/sm, backdrop-blur-xs/sm; h-screen is 100vh with h-dvh/svh/lvh separate; a 2xl breakpoint; aliases max-w-prose and font-sans.",
     "Added: grid display, text-start/end, justify-evenly, items-baseline, tabular-nums, text-balance/pretty, w-fit, kicker and type-role classes.",

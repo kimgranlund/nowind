@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.11.1 (2026-12-29)
+
+- **The token file is about a third smaller.** `nowind.theme.min.css` goes from 99 KiB to 63 KiB (17.7 KiB to 12.5 KiB gzipped), and `nowind.min.css` from 72 KiB to 67 KiB gzipped. Every colour keeps its value. Gone are 719 internal tokens no page was meant to read: the 19-step `--palette-{name}-050` to `-950` ramps, and the `--colors-{name}-{step}-light` and `-dark` halves, whose values now sit in `--colors-{name}-{step}` itself.
+- **The choices in the Brand System and Design System guides stand apart.** On a phone they were one typed space from each other and read as a phrase. The theater themes show their colors in both guides.
+- **Menus close and keep the focus as people expect.** Tab closes an open menu and goes on from the button that opened it. Right-clicking a second area while the first one's menu is open leaves the focus in the new menu. A Space or Enter held down since before a menu opened no longer presses its first item, an Enter held on an item chooses it once, and the Menu key on an open menu's item no longer brings the browser's own menu.
+- **A button can open an area's context menu under itself.** After a right-click the menu stayed at the pointer's place; it now goes where its classes put it, `anchor-bottom` in the Context menu page's example.
+- **A menu option whose `check` is neither `checkbox` nor `radio`** draws as a plain item.
+- **Night Shift** brings eight fictional concert sites to Playground. Match a poster to its one-ink ticket in the Brand System, inspect the seat and stub in the Design System, then compare the lineup button with and without the theme. Copy the current theme CSS, save a one-ink mark or download the five-page template.
+- **The design studio on the site answers without a daily limit.** Its chat no longer stops after three answers a day for each visitor, or at a day's total for everyone.
+- **The Playground's posters and demo cards share their edges.** Both grids use the same gap, the cards in a row are as tall as each other, and their padding is smaller.
+- **A component drawn without the A2UI runtime shows its value.** `render` and `renderTree` drew a Select, a ChoicePicker, a OneTimeCode, a Composer and a Calendar as if nothing were set, so a Select on its second option showed the first. A Calendar also draws its month's name and days from `month` alone. In a surface, a number in the data now checks the ChoicePicker option it names. (`@nowind-ui/components`, `@nowind-ui/a2ui`)
+- **A Select's value is no longer drawn as a dark bar in WebKit, Safari's engine.** WebKit 27 painted the value in the field with the picker's selected-option fill. (`@nowind-ui/core`)
+
+## 1.11.0 (2026-12-29)
+
+- **A one-time code can say it is wrong.** `OneTimeCode` takes an `error`: a line under the cells, tied to them for screen readers. Its cells are named Digit 1 to Digit 6, not from 0.
+- **`TextField` takes `autocomplete`,** so a browser or a password manager can fill in an email, a name or an address.
+- **A `Card`, a `Dialog` and an `EmptyState` take a heading `level`,** from 2 to 4, so their titles fit the page's outline. It is 3 unless you set it, and never changes the look.
+- **An A2UI surface keeps the keyboard focus and the text cursor when it is drawn again.** A message or a sort used to drop the focus to the page.
+- **Enter in an A2UI `TextField`, `PasswordField` or `OneTimeCode` sends its `action`,** when it has one, so a form can be sent without reaching its button.
+- **An A2UI surface takes the keyboard focus when a redraw removes the focused field.** The focus used to fall to the page. The same goes for a date or a time field, whose half-typed part a browser can't restore.
+- **A value your app sets in an A2UI field someone is editing stays.** In Chromium the old value was written back over it.
+- **A table cell that says `2 constructor` sorts as text.** The word was read as a unit of time, so the column could sort in the wrong order and every bar in a bar column drew empty.
+- **Context menus stay open in WebKit** when you release the mouse after a right-click, a Control-click that asks for a menu, or a right-click with other buttons held: the menu opens once every button is up. On a focused menu area, press Shift+F10 or the Menu key to open it with the keyboard; holding the key opens it once.
+- **A page can give every field a visible edge in one place.** Set `--field-border: var(--neutral-9)` on the page or a region, and fields drawn with Nowind's classes take it, as bare fields already did. Fields stay flat unless you set it, and `--field-border: initial` takes it back in a region. People who ask their system for more contrast get the edge by themselves.
+- **A field with its own `--field-border` keeps that colour on hover.** It used to change to `neutral-7`. Set `--field-border-hover` for another.
+- **The focus ring shows on the accent colours.** What sits on an accent band (`bg-accent-1-9` and its kind) takes a near-black ring in place of the orange one, which hardly showed there.
+- **Brand System and Design System guides.** Switch a theater’s identity across a playbill, poster and booking page. Inspect a button’s icon cell, padding and row spacing, preview and download a theme, then change a show schedule and save the working HTML. Open the [Brand System](https://nowind.nonoun.io/brand-system/) or [Design System](https://nowind.nonoun.io/design-system/) from the homepage.
+
 ## 1.10.0 (2026-12-28)
 
 - **A component named `constructor` no longer breaks a surface.** JavaScript gives every object a few names (`constructor`, `toString`, `__proto__`), and a component with one passed the checks, then `Surface.apply` threw on that message and every later one. A prop with such a name passed too, and `set` in the surface kernel threw on it or dropped it. The runtime, the WebMCP bridge, the kernel with `nowind-surface`, and the studio now refuse both as they do any unknown name, and the rest still draws. A command or an icon with such a name is unknown too. Bound data with such a value draws as text where it made a yes-or-no prop throw, and a path to such a name the data doesn't hold reads nothing.

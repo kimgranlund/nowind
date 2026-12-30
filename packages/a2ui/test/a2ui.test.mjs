@@ -11,8 +11,8 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import * as K from "../src/kernel.js";
 import * as R from "../src/a2ui.js";
-import { render, renderTree, withChildren } from "../../components/lib/render.mjs";
-import { menu, span } from "../../components/lib/chart-geometry.mjs";
+import { render, renderTree, withChildren, holds } from "../../components/lib/render.mjs";
+import { cellValue, dots, menu, parts, span, tableBars } from "../../components/lib/chart-geometry.mjs";
 import { bridge } from "../src/bridge.js";
 import { serve } from "../src/mcp.mjs";
 
@@ -41,6 +41,74 @@ test("table cells sort by what they say: durations by length, figures by size", 
   same(["48 min", "2 h 40 min", "31 min", "1 h 05 min"].sort(R.compareCells), ["31 min", "48 min", "1 h 05 min", "2 h 40 min"]);
   same(["€1.2M", "€950k", "9", "1,284"].sort(R.compareCells), ["9", "1,284", "€950k", "€1.2M"]);
   same(["99.98%", "100%", "−3.5%"].sort(R.compareCells), ["−3.5%", "99.98%", "100%"]);
+});
+test("a component drawn without the runtime shows its value", () => {
+  const { contracts } = read("catalogs/dist/nowind.catalog.runtime.json"), draw = (component, props) => renderTree([{ id: "root", component, label: "L", ...props }], contracts);
+  const LISTS = { options: ["a", "b"], items: [{ label: "a" }, { label: "b" }] }, SAID = { string: "b", number: 2, boolean: true, options: ["b"] };
+  const VALUES = { Calendar: { month: "2027-03", value: "2027-03-02" }, OneTimeCode: { value: "123" }, ResponseActions: { rating: "up" } };
+  let drawn = 0;
+  for (const [name, { props, a2ui }] of Object.entries(contracts)) for (const prop of Object.keys(a2ui?.bind || {})) {
+    const { [prop]: value = SAID[props[prop].type], ...rest } = { ...Object.fromEntries(Object.entries(props).filter(([k, p]) => LISTS[p.type] && p.a2ui !== "omit" && k !== prop).map(([k, p]) => [k, LISTS[p.type]])), ...VALUES[name] };
+    assert.notEqual(draw(name, { ...rest, [prop]: value }), draw(name, rest), `${name} ${prop}`);
+    drawn++;
+  }
+  assert.ok(drawn > 30, `${drawn} bound props`);
+  const marks = (html, mark) => [...html.matchAll(/<(?:option|input)[^>]*>/g)].map(([t]) => t.includes(mark));
+  same(marks(draw("Select", { options: ["Oslo", "Rome", "constructor"], value: "Rome" }), "selected"), [false, true, false]);
+  same(marks(draw("Select", { options: ["undefined", "null"] }), "selected"), [false, false]);
+  same(marks(draw("ChoicePicker", { options: ["a", "b", "c"], multiple: true, value: ["a", "c"] }), "checked"), [true, false, true]);
+  same(marks(draw("ChoicePicker", { display: "cards", choices: [{ label: "a" }, { label: "b" }], value: "b" }), "checked"), [false, true]);
+  same([...draw("OneTimeCode", { value: "123" }).matchAll(/<input[^>]*>/g)].map(([t]) => (t.match(/ value="(\d)"/) || [])[1]), ["1", "2", "3", undefined, undefined, undefined]);
+  const month = draw("Calendar", { month: "2027-02", value: "2027-02-09" });
+  same([month.match(/data-day="\d+"/g).length, month.match(/data-day="(\d+)" aria-pressed="true"/)[1], month.includes("February 2027"), draw("Calendar", { month: "2027-03", value: "2027-02-09" }).includes('aria-pressed="true"')], [28, "9", true, false]);
+  const box = (value) => { const h = draw("Composer", { value }); return [h.match(/>([^<]*)<\/textarea>/)[1], /data-action="dictate" hidden/.test(h), /data-action="send" hidden/.test(h)]; };
+  same([box("Hi"), box()], [["Hi", true, false], ["", false, true]]);
+  same(box(" "), [" ", false, true]);
+  same(marks(draw("Select", { options: ["a", "a"], value: "a" }), "selected"), [true, false]);
+  // A pick writes the option's text as the browser reads it: outer spaces off, inner ones single, a no-break space kept.
+  const spaced = ["Oslo", " Rome ", "New  York", "Los\u00a0Angeles"];
+  same(["Rome", "New York", "Los\u00a0Angeles", " Rome "].map((value) => marks(draw("Select", { options: spaced, value }), "selected").indexOf(true)), [1, 2, 3, -1]);
+  same(marks(draw("ChoicePicker", { options: ["1", "2"], value: 2 }), "checked"), [false, true]);
+});
+test("a value that is an object draws as none, live and still", () => {
+  const { contracts } = read("catalogs/dist/nowind.catalog.runtime.json"), bad = { toString: 1 };
+  for (const value of [bad, [bad]]) for (const [component, props] of Object.entries({ ChoicePicker: { options: ["a"] }, Calendar: { month: "2027-02" }, Select: { options: ["a"] }, OneTimeCode: {} })) {
+    const still = renderTree([{ id: "root", component, label: "L", ...props, value }], contracts);
+    assert.doesNotMatch(still, / (selected|checked)(?=[ >])|aria-pressed="true"| value="\d"/, component);
+  }
+  for (const [component, props] of Object.entries({ ChoicePicker: { label: "L", options: ["a"] }, Calendar: { month: "2027-02" } })) {
+    const el = { innerHTML: "", addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
+    globalThis.CSS = { escape: String };
+    const s = new R.Surface(/** @type {any} */ (el), { catalog, contracts }, { onError: (e) => assert.fail(e.join()) });
+    s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
+    s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value: bad } });
+    s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component, ...props, value: { path: "/v" } }] } });
+    assert.match(el.innerHTML, /data-a2ui-node="root"/, component);
+  }
+  const days = render(contracts.Calendar, { month: "2027-02", days: [bad, "1"], value: "2027-02-01" });
+  same(days.match(/aria-pressed="\w+"/g), ['aria-pressed="false"', 'aria-pressed="true"']);
+  same(["x=1", "x!=1", "x<1", "x>1"].map((c) => holds(c, { x: bad })), [false, true, false, false]);
+  same(renderTree([{ id: "root", component: "OneTimeCode", label: "L", cells: 5, value: "1" }], contracts).includes("L"), true);
+});
+test("a live choice list checks the options its data holds, a number as its word and an object as none", () => {
+  const { contracts } = read("catalogs/dist/nowind.catalog.runtime.json"), inputs = ["1", "2", "[object Object]"].map((value) => ({ value, checked: value === "1" }));
+  const el = { innerHTML: "", addEventListener() {}, querySelector: () => null, querySelectorAll: (q) => (/\] input$/.test(q) ? inputs : []) };
+  globalThis.CSS = { escape: String };
+  const s = new R.Surface(/** @type {any} */ (el), { catalog, contracts }, { onError: (e) => assert.fail(e.join()) });
+  s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
+  s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value: 2 } });
+  s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component: "ChoicePicker", label: "L", options: inputs.map((i) => i.value), value: { path: "/v" } }] } });
+  for (const [value, want] of [[2, [false, true, false]], [["1", 2], [true, true, false]], [{ toString: 1 }, [false, false, false]], [[{}], [false, false, false]], ["1", [true, false, false]]]) {
+    s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value } });
+    same(inputs.map((i) => i.checked), want, JSON.stringify(value));
+  }
+});
+test("a cell whose word every object has, or a tone or dot state with that name, reads as any unknown word", () => {
+  same(["2 constructor", "2 widgets", "2 h"].map(cellValue), [null, null, 7200]);
+  same(["9", "2 constructor", "5"].sort(R.compareCells), ["5", "9", "2 constructor"]);
+  const bars = tableBars({ columns: [{ label: "A", bar: true }], rows: [["10"], ["2 constructor"], ["5"]] });
+  same(bars.map(([c]) => /--w: ([\d.]+)%/.exec(c.html.html)?.[1]), ["100", "0", "50"]);
+  same([parts("constructor"), dots({ items: [{ state: "constructor" }] })], [parts("nope"), dots({ items: [{ state: "nope" }] })].map((x, i) => (i ? JSON.parse(JSON.stringify(x).replace("nope", "constructor")) : x)));
 });
 // Markup only the renderer may write. The catalog refuses an html in a cell and a bound rows or columns, so the Surface runs
 // on one that lets a Table take anything, as an app's own might.
@@ -212,7 +280,7 @@ function drawn(id, props) {
   globalThis.document = doc;
   const item = (name) => all.find((e) => e.tag === "button" && (e.attrs["data-action"] ?? e.textContent) === name);
   const now = () => [doc.activeElement?.attrs["data-action"] ?? doc.activeElement?.textContent, all.filter((e) => e.open).length];
-  return { doc, item, fire, now, focus: (name) => item(name).focus(), press: (...keys) => { for (const key of keys) fire("keydown", doc.activeElement, { key }); return now(); }, checks: () => all.filter((e) => "aria-checked" in e.attrs).map((e) => e.attrs["aria-checked"]) };
+  return { doc, item, fire, now, focus: (name) => item(name).focus(), press: (...keys) => { for (const key of keys) fire("keydown", doc.activeElement, { key }); return now(); }, stops: (type, more) => { let stopped = false; fire(type, doc.activeElement, { ...more, preventDefault() { stopped = true; } }); return stopped; }, checks: () => all.filter((e) => "aria-checked" in e.attrs).map((e) => e.attrs["aria-checked"]) };
 }
 test("a heading level the enum doesn't list draws the default", () => {
   const level = (id, v) => /<(h[^ >]*)/.exec(render(read(`components/components/${id}.json`), { id: "x", label: "Open", title: "Sign in", children: [], level: v }))?.[1];
@@ -228,18 +296,21 @@ const lean = read("catalogs/dist/nowind.catalog.runtime.json");
 function fieldsOn(component, tags, props = {}, type = "text") {
   globalThis.CSS = { escape: String };
   const on = {}, sent = [], root = { activeElement: null };
-  let fields = [];
-  const wrap = { dataset: { a2uiNode: "root" }, querySelectorAll: (s) => fields.filter((f) => f.localName === s), querySelector: () => null };
+  let fields = [], gone = false;
+  const attrs = {}, fire = (type, target) => { let stopped = false; for (const f of on[type]) if (!stopped) f({ type, target, stopImmediatePropagation() { stopped = true; } }); };
+  const wrap = { dataset: { a2uiNode: "root" }, querySelectorAll: (s) => fields.filter((f) => f.localName === s), querySelector: (s) => (/^\[|^\./.test(s) ? null : fields.find((f) => s.split(", ").some((t) => t.startsWith(f.localName))) ?? null) };
   const make = () => tags.map((tag) => ({ localName: tag, tagName: tag.toUpperCase(), type, value: "Ada Love", selectionStart: 0, selectionEnd: 0, selectionDirection: "none", dataset: {}, matches: () => true, attributes: [], replaceWith(old) { fields[fields.indexOf(this)] = old; },
     closest: (s) => (s === "[data-a2ui-node]" ? wrap : s.split(", ").includes(tag) ? wrap : null),
-    focus() { root.activeElement = this; }, setSelectionRange(a, b, d) { Object.assign(this, { selectionStart: a, selectionEnd: b, selectionDirection: d }); } }));
-  const el = { addEventListener(t, f) { (on[t] ||= []).push(f); }, getRootNode: () => root, contains: (e) => fields.includes(e), querySelector: (s) => (s.startsWith("[data-a2ui-node=") ? wrap : null), querySelectorAll: () => [], get innerHTML() { return ""; }, set innerHTML(_) { fields = make(); root.activeElement = null; } };
+    getRootNode: () => root, focus() { if (!this.disabled) root.activeElement = this; }, setSelectionRange(a, b, d) { Object.assign(this, { selectionStart: a, selectionEnd: b, selectionDirection: d }); } }));
+  const el = { addEventListener(t, f) { (on[t] ||= []).push(f); }, getRootNode: () => root, contains: (e) => e === el || fields.includes(e), querySelector: (s) => (s.startsWith("[data-a2ui-node=") ? wrap : null), querySelectorAll: () => [], get innerHTML() { return ""; }, set innerHTML(_) { const was = root.activeElement; if (was && was !== el) { if (was.commit) { was.value = was.commit; fire("input", was); } fire("change", was); } fields = gone ? [] : make(); if (was !== el) root.activeElement = null; },
+    style: { outline: "" }, removeEventListener(t, f) { on[t] = on[t].filter((g) => g !== f); }, removeAttribute(k) { delete attrs[k]; }, closest: () => ({ dataset: { a2uiNode: "outer" } }),
+    hasAttribute: (k) => k in attrs, setAttribute(k, v) { attrs[k] = v; }, focus() { if ("tabindex" in attrs) root.activeElement = this; } };
   const s = new R.Surface(/** @type {any} */ (el), { catalog, contracts: lean.contracts }, { onAction: (a) => sent.push([a.name, a.context]), onError: (e) => assert.fail(e.join()) });
   s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
   s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value: "Ada" } });
   s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component, label: "Name", value: { path: "/v" }, ...props }] } });
   const key = (i, more) => { for (const f of on.keydown) f({ key: "Enter", target: fields[i], preventDefault() {}, ...more }); return sent.splice(0); };
-  return { root, key, press: (i) => { for (const f of on.click) f({ target: fields[i], preventDefault() {} }); return sent.splice(0); }, at: (i) => fields[i], redraw: () => s.apply({ updateDataModel: { surfaceId: "s", path: "/other", value: 1 } }) };
+  return { root, key, el, attrs, blur: () => fire("blur", el),  data: s.data, type: (i, value) => { fields[i].value = value; fire("input", fields[i]); }, set: (value) => s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value } }), lose() { gone = true; }, press: (i) => { for (const f of on.click) f({ target: fields[i], preventDefault() {} }); return sent.splice(0); }, at: (i) => fields[i], redraw: () => s.apply({ updateDataModel: { surfaceId: "s", path: "/other", value: 1 } }) };
 }
 test("a redraw keeps the focus on the same field, with its caret, and takes none it didn't have", () => {
   const f = fieldsOn("TextField", ["input", "input"]), old = f.at(1);
@@ -248,9 +319,28 @@ test("a redraw keeps the focus on the same field, with its caret, and takes none
   const now = f.root.activeElement;
   same([now === f.at(1), now === old, now.selectionStart, now.selectionEnd, now.selectionDirection], [true, false, 1, 3, "backward"]);
 });
-test("a redraw keeps a number being typed, takes a number the data changed, and gives a date no focus back", () => {
-  const typing = (type, was, more) => { const f = fieldsOn("TextField", ["input"], {}, type), old = f.at(0); old.focus(); Object.assign(old, { value: was, selectionStart: null, ...more }); f.redraw(); return [f.root.activeElement === old, f.root.activeElement === f.at(0)]; };
-  same([typing("number", "Ada", { value: "", validity: { badInput: true } }), typing("number", "12"), typing("date", "")], [[true, true], [false, true], [false, false]]);
+test("a redraw that takes the focused field away gives the focus to the surface", () => {
+  const f = fieldsOn("TextField", ["input"]);
+  f.at(0).focus(); f.lose(); f.redraw();
+  same([f.root.activeElement === f.el, f.attrs.tabindex, f.el.style.outline], [true, "-1", "none"]);
+  f.redraw(); f.blur();  // another redraw, then the window loses the focus: the surface still has it
+  same([f.root.activeElement === f.el, f.attrs.tabindex], [true, "-1"]);
+  f.root.activeElement = null; f.blur();
+  same([f.attrs, f.el.style.outline], [{}, ""]);
+});
+test("a date half typed when a redraw removes its field keeps the value the browser sends", () => {
+  const f = fieldsOn("TextField", ["input"], {}, "date");
+  f.at(0).focus(); f.type(0, ""); f.at(0).commit = "2027-01-15"; f.redraw();
+  same(f.data.v, "2027-01-15");
+});
+test("a value set while its field has the focus stays, though removing the field ends its edit", () => {
+  const f = fieldsOn("TextField", ["input"]);
+  f.at(0).focus(); f.type(0, "Bo"); const typed = f.data.v; f.set("Cy");
+  same([typed, f.data.v], ["Bo", "Cy"]);
+});
+test("a redraw keeps a number being typed, takes a number the data changed, and gives a date's focus to the surface", () => {
+  const typing = (type, was, more, now) => { const f = fieldsOn("TextField", ["input"], {}, type), old = f.at(0); old.focus(); Object.assign(old, { value: was, selectionStart: null, ...more }); if (now === undefined) f.redraw(); else f.set(now); return [f.root.activeElement === old, f.root.activeElement === f.at(0), f.root.activeElement === f.el]; };
+  same([typing("number", "Ada", { value: "", validity: { badInput: true } }), typing("number", "12"), typing("date", ""), typing("number", "1.50", {}, 1.5), typing("number", "0", {}, ""), typing("number", "", {}, "0")], [[true, true, false], [false, true, false], [false, false, true], [true, true, false], [false, true, false], [false, true, false]]);
 });
 test("Enter in a field sends its action with the value typed, and not while a word is composed, in a text area or without an action", () => {
   const action = { name: "go", context: { name: { path: "/v" } } }, went = [["go", { name: "Ada" }]];
@@ -279,6 +369,180 @@ test("a choice clears the others between the same rules, and no other check", ()
   const two = drawn("action-menu", { id: "m", label: "Sort", options: [{ label: "Name", check: "radio", checked: true }, { label: "Date", check: "radio" }, { label: "Up", check: "radio", checked: true, group: true }, { label: "Down", check: "radio" }] });
   R.controls(two.doc); two.item("Date").click(); same(two.checks(), ["false", "true", "true", "false"]); });
 test("a press on an item whose submenu is open keeps it open", () => { const m = menubar(); m.press("ArrowDown", "End", "ArrowRight"); m.fire("click", m.item("Export"), { isTrusted: true }); same(m.now()[1], 2); });
+test("Tab closes the menus and goes on from the button that opened them", () => {
+  const m = menubar(); m.press("ArrowDown", "End", "ArrowRight");
+  same([m.stops("keydown", { key: "Tab" }), m.now()], [false, ["File", 0]]);
+  m.item("File").click(); same([m.now(), m.press("Tab")], [["File", 1], ["File", 0]]);
+});
+test("a key held since before its menu opened presses no item, and a new press does", () => {
+  for (const key of ["Enter", " "]) {
+    const m = menubar(), stops = (type, repeat) => m.stops(type, { key, repeat });
+    m.press("ArrowDown"); m.fire("keyup", m.item("New"), { key: "ArrowDown" });
+    same([stops("keydown", true), stops("keyup"), stops("keydown", false), stops("keydown", true), key === " " && stops("keyup")], [true, key === " ", false, false, false], key);
+  }
+});
+test("Space presses an item whatever other key comes up first", () => {
+  for (const other of ["ArrowDown", "n", "Enter", "Shift"]) {
+    const m = menubar(); m.press("ArrowDown");
+    same([m.stops("keydown", { key: " " }), m.stops("keyup", { key: other }), m.stops("keyup", { key: " " })], [false, false, false], other);
+  }
+});
+test("Enter held on an item chooses it once", () => {
+  const m = menubar(); m.press("ArrowDown", "Enter"); m.item("New").click();
+  m.press("ArrowDown");  // open again, on the same item
+  assert.equal(m.stops("keydown", { key: "Enter", repeat: true }), true);
+});
+test("an empty option draws a plain item", () => same(menu({ options: [null, undefined, { label: "A" }] }).map((o) => o.role), ["menuitem", "menuitem", "menuitem"]));
+
+// Separate event targets let the pointer finish outside the area. Use real listener cancellation.
+function contextArea() {
+  const doc = new EventTarget(), area = new EventTarget(), popup = new EventTarget(), opened = [];
+  doc.defaultView = Object.assign(new EventTarget(), { innerWidth: 800, innerHeight: 600 });
+  doc.getElementById = (id) => id === "actions" ? popup : null;
+  Object.assign(area, { ownerDocument: doc, isConnected: true, dataset: { contextMenu: "actions" },
+    closest: (s) => s === "[data-context-menu]" ? area : null, getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 80 }), focus() { doc.activeElement = area; } });
+  const item = { focus() { doc.activeElement = item; opened.push([popup.style.left, popup.style.top]); } }, toggled = (type, newState) => popup.dispatchEvent(Object.assign(new Event(type), { newState }));
+  Object.assign(popup, { ownerDocument: doc, style: {}, isConnected: true, offsetWidth: 80, offsetHeight: 80, open: false, matches: () => popup.open, contains: (e) => e === item,
+    showPopover() { toggled("beforetoggle", "open"); popup.open = true; opened.push("show"); }, hidePopover() { popup.open = false; },
+    querySelector: () => item });
+  R.controls(area);
+  const send = (target, type, props) => target.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), props));
+  const press = (button = 2, buttons = 2) => send(area, "contextmenu", { button, buttons, clientX: 34, clientY: 56 });
+  const release = (button = 2, buttons = 0) => send(doc, "pointerup", { button, buttons });
+  return { doc, area, popup, opened, send, press, release, toggled };
+}
+test("a context menu waits for release and opens just once at the press", () => {
+  for (const [button, buttons] of [[2, 2], [0, 1]]) {
+    const { opened, press, release } = contextArea();
+    assert.equal(press(button, buttons), false);
+    assert.deepEqual(opened, []);
+    release(button); release(button);
+    assert.deepEqual(opened, ["show", ["34px", "56px"]]);
+  }
+});
+test("a context menu that closes gives its area the focus, unless something else has it", () => {
+  const elsewhere = {};
+  for (const [at, to] of [[undefined, "area"], [null, "area"], [elsewhere, "elsewhere"]]) {
+    const { doc, area, press, toggled } = contextArea();
+    press(2, 0);
+    if (at !== undefined) doc.activeElement = at;  // else its item has it still
+    toggled("toggle", "closed");
+    assert.equal(doc.activeElement === area ? "area" : doc.activeElement === elsewhere ? "elsewhere" : "lost", to);
+  }
+});
+test("a choice in a context menu gives its area the focus where a click focuses no button", () => {
+  const { doc, area, popup, press, send, toggled } = contextArea();
+  press(2, 0);
+  doc.activeElement = null;
+  area.closest = (s) => (s.startsWith("[role=menuitem]") ? { hasAttribute: () => false, getAttribute: () => null, closest: () => ({ closest: () => popup }) } : null);
+  send(area, "click"); toggled("toggle", "closed");
+  same([popup.open, doc.activeElement === area], [false, true]);
+});
+test("a context menu a button opens next is placed by its classes, and its area no longer waits for the focus", () => {
+  const { doc, area, popup, press, toggled } = contextArea();
+  press(2, 0);
+  same([popup.style.left, popup.style.inset], ["34px", "auto"]);
+  popup.showPopover(); toggled("toggle", "closed");
+  same([popup.style, doc.activeElement === area], [{ margin: "", inset: "", left: "", top: "" }, false]);
+});
+test("a right-click while a button's menu is open takes the menu from the button first", () => {
+  const { popup, press } = contextArea(); let hidden = 0;
+  popup.open = true; popup.hidePopover = () => { hidden++; popup.open = false; };
+  press(2, 0);
+  assert.equal(hidden, 1);
+});
+test("the Menu key on an open menu's item keeps the menu, and the browser's own doesn't come", () => {
+  const { area, popup, opened, send } = contextArea();
+  popup.ownerDocument = area.ownerDocument;
+  area.closest = (s) => (s.startsWith("[role=menuitem]") ? { closest: (q) => (q === "[popover]" ? popup : null) } : null);
+  assert.equal(send(area, "keydown", { key: "ContextMenu" }), false);
+  assert.equal(send(popup, "contextmenu"), false);
+  assert.deepEqual(opened, []);
+});
+test("a cancelled press or a removed area leaves no context menu waiting", () => {
+  for (const type of ["pointercancel", "pointerdown", "mousedown", "contextmenu", "keydown", "blur", "removed", "other button"]) {
+    const { doc, area, opened, press, release, send } = contextArea();
+    press();
+    if (type === "removed") area.isConnected = false;
+    else if (type === "other button") release(0);
+    else send(type === "blur" ? doc.defaultView : doc, type);
+    release();
+    assert.deepEqual(opened, [], type);
+  }
+});
+test("a released pointer opens immediately and context keys open at the centre", () => {
+  const { opened, press, send } = contextArea();
+  press(2, 0);
+  assert.deepEqual(opened, ["show", ["34px", "56px"]]);
+  for (const key of ["ContextMenu", "F10"]) {
+    const m = contextArea();
+    assert.equal(send(m.area, "keydown", { key, shiftKey: key === "F10" }), false);
+    assert.deepEqual(m.opened, ["show", ["60px", "60px"]]);
+  }
+});
+
+test("the Menu key consumes a follow-up contextmenu in its popup until the next gesture", () => {
+  for (const end of ["contextmenu", "beforetoggle", "pointerdown", "keydown", "blur"]) {
+    const { area, doc, popup, send, opened } = contextArea();
+    send(area, "keydown", { key: "ContextMenu" });
+    if (end === "beforetoggle") send(popup, end);
+    else if (end !== "contextmenu") send(end === "blur" ? doc.defaultView : doc, end);
+    assert.equal(send(popup, "contextmenu"), end !== "contextmenu", end);
+    assert.equal(send(popup, "contextmenu"), true);
+    assert.deepEqual(opened, ["show", ["60px", "60px"]]);
+  }
+});
+test("a Control-click releases the primary button even when the menu reports a secondary click", () => {
+  const { area, opened, send, release } = contextArea();
+  send(area, "contextmenu", { button: 2, buttons: 1, ctrlKey: true, clientX: 11, clientY: 22 });
+  release(0);
+  assert.deepEqual(opened, ["show", ["11px", "22px"]]);
+});
+
+test("holding the Menu key keeps its follow-up event covered", () => {
+  const { area, doc, popup, send } = contextArea();
+  send(area, "keydown", { key: "ContextMenu" });
+  send(doc, "keydown", { key: "ContextMenu", repeat: true });
+  assert.equal(send(popup, "contextmenu"), false);
+});
+test("a held context key opens its menu once, and its repeats do nothing else", () => {
+  for (const key of ["ContextMenu", "F10"]) {
+    const { area, doc, popup, opened, send } = contextArea(), props = { key, shiftKey: key === "F10" };
+    send(area, "keydown", props);
+    for (let i = 0; i < 3; i++) { assert.equal(send(doc, "keydown", { ...props, repeat: true }), false); send(area, "keydown", { ...props, repeat: true }); }
+    assert.deepEqual(opened, ["show", ["60px", "60px"]]);
+    assert.equal(send(popup, "contextmenu"), false);
+  }
+});
+test("a key held through a right-click doesn't cancel the menu, and a new key press does", () => {
+  for (const repeat of [true, false]) {
+    const { doc, opened, press, release, send } = contextArea();
+    press();
+    assert.equal(send(doc, "keydown", { key: "a", repeat }), true);
+    release();
+    assert.deepEqual(opened, repeat ? ["show", ["34px", "56px"]] : []);
+  }
+});
+test("a right-click while holding another button opens after the last release, in any order", () => {
+  for (const [other, bit] of [[0, 1], [1, 4], [3, 8], [4, 16]]) for (const [first, left, last] of [[2, bit, other], [other, 2, 2]]) for (const between of [true, false]) {
+    const { opened, press, release } = contextArea(), name = `${other}: ${last} last, ${between ? "with" : "no"} pointerup between`;
+    press(2, 2 | bit);
+    if (between) release(first, left);
+    assert.deepEqual(opened, [], name);
+    release(last); release(last);
+    assert.deepEqual(opened, ["show", ["34px", "56px"]], name);
+  }
+});
+test("a button pressed after the right one cancels the menu, with Control held too", () => {
+  for (const ctrlKey of [false, true]) {
+    const { area, doc, opened, send, release } = contextArea();
+    send(area, "contextmenu", { button: 2, buttons: 2, ctrlKey, clientX: 34, clientY: 56 });
+    send(doc, "mousedown", { button: 0, buttons: 3 });
+    release(2, 1); release(0);
+    assert.deepEqual(opened, []);
+  }
+});
+
 test("a Surface's menu keeps a check in its options and sends it with the action, and opening a submenu sends nothing", () => {
   const options = [{ label: "Grid", check: "checkbox" }, { label: "Export" }, { label: "PNG", under: "Export" }], sent = [];
   const m = drawn("action-menu", { id: "m", label: "More", options });
@@ -295,6 +559,7 @@ test("a button that names a menu but opens none still sends its action", () => {
   same([m.item("More").attrs["aria-haspopup"], sent], ["menu", ["did"]]);
 });
 test("a menu's option goes under the one it names, and one that names nothing or a check stays", () => same(menu({ options: [{ label: "A" }, { label: "B", under: "A" }, { label: "C", under: "Z" }, { label: "D", check: "checkbox" }, { label: "E", under: "D" }] }).map((o) => [o.label, o.items?.map((i) => i.label)]), [["A", ["B"]], ["C", undefined], ["D", undefined], ["E", undefined]]));
+test("a check that is neither kind is no check, whatever its name", () => same(menu({ options: [{ label: "A", check: "constructor", checked: true }, { label: "B", check: "radio" }, { label: "C", check: "Radio" }] }).map((o) => [o.role, o.state]), [["menuitem", undefined], ["menuitemradio", "false"], ["menuitem", undefined]]));
 // A toast in a Surface: what is left of it, and what was sent, as its clock runs.
 function toast(props) {
   mock.timers.enable({ apis: ["setInterval"] });
@@ -445,15 +710,77 @@ test("an agent's change over the limit is a proposal, applied on accept", () => 
   same([p.status, s.doc.components.length], ["proposed", 1]);
   same([s.accept(p.proposal).status, s.doc.components.length], ["applied", 4]);
 });
-test("a proposal refused on accept stays, to accept again", () => {
-  const s = new K.Session(surface(), { settings: { proposeAbove: 0 } });
-  s.run("add Column #list in #root");
-  const p = s.run('add Text #t in #list text="x"', { caller: "agent" });
-  s.run("remove #list");
-  same([p.status, s.accept(p.proposal).status], ["proposed", "refused"]);
-  s.undo();
-  assert.ok(s.proposals[p.proposal], "the proposal is gone");
-  same([s.accept(p.proposal).status, s.proposals[p.proposal]], ["applied", null]);
+// A ticket's session where every agent edit is a proposal, one open: rename #wait to A.
+function asked() {
+  const s = new K.Session(surface({ wait: button("Wait"), reserve: button("Reserve") }), { catalog, settings: { proposeAbove: 0 } });
+  const state = () => JSON.parse(JSON.stringify([s.doc, s.history, s.undone, s.revision])), label = (id) => s.doc.components.find((c) => c.id === id).label;
+  return { s, state, label, n: s.run('set #wait label="A"', { caller: "agent" }).proposal };
+}
+for (const [what, edit] of Object.entries({
+  "a newer edit of its component": (s) => s.run('set #wait label="B"'),
+  "a newer edit of another component": (s) => s.run('set #reserve label="B"'),
+  "an edit and its undo": (s) => { s.run('set #wait label="B"'); s.undo(); },
+  "an edit back to the same value": (s) => { s.run('set #wait label="B"'); s.run('set #wait label="Wait"'); },
+  "its component removed and made again": (s) => { s.run("remove #wait"); s.run('add Button #wait in #root at 0 label="Wait"'); },
+  "another surface in its place": (s) => { s.doc = { ...s.doc, surfaceId: "other" }; },
+  "a change made straight in the surface": (s) => { s.doc.components.find((c) => c.id === "wait").label = "B"; },
+  "another proposal accepted": (s) => { s.accept(s.run('set #reserve label="B"', { caller: "agent" }).proposal); },
+})) test(`a proposal is stale after ${what}, and changes nothing`, () => {
+  const { s, n, state, label } = asked();
+  edit(s);
+  const was = state(), r = s.accept(n);
+  same([r.status, r.stale, r.errors.length, state()], ["refused", true, 1, was]);
+  const again = s.run(s.proposals[n].steps, { caller: "agent" });
+  same([again.status, s.accept(again.proposal).status, label("wait")], ["proposed", "applied", "A"]);
+});
+test("a proposal is stale after two redos that restore its base", () => {
+  const { s, state } = asked();
+  s.run('set #wait label="B"');
+  s.run('set #wait label="Wait"');
+  s.undo(); s.undo();
+  const base = structuredClone(s.doc);
+  const { proposal } = s.run('set #wait label="C"', { caller: "agent" });
+  s.redo(); s.redo();
+  same(s.doc, base);
+  const before = state(), result = s.accept(proposal);
+  same([result.status, result.stale, state()], ["refused", true, before]);
+});
+test("a proposal applies once, as it was read", () => {
+  const { s, n, label } = asked(), shown = s.run('set #reserve label="Book"', { caller: "agent" });
+  shown.steps[0].args.props.label = "Changed after it was made";
+  same([s.accept(shown.proposal).status, label("reserve"), s.history.length], ["applied", "Book", 1]);
+  refuses(() => s.accept(shown.proposal));
+  same([s.accept(n).stale, s.history.length], [true, 1]);
+});
+test("a plan, a refused edit or one that changes nothing leaves a proposal good", () => {
+  const { s, n } = asked();
+  s.run('set #wait label="B"', { plan: true }); s.run("set #wait label=3"); s.run('set #wait label="Wait"');
+  same([s.accept(n).status, s.revision], ["applied", 1]);
+});
+test("an edit that changes nothing leaves the history, the redo and the revision", () => {
+  for (const lines of ['set #reserve label="Reserve"', ['set #reserve label="Book"', 'set #reserve label="Reserve"'], ["move #reserve in #root at 0", "move #reserve in #root at 1"], ["data /a=1", "data /a"]]) {
+    const { s, state, label } = asked();
+    s.run('set #wait label="Join"'); s.undo();
+    const was = state(), r = s.run(lines);
+    same([r.status, r.unchanged, r.inverse, state()], ["applied", true, [], was], String(lines));
+    s.redo();
+    same(label("wait"), "Join");
+  }
+});
+test("a change the diff has no line for is still a change", () => {
+  for (const line of ["data /empty={}", "move #reserve in #root at 0"]) {
+    const { s } = asked();
+    s.run('set #wait label="Join"'); s.undo();
+    same([s.run(line).unchanged, s.history.length, s.undone.length, s.revision], [undefined, 1, 0, 3], line);
+  }
+});
+test("a redo that can't apply stays, to redo again", () => {
+  const { s } = asked();
+  s.run('set #wait label="Join"'); s.undo();
+  const kept = s.doc; s.doc = surface();
+  refuses(() => s.redo());
+  s.doc = kept;
+  same([s.redo().steps.length, s.undone.length], [1, 0]);
 });
 test("undo returns to the start", () => {
   const start = surface(), s = new K.Session(start);
@@ -575,6 +902,14 @@ test("messages refuse a path that isn't a string and a root that isn't an object
 // ---- nowind-surface ------------------------------------------------------------------------------------------------
 
 const ADD = 'add Button #b in #root label="Send"';
+// save() uses compact JSON, so even a rewrite of the same data would change the bytes.
+test("nowind-surface reports an unchanged edit and skips the write", () => {
+  const f = save(surface({ wait: button("Wait") })), bytes = readFileSync(f);
+  const command = 'set #wait label="Wait"';
+  const out = cli([f, command, "--write", "--json"]), body = JSON.parse(out.stdout);
+  same([out.status, body.status, body.unchanged, readFileSync(f)], [0, "applied", true, bytes]);
+  assert.match(cli([f, command]).stdout, /no change/);
+});
 test("nowind-surface --write saves what applied and exits 0", () => { const f = save(surface()); same([exit(f, ADD, "--write"), childrenOf(JSON.parse(readFileSync(f, "utf8")))], [0, ["b"]]); });
 test("nowind-surface exits 1 on a refused step and leaves the file", () => { const f = save(surface()); same([exit(f, "add Button #b in #root label=3", "--write"), JSON.parse(readFileSync(f, "utf8"))], [1, surface()]); });
 test("nowind-surface --plan writes nothing", () => { const f = save(surface()); same([exit(f, ADD, "--plan", "--write"), JSON.parse(readFileSync(f, "utf8"))], [0, surface()]); });
@@ -612,6 +947,11 @@ test("the MCP server runs, plans, prints, undoes and redoes on one session", () 
   assert.equal(all.length, 7);
   same([words(4), body(5).undone.why, body(6).redone.why], ['add Text #t in #root text="Hi" -- greet', "greet", "greet"]);
   same(body(7).components.map((c) => c.id), ["root", "t"], "the plan kept nothing");
+});
+test("the MCP server reports an unchanged edit and skips the write", () => {
+  const f = save(surface({ wait: button("Wait") })), bytes = readFileSync(f);
+  const { status, body } = mcp(f, ["--write"], [call(1, "surface_run", { commands: ['set #wait label="Wait"'] })]);
+  same([status, body(1).status, body(1).unchanged, readFileSync(f)], [0, "applied", true, bytes]);
 });
 test("the MCP server saves each applied change with --write", () => {
   const f = save(surface());

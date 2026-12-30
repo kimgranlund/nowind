@@ -1,0 +1,51 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { COMPONENTS } from "./component_docs.mjs";
+import { component_record } from "./templates.mjs";
+
+const catalog = JSON.parse(readFileSync("packages/catalogs/dist/components.manifest.json", "utf8"));
+
+for (const slug of ["text-trigger", "link", "toolbar", "context-menu"]) {
+  test(slug + " keeps its example, copyable code and catalog entry in sync", () => {
+    const page = component_record(COMPONENTS.find(c => c.slug === slug));
+    const sections = Object.fromEntries(page.sections.map(s => [s.id, s]));
+    const source = sections.example.markdown;
+    const payload = JSON.parse(source.match(/```json\n(.*?)\n```/s)[1]);
+    const item = catalog.components.find(c => c.slug === slug);
+    assert.equal(item.scripted, ["toolbar", "context-menu"].includes(slug));
+    assert.ok(sections.tokens.rows.length >= 3);
+    assert.ok(sections.variants.groups[0].items.length >= 2);
+    assert.ok(sections.geometry.html.includes('data-diagram="' + slug + '"'));
+    for (const title of ["Utility", "Props", "A2UI"]) assert.ok(source.includes("### " + title + "\n"));
+    const utility = source.match(/### Utility\n[^]*?```html\n([^]*?)\n```/)[1];
+    const glyphs = sections.variants.groups.flatMap(g => g.items).map(i => i.html).join("").match(/<i [^>]+>/g);
+    assert.ok(glyphs?.length);
+    for (const glyph of glyphs) assert.match(glyph, /aria-hidden="true"/);
+    assert.ok(sections.example.html.includes(utility));
+    if (slug === "text-trigger") {
+      assert.match(source, /popovertarget="doc-file-details"/);
+      assert.match(source, /id="doc-file-details" popover/);
+      assert.ok(!("controls" in payload));
+      assert.match(sections.parts.source, /disabled/);
+    } else if (slug === "link") {
+      assert.match(source, /<p [^>]*>Read the <a /);
+      assert.ok(source.includes('href="' + payload.href + '"'));
+      for (const { html } of sections.variants.groups[0].items) assert.match(html, /href="https:\/\/[^"]+"/);
+    } else if (slug === "toolbar") {
+      assert.match(source, /role="toolbar" aria-label="Text formatting"/);
+      assert.match(sections.disabled.source, /data-value="Redo" disabled/);
+      for (const code of [source, sections.disabled.source]) {
+        assert.match(code, /controls\(document\)/);
+        assert.match(code, /tabIndex/);
+      }
+    } else {
+      for (const [code, id] of [[source, "doc-canvas-menu"], [sections.layer.source, "cx-ctx"], [sections.layer.source, "cx-layer"]]) {
+        for (const name of ["popovertarget", "data-context-menu", "id"]) assert.ok(code.includes(name + '="' + id + '"'));
+        assert.match(code, /controls\(document\)/);
+      }
+      assert.equal(payload.id, "action");
+      assert.match(sections.layer.source, /role="menuitemcheckbox"/);
+    }
+  });
+}

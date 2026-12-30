@@ -79,12 +79,15 @@ export function check(root, { until } = {}) {
   // contract allows a container or a rule, never step 4 (a fill's). A frame with no fill of its own shows the page,
   // which is step 3 in light mode, so it takes step 5: step 3 would not show there.
   const inDir = (dir, re) => readdirSync(join(root, dir), { recursive: true }).filter((n) => re.test(n)).map((n) => join(root, dir, n));
-  for (const file of [product, ...readdirSync(join(root, "apps", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", n)), join(root, "apps", "docs", "build", "templates.mjs"),
+  for (const file of [product, ...readdirSync(join(root, "apps", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", n)),
+    ...inDir("apps/docs/build", /^(?:templates|component-[\w-]+)\.mjs$/),
     ...inDir("apps/playground", /\.(html|m?js)$/), ...inDir("evals", /\.mjs$/)]) {
     const off = pageText(file).match(/\bborder(-[a-z])?-neutral-4\b/);
     if (off) errors.push(`${rel(file)}: ${off[0]} on the site's own frame or rule. Fix: border-neutral-3, or border-neutral-5 on a step 3 fill (paintContract in packages/core/src/theme/theme.colors.manifest.json).`);
-    for (const [cls] of pageText(file).matchAll(/[^"`<>]*\brounded-md border border-neutral-3\b[^"`<>]*/g))
-      if (!/(?<![\w:-])bg-/.test(cls)) errors.push(`${rel(file)}: border-neutral-3 on a frame with no fill, which is the page's own colour in light mode. Fix: border-neutral-5, or give the frame a fill.`);
+    // Docs use small frames too. The small radius in the eval report belongs to screenshots.
+    const frame = rel(file).startsWith("apps/docs/") ? /\brounded-(?:sm|md)\b/ : /\brounded-md\b/;
+    for (const [cls] of pageText(file).matchAll(/[^"`<>]*\bborder border-neutral-3\b[^"`<>]*/g))
+      if (frame.test(cls) && !/(?<![\w:-])bg-/.test(cls)) errors.push(`${rel(file)}: border-neutral-3 on a frame with no fill, which is the page's own colour in light mode. Fix: border-neutral-5, or give the frame a fill.`);
   }
 
   // 5d. A docs example that holds a panel (step 0 or 1, a radius, no visible border or shadow) sits on the page, not on
@@ -226,10 +229,13 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
       if (got !== want) errors.push(`apps/docs/build/templates.mjs: read_releases reads a wrapped and a nested bullet as ${got}, not ${want}, so the changelog page misplaces them. Fix: read_releases.`);
     } catch (e) { errors.push(`apps/docs/build/templates.mjs: read_releases couldn't run (${e.code === "ETIMEDOUT" ? "stopped after 20 seconds: a pattern that tries every reading of a bold that never closes" : (e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
   }
+  errors.push(...unitErrors(root, "tooling/checks/component-reference.test.mjs", until));
   // 10b. The chat feed's Markdown (apps/playground/agent-chat/markdown.js) draws each element as its unit tests say.
   errors.push(...unitErrors(root, "tooling/checks/markdown.test.mjs", until));
   // 10c. The playground gateway (apps/playground/playground-gateway.mjs) ends each chat answer as its unit tests say.
   errors.push(...unitErrors(root, "tooling/checks/gateway.test.mjs", until));
+  // 10e. The Signals fixture's stream (apps/signals-prototype/) refuses what is cut short, out of order or too long, as its unit tests say.
+  errors.push(...unitErrors(root, "apps/signals-prototype/tests/stream.test.mjs", until));
   // 10d. The studio's public server (apps/playground/server/) holds its limits as its unit tests say, and its bundle gathers.
   errors.push(...unitErrors(root, "tooling/checks/studio-server.test.mjs", until));
   try { execFileSync(process.execPath, [join(root, "apps/playground/server/bundle.mjs"), "/dev/null"], { encoding: "utf8", stdio: "pipe" }); }
@@ -314,8 +320,8 @@ export const BREAKS = [
   ["changelog page that hangs on a bold that never closes", "apps/docs/build/templates.mjs", (s) => s.replaceAll("|[^*`]|`(?![^`]*`))+", "|[^*])+"), "read_releases couldn't run (stopped after 20 seconds"],
   ["changelog page that misplaces a wrapped bullet", "apps/docs/build/templates.mjs", (s) => s.replace("item.push(`${item.pop()} ${line.trim()}`);", "cur[3].push(inline_md(line.trim()));"), "read_releases reads a wrapped"],
   ["page lint that crashes on a missing page", "apps/docs/build/templates.mjs", (s) => s.replace("const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());", "const off = [];"), "--lint-file no-such-page.html: exits 1"],
-  ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("rounded-md border border-neutral-3 bg-neutral-1", "rounded-md border border-neutral-4 bg-neutral-1"), "border-neutral-4 on the site's own frame or rule"],
-  ["docs example frame in its panel's grey", "apps/docs/docs/c-stat.html", (s) => s.replace("rounded-md border border-neutral-5", "rounded-md border border-neutral-3 bg-neutral-1"), "c-stat.html: a panel"],
+  ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("tier-product p-4 rounded-sm border border-neutral-3 bg-neutral-1", "tier-product p-4 rounded-sm border border-neutral-4 bg-neutral-1"), "border-neutral-4 on the site's own frame or rule"],
+  ["docs example frame in its panel's grey", "apps/docs/docs/c-stat.html", (s) => s.replace("tier-product p-4 rounded-sm border border-neutral-5", "tier-product p-4 rounded-sm border border-neutral-3 bg-neutral-1"), "c-stat.html: a panel"],
   ["docs table's frame in the page's colour", "apps/docs/build/templates.mjs", (s) => s.replace("rounded-md border border-neutral-5 overflow-x-auto", "rounded-md border border-neutral-3 overflow-x-auto"), "border-neutral-3 on a frame with no fill"],
   ["playground script's frame on a fill's step", "apps/playground/geometry/jig.js", (s) => s.replace("border-t border-neutral-5", "border-t border-neutral-4"), "jig.js: border-neutral-4 on the site's own frame or rule"],
   ["studio eval report's frame on a fill's step", "evals/studio-judge.mjs", (s) => s.replace("border border-neutral-3", "border border-neutral-4"), "studio-judge.mjs: border-neutral-4 on the site's own frame or rule"],
@@ -345,12 +351,14 @@ export const BREAKS = [
   ["gateway silent on an answer that only thought", "apps/playground/playground-agent.mjs", (s) => s.replace('words ? "" : "The answer', '"" && "The answer'), "an answer that only thought before the length limit says so"],
   ["public server that counts no visitor", "apps/playground/server/server.mjs", (s) => s.replace("had.asked >= each) return", "false) return"), "a visitor's answers stop at the limit, and another's don't"],
   ["public server that counts a call only after it", "apps/playground/server/server.mjs", (s) => s.replace('await store.put("spent", spent + most);', ""), "answers at once can't pass the day's dollars together"],
+  ["public server that takes a missing limit for none", "apps/playground/server/server.mjs", (s) => s.replace('v === "none" ? Infinity', '!/^\\d+$/.test(v) ? Infinity'), "a missing key or limit refuses every answer"],
   ["public server open to any page", "apps/playground/server/server.mjs", (s) => s.replace("!origin || !allowed.includes(origin)", "false"), "another origin, or none, is refused before anything is counted"],
   ["public server that passes on the provider's words", "apps/playground/playground-agent.mjs", (s) => s.replace("if (budget && turn.error) turn.error = budget.excuse;", ""), "a call that broke off keeps its worst cost, and one refused costs nothing"],
   ["public server on a model with no price", "apps/playground/server/server.mjs", (s) => s.replace('model: "sonnet-5.6", thinking: "low"', 'model: "haiku-5.5", thinking: "off"'), "no price for"],
   ["public server deployed by a push", ".github/workflows/studio-server.yml", (s) => s.replace("  workflow_dispatch:\n", "  workflow_dispatch:\n  push:\n    branches: [main]\n"), "starts by something besides a person"],
   ["public server that ends the day over a repair", "apps/playground/server/server.mjs", (s) => s.replace('if (full === "visitor" && ask.repair) return', "if (false) return"), "a repair is counted beside the answers"],
   ["public server lifted by a pass short enough to guess", "apps/playground/server/server.mjs", (s) => s.replace("!pass || own.length < PASS_LENGTH", "!pass"), "a wrong pass, or one short enough to guess, lifts nothing"],
+  ["a stream cut short read as a whole plan", "apps/signals-prototype/public/gateway.js", (s) => s.replace("if (size || next !== 4)", "if (size && next !== 4)"), "reader validates every frame and waits for EOF"],
   ["playground gateway off its schema", "apps/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
   ["example style setting a property that isn't data", "apps/docs/build/component_docs.mjs", (s) => s.replace('<table class="w-full">', '<table class="w-full" style="left: 2px; --w: 1%">'), "style sets left"],
   ["small control beside full-size ones", "apps/docs/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-6 p-0" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],
@@ -395,10 +403,14 @@ export const BREAKS = [
   ["billing period the size of body text", "apps/docs/build/templates.mjs", (s) => s.replace('text-sm fg-neutral-11">Per month', 'text-base fg-neutral-11">Per month'), "type price: supporting text is text-base"],
   ["Color button without its height", "apps/docs/build/templates.mjs", (s) => s.replace('["Neutral", \'<button type="button" class="inline-flex items-center justify-center h-8', '["Neutral", \'<button type="button" class="inline-flex items-center justify-center'), "color Neutral: control: no height class"],
   ["unknown utility in reset comparison", "apps/docs/build/templates.mjs", (s) => s.replace('class="rounded-none">Save', 'class="rounded-unknown">Save'), "resets rounded-none: class rounded-unknown"],
+  ["Markdown drops a component section", "apps/docs/docs/c-split-button.md", (s) => s.replace("## Geometry", "### Geometry"), "component pages and Markdown follow the same ordered sections"],
+  ["code frame missing its fill", "apps/docs/build/templates.mjs", (s) => s.replace("rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden", "rounded-sm border border-neutral-3 overflow-hidden"), "templates.mjs: border-neutral-3 on a frame with no fill"],
+  ["picker preview uses a fill step as its border", "apps/docs/build/component-picker.mjs", (s) => s.replace("p-4 rounded-sm border border-neutral-3 bg-neutral-1", "p-4 rounded-sm border border-neutral-4 bg-neutral-1"), "component-picker.mjs: border-neutral-4 on the site's own frame"],
+  ["component variants missing their fill", "apps/docs/build/component-reference.mjs", (s) => s.replace("p-4 bg-neutral-1 border border-neutral-3 rounded-sm", "p-4 border border-neutral-3 rounded-sm"), "component-reference.mjs: border-neutral-3 on a frame with no fill"],
 ];
 
-// The chat's and the gateway's unit tests are this suite's alone.
-const OWN = [...CHECKERS, "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs"];
+// The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.
+const OWN = [...CHECKERS, "tooling/checks/component-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS: OWN };
 

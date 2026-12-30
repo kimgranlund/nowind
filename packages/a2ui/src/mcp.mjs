@@ -11,7 +11,7 @@ export const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
 
 const lines = { type: "array", items: { type: "string" }, description: `Command lines, one transaction: ${Object.values(OPS).map((o) => o.spelling.split("  ")[0]).join("; ")}. A line may end in -- why.` };
 export const TOOLS = [
-  { name: "surface_run", description: "Apply command lines to the surface as one transaction, all or nothing. Returns status (applied, refused or proposed), the errors, the steps, their undo and the diff.", inputSchema: { type: "object", properties: { commands: lines, why: { type: "string", description: "Why, for the history, when a line has no -- why of its own: one line (whitespace runs, newlines included, become one space)." } }, required: ["commands"] } },
+  { name: "surface_run", description: "Apply command lines to the surface as one transaction, all or nothing. Returns status (applied, refused or proposed), the errors, the steps, their undo and the diff. An edit that changes nothing also returns unchanged: true.", inputSchema: { type: "object", properties: { commands: lines, why: { type: "string", description: "Why, for the history, when a line has no -- why of its own: one line (whitespace runs, newlines included, become one space)." } }, required: ["commands"] } },
   { name: "surface_plan", description: "Run command lines and keep nothing. Returns status planned or refused, what it would do (apply or propose) and the diff.", inputSchema: { type: "object", properties: { commands: lines }, required: ["commands"] } },
   { name: "surface_undo", description: "Undo the last applied transaction. Returns its steps and why, or nothing when there is none.", inputSchema: { type: "object", properties: {} } },
   { name: "surface_redo", description: "Redo the last undone transaction. Returns its steps and why, or nothing when there is none.", inputSchema: { type: "object", properties: {} } },
@@ -20,7 +20,7 @@ export const TOOLS = [
 ];
 
 const text = (value, isError = false) => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }], isError });
-const result = (r) => text({ status: r.status, reason: r.reason, would: r.would, proposal: r.proposal, errors: r.errors, steps: r.steps.map(print), undo: r.inverse.map(print), diff: r.diff }, r.status === "refused");
+const result = (r) => text({ status: r.status, reason: r.reason, would: r.would, unchanged: r.unchanged, proposal: r.proposal, errors: r.errors, steps: r.steps.map(print), undo: r.inverse.map(print), diff: r.diff }, r.status === "refused");
 const transaction = (t) => (t ? { why: t.why ?? null, steps: t.steps.map(print) } : null);
 
 // One JSON-RPC message in, its response out (null for a notification). caller is whose edits these are ("agent" by
@@ -31,7 +31,7 @@ const transaction = (t) => (t ? { why: t.why ?? null, steps: t.steps.map(print) 
  */
 export function handler(session, { caller = "agent", save = () => {}, version = "0.0.0" } = {}) {
   const tools = {
-    surface_run: (a) => { const r = session.run(a.commands, { caller, why: a.why }); if (r.status === "applied") save(session.doc); return result(r); },
+    surface_run: (a) => { const r = session.run(a.commands, { caller, why: a.why }); if (r.status === "applied" && !r.unchanged) save(session.doc); return result(r); },
     surface_plan: (a) => result(session.run(a.commands, { caller, plan: true })),
     surface_undo: () => { const t = session.undo(); if (t) save(session.doc); return text({ undone: transaction(t) }); },
     surface_redo: () => { const t = session.redo(); if (t) save(session.doc); return text({ redone: transaction(t) }); },

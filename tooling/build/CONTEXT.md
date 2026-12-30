@@ -22,7 +22,7 @@ The repository tests inject a deterministic stand-in for the card renderer so th
 
 ### Search discovery
 
-The Pages stage takes the root from `apps/docs/build/home.json`. Each Page entry in the built search index contributes one public destination. Add standalone pages through the docs builder. Directory links use a trailing slash. The old home forwards to the root. The five packaged examples and embedded Studio canvas stay available with noindex in staged HTML only. Classify new exceptions in [discovery.mjs](discovery.mjs). Unclassified HTML stops staging.
+The Pages stage takes the root from `apps/docs/build/home.json`. Each Page entry in the built search index contributes one public destination. The two system guides are staged alongside the product by [the guide builder](guides.mjs). The staged link check covers the product, both guide folders and the site. Add standalone docs pages through the docs builder. Directory links use a trailing slash. The old home forwards to the root. The five packaged examples and embedded Studio canvas stay available with noindex in staged HTML only. Classify new exceptions in [discovery.mjs](discovery.mjs). Unclassified HTML stops staging.
 
 The staged link check compares the sitemap, page heads, search destinations and package agent entries against the checkout before upload. After deployment submit the sitemap under the Nowind URL prefix in Search Console. Check the selected canonical for the homepage, a docs page and a demo and confirm exclusion of a raw example.
 
@@ -33,7 +33,7 @@ For generated agent files, run `node tooling/checks/repo.mjs` after the build. I
 `npm run build` runs every generator below in order and is the one build: a fresh checkout has no built file until it runs. The built files are ignored and never committed. For a partial run, run the scripts in this order, as far down as the change reaches:
 
 ```bash
-node tooling/build/alpha.mjs                 # only after copying packages/core/generated/theme/colors-raw/ in
+node tooling/build/alpha.mjs                 # trims a library copied into packages/core/generated/theme/colors-raw/; changes nothing after that
 node tooling/build/utopia.mjs                # only if the type or space scale changed
 node tooling/build/shadows.mjs               # only if the shadow constants or levels changed
 node tooling/build/motion.mjs                # only if the springs or curves changed
@@ -54,3 +54,5 @@ node tooling/checks/check.mjs                # before every commit
 npm test                                     # check.mjs and its self-test, every suite (GitHub runs both before a merge); npm test -w <package> for one package's own
 node tooling/checks/review.mjs all           # before a PR that alters how something looks, and a release (release.mjs runs it): every review domain in strict mode, then its self-test
 ```
+
+Night Shift is a Pages example under the Playground URL. Stage the templates and art before the guides so the Design System can read the same ticket and CSS as the downloads. Discovery gives the gallery and its fictional pages noindex. The Playground entry stays discoverable. Inspect the copied tokens against each theme.css and open the unzipped sites offline.

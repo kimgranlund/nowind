@@ -4,7 +4,7 @@
 
 The A2UI runtime for [Nowind](https://nowind.nonoun.io/): a `Surface` takes A2UI messages, checks them against the catalog, draws each component from its Nowind contract, writes bound fields back to the data model and sends actions. It ships with its catalog and the components manifest, and installs `@nowind-ui/components` and `@nowind-ui/catalogs`, which they come from. It was `nowind-a2ui` until 0.47.0.
 
-**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.10.0/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.10.0/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
+**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.11.1/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.11.1/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
 
 The runtime draws Nowind classes, so the page needs Nowind's CSS: install `nowind-ui` (or `@nowind-ui/core`, its optional peer) beside it, or link the stylesheet from the CDN.
 
@@ -22,7 +22,7 @@ const surface = new Surface(document.querySelector("#app"), lib, { onAction: (a)
 Or from the CDN, with no install:
 
 ```js
-import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.10.0/dist/js/a2ui.bundle.js";
+import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.11.1/dist/js/a2ui.bundle.js";
 ```
 
 | Import | File |
@@ -42,13 +42,13 @@ import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2
 `bridge(surface)` registers the surface with the page's model context ([WebMCP](https://webmachinelearning.github.io/webmcp/), `navigator.modelContext`) as four tools: `nowind_snapshot` (the components and the data model), `nowind_query` (components by id or type, or the data at a path), `nowind_act` (A2UI messages, or a press of a component's action, each checked against the catalog, and a data update against the surface's own path and root rules, before it applies, so a refused one reports `applied: false`; `dryRun` only checks) and `nowind_subscribe` (data edits, actions and errors since a cursor). It is opt-in, and does nothing in a browser without a model context. `dispose()` unregisters the tools.
 
 ```js
-import { bridge } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.10.0/dist/js/bridge.js";
+import { bridge } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.11.1/dist/js/bridge.js";
 const tools = bridge(surface);  // or bridge(surface, { prefix: "orders_" })
 ```
 
 ### Edit a surface with commands
 
-Every edit is one line: `add Button #send in #root at 0 label="Send"`, `set #send variant=primary`, `move #send in #footer`, `remove #send`, `data /contact/name="Ada"`, each with an optional `-- why` (one line). A data path's keys are JSON pointer segments (`~1` a slash, `~0` a tilde); quote a path that holds anything but ASCII letters, digits and `_~.-/:@$` (a space, an `=`, a quote, a bracket): `data "/a b"=1`. An empty top-level key has no path, so name the key. The kernel applies a list of them as one transaction, checks every changed component against the catalog and the whole surface at the end, and changes nothing when any line fails. A plan shows the diff and keeps nothing; an agent's edit that touches more than 12 components becomes a proposal a person accepts; each applied transaction keeps its undo. `--lint` (or `lint: true`) adds the studio's composition rules, such as a navbar with one labelled button and Sections that hold Containers, and refuses a change that adds a problem; `composition(surface)` lists them.
+Every edit is one line: `add Button #send in #root at 0 label="Send"`, `set #send variant=primary`, `move #send in #footer`, `remove #send`, `data /contact/name="Ada"`, each with an optional `-- why` (one line). A data path's keys are JSON pointer segments (`~1` a slash, `~0` a tilde); quote a path that holds anything but ASCII letters, digits and `_~.-/:@$` (a space, an `=`, a quote, a bracket): `data "/a b"=1`. An empty top-level key has no path, so name the key. The kernel applies a list of them as one transaction, checks every changed component against the catalog and the whole surface at the end, and changes nothing when any line fails. A plan shows the diff and keeps nothing; an agent's edit that touches more than 12 components becomes a proposal a person accepts; each applied transaction keeps its undo. A proposal is for the surface it was made on: after any newer edit, undo or redo, `accept` refuses it with `stale: true`, and running its steps again makes a new one. An edit that changes nothing says `unchanged: true` and leaves the history and the redo alone. `--lint` (or `lint: true`) adds the studio's composition rules, such as a navbar with one labelled button and Sections that hold Containers, and refuses a change that adds a problem; `composition(surface)` lists them.
 
 ```bash
 npx -p @nowind-ui/a2ui nowind-surface surface.json 'add Text #note in #root text="Saved"' 'set #save variant=primary' --plan

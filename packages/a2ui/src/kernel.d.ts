@@ -31,6 +31,10 @@ export interface Result {
   reason?: string;
   /** With plan: what the real run would do. */
   would?: "apply" | "propose";
+  /** Applied or planned, and the surface ends as it began: a Session keeps no history of it. */
+  unchanged?: boolean;
+  /** From accept(): the surface changed after the proposal was made. Run its steps again for a new one. */
+  stale?: boolean;
   /** On a Session, a proposal's number for accept(). */
   proposal?: number;
 }
@@ -55,7 +59,10 @@ export class Session {
   constructor(doc: SurfaceDoc, options?: { catalog?: Catalog | null; settings?: Settings; lint?: Lint });
   doc: SurfaceDoc;
   history: { why?: string; steps: Step[]; inverse: Step[] }[];
-  proposals: ({ steps: Step[]; diff: Diff; reason: string } | null)[];
+  undone: { why?: string; steps: Step[]; inverse: Step[] }[];
+  /** How many changes the surface has had, undo and redo with them: it only goes up. */
+  revision: number;
+  proposals: ({ steps: Step[]; diff: Diff; reason: string; base: { revision: number; doc: SurfaceDoc } } | null)[];
   run(input: string | Step | (string | Step)[], options?: { caller?: Caller; plan?: boolean; why?: string }): Result;
   accept(proposal: number): Result;
   undo(): { why?: string; steps: Step[] } | null;

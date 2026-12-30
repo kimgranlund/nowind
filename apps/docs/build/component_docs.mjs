@@ -293,81 +293,224 @@ export function otp(fid, label, { value = "", invalid = false, script = true } =
 
 // The same commands are also reachable by touch and on platforms without a context-menu key.
 function contextMenuExample(id) {
-  const html = drawn("context-menu", id);
+  const html = drawn("context-menu", id).replace('class="w-fit p-inset', 'class="anchor-bottom w-fit p-inset');  // under the button, when that opens it
   const target = html.match(/data-context-menu="([^"]+)"/)[1];
+  return contextFrame(target, id === "canvas" ? "Canvas actions" : "Layer actions", html);
+}
+
+export function contextFrame(target, label, html) {
   return `<div class="flex flex-col items-start gap-3">
-  <button type="button" popovertarget="${target}" aria-haspopup="menu" class="${BTN_SECONDARY}"><span>Actions</span></button>
+  <button type="button" popovertarget="${target}" aria-haspopup="menu" class="${BTN_SECONDARY}"><span>${label}</span></button>
   <div class="w-full">${html}</div>
 </div>`;
+}
+
+export function detailsFrame(html) {
+  return `<div class="group inline-block">
+  ${html}
+  <div id="doc-file-details" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
+    <p class="p-3 text-base">Report.pdf · 12 KB</p>
+  </div>
+</div>`;
+}
+
+// Keep each button on its own line in the copyable example, including the split button's menu.
+function groupedButtons(component, example, depth = 0) {
+  return drawn(component, example).split(/(?=<\/?div\b|<button\b)/).map((line) => {
+    if (line.startsWith("</div>")) depth--;
+    const indent = "  ".repeat(depth);
+    if (line.startsWith("<div")) depth++;
+    return indent + line;
+  }).join("\n");
 }
 
 export const COMPONENTS = [
     {
         "slug": "button", "since": "0.6.0", "name": "Button", "icon": "ph-cursor-click", "group": "Actions",
         "summary": "Starts an action. One control height tall by default, with a small and a large size beside it. Plain numeric classes set the default: <code>h-8 px-4 rounded-sm</code>. An icon is a square cell as tall as the button (<code>size-8</code>), so the side it sits on has no padding (<code>ps-0</code>) and there is no gap: its padding step picks the glyph (<code>p-1.5</code>, 20px at a 16px base).",
-        "html": `<div class="flex flex-wrap items-center gap-4">
+        "html": `<div class="flex flex-wrap items-center gap-3">
   <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Save changes</span></button>
   <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-download-simple size-8 p-1.5 -ms-px"></i><span>Export</span></button>
   <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
   <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-trash size-8 p-1.5 -ms-px"></i><span>Delete</span></button>
 </div>`,
         "examples": [
+            {"id": "showcase", "label": "Button showcase",
+             "summary": 'Use utilities to change the width, icon placement and corners. Fit keeps the first six buttons together at their natural widths. Fill puts each in a grid cell and adds <code>w-full</code>. With <code>justify-between</code>, the extra space goes between the words and the icon. Save stays centered. As in a <a href="c-text-field.html#slots">text field</a>, each icon sits in a square at the edge. Send uses <code>p-2</code> for a smaller icon. Try File details to open a preview. The other actions are visual examples.',
+             "html": `<div class="@container flex flex-col gap-4">
+  <div class="flex flex-col gap-3">
+    <div data-button-width class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Button width">
+      <button type="button" value="fit" aria-pressed="true" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>Fit</span></button>
+      <button type="button" value="fill" aria-pressed="false" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>Fill</span></button>
+    </div>
+    <div data-button-examples class="flex flex-wrap gap-3 grid-cols-1 @xl:grid-cols-3">
+      <div>
+        <button type="button" class="inline-flex items-center justify-between h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer">
+          <i class="icon ph ph-eye size-8 p-1.5 -ms-px" aria-hidden="true"></i>
+          <span>Preview</span>
+        </button>
+      </div>
+      <div>
+        <button type="button" class="inline-flex items-center justify-between h-8 ps-4 pe-0 rounded-sm state border border-neutral-6 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer">
+          <span>Send</span>
+          <i class="icon ph ph-paper-plane-tilt size-8 p-2 -me-px" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div>
+        <button type="button" class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Save</span></button>
+      </div>
+      <div>
+        <button type="button" class="inline-flex items-center justify-between h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer">
+          <i class="icon ph ph-copy size-8 p-1.5 -ms-px" aria-hidden="true"></i>
+          <span>Copy link</span>
+        </button>
+      </div>
+      <div>
+        <button type="button" class="inline-flex items-center justify-between h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer">
+          <i class="icon ph ph-user-plus size-8 p-1.5 -ms-px" aria-hidden="true"></i>
+          <span>Send invite</span>
+        </button>
+      </div>
+      <div>
+        <button type="button" class="inline-flex items-center justify-between h-8 max-w-full ps-4 pe-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer">
+          <span class="truncate">Download original</span>
+          <i class="icon ph ph-download-simple size-8 p-1.5 -me-px" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="flex flex-col gap-2">
+    <span class="text-sm font-medium fg-neutral-11">Two icons</span>
+    <div class="group">
+      <button type="button" popovertarget="doc-file-details" class="inline-flex items-center justify-between w-full h-8 ps-0 pe-0 rounded-sm state border border-neutral-6 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer">
+        <i class="icon ph ph-file-text size-8 p-1.5 -ms-px" aria-hidden="true"></i>
+        <span>File details</span>
+        <i class="icon ph ph-caret-down size-8 p-2 -me-px transition group-open:rotate-180" aria-hidden="true"></i>
+      </button>
+      <div id="doc-file-details" popover class="anchor-bottom w-fit text-sm p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
+        <div class="flex flex-col gap-1 p-3">
+          <span class="text-lg font-semibold">Project brief.pdf</span>
+          <span class="text-sm fg-neutral-11">4 pages · 820 KB</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="flex flex-col gap-2">
+    <span class="text-sm font-medium fg-neutral-11">Tones</span>
+    <div class="flex flex-wrap items-center gap-3">
+      ${drawnWith("button", { label: "Save", tone: "primary" })}
+      ${drawnWith("button", { label: "Duplicate", tone: "secondary" })}
+      ${drawnWith("button", { label: "Share", tone: "soft" })}
+      ${drawnWith("button", { label: "Cancel", tone: "ghost" })}
+      ${drawnWith("button", { label: "Delete", tone: "danger" })}
+    </div>
+  </div>
+  <div class="flex flex-col gap-2">
+    <span class="text-sm font-medium fg-neutral-11">Small, medium and large</span>
+    <div class="flex flex-wrap items-center gap-3">
+      ${drawnWith("button", { label: "Add", icon: "plus", size: "sm" })}
+      ${drawnWith("button", { label: "Add", icon: "plus", size: "md" })}
+      ${drawnWith("button", { label: "Add", icon: "plus", size: "lg" })}
+    </div>
+  </div>
+  <div class="flex flex-col gap-2">
+    <span class="text-sm font-medium fg-neutral-11">Pill, rounded and square corners</span>
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="button" class="inline-flex items-center justify-between h-8 ps-0 pe-4 rounded-full state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><i class="icon ph ph-user-plus size-8 p-1.5 -ms-px" aria-hidden="true"></i><span>Invite</span></button>
+      ${drawnWith("button", { label: "Copy link", icon: "link", tone: "soft" })}
+      <button type="button" class="inline-flex items-center justify-between h-8 ps-4 pe-0 rounded-none state border border-neutral-6 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>Send</span><i class="icon ph ph-paper-plane-tilt size-8 p-2 -me-px" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</div>
+<script>
+{
+  const gallery = document.currentScript.previousElementSibling;
+  const widths = gallery.querySelectorAll("[data-button-width] button");
+  const examples = gallery.querySelector("[data-button-examples]");
+  const details = gallery.querySelector("[popover]");
+  if (document.getElementById(details.id) !== details) {
+    let n = 2;
+    while (document.getElementById(details.id + "-" + n)) n++;
+    details.id += "-" + n;
+    gallery.querySelector("[popovertarget]").setAttribute("popovertarget", details.id);
+  }
+  for (const width of widths) {
+    width.addEventListener("click", () => {
+      for (const choice of widths) choice.setAttribute("aria-pressed", String(choice === width));
+      const fill = width.value === "fill";
+      examples.classList.toggle("grid", fill);
+      examples.classList.toggle("flex", !fill);
+      for (const button of examples.querySelectorAll("button")) button.classList.toggle("w-full", fill);
+    });
+  }
+}
+</script>`},
             {"id": "accent", "label": "In the brand colour",
              "summary": "<code>tone: accent</code> (the recipe <code>btn-accent</code>) is the main action in the accent's solid, in place of the charcoal primary. Use it where the page has one thing to do, such as signing up; one per view, like the primary.",
-             "html": `<div class="flex flex-wrap items-center gap-4">
+             "html": `<div class="flex flex-wrap items-center gap-3">
   <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Start free</span></button>
   <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>See the plans</span></button>
 </div>`},
         ],
-        "use": ["One primary button per view, for the action most people take.", "Wrap the label in a <code>&lt;span&gt;</code>, and put the icon in its own <code>&lt;i&gt;</code> beside it."],
+        "use": ["One primary button per view, for the action most people take.", "Wrap the label in a <code>&lt;span&gt;</code>, and put the icon in its own <code>&lt;i&gt;</code> beside it.", 'For an action without a visible label, use an <a href="c-icon-button.html">icon button</a> with an accessible name.'],
         "avoid": ["A button for navigation; use a link styled the same way.", "Two primary buttons side by side; make the second secondary."],
     },
     {
         "slug": "icon-button", "since": "0.6.0", "name": "Icon button", "icon": "ph-plus-circle", "group": "Actions",
-        "summary": "A button with only an icon. <code>size-8 p-0</code> makes it square and the same height as a text button; <code>size-7 p-0 rounded-3.5</code> and <code>size-9 p-0 rounded-4.5</code> are the small and large sizes (28 and 36px at a 16px base), and <code>size-6</code> is the small size for inside a toolbar or field.",
-        "html": `<div class="flex items-center gap-4">
+        "summary": "A single action shown as a named icon. The glyph stays the same size as the hit area grows.",
+        "html": `<div class="flex items-center gap-3">
   <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Settings"><i class="icon ph ph-gear size-8 p-1.5 -m-px"></i></button>
   <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent bg-neutral-12 fg-neutral-1 cursor-pointer" aria-label="Add"><i class="icon ph-bold ph-plus size-8 p-1.5 -m-px"></i></button>
 </div>`,
         "examples": [
             {"id": "toolbar", "label": "In a toolbar",
-             "summary": "The toolbar is built like the segmented control: <code>h-8 rounded-sm border-2 border-transparent</code>, a 2px inset, with <code>h-full rounded-inner</code> items (<code>aspect-square</code> for an icon) that touch, and a divider between groups. On its own, beside full-size buttons, it looks undersized and square.",
+             "summary": "This utility example uses <code>h-full aspect-square</code> to fit Close inside the toolbar’s 2 px inset. Use the arrow keys to move between tools. Tab leaves the toolbar. Connect the commands to your app.",
              "html": `<div class="inline-flex h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="toolbar" aria-label="Table tools">
-  <button class="inline-flex items-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph-bold ph-funnel p-0.5"></i><span>Filter</span></button>
-  <button class="inline-flex items-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph-bold ph-sort-ascending p-0.5"></i><span>Sort</span></button>
+  <button type="button" class="inline-flex items-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i aria-hidden="true" class="icon ph-bold ph-funnel p-0.5"></i><span>Filter</span></button>
+  <button type="button" class="inline-flex items-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i aria-hidden="true" class="icon ph-bold ph-sort-ascending p-0.5"></i><span>Sort</span></button>
   <span class="mx-1 my-2 border-s border-neutral-2" aria-hidden="true"></span>
-  <button class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Close"><i class="icon ph-bold ph-x p-0.5"></i></button>
-</div>`},
+  <button type="button" class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Close"><i aria-hidden="true" class="icon ph-bold ph-x p-0.5"></i></button>
+</div>
+<script>
+  {
+    const bar = document.currentScript.previousElementSibling;
+    const tools = bar.querySelectorAll("button");
+    for (const tool of tools) tool.tabIndex = tool === tools[0] ? 0 : -1;
+    bar.addEventListener("focusin", event => {
+      for (const tool of tools) tool.tabIndex = tool === event.target ? 0 : -1;
+    });
+  }
+</script>
+${CONTROLS_SCRIPT}`},
         ],
-        "use": ["Always give it an <code>aria-label</code>.", "<code>size-8</code> on its own; <code>size-6</code> with an <code>icon size-6 p-1.5 -m-px</code> cell inside a toolbar, field or segmented control."],
-        "avoid": ["An icon whose meaning isn't obvious; add a text label instead."],
+        "use": ["Name the action with <code>aria-label</code>, such as Settings or Add.", "Match the height of neighboring buttons. Inside a toolbar, fit the icon button to the inner height."],
+        "avoid": ["An unfamiliar symbol that needs an explanation. Put the action in a visible label."],
     },
     {
         "slug": "text-trigger", "since": "0.27.0", "name": "Text trigger", "icon": "ph-caret-circle-down", "group": "Actions",
-        "summary": "A label that opens something, with no box. It has no fill, border or side padding, so its text lines up with the text above and below; <code>h-8</code> keeps the tap target, and the caret says it opens.",
-        "html": `<div class="flex flex-col items-start">
-  <div class="group inline-block">
-    <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" type="button" popovertarget="doc-text-trigger" aria-haspopup="listbox"><span class="font-medium">Last edited</span><i class="icon ph ph-caret-down transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></button>
-    <div id="doc-text-trigger" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
-      <div class="flex flex-col gap-inset" role="listbox" aria-label="Sort by">
-        <a href="#" class="flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="true"><span class="grow">Last edited</span></a>
-        <a href="#" class="flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="false"><span class="grow">Name</span></a>
-      </div>
-    </div>
-  </div>
-  <p class="text-base fg-neutral-11">Twelve files, newest first.</p>
-</div>`,
+        "summary": "Open a popover from a label that lines up with nearby text. The caret turns while the popover is open.",
+        "html": detailsFrame(drawnWith("text-trigger", { label: "File details", controls: "doc-file-details" })),
         "examples": [
             {"id": "parts", "label": "Icon, detail and disabled",
-             "summary": "An icon may lead, and a lighter word may follow the label. Disabled, it keeps its place and doesn't answer hover.",
+             "summary": "Open each label to see which caret turns. The funnel identifies the filters and the detail shows the current model setting. The disabled trigger stays in place and skips keyboard focus.",
              "html": `<div class="flex flex-wrap items-center gap-8">
-  <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" type="button" aria-haspopup="dialog"><i class="icon ph ph-funnel" aria-hidden="true"></i><span class="font-medium">Filters</span><i class="icon ph ph-caret-down transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></button>
-  <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" type="button" aria-haspopup="listbox"><span class="font-medium">Balanced model</span><span>High</span><i class="icon ph ph-caret-down transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></button>
-  <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" type="button" aria-haspopup="listbox" disabled><span class="font-medium">Balanced model</span><i class="icon ph ph-caret-down transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></button>
+  <div class="group inline-block">
+    ${drawnWith("text-trigger", { label: "Filters", icon: "funnel", controls: "doc-filters" })}
+    <div id="doc-filters" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
+      <p class="p-3 text-base">PDF files edited today</p>
+    </div>
+  </div>
+  <div class="group inline-block">
+    ${drawnWith("text-trigger", { label: "Balanced model", detail: "High", controls: "doc-model" })}
+    <div id="doc-model" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
+      <p class="p-3 text-base">High reasoning effort</p>
+    </div>
+  </div>
+  ${drawn("text-trigger", "disabled")}
 </div>`},
         ],
-        "use": ["A trigger that should start on the text's edge: a page's place in a bar, a sort under a heading, a model beside a key.", "Put it and its popover in one <code>group</code>, so the caret turns while it is open."],
-        "avoid": ["An action such as Save; use a button, which has a box to press.", "Two side by side with little space; with no boxes, only the gap tells them apart."],
+        "use": ["Keep the label flush with nearby text. <code>px-0</code> removes side padding and <code>h-8</code> keeps the full button height.", "Match <code>popovertarget</code> to the panel ID. Put each button and its popover in a separate <code>group</code> so only its caret turns."],
+        "avoid": ["Use Button for an immediate command such as Save. Use Link to take someone to a file or page.", "Leave space between adjacent triggers so each label reads as a separate control."],
     },
     {
         "slug": "segmented", "since": "0.6.0", "name": "Segmented control", "icon": "ph-squares-four", "group": "Actions",
@@ -379,15 +522,24 @@ export const COMPONENTS = [
 </div>`,
         "examples": [
             {"id": "icons", "label": "Icons",
-             "summary": "Icon segments are <code>h-full aspect-square p-0</code> squares in the same box, so they fill it edge to edge less the 2px inset.",
+             "summary": "This utility example uses square buttons for alignment. Each icon has a name and the same 2 px frame inset as the text version. Use <code>p-0.5</code> to match the toolbar glyphs. Try changing the alignment. The component accepts text options only.",
              "html": `<div class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Alignment">
-  <button class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 cursor-pointer" aria-label="Align start" aria-pressed="true"><i class="icon ph ph-text-align-left"></i></button>
-  <button class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 cursor-pointer" aria-label="Align center" aria-pressed="false"><i class="icon ph ph-text-align-center"></i></button>
-  <button class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 cursor-pointer" aria-label="Align end" aria-pressed="false"><i class="icon ph ph-text-align-right"></i></button>
-</div>`},
+  <button type="button" class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 cursor-pointer" aria-label="Align start" aria-pressed="true"><i aria-hidden="true" class="icon ph ph-text-align-left p-0.5"></i></button>
+  <button type="button" class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 cursor-pointer" aria-label="Align center" aria-pressed="false"><i aria-hidden="true" class="icon ph ph-text-align-center p-0.5"></i></button>
+  <button type="button" class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 cursor-pointer" aria-label="Align end" aria-pressed="false"><i aria-hidden="true" class="icon ph ph-text-align-right p-0.5"></i></button>
+</div>
+<script>
+  for (const choice of document.currentScript.previousElementSibling.querySelectorAll("button")) {
+    choice.addEventListener("click", () => {
+      for (const button of choice.parentElement.querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", String(button === choice));
+      }
+    });
+  }
+</script>`},
         ],
-        "use": ["Two to five short options that change a view in place.", "The box is <code>h-8 rounded-sm border-2 border-transparent</code>: the transparent border is its only padding (2px), and the segments are <code>h-full rounded-inner</code>, so their corners follow the box exactly.", "Segments touch; the pressed one is filled with <code>pressed:bg-neutral-12 pressed:fg-neutral-1</code>."],
-        "avoid": ["Options that navigate to another page; use tabs."],
+        "use": ["Offer two to five short options for one view, such as Day, Week and Month.", "Set <code>aria-pressed</code> to true on the current choice and false on the others."],
+        "avoid": ["Choices that open a new page. Use links for navigation."],
     },
     {
         "slug": "badge", "since": "0.6.0", "name": "Badge", "icon": "ph-tag", "group": "Status",
@@ -524,7 +676,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
     {
         "slug": "text-field", "since": "0.6.0", "name": "Text field", "icon": "ph-textbox", "group": "Forms",
         "summary": "A labelled field built from slots: a leading icon that says what kind of value it takes, a prefix, the input, a suffix and a trailing action. The box is the control; the input inside is bare.",
-        "html": `<div class="flex flex-col gap-6 max-w-form">
+        "html": `<div class="flex flex-col gap-4 max-w-form">
   <div class="flex flex-col gap-2">
     <label for="doc-name" class="text-sm font-semibold">Full name</label>
     <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
@@ -551,7 +703,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
         "examples": [
             {"id": "slots", "label": "Slots",
              "summary": "Five slots, always in this order: leading icon, prefix, input, suffix, trailing. Any of them can be left out. An icon or a nested control at either end sits one margin from the edge, the same as in a button.",
-             "html": `<div class="flex flex-col gap-6 max-w-form">
+             "html": `<div class="flex flex-col gap-4 max-w-form">
   <div class="flex flex-col gap-2">
     <label for="doc-user" class="text-sm font-semibold">Username <span class="fg-neutral-11">· leading icon</span></label>
     <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
@@ -592,7 +744,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
 </div>`},
             {"id": "types", "label": "Data types",
              "summary": "The leading icon names the kind of value; <code>type</code>, <code>inputmode</code> and <code>autocomplete</code> give the right keyboard and autofill. Units sit in the suffix, never in the value.",
-             "html": `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+             "html": `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
   <div class="flex flex-col gap-2">
     <label for="doc-pass" class="text-sm font-semibold">Password</label>
     <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
@@ -671,7 +823,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
 </div>`},
             {"id": "states", "label": "States",
              "summary": "The box shows every state of the input inside it: <code>focus-within:</code> turns the border accent, <code>has-invalid:</code> turns it danger. A disabled or read-only field says so with its fill as well as its text.",
-             "html": `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+             "html": `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
   <div class="flex flex-col gap-2">
     <label for="doc-handle" class="text-sm font-semibold">Handle</label>
     <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
@@ -705,13 +857,13 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
   </div>
 </div>`},
         ],
-        "use": ["A leading icon for the kind of value, so a long form scans by shape.", "Prefixes and suffixes for parts the person doesn't type: a scheme, a currency sign, a unit.", "<code>gap-2</code> between label, box and help; <code>gap-6</code> between fields."],
+        "use": ["A leading icon for the kind of value, so a long form scans by shape.", "Prefixes and suffixes for parts the person doesn't type: a scheme, a currency sign, a unit.", "Use <code>gap-2</code> between the label, field and help text. Leave <code>gap-4</code> between fields."],
         "avoid": ["A placeholder instead of a label.", `A unit inside the value ("72.5 kg"): it breaks number keyboards and parsing.`, "More than one trailing action in a box."],
     },
     {
         "slug": "password-field", "since": "1.7.0", "name": "Password field", "icon": "ph-password", "group": "Forms",
         "summary": "A password with a key that shows what was typed. The key is a toggle: <code>aria-pressed</code> says whether the password shows, and the input's <code>type</code> follows.",
-        "html": `<div class="flex flex-col gap-6 max-w-form">
+        "html": `<div class="flex flex-col gap-4 max-w-form">
 ${drawn("password-field", "current")}
 ${drawn("password-field", "new")}
 ${drawn("password-field", "error")}
@@ -807,7 +959,7 @@ ${drawn("password-field", "error")}
     {
         "slug": "tabs", "since": "0.6.0", "name": "Tabs", "icon": "ph-tabs", "group": "Navigation",
         "summary": "Switches between views of the same thing. The selected tab is styled by <code>aria-selected</code>.",
-        "html": `<div class="flex gap-6 border-b border-neutral-2 overflow-x-auto" role="tablist">
+        "html": `<div class="flex gap-3 border-b border-neutral-2 overflow-x-auto" role="tablist">
   <button role="tab" aria-selected="true" class="inline-flex items-center h-8 ps-0 pe-4 border-t-0 border-x-0 border-b-4 border-transparent selected:border-neutral-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none"><i class="icon ph ph-user size-8 p-1.5"></i><span>Profile</span></button>
   <button role="tab" aria-selected="false" class="inline-flex items-center h-8 ps-0 pe-4 border-t-0 border-x-0 border-b-4 border-transparent selected:border-neutral-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none"><i class="icon ph ph-credit-card size-8 p-1.5"></i><span>Billing</span></button>
   <button role="tab" aria-selected="false" class="inline-flex items-center h-8 ps-0 pe-4 border-t-0 border-x-0 border-b-4 border-transparent selected:border-neutral-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none"><i class="icon ph ph-users size-8 p-1.5"></i><span>Members</span></button>
@@ -815,7 +967,7 @@ ${drawn("password-field", "error")}
         "examples": [
             {"id": "links", "label": "Tab links",
              "summary": `When each tab is a page of its own, use links in a <code>&lt;nav&gt;</code>: the look is the same, read from <code>aria-current</code>, and the back button works.`,
-             "html": `<nav class="flex gap-6 border-b border-neutral-2 overflow-x-auto" aria-label="Account">
+             "html": `<nav class="flex gap-3 border-b border-neutral-2 overflow-x-auto" aria-label="Account">
   <a href="#" aria-current="page" class="inline-flex items-center h-8 px-4 border-t-0 border-x-0 border-b-4 border-transparent current:border-neutral-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 current:fg-neutral-12 text-base font-medium no-underline rounded-none">Profile</a>
   <a href="#" class="inline-flex items-center h-8 px-4 border-t-0 border-x-0 border-b-4 border-transparent current:border-neutral-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 current:fg-neutral-12 text-base font-medium no-underline rounded-none">Billing</a>
   <a href="#" class="inline-flex items-center h-8 px-4 border-t-0 border-x-0 border-b-4 border-transparent current:border-neutral-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 current:fg-neutral-12 text-base font-medium no-underline rounded-none">Members</a>
@@ -933,7 +1085,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "progress", "since": "0.6.0", "name": "Progress bar", "icon": "ph-chart-bar-horizontal", "group": "Data display",
         "summary": "Native <code>progress</code> and <code>meter</code>, themed by the reset, or a track and a fill sized with a fraction class.",
-        "html": `<div class="flex flex-col gap-6 max-w-form">
+        "html": `<div class="flex flex-col gap-4 max-w-form">
   <div class="flex flex-col gap-2">
     <div class="flex justify-between text-sm font-medium"><label for="doc-upload">Uploading</label><span class="fg-neutral-11 tabular-nums">64%</span></div>
     <progress id="doc-upload" value="64" max="100">64%</progress>
@@ -990,7 +1142,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "loading", "since": "0.6.0", "name": "Spinner and skeleton", "icon": "ph-circle-notch", "group": "Feedback",
         "summary": "<code>animate-spin</code> for a short wait, <code>animate-pulse</code> placeholders for content that's on its way.",
-        "html": `<div class="flex flex-col gap-6 max-w-form">
+        "html": `<div class="flex flex-col gap-4 max-w-form">
   <div class="flex items-center gap-4"><i class="icon ph-bold ph-circle-notch animate-spin fg-accent-1-11 p-0.5" aria-hidden="true"></i><span class="text-sm fg-neutral-11">Saving changes…</span></div>
   <div class="flex items-center gap-4 animate-pulse" aria-hidden="true">
     <span class="p-3 rounded-full bg-neutral-4"></span>
@@ -1112,7 +1264,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "slider", "since": "0.20.0", "name": "Slider", "icon": "ph-sliders-horizontal", "group": "Forms",
         "summary": "A native range input, themed by the reset: a grey track, with the fill and thumb in charcoal (off-white in dark). Its value prints beside the label in tabular figures.",
-        "html": `<div class="flex flex-col gap-6 max-w-form">
+        "html": `<div class="flex flex-col gap-4 max-w-form">
   <div class="flex flex-col gap-2">
     <div class="flex justify-between text-sm font-medium"><label for="doc-volume">Volume</label><span class="fg-neutral-11 tabular-nums">60%</span></div>
     <input id="doc-volume" type="range" min="0" max="100" value="60" class="w-full">
@@ -1443,7 +1595,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "choice-group", "since": "0.21.0", "name": "Choice group", "icon": "ph-list-checks", "group": "Forms",
         "summary": "A labelled set of options: radios when one is chosen, checkboxes when several are, chips for a compact row, or rows joined in one frame when each option needs a line and a figure (a plan and its price). One <code>&lt;fieldset&gt;</code> and its <code>&lt;legend&gt;</code> name them all.",
-        "html": `<div class="flex flex-col gap-6 max-w-form">
+        "html": `<div class="flex flex-col gap-4 max-w-form">
   <fieldset class="flex flex-col gap-2 border-0 p-0">
     <legend class="text-sm font-semibold pb-2">Plan</legend>
     <label class="inline-flex items-center gap-3 text-base cursor-pointer"><input type="radio" name="doc-plan2" value="Team" checked><span>Team</span></label>
@@ -1593,15 +1745,18 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "context-menu", "since": "0.21.0", "name": "Context menu", "icon": "ph-cursor-click", "group": "Actions",
-        "summary": "The menu a right-click opens, at the pointer: the same items as an action menu, each with its shortcut. The area is focusable, so Shift+F10 or the menu key opens it too, at the area's centre.",
+        "summary": "Open commands for a canvas or layer with a right-click, Shift+F10 or the Menu key.",
         "html": contextMenuExample("canvas") + "\n" + CONTROLS_SCRIPT,
         "examples": [
-            {"id": "layer", "label": "Checks and a submenu",
-             "summary": "The items an action menu takes: settings with a check, and a submenu that opens beside its item.",
-             "html": contextMenuExample("layer")},
+            {"id": "layer", "label": "Canvas and layer menus",
+             "summary": "Give each menu a unique ID. Match it in the area’s data-context-menu and the button’s popovertarget. Open the layer menu and press Space to toggle Visible. Press Escape, then open the canvas menu to find Cut and Copy.",
+             "html": `<div class="space-y-4">
+${contextMenuExample("canvas")}
+${contextMenuExample("layer")}
+</div>`},
         ],
-        "use": ["Every item a context menu holds must also be reachable another way (a toolbar, an action menu, a shortcut): people don't know to right-click.", "Shortcuts at the end of each row, in the mono face."],
-        "avoid": ["Replacing the browser's own menu on text people may want to copy or look up."],
+        "use": ["Right-click and release to open the menu near the pointer. With the area focused, Shift+F10 or the Menu key opens it near the centre. Escape returns focus to the area.", "Offer a visible button for touch and for people who don’t know to right-click. Both the button and the area open the same menu.", "Connect commands and shortcuts to your app. The examples update checkmarks and open submenus, but they don’t edit a canvas or register shortcuts."],
+        "avoid": ["Replacing the browser’s menu on text people may want to copy or look up.", "Hiding a frequent command such as Save. Keep it visible in a toolbar."],
     },
     {
         "slug": "navigation-menu", "since": "1.7.0", "name": "Navigation menu", "icon": "ph-compass", "group": "Navigation",
@@ -1626,8 +1781,8 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
              "summary": `An action can turn a setting on and off (<code>role="menuitemcheckbox"</code>) or be one of the choices between two rules (<code>role="menuitemradio"</code>), with <code>aria-checked</code> for its state. One with a caret opens a submenu beside it. Space checks an item and leaves the menu open; Enter or a press closes it. Listen for <code>change</code> on the menu and read <code>aria-checked</code>.`,
              "html": drawn("action-menu", "view")},
         ],
-        "use": ["Name the button after its item (Actions for Q3 report), since its icon says nothing.", "Put the destructive action last, after a rule.", "A submenu for a few variations of one action (Export as PNG, SVG, PDF), one level deep."],
-        "avoid": ["An action menu for the one action most people take; show that as a button."],
+        "use": ["Name the trigger for the item it affects, such as Actions for Q3 report.", "Separate Delete from the other commands and put it last.", "Keep submenus one level deep. Group PNG, SVG and PDF under Export."],
+        "avoid": ["Hiding a frequent action behind an extra click. Give it a visible button."],
     },
     {
         "slug": "popover-card", "since": "0.20.0", "name": "Popover card", "icon": "ph-identification-card", "group": "Overlays",
@@ -1717,45 +1872,29 @@ ${CALENDAR_DAYS}
     },
     {
         "slug": "link", "since": "0.21.0", "name": "Link", "icon": "ph-link", "group": "Actions",
-        "summary": "Goes somewhere: another page, a place on this one, a file. Inline in running text it is underlined; standing alone it is a medium-weight line in the accent with an arrow, and one that leaves the site says so.",
-        "html": `<div class="flex flex-col gap-4 max-w-text">
-  <p class="text-base">Read the <a href="#" class="underline fg-accent-1-11 hover:fg-neutral-12">migration guide</a> before you upgrade.</p>
-  <a href="#" class="inline-flex items-center gap-0.5 w-fit no-underline text-base font-medium fg-accent-1-11 hover:fg-neutral-12"><span>All components</span><i class="icon ph-bold ph-arrow-right"></i></a>
-  <a href="https://github.com/kimgranlund/nowind" target="_blank" rel="noopener" class="inline-flex items-center gap-0.5 w-fit no-underline text-base font-medium fg-accent-1-11 hover:fg-neutral-12"><span>Nowind on GitHub</span><i class="icon ph-bold ph-arrow-up-right"></i></a>
+        "summary": "Take readers to a page, a section or a file. Underline a link in a sentence or add an arrow to a link on its own line.",
+        "html": `<div class="flex flex-col items-start gap-4 max-w-text">
+  <p class="text-base">Read the ${drawn("link", "inline")} to build your first grid.</p>
+  ${drawn("link", "standalone")}
+  ${drawn("link", "external")}
 </div>`,
-        "use": ["Name where it goes (the migration guide), never what to do with it (click here).", "Underline a link inside text, so it doesn't rely on colour alone.", "Mark a link that leaves the site with the up-right arrow, and open it in a new tab only when the user would lose work otherwise."],
-        "avoid": ["A link that does something on this page instead of going somewhere; use a button."],
+        "use": ["Name the destination so the link makes sense outside its sentence. Keep the underline in running text.", "Use the quiet tone for supporting links, such as a list in a footer.", "For a new tab, set <code>external</code> to add <code>target=\"_blank\"</code> and <code>rel=\"noopener\"</code>. Choose <code>arrow-up-right</code> separately for a standalone link that leaves the site."],
+        "avoid": ["Use Button for an immediate command such as Save. Use Text trigger for a label that opens a popover here."],
     },
     {
         "slug": "button-group", "since": "0.20.0", "name": "Button group", "icon": "ph-rows-plus-bottom", "group": "Actions",
-        "summary": "Related buttons in one run, a hairline (<code>gap-px</code>) apart. The outer ends keep the control corner; the corners that face each other drop to the small one, so the run reads as one object.",
-        "html": `<div class="flex flex-wrap items-center gap-6">
-  <div class="inline-flex items-center gap-px" role="group" aria-label="History">
-    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-arrow-counter-clockwise size-8 p-1.5 -ms-px"></i><span>Undo</span></button>
-    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-arrow-clockwise size-8 p-1.5 -ms-px"></i><span>Redo</span></button>
-  </div>
-  <div class="inline-flex items-center gap-px" role="group" aria-label="Zoom">
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Zoom out"><i class="icon ph ph-minus size-8 p-1.5 -m-px"></i></button>
-    <button class="inline-flex items-center justify-center h-8 px-4 rounded-s-xs rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium tabular-nums cursor-pointer"><span>100%</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Zoom in"><i class="icon ph ph-plus size-8 p-1.5 -m-px"></i></button>
-  </div>
+        "summary": "Keep related actions visible in a single row of buttons. Use a narrow gap within each group and a wider gap between groups.",
+        "html": `<div class="flex flex-wrap items-center gap-3">
+${groupedButtons("button-group", "history", 1)}
+${groupedButtons("button-group", "zoom", 1)}
 </div>`,
-        "use": ["Two to four actions that belong together, such as Undo and Redo.", "<code>rounded-s-sm rounded-e-xs</code> on the first, <code>rounded-xs</code> between, <code>rounded-s-xs rounded-e-sm</code> on the last; logical sides, so the run mirrors in right-to-left text."],
-        "avoid": ["A group for options where one is chosen; use a segmented control."],
+        "use": ["Keep two to four related actions visible, such as Undo and Redo.", "Name the group for the task, such as History. Give each button its own name."],
+        "avoid": ["Using a button group to show a lasting choice. Use a segmented control for Day, Week and Month."],
     },
     {
         "slug": "split-button", "since": "0.20.0", "name": "Split button", "icon": "ph-caret-circle-down", "group": "Actions",
-        "summary": "The usual action and, joined to it, a square key that opens the other ways to do it in a menu. Both halves share a variant; the group has its own name.",
-        "html": `<div class="inline-flex items-center gap-px" role="group" aria-label="Save options">
-  <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><i class="icon ph ph-floppy-disk size-8 p-1.5 -ms-px"></i><span>Save</span></button>
-  <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-12 fg-neutral-1 cursor-pointer" popovertarget="doc-save-menu" aria-haspopup="menu" aria-label="More save options"><i class="icon ph-bold ph-caret-down size-8 p-2 -m-px"></i></button>
-  <div id="doc-save-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
-    <div class="flex flex-col gap-inset" role="menu" aria-label="More save options">
-      <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-copy size-8 p-1.5 -ms-px"></i><span class="grow text-start">Save as copy</span></button>
-      <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-file-arrow-down size-8 p-1.5 -ms-px"></i><span class="grow text-start">Save and download</span></button>
-    </div>
-  </div>
-</div>`,
+        "summary": "Put the most common action on a button and offer variations in the adjacent menu. For example, keep Save visible and put “Save as copy” in the menu.",
+        "html": groupedButtons("split-button", "save"),
         "use": ["When one action is the common one and the others are its variations.", "Name the key after what it opens (More save options)."],
         "avoid": ["A split button whose menu holds unrelated actions; use an action menu."],
     },
@@ -1763,11 +1902,11 @@ ${CALENDAR_DAYS}
         "slug": "tag", "since": "0.20.0", "name": "Tag", "icon": "ph-tag", "group": "Status",
         "summary": "A label someone added, at the nested height on a full round, in a neutral, tinted, solid or draft (dashed) face. A removable tag ends in its own small round key.",
         "html": `<div class="flex flex-wrap items-center gap-2">
-  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-neutral-6 bg-neutral-2 fg-neutral-12 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Design</span></span>
-  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-accent-2-6 bg-accent-2-3 fg-accent-2-11 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Research</span></span>
-  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-3-9 fg-accent-3-contrast text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Launch</span></span>
-  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-dashed border-neutral-7 bg-transparent fg-neutral-11 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Draft</span></span>
-  <span class="inline-flex items-center ps-2.5 pe-0 rounded-full border border-neutral-6 bg-neutral-2 fg-neutral-12 text-sm font-medium"><span>Tokens</span><button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Remove Tokens"><i class="icon ph-bold ph-x p-0.5"></i></button></span>
+  <span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 bg-neutral-2 fg-neutral-12 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Design</span></span>
+  <span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-accent-2-6 bg-accent-2-3 fg-accent-2-11 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Research</span></span>
+  <span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-transparent bg-accent-3-9 fg-accent-3-contrast text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Launch</span></span>
+  <span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-dashed border-neutral-7 bg-transparent fg-neutral-11 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Draft</span></span>
+  <span class="inline-flex items-center w-fit h-6 ps-2.5 pe-0 rounded-full border border-neutral-6 bg-neutral-2 fg-neutral-12 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Tokens</span><button type="button" class="inline-flex items-center justify-center size-6 p-0 -me-px shrink-0 rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Remove Tokens"><i class="icon ph-bold ph-x p-0.5"></i></button></span>
 </div>`,
         "use": ["Tags for what people file things under; badges for a status the system sets.", "Name each remove key after its tag (Remove Tokens)."],
         "avoid": ["Colour as the only meaning of a tag; the label says it."],
@@ -1908,7 +2047,7 @@ function _resize(html, key) {
 }
 
 // One row per size on the control ladder; each element carries its size's classes, no scope wrapper.
-function _sizes(html, sizes = ["sm", "md", "lg"], wrap = "flex flex-wrap items-center gap-4") {
+function _sizes(html, sizes = ["sm", "md", "lg"], wrap = "flex flex-wrap items-center gap-3") {
   let body, h, p, shown, inner;
   const out = [];
   for (const [key, label] of _LADDER) {
@@ -1929,7 +2068,7 @@ ${inner}
     </div>
   </div>`);
   }
-  return `<div class="flex flex-col gap-6">
+  return `<div class="flex flex-col gap-4">
 ` + out.join("\n") + "\n</div>";
 }
 
@@ -1973,7 +2112,7 @@ ${items}
     </div>
   </div>`);
   }
-  return `<div class="flex flex-col gap-6">
+  return `<div class="flex flex-col gap-4">
 ` + rows.join("\n") + "\n</div>";
 }
 
@@ -1981,7 +2120,7 @@ const _ICON_SIZES = "An icon is a square cell as tall as the control, and its pa
 const _EXTRA = {
     "button": {"id": "icon-sizes", "label": "Icon sizes",
                "summary": _ICON_SIZES + " With a leading icon, the button's icon side takes <code>ps-0</code> and the cell covers the border (<code>-ms-px</code>).",
-               "html": _ladder_rows("button", (k) => _STEP_NAMES.map(([s, _]) => `icon-${k}-${s}`), "flex flex-wrap items-center gap-4")},
+               "html": _ladder_rows("button", (k) => _STEP_NAMES.map(([s, _]) => `icon-${k}-${s}`), "flex flex-wrap items-center gap-3")},
     "text-field": {"id": "icon-sizes", "label": "Icon sizes",
                    "summary": _ICON_SIZES + " The box's icon side takes <code>ps-0</code>, and the cell gives the box's inner gap back (<code>-me-1</code>).",
                    "html": _ladder_rows("text-field", (k) => _STEP_NAMES.map(([s, _]) => `icon-${k}-${s}`), "grid gap-4 md:grid-cols-3")},
@@ -2109,10 +2248,17 @@ ${_SPLIT_FILES}
 COMPONENTS.push(...[
     {
         "slug": "toolbar", "since": "0.34.0", "name": "Toolbar", "icon": "ph-toolbox", "group": "Actions",
-        "summary": "A row of tools in one box, built like the segmented control (<code>h-8 rounded-sm border-2 border-transparent</code>, <code>h-full rounded-inner</code> items that touch): buttons that act, toggles that stay pressed, and dividers between groups. Left and Right move between the tools, Home and End to the first and last.",
+        "summary": "Keep related commands and independent toggles together in one row. Use the arrow keys to move between tools.",
         "html": drawn("toolbar", "format") + "\n" + CONTROLS_SCRIPT,
-        "use": ["Name it for what its tools work on (Text formatting).", "Give an icon-only tool its name as <code>aria-label</code>, and a toggle <code>aria-pressed</code>.", "Group related tools between dividers."],
-        "avoid": ["A toolbar for one choice among a few; use a segmented control.", "Hiding a tool someone needs often behind an icon nobody recognises; give it its label."],
+        "examples": [
+            {"id": "disabled", "label": "Skip a disabled tool",
+             "summary": "In this utility example, move from Undo to Grid with the Right arrow. The native <code>disabled</code> attribute keeps Redo visible and skips it during keyboard navigation. Add it to the button in HTML. Toolbar has no disabled item prop.",
+             "html": drawnWith("toolbar", { label: "Drawing tools", items: [
+                 { label: "Undo" }, { label: "Redo" }, { label: "", kind: "divider" }, { label: "Grid", kind: "toggle" },
+             ] }).replace('data-value="Redo"', 'data-value="Redo" disabled')},
+        ],
+        "use": ["Name the toolbar for its task, such as Text formatting. Give each icon button an accessible name and show text for unfamiliar commands.", "Separate groups with a divider. Keep each toggle’s name stable as <code>aria-pressed</code> changes. Bold and Italic can both be on.", "Use the example’s roving <code>tabindex</code> setup for one Tab stop. Tab leaves the toolbar and Shift+Tab returns to the last tool you focused. Connect the commands and formatting changes to your app."],
+        "avoid": ["For a few commands with separate Tab stops, such as Undo and Redo, use a Button group.", "For one choice at a time, such as Day, Week or Month, use a Segmented control."],
     },
     {
         "slug": "rating", "since": "0.34.0", "name": "Rating", "icon": "ph-star", "group": "Forms",
@@ -2124,7 +2270,7 @@ COMPONENTS.push(...[
     {
         "slug": "meter", "since": "0.34.0", "name": "Meter", "icon": "ph-gauge", "group": "Status",
         "summary": "A measure within a known range, drawn with the native <code>&lt;meter&gt;</code>. Its fill turns from green to amber to red as the value crosses the range's <code>low</code> and <code>high</code> marks, by which side <code>optimum</code> says is good.",
-        "html": `<div class="flex flex-col gap-6 max-w-form">
+        "html": `<div class="flex flex-col gap-4 max-w-form">
 ${drawn("meter", "storage")}
 ${drawn("meter", "full")}
 ${drawn("meter", "good")}

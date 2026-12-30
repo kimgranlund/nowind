@@ -85,7 +85,7 @@ export function ribbon(points, { aspect = 16 / 9, stroke = 2 } = {}) {
 // The paint of each part of a stacked column, bottom up, and of its legend swatch: shades of the chart's tone, its
 // solid (9), then 11 and 12 (a mark holds no text, so the paint contract allows them), then 5.
 const TONES = { accent: "accent-1", success: "success", danger: "danger" };
-export const parts = (tone = "accent") => [9, 11, 12, 5].map((step) => `bg-${TONES[tone] || "accent-1"}-${step}`);
+export const parts = (tone = "accent") => [9, 11, 12, 5].map((step) => `bg-${Object.hasOwn(TONES, tone) ? TONES[tone] : "accent-1"}-${step}`);
 
 /**
  * @typedef {{ label?: string, icon?: string, title?: string, current?: boolean, value?: number, low?: number, high?: number, parts?: number[] }} Datum
@@ -202,7 +202,7 @@ const DOT = { filled: "border border-transparent bg-neutral-5 fg-neutral-11", cu
 export function dots({ items = [], columns = "7", headers = [] } = {}) {
   const n = Number(columns) || 7, rows = [];
   for (let i = 0; i < items.length; i += n) {
-    const cells = items.slice(i, i + n).map((d) => ({ ...d, text: d.text ?? "", paint: DOT[d.state] || DOT.empty, shown: true }));
+    const cells = items.slice(i, i + n).map((d) => ({ ...d, text: d.text ?? "", paint: Object.hasOwn(DOT, d.state) ? DOT[d.state] : DOT.empty, shown: true }));
     while (cells.length < n) cells.push({ text: "", paint: "border border-transparent invisible", shown: false });
     rows.push({ cells });
   }
@@ -230,7 +230,7 @@ const SCALE = { k: 1e3, K: 1e3, M: 1e6, m: 1e6, B: 1e9, bn: 1e9 };
 export function cellValue(text) {
   const t = String(text).trim().replace(/[−‒–]/g, "-");
   const parts = [...t.matchAll(/(\d+(?:\.\d+)?)\s*([a-z]+)/gi)];
-  const unit = (u) => (u === "M" ? undefined : UNIT[u.toLowerCase()]);  // M is millions (1.2M), never minutes
+  const unit = (u) => (u === "M" || !Object.hasOwn(UNIT, u.toLowerCase()) ? undefined : UNIT[u.toLowerCase()]);  // M is millions (1.2M), never minutes; constructor, which every object has, is no unit
   if (parts.length && parts.every((p) => unit(p[2]) !== undefined) && t.replace(/(\d+(?:\.\d+)?)\s*([a-z]+)/gi, "").trim() === "")
     return parts.reduce((sum, p) => sum + Number(p[1]) * unit(p[2]), 0);
   const m = t.match(/^([+-])?\s*(?:US\$|CHF|[$€£¥#])?\s*([+-])?(\d[\d,  ]*(?:\.\d+)?)\s*(k|K|M|m|B|bn)?\s*(%|pts?|[$€£¥])?$/);
@@ -282,17 +282,18 @@ export function activeItem({ items = [], value } = {}) {
 // into that one's submenu (one level deep; one whose name matches nothing, or a checkable option, stays in the menu), at is its place in the list,
 // and check gives it a menu's checkable role and state. In a menu with a checkable item, one with no icon keeps an empty
 // cell where the check would be, so the labels line up.
+const CHECK = { checkbox: "menuitemcheckbox", radio: "menuitemradio" };
 /** @param {{ options?: Record<string, any>[], items?: Record<string, any>[] }} [props] */
 export function menu({ items = [], options = items } = {}) {
   if (!Array.isArray(options)) return [];
   /** @type {Record<string, any>[]} */
-  const all = options.map((o, at) => ({ ...o, at }));
+  const all = options.map((o, at) => ({ ...o, at, check: Object.hasOwn(CHECK, o?.check ?? "") ? o.check : undefined }));  // any other check is none
   const top = all.filter((o) => !o.under || !all.some((t) => t !== o && !t.under && !t.check && t.label === o.under));
   const draw = (list) => {
     const checks = list.some((o) => o.check);
     return list.map((o) => {
       const under = all.filter((s) => !top.includes(s) && s.under === o.label), cell = Boolean(o.check || (checks && !o.icon));
-      return { ...o, cell, lead: cell || Boolean(o.icon), role: { checkbox: "menuitemcheckbox", radio: "menuitemradio" }[o.check] ?? "menuitem", state: o.check ? String(Boolean(o.checked)) : undefined, items: under.length && !o.check ? draw(under) : undefined };
+      return { ...o, cell, lead: cell || Boolean(o.icon), role: o.check ? CHECK[o.check] : "menuitem", state: o.check ? String(Boolean(o.checked)) : undefined, items: under.length && !o.check ? draw(under) : undefined };
     });
   };
   return draw(top);
@@ -317,4 +318,36 @@ export function menubar({ options = [] } = {}) {
   });
 }
 
-export const DERIVE = { chart, dots, steps, trace, tableBars, activeItem, menu, menubar, span };
+// A one-time code's cells, a digit in each; with no code, the cells as given.
+/** @param {{ value?: string, cells?: string[] }} [props] */
+export function digits({ value, cells = [] } = {}) {
+  return !Array.isArray(cells) || !said(value) ? cells : cells.map((_, i) => String(value)[i] || "");
+}
+// A value the data gives as text or a number; a list or an object is neither.
+const said = (v) => ["string", "number"].includes(typeof v);
+// What the browser reads from an <option>'s text: outer spaces off, inner ones single.
+const optionValue = (o) => String(o).replace(/[\t\n\f\r ]+/g, " ").replace(/^ | $/g, "");
+// The place of a select's chosen option, the first that says the value; none, when none does.
+/** @param {{ value?: string, options?: string[] }} [props] */
+export const chosenOption = ({ value, options } = {}) => { const at = Array.isArray(options) && said(value) ? options.findIndex((o) => said(o) && optionValue(o) === String(value)) : -1; return at < 0 ? "" : at; };
+// Whether a message box holds more than space, which is what Send waits for.
+/** @param {{ value?: string }} [props] */
+export const written = ({ value } = {}) => said(value) && String(value).trim() !== "";
+
+// A calendar month (YYYY-MM): its title and its days, blanks first so the 1st sits under its weekday (weeks start Monday).
+function monthOf(ym) {
+  const now = new Date();
+  const [y, m] = /^\d{4}-(0[1-9]|1[0-2])$/.test(said(ym) ? String(ym) : "") ? String(ym).split("-").map(Number) : [now.getFullYear(), now.getMonth() + 1];  // a month the catalog would refuse draws this month, not nothing
+  const first = new Date(y, m - 1, 1), count = new Date(y, m, 0).getDate();
+  const blanks = (first.getDay() + 6) % 7;
+  return { title: first.toLocaleDateString("en", { month: "long", year: "numeric" }), days: [...Array(blanks).fill(""), ...Array.from({ length: count }, (_, i) => String(i + 1))] };
+}
+// The month's title and days, unless they are given, and the number of the chosen day when it is in the month.
+/** @param {{ month?: string, title?: string }} [props] */
+export const monthTitle = ({ month, title } = {}) => title ?? monthOf(month).title;
+/** @param {{ month?: string, days?: string[] }} [props] */
+export const monthDays = ({ month, days } = {}) => days ?? monthOf(month).days;
+/** @param {{ month?: string, value?: string }} [props] */
+export const chosenDay = ({ month, value } = {}) => (typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value) && value.slice(0, 7) === month ? String(Number(value.slice(8))) : "");
+
+export const DERIVE = { chart, dots, steps, trace, tableBars, activeItem, menu, menubar, span, digits, monthTitle, monthDays, chosenDay, chosenOption, written };

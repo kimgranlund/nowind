@@ -22,26 +22,27 @@ function inline(file, seen = new Set()) {
   if (seen.has(file)) return "";
   seen.add(file);
   const css = stripComments(readFileSync(file, "utf8"));
-  return css.replace(/@import\s+(?:url\()?["']([^"']+)["']\)?\s*;/g, (_, href) => {
+  return css.replace(/@import\s+(?:url\()?["']([^"']+)["']\)?(?:\s+layer\(([\w.]+)\))?\s*;/g, (_, href, layer) => {
     if (/^(https?:)?\/\//.test(href)) { remote.add(href); return ""; }
-    return inline(join(dirname(file), href), seen);
+    const css = inline(join(dirname(file), href), seen);
+    return layer ? `@layer ${layer} {\n${css}\n}` : css;
   });
 }
 
-const theme = inline(join(root, "packages/core/src/theme.css"));
 // The layer order statement opens each layer file; the bundle declares it once, first, before any layered rule.
-const layerFile = (name) => {
-  const css = stripComments(readFileSync(join(root, name), "utf8"));
-  const m = css.match(/@layer\s+nowind\.reset\b[\w\s,.-]*;/);
+const layerFile = (name, css = stripComments(readFileSync(join(root, name), "utf8"))) => {
+  const m = css.match(/@layer\s+nowind\.theme\b[\w\s,.-]*;/);
   if (!m) throw new Error(`${name} has no @layer order statement`);
   const rest = css.replace(m[0], "");
   const sub = rest.match(/@layer\s+nowind\.utilities\.[\w\s,.-]+;/);
   if (!sub) throw new Error(`${name} has no nowind sublayer order statement`);
   return { order: m[0] + "\n" + sub[0], body: rest.replace(sub[0], "") };
 };
-const parts = { reset: layerFile("packages/core/generated/reset.css"), defaults: layerFile("packages/core/generated/defaults.css"), utilities: layerFile("packages/core/generated/nowind.css") };
+// The theme's groups are one nowind.theme block in the bundle, as each import puts its group in that layer.
+const parts = { theme: layerFile("packages/core/src/theme.css", inline(join(root, "packages/core/src/theme.css"))), reset: layerFile("packages/core/generated/reset.css"), defaults: layerFile("packages/core/generated/defaults.css"), utilities: layerFile("packages/core/generated/nowind.css") };
 const order = [parts.utilities.order];
-if (new Set(Object.values(parts).map((x) => x.order)).size !== 1) throw new Error("packages/core/generated/reset.css, packages/core/generated/defaults.css and packages/core/generated/nowind.css declare different layer orders");
+const theme = parts.theme.body.replace(/\n\}\s*@layer nowind\.theme \{\n/g, "\n");
+if (new Set(Object.values(parts).map((x) => x.order)).size !== 1) throw new Error("packages/core/src/theme.css, packages/core/generated/reset.css, packages/core/generated/defaults.css and packages/core/generated/nowind.css declare different layer orders");
 const utilities = [parts.reset.body, parts.defaults.body, parts.utilities.body].join("\n");
 
 if (/@import/.test(theme + utilities)) throw new Error("A local @import was left unresolved");
@@ -75,7 +76,7 @@ mkdirSync(dist, { recursive: true });
 writeFileSync(join(dist, "nowind.bundle.css"), bundle);
 writeFileSync(join(dist, "nowind.min.css"), min);
 const pieces = {
-  theme: `${tidy(theme)}\n`,
+  theme: `${order[0]}\n${tidy(theme)}\n`,
   reset: `${order[0]}\n${tidy(parts.reset.body)}\n`,
   defaults: `${order[0]}\n${tidy(parts.defaults.body)}\n`,
   utilities: `${order[0]}\n${tidy(parts.utilities.body)}\n`,

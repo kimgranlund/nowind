@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" data-color-mode="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signals · Specification and roadmap · Nowind</title>
+<link rel="stylesheet" href="/core/nowind.fonts.local.css"><link rel="stylesheet" href="/core/nowind.min.css"><link rel="stylesheet" href="lab.css">
+</head>
+<body class="bg-page fg-neutral-12">
+<header id="mast"></header>
+<main>
+<div class="lead">
+<div><p class="eyebrow"><i></i> Experimental module</p>
+<h1>Nowind Signals</h1>
+<p>Keep editing a ticket while an agent moves it up the queue. The same input should travel with the ticket, down to the letters you selected.</p>
+<a class="btn primary" href="tickets.html">Try the ticket list <span aria-hidden="true">↗</span></a></div>
+<div id="diagram"></div>
+</div>
+<div class="manual">
+<nav aria-label="On this page"><strong>Specification</strong>
+<a href="#scope">What works today</a><a href="#template">HTML and signals</a><a href="#move">Keeping your place</a><a href="#route">Gateway and routing</a><a href="#wire">Streaming JSON</a><a href="#adapters">Compatibility</a><a href="#plan">Delivery roadmap</a></nav>
+<article>
+<section id="scope"><h2>What works today</h2>
+<p>Choose “Move NW-104 to the top.” The demo selects the last word and opens the ticket’s details. While the agent responds, select different letters or type a replacement. Check what stayed in place, then undo the move.</p>
+<p>Wait until the move finishes to press Enter. Saving sooner changes the queue revision and cancels the move.</p><p>The browser owns the tickets. A local Node server streams a scripted proposal. You can inspect the messages and interrupt the stream. Reloading restores the sample queue. No account or model key is required.</p>
+</section>
+<section id="template"><h2>HTML and signals</h2>
+<p>Give the template a list name and a stable key. The host supplies the data and registers the names. An agent can write this markup without writing a render callback.</p>
+<pre><code>&lt;ul id="tickets"&gt;
+  &lt;template data-nw-each="visibleTickets" data-nw-key="id"&gt;
+    &lt;li&gt;
+      &lt;label&gt;
+        &lt;span data-nw-text="id"&gt;&lt;/span&gt;
+        &lt;input data-nw-value="title"&gt;
+      &lt;/label&gt;
+    &lt;/li&gt;
+  &lt;/template&gt;
+&lt;/ul&gt;</code></pre>
+<p>Each title belongs to an ID, even when a filter hides earlier rows. Bindings read named fields. The application handles writes by ID and keeps unsaved edits separate from committed titles.</p>
+<pre><code>import { signal, computed, hydrate } from './signals.js'
+
+const owner = new AbortController()
+const tickets = signal([{ id: 'NW-104', title: 'Check the doors' }])
+const visibleTickets = computed(() =&gt;
+  tickets.get().filter(ticket =&gt; !ticket.closed))
+hydrate(document.querySelector('#tickets'), {
+  lists: { visibleTickets }, signal: owner.signal
+})</code></pre>
+<dl>
+<dt>signal / computed</dt><dd>Write a new snapshot with <code>set</code>. Read a derived list with <code>get</code>. Sorting and filtering leave the original order intact.</dd>
+<dt>effect / batch</dt><dd>Run a subscriber after related writes finish. Validate the whole change first. A batch groups notifications and cannot roll back a failed write.</dd>
+<dt>hydrate</dt><dd>Match rows by <code>data-key</code> under one parent. Clone one element per new key. A missing or repeated ID stops the update before the first move.</dd>
+<dt>AbortSignal</dt><dd>Scope the list to the page, each listener to its row and each request to its own controller. Moving a row must keep its listeners alive.</dd>
+</dl>
+<p><a href="signals.js">Read the prototype module ↗</a></p></section>
+<section id="move"><h2>Keeping your place</h2>
+<p>The queue includes a pre-rendered ticket so you can test hydration. During a move, check the actual input node, focus, selection range and native popover. A saved title and a new position are separate changes with separate Undo entries.</p>
+<div class="pair"><div><h3>Native move</h3><p>Use <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore">moveBefore</a> when available. Keep the same node connected to its parent.</p><a href="tickets.html">Try the default path →</a></div>
+<div><h3>Fallback</h3><p>Move siblings around the active ticket. If two protected rows must cross, wait until one is free.</p><a href="tickets.html?fallback=1">Force the fallback →</a></div></div>
+<p>Filtering a ticket out of the list removes its node. That ends its focus and any open details. Undo can restore the data. It cannot recover an interrupted input method.</p>
+</section>
+<section id="route"><h2>Gateway and routing</h2>
+<p>The local agent accepts three requests. Each carries a ticket ID and the revision you started from. Titles stay in the browser. The server sends back a proposed action and has no access to the DOM.</p>
+<dl>
+<dt>promote</dt><dd>Put the ticket first in queue order. The guided test authorizes this one move in advance.</dd>
+<dt>close / reopen</dt><dd>Change one status. In the command form, inspect the proposed change and choose Apply or Discard.</dd>
+<dt>Undo</dt><dd>Restore the previous snapshot locally and advance the revision. An earlier proposal can’t become valid again by accident.</dd>
+</dl>
+<h3>Routing beyond this prototype</h3>
+<p>Resolve the page, surface ID and permitted commands before choosing a provider. Keep reads such as “Which tickets are open?” local. Send a model only the context the visitor has agreed to share. Route writes through the same validator whether they start in Chat, the CLI or a browser tool.</p>
+<p>Give every request a unique ID, a deadline and a cancellation signal. A route change cancels the old request. The server owns provider credentials, quotas and access checks. A model may propose a registered action. Only the host can commit it.</p>
+</section>
+<section id="wire"><h2>Streaming JSON</h2>
+<p><code>POST /api/plan</code> returns newline-delimited JSON. One message may span several network chunks. Try the broken stream in the ticket list to see why even a complete plan must wait.</p>
+<pre><code>{"seq":1,"type":"route","route":"queue → local"}
+{"seq":2,"type":"plan","id":"NW-104","base":0,"action":"promote"}
+{"seq":3,"type":"done"}</code></pre>
+<ol><li>Collect bytes through each newline, then decode that line as UTF-8. Keep unfinished bytes for the next chunk. Bound the response to 4 KiB and each line to 1 KiB.</li><li>Check the sequence, type, ticket, action and revision. Reject missing or extra messages and stop after 12 seconds.</li><li>Wait for a clean end after <code>done</code>. Recheck the revision at Apply. A changed queue needs a fresh proposal.</li><li>Commit once, announce the result and keep one Undo entry. Stopping or losing the stream leaves the queue alone.</li></ol>
+<p><a href="gateway.js">Inspect the stream reader ↗</a></p>
+</section>
+<section id="adapters"><h2>Compatibility targets</h2>
+<p>These are tests for future adapters. The prototype runs without them.</p>
+<dl>
+<dt>Signals</dt><dd>Run the same dependency and disposal tests against a <a href="https://github.com/tc39/proposal-signals">TC39 proposal</a> adapter. Nowind owns effect timing, batching and cancellation.</dd>
+<dt>Bindings</dt><dd>Reuse native controls. Keep ARIA state in sync through Escape and dismissal. Validate token inputs against the registry. Measure logical sizes with a read-only observer and schedule writes separately.</dd>
+<dt>WebMCP</dt><dd>Detect the <a href="https://webmachinelearning.github.io/webmcp/">browser tool interface</a> per host. Register reads first. Revoke tools and cancel outstanding work on exit.</dd>
+<dt>A2UI</dt><dd>Keep the current 0.9 reader. Negotiate <a href="https://a2ui.org/specification/v1.0/schemas/">1.0 schemas</a> separately from catalog IDs. Test create, update, delete and action round trips.</dd>
+<dt>JSON Patch</dt><dd>Apply the six <a href="https://www.rfc-editor.org/rfc/rfc6902.html">RFC 6902 operations</a> to an isolated data document. Validate paths, source paths and final schema. Test null, empty keys and a failing last operation before translating between protocols.</dd>
+</dl></section>
+<section id="plan"><h2>Delivery roadmap</h2>
+<p>Each stage has a test to pass before the next one ships. Nothing here requires an application to load JavaScript to use Nowind CSS.</p>
+<ol class="stages">
+<li><h3>Ticket queue <small>Local prototype</small></h3><p>Exercise both move paths, save while a plan streams, truncate a response and undo a successful change. Repeat with a keyboard and at a narrow width.</p></li>
+<li><h3>Reusable list and bindings</h3><p>Extract <code>createStore(schema)</code> and the callback form of <code>each</code> over the same keyed renderer. Add hydration version checks and optional removal observation. Test duplicate mounts, cross-root moves, composition and screen readers.</p></li>
+<li><h3>Command routing and real gateways</h3><p>Generate a capability manifest from the command registry. Give each route an owner and trusted scope. Replay identical intents through the CLI, Ask Nowind and a test provider. Compare output, errors, change counts and Undo. Reject replays and late replies.</p></li>
+<li><h3>Stream adapters and tools</h3><p>Normalize provider events to a versioned envelope. Check fragmented text, reconnects, backpressure and duplicate events. Require all-or-nothing updates across WebMCP, A2UI and JSON Patch fixtures before enabling writes.</p></li>
+<li><h3>Scale and motion</h3><p>Compare 50, 500 and 5,000 rows. Measure typing latency, memory and layout. Try <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition">view transitions</a> with names scoped to ticket IDs and <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/content-visibility">content-visibility</a> on long lists. Keep both optional. Preserve reduced motion, keyboard access and search.</p></li>
+</ol><a class="btn primary" href="tickets.html">Try the ticket list ↗</a></section>
+</article></div>
+</main>
+<script src="shared.js"></script>
+</body></html>

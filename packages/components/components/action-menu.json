@@ -92,7 +92,10 @@
           {
             "part": "trigger-icon",
             "element": "i",
-            "class": "icon ph-bold ph-{icon} size-8 p-1.5 -m-px"
+            "class": "icon ph-bold ph-{icon} size-8 p-1.5 -m-px",
+            "attrs": {
+              "aria-hidden": "true"
+            }
           }
         ]
       },
@@ -315,12 +318,13 @@
     }
   },
   "events": {
-    "press": "click"
+    "press": "click",
+    "change": "change"
   },
   "a11y": {
     "role": "button and menu",
     "name": "Its label (aria-label).",
-    "keyboard": "Enter or Down opens it on its first item; up and Down move, Home and End go to the first and last, a letter to the next that starts with it; Right opens a submenu and Left closes it; Enter runs an action, Space checks one and leaves the menu open; Escape closes it."
+    "keyboard": "Enter or Down opens the menu. Up and Down move between items. Home and End jump to the first and last items. Type a letter to find a command. Right opens a submenu and Left closes it. On a checkable item, Space activates the item and keeps the menu open. Enter activates it and closes the menu. Escape or Tab closes the menu."
   },
   "alternatives": [
     {
