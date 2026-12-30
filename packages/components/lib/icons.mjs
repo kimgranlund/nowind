@@ -2,7 +2,7 @@
 // fetch). Nowind draws an icon as <i class="icon ph ph-{name}"></i> (ph-bold or ph-fill for another weight);
 // inlineIcons swaps each one it has for the same <i>, its font classes dropped, holding the glyph as an inline SVG one em
 // square in currentColor, so the icon, size and padding classes still apply. lookup is an object keyed by name, with
-// -bold or -fill for those weights (what @nowind-ui/components/dist/icons/index.js exports as icons), or a function
+// -bold or -fill for those weights (what @nowind-ui/components/icons/index.js exports as icons), or a function
 // (name, weight) returning SVG markup. An icon it lacks keeps its font classes, so a page that also links the font still
 // shows it. names(html) lists the icons a page uses, as lookup keys.
 const WEIGHTS = ["bold", "fill", "light", "thin", "duotone"];

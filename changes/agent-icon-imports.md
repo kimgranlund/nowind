@@ -1,0 +1,1 @@
+- **Agents can import inline icons directly.** In `agents.json`, `load.icons.inline` now contains only the bundle URL. Use the full URL without splitting it. The new `imports.icons` and `imports.inlineIcons` records give the npm specifier and browser URL for each named export.
