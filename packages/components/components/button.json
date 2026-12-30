@@ -147,6 +147,9 @@
             "medium": "p-2",
             "small": "p-2.5"
           }
+        },
+        "attrs": {
+          "aria-hidden": "true"
         }
       },
       {
