@@ -560,6 +560,11 @@ export const BREAKS = [
   ["a store that saves before it checks", "packages/core/src/signals.js", (s) => s.replace("problems = check(next, before);", "problems = check(next, before); own.set(next);"), "a refused change alters nothing and says why"],
   ["a store that writes to the first of two rows", "packages/core/src/signals.js", (s) => s.replace("found?.length === 1", "found?.length"), "update refuses an ID it can't place"],
   ["a store write that builds on an old state", "packages/core/src/signals.js", (s) => s.replace("(outside ? options.get() : own.get())", "state.get()"), "a write builds on what a session holds"],
+  ["a store that looks for a row in another copy", "packages/core/src/signals.js", (s) => s.replace("return write(from, () => ({ ...from, [list]: from[list]", "return set((all) => ({ ...all, [list]: all[list]"), "a session that hands out copies saves a row and a draft"],
+  ["one draft for the IDs 1 and \"1\"", "packages/core/src/signals.js", (s) => s.replace("[list, typeof id, String(id), field]", "[list, String(id), field]"), "drafts tell 1 from"],
+  ["a long list spread into one call", "packages/core/src/signals.js", (s) => s.replace("for (const inner of Object.values(next)) open.push(inner);", "open.push(...Object.values(next));"), "a long list is held whole"],
+  ["a check whose answer isn't a list let through", "packages/core/src/signals.js", (s) => s.replace(/    if \(!Array\.isArray\(problems\)\) throw.*\n/, ""), "a check that answers with anything but a list saves nothing"],
+  ["a look counted across the effects that ran", "packages/core/src/signals.js", (s) => s.replace("      looks.clear();\n", ""), "a chain of effects may look at one many times"],
   ["a draft lost when its save is refused", "packages/core/src/signals.js", (s) => s.replace("if (!problems.length) discard(); return problems", "discard(); return problems"), "a draft that isn't valid stays"],
 ];
 

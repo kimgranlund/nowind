@@ -33,8 +33,10 @@ export declare function batch<T>(fn: () => T extends PromiseLike<unknown> ? neve
 export declare function adapt<T>(source: { get(): T; subscribe(changed: () => void): () => void }): ReadonlySignal<T>;
 
 /** The names of the lists in a state: its arrays of rows. */
-export type ListName<T> = { [K in keyof T]-?: T[K] extends readonly object[] ? K : never }[keyof T];
-export type Row<T, L extends keyof T> = T[L] extends readonly (infer R)[] ? R : never;
+export type ListName<T> = { [K in keyof T]-?: NonNullable<T[K]> extends readonly object[] ? K : never }[keyof T];
+export type Row<T, L extends keyof T> = NonNullable<T[L]> extends readonly (infer R)[] ? R : never;
+/** What tells a row from the others in its list. 1 and "1" are two IDs. */
+export type RowId = string | number;
 /** What a person typed and hasn't saved, apart from the state. Everyone who asks for the same row and field shares it. */
 export interface Draft<V> {
   /** The unsaved value, or the saved one when there is none. Undefined when there is neither. */
@@ -48,23 +50,26 @@ export interface Draft<V> {
 export interface Store<T> extends ReadonlySignal<T> {
   /**
    * Takes the whole next state from change, checks it, then saves all of it or nothing. Returns the problems, none when it
-   * is saved. Change what you return, not what you are given: the state is frozen, a session's aside. An effect that
-   * calls set watches what change reads, but not the state it is given.
+   * is saved. Change what you return, not what you are given: a store of its own value freezes the plain objects and lists
+   * of a state, those of a refused one too. It leaves a Map, a Date or an object of your own class as it is, and a session's
+   * whole state. An effect that calls set watches what change reads, but not the state it is given.
    */
   set(change: (now: T) => T): string[];
-  /** Changes some fields of the one row with that ID, wherever a filtered or sorted view shows it. Returns the problems. */
-  update<L extends ListName<T>>(list: L, id: unknown, fields: Partial<Row<T, L>>): string[];
-  draft<L extends ListName<T>, F extends keyof Row<T, L>>(list: L, id: unknown, field: F): Draft<Row<T, L>[F]>;
+  /** Changes some fields of the one row with that ID, wherever a filtered or sorted view shows it. The row becomes a new
+   * plain object. Returns the problems. */
+  update<L extends ListName<T>>(list: L, id: RowId, fields: Partial<Row<T, L>>): string[];
+  draft<L extends ListName<T>, F extends keyof Row<T, L>>(list: L, id: RowId, field: F): Draft<Row<T, L>[F]>;
 }
 export interface StoreRules<T> {
-  /** What is wrong with a whole candidate, a sentence each. It only looks: it can't change the store. */
+  /** What is wrong with a whole candidate, a sentence each, or an empty list. It only looks: it can't change the store. */
   check?: (next: T, now: T | undefined) => string[];
-  /** The field that holds a row's ID, "id" unless set. */
+  /** The field that holds a row's ID, "id" unless set: a text or a number, one of its own for each row. */
   key?: string;
 }
 /**
- * A session that keeps the state itself, its history too. commit takes a checked candidate and returns the problems. An effect
- * sees a change once the session has called changed, for a commit too; a write builds on what get gives at that moment.
+ * A session that keeps the state itself, its history too. commit takes a checked candidate, saves it at once and returns the
+ * problems, if any. After a change get gives another object, not the same one changed in place. An effect sees a change once
+ * the session has called changed, for a commit too; a write builds on what get gives at that moment.
  */
 export interface StoreSession<T> { get(): T; subscribe(changed: () => void): () => void; commit(next: T, now: T): string[] | void }
 /**

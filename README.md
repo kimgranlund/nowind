@@ -791,7 +791,7 @@ The scripts need Node 18 or later and have one development dependency, TypeScrip
 
 ## Signals
 
-Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 5.5 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
+Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 6 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
 
 ```js
 import { signal, computed, effect, batch } from "@nowind-ui/core/signals";
@@ -828,7 +828,7 @@ title.save(); // ["NW-101 needs a title."], and the draft stays
 title.discard();
 ```
 
-- **`set(change)` returns the whole next state** from the current one, which is frozen: copy, don't edit. `update(list, id, fields)` changes one row by its `id` (another field with `key`), wherever a filtered or sorted view shows it.
+- **`set(change)` takes a function that returns the whole next state** from the current one, which is frozen: copy, don't edit. `update(list, id, fields)` changes one row by its `id`, a text or a number (another field with `key`), wherever a filtered or sorted view shows it. Both return the problems, an empty list when it is saved.
 - **`get`, `set`, `save` and `discard` are a draft's.** It stays through other changes, and everyone who asks for the same row and field shares it.
 - **`createStore({ get, subscribe, commit, check })` works on a session** that keeps the state and its undo history itself. `commit(next, now)` returns the problems. The store has no undo of its own.
 

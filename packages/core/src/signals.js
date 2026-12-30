@@ -2,7 +2,7 @@
 // nothing; Nowind's CSS never needs it. A computed value is worked out when it is read, and only when something it read
 // has changed. An effect runs first where it is made, then after each change to what it read, once the outermost batch is
 // done, and never in the middle of another effect. One made inside another belongs to it, and stops when that one runs again.
-// Usage: import { signal, computed, effect, batch, adapt } from "@nowind-ui/core/signals"
+// Usage: import { signal, computed, effect, batch, adapt, createStore } from "@nowind-ui/core/signals"
 let reader = null, depth = 0, flushing = false, epoch = 0, pulls = 0, pass = 0;
 const queue = new Set();
 
@@ -89,12 +89,13 @@ function flush() {
   const settle = (task) => {
     queue.delete(task);
     try {
-      // An adapted value that calls back at every read would have it look again for ever, with nothing new to run for.
+      // An adapted value that calls back at every read would have it look again for ever, with no effect running in between.
       looks.set(task, (looks.get(task) || 0) + 1);
       if (looks.get(task) > 10000) { all([task.stop, () => { throw new Error("An adapted value calls back each time it is read, so the effect that reads it was stopped. Fix: call back only on a change."); }]); }
       if (task.ran && !changed(task)) return;
       runs.set(task, (runs.get(task) || 0) + 1);
       if (runs.get(task) > 100) { all([task.stop, () => { throw new Error("An effect keeps changing what it reads, so it was stopped after 100 runs."); }]); }
+      looks.clear();
       task.run();
     } catch (error) { errors.push(error); }
   };
@@ -282,23 +283,30 @@ export function adapt(outside) {
 // lists only; anything else in the state is left as it is.
 const held = new WeakSet();
 const hold = (value) => {
-  const open = [value];
+  const open = [value], found = new Set();
   while (open.length) {
     const next = open.pop();
-    if (typeof next !== "object" || !next || held.has(next)) continue;
+    if (typeof next !== "object" || !next || held.has(next) || found.has(next)) continue;
     const kind = Object.getPrototypeOf(next);
     if (!Array.isArray(next) && kind !== null && Object.getPrototypeOf(kind) !== null) continue;
-    held.add(Object.freeze(next));
-    open.push(...Object.values(next));
+    found.add(next);
+    for (const inner of Object.values(next)) open.push(inner); // Not spread into one call: a long list has too many.
   }
+  // Only once all of it is found, so an error on the way leaves nothing half held.
+  for (const one of found) held.add(Object.freeze(one));
   return value;
 };
 
 /** @param {any} options */
 export function createStore(options) {
   const { key = "id" } = options, outside = typeof options.commit === "function";
-  const check = (next, now) => (options.check ? runAs(null, () => options.check(next, now)) : undefined) || [];
+  const check = (next, now) => {
+    const problems = options.check ? runAs(null, () => options.check(next, now)) : [];
+    if (!Array.isArray(problems)) throw new TypeError("check returns a list of problems at once, an empty one when there are none.");
+    return problems;
+  };
   if (!outside) {
+    if (typeof options.value !== "object" || !options.value) throw new TypeError("A store takes a value to hold, or a session with get, subscribe and commit.");
     const problems = check(hold(options.value), undefined);
     if (problems.length) throw new Error(`The store's first value isn't valid: ${problems.join("; ")}`);
   }
@@ -314,16 +322,15 @@ export function createStore(options) {
   };
   const refuse = () => {
     if (reader?.computing) throw new Error("A computed value can't change a store. Fix: change it in an effect or a handler.");
-    if (changing) throw new Error("A store can't change while a change to it is worked out. Fix: return the whole next state from the one function.");
+    if (changing) throw new Error("A store can't change while a change to it is worked out or saved. Fix: return the whole next state from the one function, or write once it is saved.");
   };
-  const set = (change) => {
-    refuse();
-    const before = now();
+  const named = (id) => { if (typeof id !== "string" && typeof id !== "number") throw new TypeError(`A row's ${key} is a text or a number, not ${id === null ? "null" : typeof id}.`); };
+  const write = (before, change) => {
     let next, problems;
     changing = true;
     try {
       next = change(before); // An effect around it watches what it reads, but not the state it is given.
-      if (next === undefined || typeof next?.then === "function") throw new TypeError("set() takes a function that returns the whole next state at once.");
+      if (typeof next !== "object" || !next || typeof next.then === "function") throw new TypeError("set() takes a function that returns the whole next state at once.");
       if (Object.is(next, before)) return [];
       if (!outside) hold(next);
       problems = check(next, before);
@@ -333,28 +340,34 @@ export function createStore(options) {
     return batch(() => {
       if (!outside) { own.set(next); return []; }
       changing = true;
-      try { return [...(runAs(null, () => options.commit(next, before)) || [])]; } finally { changing = false; }
+      let said;
+      try { said = runAs(null, () => options.commit(next, before)); } finally { changing = false; }
+      if (typeof said?.then === "function") throw new TypeError("commit saves at once and returns the problems, not a promise.");
+      return Array.isArray(said) ? [...said] : [];
     });
   };
+  const set = (change) => { refuse(); return write(now(), change); };
   const update = (list, id, fields) => {
     refuse();
+    named(id);
     const from = now(), old = row(from, list, id);
     if (!rows(from, list)) return [`There is no list ${String(list)}.`];
     if (!old) return [`${String(list)} has ${rows(from, list).some((r) => r?.[key] === id) ? "more than one row" : "no row"} with the ${key} ${String(id)}.`];
-    if (Object.hasOwn(fields, key) && !Object.is(fields[key], id)) return [`A row keeps its ${key}: ${String(id)} can't become ${String(fields[key])}.`];
+    if (Object.hasOwn(fields, key) && fields[key] !== id) return [`A row keeps its ${key}: ${String(id)} can't become ${String(fields[key])}.`];
     if (Object.keys(fields).every((name) => Object.hasOwn(old, name) && Object.is(old[name], fields[name]))) return [];
-    return set((all) => ({ ...all, [list]: all[list].map((r) => (r === old ? { ...r, ...fields } : r)) }));
+    return write(from, () => ({ ...from, [list]: from[list].map((r) => (r === old ? { ...r, ...fields } : r)) }));
   };
   const draft = (list, id, field) => {
+    named(id);
     const name = JSON.stringify([list, typeof id, String(id), field]);
     const saved = () => { const r = row(state.get(), list, id); return r && Object.hasOwn(r, field) ? r[field] : undefined; };
     const text = computed(() => { const all = drafts.get(); return all.has(name) ? all.get(name) : saved(); });
-    const write = (edit) => { const all = new Map(runAs(null, drafts.get)); edit(all); drafts.set(all); };
-    const discard = () => { if (runAs(null, drafts.get).has(name)) write((all) => { all.delete(name); }); };
+    const keep = (edit) => { const all = new Map(runAs(null, drafts.get)); edit(all); drafts.set(all); };
+    const discard = () => { if (runAs(null, drafts.get).has(name)) keep((all) => { all.delete(name); }); };
     return {
       get: text.get,
       // Back at what is saved, there is nothing left to save.
-      set(value) { if (Object.is(value, runAs(null, saved))) discard(); else write((all) => { all.set(name, value); }); },
+      set(value) { if (Object.is(value, runAs(null, saved))) discard(); else keep((all) => { all.set(name, value); }); },
       save() {
         const all = runAs(null, drafts.get);
         if (!all.has(name)) return [];
