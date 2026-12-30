@@ -274,3 +274,92 @@ export function adapt(outside) {
   };
   return { get: () => pull(() => { watch(source); source.refresh(); track(source); if (failed) throw error; return value; }) };
 }
+
+// What the store holds can't be changed in place: a change nobody was told of, or half of a refused one. Plain objects and
+// lists only; anything else in the state is left as it is.
+const held = new WeakSet();
+const hold = (value) => {
+  const open = [value];
+  while (open.length) {
+    const next = open.pop();
+    if (typeof next !== "object" || !next || held.has(next)) continue;
+    const kind = Object.getPrototypeOf(next);
+    if (!Array.isArray(next) && kind !== null && Object.getPrototypeOf(kind) !== null) continue;
+    held.add(Object.freeze(next));
+    open.push(...Object.values(next));
+  }
+  return value;
+};
+
+/** @param {any} options */
+export function createStore(options) {
+  const { key = "id" } = options, outside = typeof options.commit === "function";
+  const check = (next, now) => (options.check ? runAs(null, () => options.check(next, now)) : undefined) || [];
+  if (!outside) {
+    const problems = check(hold(options.value), undefined);
+    if (problems.length) throw new Error(`The store's first value isn't valid: ${problems.join("; ")}`);
+  }
+  const own = signal(options.value), state = outside ? adapt(options) : own, drafts = signal(new Map());
+  let changing = false;
+  // A write builds on what a session holds, not on what it last told.
+  const now = () => runAs(null, () => (outside ? options.get() : own.get()));
+  const rows = (from, list) => (from && Object.hasOwn(from, list) && Array.isArray(from[list]) ? from[list] : null);
+  // The one row of that ID. None, when two have it: a write must not have to guess.
+  const row = (from, list, id) => {
+    const found = rows(from, list)?.filter((r) => r?.[key] === id);
+    return found?.length === 1 ? found[0] : undefined;
+  };
+  const refuse = () => {
+    if (reader?.computing) throw new Error("A computed value can't change a store. Fix: change it in an effect or a handler.");
+    if (changing) throw new Error("A store can't change while a change to it is worked out. Fix: return the whole next state from the one function.");
+  };
+  const set = (change) => {
+    refuse();
+    const before = now();
+    let next, problems;
+    changing = true;
+    try {
+      next = change(before); // An effect around it watches what it reads, but not the state it is given.
+      if (next === undefined || typeof next?.then === "function") throw new TypeError("set() takes a function that returns the whole next state at once.");
+      if (Object.is(next, before)) return [];
+      if (!outside) hold(next);
+      problems = check(next, before);
+    } finally { changing = false; }
+    if (problems.length) return [...problems];
+    // In a batch, so an effect's error reaches the caller and not the session, in the middle of telling its listeners.
+    return batch(() => {
+      if (!outside) { own.set(next); return []; }
+      changing = true;
+      try { return [...(runAs(null, () => options.commit(next, before)) || [])]; } finally { changing = false; }
+    });
+  };
+  const update = (list, id, fields) => {
+    refuse();
+    const from = now(), old = row(from, list, id);
+    if (!rows(from, list)) return [`There is no list ${String(list)}.`];
+    if (!old) return [`${String(list)} has ${rows(from, list).some((r) => r?.[key] === id) ? "more than one row" : "no row"} with the ${key} ${String(id)}.`];
+    if (Object.hasOwn(fields, key) && !Object.is(fields[key], id)) return [`A row keeps its ${key}: ${String(id)} can't become ${String(fields[key])}.`];
+    if (Object.keys(fields).every((name) => Object.hasOwn(old, name) && Object.is(old[name], fields[name]))) return [];
+    return set((all) => ({ ...all, [list]: all[list].map((r) => (r === old ? { ...r, ...fields } : r)) }));
+  };
+  const draft = (list, id, field) => {
+    const name = JSON.stringify([list, typeof id, String(id), field]);
+    const saved = () => { const r = row(state.get(), list, id); return r && Object.hasOwn(r, field) ? r[field] : undefined; };
+    const text = computed(() => { const all = drafts.get(); return all.has(name) ? all.get(name) : saved(); });
+    const write = (edit) => { const all = new Map(runAs(null, drafts.get)); edit(all); drafts.set(all); };
+    const discard = () => { if (runAs(null, drafts.get).has(name)) write((all) => { all.delete(name); }); };
+    return {
+      get: text.get,
+      // Back at what is saved, there is nothing left to save.
+      set(value) { if (Object.is(value, runAs(null, saved))) discard(); else write((all) => { all.set(name, value); }); },
+      save() {
+        const all = runAs(null, drafts.get);
+        if (!all.has(name)) return [];
+        // Together, so nobody sees the old text between the two.
+        return batch(() => { const problems = update(list, id, { [field]: all.get(name) }); if (!problems.length) discard(); return problems; });
+      },
+      discard,
+    };
+  };
+  return { get: state.get, set, update, draft };
+}

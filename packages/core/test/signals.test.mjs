@@ -1,7 +1,7 @@
 // Nowind Signals: what each function promises. Run: node --test packages/core/test/signals.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { signal, computed, effect, batch, adapt } from "../src/signals.js";
+import { signal, computed, effect, batch, adapt, createStore } from "../src/signals.js";
 
 const same = assert.deepEqual;
 const watch = (read, options) => { const seen = []; return [seen, effect(() => { seen.push(read()); }, options)]; };
@@ -219,3 +219,89 @@ test("a cleanup's error at an abort is reported, and the others still stop", () 
   const ac = new AbortController(), log = []; effect(() => () => { throw new Error("cleanup"); }, { signal: ac.signal }); effect(() => () => { log.push("clean"); }, { signal: ac.signal }); same(reported(() => { ac.abort(); }), ["cleanup"]); same(log, ["clean"]);
 });
 test("the error of an effect that never settles comes with its cleanup's", () => { const go = signal(0), a = signal(0); effect(() => { if (go.get()) a.set(a.get() + 1); return () => { if (a.get() > 99) throw new Error("cleanup"); }; }); assert.throws(() => go.set(1), (e) => [e, ...e.errors].some((x) => /100 runs/.test(x.message)) || e.errors.some((x) => x.errors?.some((y) => /100 runs/.test(y.message)))); });
+
+const TICKETS = () => ({ tickets: [{ id: "a", title: "Print", closed: false }, { id: "b", title: "Lights", closed: true }, { id: "c", title: "Passes", closed: false }], view: "All" });
+const titled = (next) => next.tickets.filter((t) => !t.title.trim()).map((t) => `${t.id} needs a title.`);
+const queue = (more) => createStore({ value: TICKETS(), check: titled, ...more });
+// A session that keeps the state and its history itself, as methods on one object.
+class Kept { #doc; #on = new Set(); history = []; locked = false; constructor(doc) { this.#doc = doc; } get listeners() { return this.#on.size; } get() { return this.#doc; } subscribe(f) { this.#on.add(f); return () => { this.#on.delete(f); }; }
+  #tell(doc) { this.#doc = doc; for (const f of [...this.#on]) f(); } commit(next, now) { if (this.locked) return ["The session is locked."]; this.history.push(now); this.#tell(next); } undo() { this.#tell(this.history.pop()); } }
+test("a store saves a whole valid change, once for each effect", () => {
+  const s = queue(), [seen] = watch(() => s.get().tickets.map((t) => t.title).join()); same(s.set((now) => ({ ...now, view: "Open", tickets: now.tickets.slice(1) })), []);
+  same(seen, ["Print,Lights,Passes", "Lights,Passes"]); assert.equal(s.get().view, "Open");
+});
+test("a refused change alters nothing and says why", () => {
+  const s = queue(), before = s.get(), copy = structuredClone(before), [seen] = watch(() => s.get());
+  same(s.set((now) => ({ view: "Closed", tickets: now.tickets.map((t) => ({ ...t, title: "" })) })), ["a needs a title.", "b needs a title.", "c needs a title."]);
+  assert.equal(s.get(), before); same(before, copy); assert.equal(seen.length, 1); assert.throws(() => s.set(() => { throw new Error("oops"); }), /oops/); assert.equal(s.get(), before); same(s.update("tickets", "a", { title: "x" }), []);
+});
+test("a state can't be changed in place", () => {
+  const s = queue(); assert.throws(() => { s.get().tickets[0].title = "x"; }, TypeError); assert.throws(() => s.set((now) => { now.tickets.pop(); return now; }), TypeError); assert.equal(s.get().tickets.length, 3);
+  const mine = { ...s.get(), extra: { deep: [1] } }; s.set(() => mine); assert.throws(() => { mine.extra.deep.push(2); }, TypeError); const day = new Date(0); s.set((now) => ({ ...now, day })); assert.equal(s.get().day, day); day.setTime(1);
+  assert.throws(() => createStore({ value: { n: 1 }, check: (next) => { next.n = 2; return []; } }), TypeError);
+});
+test("set wants the whole next state, at once", () => { const s = queue(); assert.throws(() => s.set(() => {}), /whole next state/); assert.throws(() => s.set(async (now) => now), /whole next state/); same(s.set((now) => now), []); });
+test("a first value that isn't valid throws", () => { assert.throws(() => createStore({ value: { tickets: [{ id: "a", title: "" }] }, check: titled }), /a needs a title/); });
+test("a write through a filtered and sorted view reaches its own row", () => {
+  const s = queue(), view = computed(() => s.get().tickets.filter((t) => !t.closed).sort((x, y) => x.title.localeCompare(y.title, "en"))); assert.equal(view.get()[0].id, "c"); assert.equal(view.set, undefined);
+  const [a, b] = s.get().tickets; same(s.update("tickets", view.get()[0].id, { title: "Zebra" }), []); same(view.get().map((t) => t.id), ["a", "c"]); same(s.get().tickets.map((t) => t.title), ["Print", "Lights", "Zebra"]); assert.ok(s.get().tickets[0] === a && s.get().tickets[1] === b);
+});
+test("update refuses an ID it can't place, and never changes one", () => {
+  const s = createStore({ value: { rows: [{ id: 1, n: 0 }, { id: 2, n: 0 }, { id: 2, n: 0 }], note: "x" } }), before = s.get();
+  same(s.update("rows", 9, { n: 1 }), ["rows has no row with the id 9."]); same(s.update("rows", "1", { n: 1 }), ["rows has no row with the id 1."]); same(s.update("rows", 2, { n: 1 }), ["rows has more than one row with the id 2."]);
+  same(s.update("rows", 1, { id: 3 }), ["A row keeps its id: 1 can't become 3."]); for (const list of ["note", "none", "constructor", "__proto__"]) same(s.update(list, 1, { n: 1 }), [`There is no list ${list}.`]); assert.equal(s.get(), before);
+  same(s.update("rows", 1, { n: 0 }), []); assert.equal(s.get(), before); const other = createStore({ key: "no", value: { rows: [{ no: 7, n: 0 }] } }); same(other.update("rows", 7, { n: 1 }), []); assert.equal(other.get().rows[0].n, 1);
+});
+test("a draft is kept apart, shared, and survives other changes", () => {
+  const s = queue(), d = s.draft("tickets", "a", "title"), [state] = watch(() => s.get()), [seen] = watch(() => d.get()), [other] = watch(() => s.draft("tickets", "b", "title").get());
+  d.set("Pr"); assert.equal(s.draft("tickets", "a", "title").get(), "Pr"); assert.equal(state.length, 1); s.set((now) => ({ ...now, tickets: now.tickets.toReversed() })); s.update("tickets", "a", { closed: true }); same(seen, ["Print", "Pr"]); same(other, ["Lights"]);
+  same(d.save(), []); same(seen, ["Print", "Pr"]); assert.equal(s.get().tickets[2].title, "Pr"); s.update("tickets", "a", { title: "New" }); assert.equal(d.get(), "New");
+});
+test("a draft that isn't valid stays, and saves nothing", () => {
+  const s = queue(), before = s.get(), d = s.draft("tickets", "a", "title"); d.set(" "); same(d.save(), ["a needs a title."]); assert.equal(d.get(), " "); assert.equal(s.get(), before); d.discard(); assert.equal(d.get(), "Print"); d.discard(); same(d.save(), []); assert.equal(s.get(), before);
+});
+test("a draft set back to the saved value is gone", () => { const s = queue(), d = s.draft("tickets", "a", "title"); d.set("x"); d.set("Print"); s.update("tickets", "a", { title: "Other" }); assert.equal(d.get(), "Other"); });
+test("a draft whose row has gone stays until it is back or discarded", () => {
+  const s = queue(), before = s.get(), d = s.draft("tickets", "a", "title"); d.set("x"); s.set((now) => ({ ...now, tickets: now.tickets.slice(1) })); same(d.save(), ["tickets has no row with the id a."]); assert.equal(d.get(), "x"); s.set(() => before); same(d.save(), []); assert.equal(s.get().tickets[0].title, "x");
+  const none = s.draft("tickets", "zz", "title"); assert.equal(none.get(), undefined);
+});
+test("a store on a session leaves the state and the history there", () => {
+  const kept = new Kept(TICKETS()), s = createStore({ get: () => kept.get(), subscribe: (f) => kept.subscribe(f), commit: (next, now) => kept.commit(next, now), check: titled }), [seen, stop] = watch(() => s.get().tickets[0].title);
+  same(s.update("tickets", "a", { title: "x" }), []); assert.equal(kept.get().tickets[0].title, "x"); assert.equal(kept.history.length, 1); kept.undo(); same(seen, ["Print", "x", "Print"]);
+  same(s.update("tickets", "a", { title: "" }), ["a needs a title."]); assert.equal(kept.history.length, 0); kept.locked = true; const d = s.draft("tickets", "a", "title"); d.set("y"); same(d.save(), ["The session is locked."]); assert.equal(d.get(), "y"); stop(); assert.equal(kept.listeners, 0); kept.locked = false; same(d.save(), []); assert.equal(s.get().tickets[0].title, "y");
+});
+test("a session is called as its own object, and given nothing frozen", () => { const kept = new Kept(TICKETS()), s = createStore(kept); same(s.update("tickets", "a", { title: "x" }), []); assert.equal(s.get().tickets[0].title, "x"); assert.ok(!Object.isFrozen(kept.get())); });
+test("an effect's error doesn't cut a session off in the middle", () => {
+  const kept = new Kept(TICKETS()), s = createStore(kept); let told = 0; effect(() => { if (s.get().view === "bad") throw new Error("effect"); }); kept.subscribe(() => { told++; });
+  assert.throws(() => s.set((now) => ({ ...now, view: "bad" })), /effect/); assert.equal(told, 1); assert.equal(kept.get().view, "bad");
+});
+test("a change inside a change, a check or a computed value is refused", () => {
+  const s = queue(), before = s.get(); assert.throws(() => s.set((now) => { s.update("tickets", "a", { title: "x" }); return now; }), /while a change/); assert.throws(() => computed(() => s.set((now) => ({ ...now }))).get(), /computed value/);
+  const kept = new Kept(TICKETS()), k = createStore(kept); assert.throws(() => computed(() => k.update("tickets", "a", { title: "x" })).get(), /computed value/); assert.equal(kept.history.length, 0);
+  const t = createStore({ value: { n: 0 }, check: (next, now) => { if (now) t.set(() => ({ n: 9 })); return []; } }); assert.throws(() => t.set(() => ({ n: 1 })), /while a change/); assert.equal(t.get().n, 0); assert.equal(s.get(), before);
+});
+test("changing a store in an effect doesn't watch it", () => { let runs = 0; const go = signal(0), s = queue(); effect(() => { runs++; s.set((now) => ({ ...now, view: `v${go.get()}` })); }); s.update("tickets", "a", { title: "x" }); assert.equal(runs, 1); go.set(1); assert.equal(runs, 2); assert.equal(s.get().view, "v1"); });
+test("random changes and drafts agree with a plain copy", () => {
+  let seed = 5; const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n;
+  for (let round = 0; round < 200; round++) {
+    const session = round % 2 && new Kept(TICKETS()), s = session ? createStore({ get: () => session.get(), subscribe: (f) => session.subscribe(f), commit: (n, o) => session.commit(n, o), check: titled }) : queue(); let plain = TICKETS(); const typed = new Map();
+    const box = {}, stop = effect(() => { box.state = s.get(); box.text = ["a", "b", "c"].map((id) => s.draft("tickets", id, "title").get()); });
+    const put = (id, fields) => { const next = structuredClone(plain), r = next.tickets.find((t) => t.id === id); if (!r) return 1; Object.assign(r, fields); const bad = titled(next).length; if (!bad) plain = next; return bad; };
+    for (let step = 0; step < 30; step++) {
+      const id = "abc"[rnd(3)], title = ["", "x", "y", "Print"][rnd(4)], d = s.draft("tickets", id, "title"), saved = plain.tickets.find((t) => t.id === id)?.title;
+      const act = rnd(6);
+      if (act === 0) assert.equal(s.update("tickets", id, { title }).length > 0, put(id, { title }) > 0);
+      if (act === 1) { d.set(title); if (title === saved) typed.delete(id); else typed.set(id, title); }
+      if (act === 2) { const had = typed.has(id), bad = had ? put(id, { title: typed.get(id) }) : 0; assert.equal(d.save().length > 0, bad > 0); if (!bad) typed.delete(id); }
+      if (act === 3) { d.discard(); typed.delete(id); }
+      if (act === 4) { s.set((now) => ({ ...now, tickets: now.tickets.toReversed() })); plain = { ...plain, tickets: plain.tickets.toReversed() }; }
+      if (act === 5 && plain.tickets.length > 1) { s.set((now) => ({ ...now, tickets: now.tickets.filter((t) => t.id !== id) })); plain = { ...plain, tickets: plain.tickets.filter((t) => t.id !== id) }; }
+      same(s.get(), plain); same(box.state, plain); same(box.text, ["a", "b", "c"].map((k) => (typed.has(k) ? typed.get(k) : plain.tickets.find((t) => t.id === k)?.title)));
+    }
+    stop();
+  }
+});
+test("a write builds on what a session holds, also before it tells", () => {
+  let doc = { a: 0, b: 0 }, tell; const s = createStore({ get: () => doc, subscribe(f) { tell = f; return () => {}; }, commit(next) { doc = next; } }), [seen] = watch(() => s.get());
+  s.set((now) => ({ ...now, a: 1 })); s.set((now) => ({ ...now, b: 1 })); same(doc, { a: 1, b: 1 }); assert.equal(seen.length, 1); tell(); same(seen.at(-1), { a: 1, b: 1 }); assert.equal(seen.length, 2);
+});
