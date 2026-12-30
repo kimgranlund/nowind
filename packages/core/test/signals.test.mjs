@@ -1,0 +1,103 @@
+// Nowind Signals: what each function promises. Run: node --test packages/core/test/signals.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { signal, computed, effect, batch, adapt } from "../src/signals.js";
+
+const same = assert.deepEqual;
+const watch = (read, options) => { const seen = []; return [seen, effect(() => { seen.push(read()); }, options)]; };
+
+test("a computed value waits to be read, and is kept", () => {
+  let runs = 0; const a = signal(1), b = computed(() => { runs++; return a.get() * 2; });
+  assert.equal(runs, 0); same([b.get(), b.get(), runs], [2, 2, 1]); a.set(2); assert.equal(runs, 1); same([b.get(), runs], [4, 2]);
+});
+test("a diamond runs its effect once, with both sides new", () => {
+  const a = signal(1), left = computed(() => a.get() + 1), right = computed(() => a.get() * 2), [seen] = watch(() => [left.get(), right.get()]);
+  a.set(5); same(seen, [[2, 2], [6, 10]]);
+});
+test("an effect whose computed value comes out the same doesn't run", () => {
+  const n = signal(1), odd = computed(() => n.get() % 2), [seen] = watch(() => odd.get()); n.set(3); n.set(5); same(seen, [1]); n.set(6); same(seen, [1, 0]);
+});
+test("a branch not taken is let go", () => {
+  let runs = 0; const on = signal(true), a = signal("a"), b = signal("b"); effect(() => { runs++; on.get() ? a.get() : b.get(); });
+  on.set(false); assert.equal(runs, 2); a.set("x"); assert.equal(runs, 2); b.set("y"); assert.equal(runs, 3);
+});
+test("batches nest, and set twice runs once", () => {
+  const a = signal(0), b = signal(0), [seen] = watch(() => a.get() + b.get());
+  batch(() => { a.set(1); batch(() => { a.set(2); b.set(3); }); same(seen, [0]); assert.equal(a.get(), 2); }); same(seen, [0, 5]);
+});
+test("a batch is no transaction, and refuses a promise", () => {
+  const a = signal(0), [seen] = watch(() => a.get());
+  assert.throws(() => batch(() => { a.set(1); throw new Error("no"); }), /no/); same(seen, [0, 1]);
+  assert.throws(() => batch(async () => a.set(9)), TypeError); assert.equal(a.get(), 1); assert.throws(() => batch(() => Promise.resolve()), TypeError); a.set(2); same(seen, [0, 1, 2]);
+});
+test("a value set and set back runs nothing", () => { const a = signal(0), c = computed(() => a.get()), [seen] = watch(() => c.get()); batch(() => { a.set(1); a.set(0); }); same(seen, [0]); });
+test("cleanup runs before the next run and at the stop, once", () => {
+  const log = [], a = signal(1), stop = effect(() => { const n = a.get(); log.push(n); return () => log.push(`-${n}`); });
+  a.set(2); stop(); stop(); a.set(3); same(log, [1, "-1", 2, "-2"]);
+});
+test("an abort stops an effect, also one waiting to run", () => {
+  const ac = new AbortController(), a = signal(0), [seen] = watch(() => a.get(), { signal: ac.signal });
+  batch(() => { a.set(1); ac.abort(); }); a.set(2); same(seen, [0]); const [none] = watch(() => 1, { signal: ac.signal }); same(none, []);
+});
+test("an effect can stop itself, and its cleanup still runs", () => { const ac = new AbortController(), log = []; effect(() => { ac.abort(); return () => log.push("clean"); }, { signal: ac.signal }); same(log, ["clean"]); });
+test("what a cleanup reads isn't watched", () => { let runs = 0; const a = signal(0), b = signal(0); effect(() => { runs++; a.get(); return () => { b.get(); }; }); a.set(1); b.set(1); assert.equal(runs, 2); });
+test("an effect may set what another reads, and the first to finish goes first", () => {
+  const a = signal(0), b = signal(0), log = []; effect(() => { b.set(a.get() * 10); log.push("a"); }); effect(() => { log.push(b.get()); }); a.set(1); same(log, ["a", 0, "a", 10]);
+});
+test("an effect that never settles is stopped, and the rest go on", () => {
+  const a = signal(0), go = signal(false); effect(() => { if (go.get()) a.set(a.get() + 1); }); const [seen] = watch(() => go.get());
+  assert.throws(() => go.set(true), /100 runs/); same(seen, [false, true]); const at = a.get(); a.set(-1); assert.equal(a.get(), -1); assert.ok(at >= 99);
+});
+test("a circle of computed values is refused, and mends", () => {
+  const on = signal(true), a = computed(() => (on.get() ? b.get() : 1)), b = computed(() => a.get()); assert.throws(() => a.get(), /reads itself/); assert.throws(() => a.get(), /reads itself/); on.set(false); assert.equal(b.get(), 1);
+  const [seen] = watch(() => { try { return b.get(); } catch (e) { return e.message.slice(0, 5); } }); on.set(true); on.set(false); same(seen, [1, "A com", 1]);
+});
+test("a source that throws reaches the reader, and mends", () => {
+  const s = store(1), a = adapt({ get() { if (s.get() < 0) throw new Error("gone"); return s.get(); }, subscribe: s.subscribe }), c = computed(() => a.get()), seen = [];
+  effect(() => { try { seen.push(c.get()); } catch (e) { seen.push(e.message); } }); s.set(-1); s.set(1); s.set(2); same(seen, [1, "gone", 1, 2]);
+});
+test("random graphs agree with working everything out from scratch", () => {
+  let seed = 7; const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n;
+  for (let round = 0; round < 60; round++) {
+    const roots = Array.from({ length: 4 }, (_, i) => signal(i)), nodes = [...roots], plain = [];
+    for (let i = 0; i < 12; i++) {
+      const [x, y, z] = [rnd(nodes.length), rnd(nodes.length), rnd(nodes.length)];
+      nodes.push(computed(() => (nodes[x].get() % 2 ? nodes[y].get() : nodes[z].get() + 1) % 9)); plain.push([x, y, z]);
+    }
+    const truth = () => { const v = roots.map((r) => r.get()); for (const [x, y, z] of plain) v.push((v[x] % 2 ? v[y] : v[z] + 1) % 9); return v; };
+    const stops = nodes.slice(4).filter(() => rnd(2)).map((n) => { const box = { n }; box.stop = effect(() => { box.last = n.get(); }); return box; });
+    for (let step = 0; step < 25; step++) {
+      batch(() => { for (let k = rnd(3); k >= 0; k--) roots[rnd(4)].set(rnd(6)); });
+      const want = truth(); for (const box of stops) if (!box.off) assert.equal(box.last, want[nodes.indexOf(box.n)]);
+      same(nodes.map((n) => n.get()), want); if (stops.length && !rnd(8)) { const box = stops[rnd(stops.length)]; box.stop(); box.off = true; }
+    }
+  }
+});
+test("a computed value can't set a signal", () => { const a = signal(0); assert.throws(() => computed(() => a.set(1)).get(), /can't set/); assert.equal(a.get(), 0); });
+test("a computed error reaches its reader, and passes when its cause does", () => {
+  let runs = 0; const a = signal(0), c = computed(() => { runs++; if (!a.get()) throw new Error("empty"); return a.get(); });
+  assert.throws(() => c.get(), /empty/); assert.throws(() => c.get(), /empty/); assert.equal(runs, 1); a.set(1); assert.equal(c.get(), 1);
+});
+test("one effect's error doesn't stop another, and two come together", () => {
+  const a = signal(0); effect(() => { if (a.get() === 1) throw new Error("one"); }); effect(() => { if (a.get()) throw new Error("two"); }); const [seen] = watch(() => a.get());
+  assert.throws(() => a.set(1), (e) => e instanceof AggregateError && e.errors.length === 2); same(seen, [0, 1]); assert.throws(() => a.set(2), /two/); same(seen, [0, 1, 2]);
+});
+test("an effect that throws first time is stopped", () => { let runs = 0; const a = signal(0); assert.throws(() => effect(() => { runs++; a.get(); throw new Error("no"); }), /no/); a.set(1); assert.equal(runs, 1); });
+
+// Another library's value: a store with listeners, as an external one or a TC39 watcher behind a subscribe has.
+const store = (value) => { const on = new Set(); return { on, get: () => value, set(v) { value = v; for (const f of [...on]) f(); }, subscribe(f) { on.add(f); return () => on.delete(f); } }; };
+test("an adapted value is watched only while an effect reads it", () => {
+  const s = store(1), twice = computed(() => adapted.get() * 2), adapted = adapt(s); assert.equal(twice.get(), 2); assert.equal(s.on.size, 0); s.set(2); assert.equal(twice.get(), 4);
+  const [seen, stop] = watch(() => twice.get()); assert.equal(s.on.size, 1); s.set(3); s.set(3); same(seen, [4, 6]); stop(); assert.equal(s.on.size, 0); s.set(4); assert.equal(twice.get(), 8);
+});
+test("a computed value nobody watches holds nothing", () => {
+  const s = store(1), c = computed(() => adapt(s).get()), a = adapt(s), d = computed(() => a.get()), e = computed(() => d.get()); c.get(); e.get(); assert.equal(s.on.size, 0);
+  const [, one] = watch(() => e.get()), [, two] = watch(() => d.get()); assert.equal(s.on.size, 1); one(); assert.equal(s.on.size, 1); two(); assert.equal(s.on.size, 0);
+});
+test("a shared computed value isn't worked out again for a second reader or a rerun", () => {
+  let runs = 0; const a = signal(1), other = signal(0), c = computed(() => { runs++; return a.get(); }); effect(() => { other.get(); c.get(); }); effect(() => { c.get(); }); other.set(1); assert.equal(runs, 1); a.set(2); assert.equal(runs, 2);
+});
+test("fifty diamonds in a row stay quick", () => {
+  let runs = 0; const a = signal(1); let c = computed(() => a.get()); for (let i = 0; i < 50; i++) { const p = c; const l = computed(() => p.get()), r = computed(() => p.get()); c = computed(() => { runs++; return Math.max(l.get(), r.get()); }); }
+  assert.equal(c.get(), 1); a.set(2); assert.equal(c.get(), 2); assert.equal(runs, 100); const [seen] = watch(() => c.get()); a.set(3); same(seen, [2, 3]);
+});
