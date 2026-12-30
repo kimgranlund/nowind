@@ -710,15 +710,77 @@ test("an agent's change over the limit is a proposal, applied on accept", () => 
   same([p.status, s.doc.components.length], ["proposed", 1]);
   same([s.accept(p.proposal).status, s.doc.components.length], ["applied", 4]);
 });
-test("a proposal refused on accept stays, to accept again", () => {
-  const s = new K.Session(surface(), { settings: { proposeAbove: 0 } });
-  s.run("add Column #list in #root");
-  const p = s.run('add Text #t in #list text="x"', { caller: "agent" });
-  s.run("remove #list");
-  same([p.status, s.accept(p.proposal).status], ["proposed", "refused"]);
-  s.undo();
-  assert.ok(s.proposals[p.proposal], "the proposal is gone");
-  same([s.accept(p.proposal).status, s.proposals[p.proposal]], ["applied", null]);
+// A ticket's session where every agent edit is a proposal, one open: rename #wait to A.
+function asked() {
+  const s = new K.Session(surface({ wait: button("Wait"), reserve: button("Reserve") }), { catalog, settings: { proposeAbove: 0 } });
+  const state = () => JSON.parse(JSON.stringify([s.doc, s.history, s.undone, s.revision])), label = (id) => s.doc.components.find((c) => c.id === id).label;
+  return { s, state, label, n: s.run('set #wait label="A"', { caller: "agent" }).proposal };
+}
+for (const [what, edit] of Object.entries({
+  "a newer edit of its component": (s) => s.run('set #wait label="B"'),
+  "a newer edit of another component": (s) => s.run('set #reserve label="B"'),
+  "an edit and its undo": (s) => { s.run('set #wait label="B"'); s.undo(); },
+  "an edit back to the same value": (s) => { s.run('set #wait label="B"'); s.run('set #wait label="Wait"'); },
+  "its component removed and made again": (s) => { s.run("remove #wait"); s.run('add Button #wait in #root at 0 label="Wait"'); },
+  "another surface in its place": (s) => { s.doc = { ...s.doc, surfaceId: "other" }; },
+  "a change made straight in the surface": (s) => { s.doc.components.find((c) => c.id === "wait").label = "B"; },
+  "another proposal accepted": (s) => { s.accept(s.run('set #reserve label="B"', { caller: "agent" }).proposal); },
+})) test(`a proposal is stale after ${what}, and changes nothing`, () => {
+  const { s, n, state, label } = asked();
+  edit(s);
+  const was = state(), r = s.accept(n);
+  same([r.status, r.stale, r.errors.length, state()], ["refused", true, 1, was]);
+  const again = s.run(s.proposals[n].steps, { caller: "agent" });
+  same([again.status, s.accept(again.proposal).status, label("wait")], ["proposed", "applied", "A"]);
+});
+test("a proposal is stale after two redos that restore its base", () => {
+  const { s, state } = asked();
+  s.run('set #wait label="B"');
+  s.run('set #wait label="Wait"');
+  s.undo(); s.undo();
+  const base = structuredClone(s.doc);
+  const { proposal } = s.run('set #wait label="C"', { caller: "agent" });
+  s.redo(); s.redo();
+  same(s.doc, base);
+  const before = state(), result = s.accept(proposal);
+  same([result.status, result.stale, state()], ["refused", true, before]);
+});
+test("a proposal applies once, as it was read", () => {
+  const { s, n, label } = asked(), shown = s.run('set #reserve label="Book"', { caller: "agent" });
+  shown.steps[0].args.props.label = "Changed after it was made";
+  same([s.accept(shown.proposal).status, label("reserve"), s.history.length], ["applied", "Book", 1]);
+  refuses(() => s.accept(shown.proposal));
+  same([s.accept(n).stale, s.history.length], [true, 1]);
+});
+test("a plan, a refused edit or one that changes nothing leaves a proposal good", () => {
+  const { s, n } = asked();
+  s.run('set #wait label="B"', { plan: true }); s.run("set #wait label=3"); s.run('set #wait label="Wait"');
+  same([s.accept(n).status, s.revision], ["applied", 1]);
+});
+test("an edit that changes nothing leaves the history, the redo and the revision", () => {
+  for (const lines of ['set #reserve label="Reserve"', ['set #reserve label="Book"', 'set #reserve label="Reserve"'], ["move #reserve in #root at 0", "move #reserve in #root at 1"], ["data /a=1", "data /a"]]) {
+    const { s, state, label } = asked();
+    s.run('set #wait label="Join"'); s.undo();
+    const was = state(), r = s.run(lines);
+    same([r.status, r.unchanged, r.inverse, state()], ["applied", true, [], was], String(lines));
+    s.redo();
+    same(label("wait"), "Join");
+  }
+});
+test("a change the diff has no line for is still a change", () => {
+  for (const line of ["data /empty={}", "move #reserve in #root at 0"]) {
+    const { s } = asked();
+    s.run('set #wait label="Join"'); s.undo();
+    same([s.run(line).unchanged, s.history.length, s.undone.length, s.revision], [undefined, 1, 0, 3], line);
+  }
+});
+test("a redo that can't apply stays, to redo again", () => {
+  const { s } = asked();
+  s.run('set #wait label="Join"'); s.undo();
+  const kept = s.doc; s.doc = surface();
+  refuses(() => s.redo());
+  s.doc = kept;
+  same([s.redo().steps.length, s.undone.length], [1, 0]);
 });
 test("undo returns to the start", () => {
   const start = surface(), s = new K.Session(start);
@@ -840,6 +902,14 @@ test("messages refuse a path that isn't a string and a root that isn't an object
 // ---- nowind-surface ------------------------------------------------------------------------------------------------
 
 const ADD = 'add Button #b in #root label="Send"';
+// save() uses compact JSON, so even a rewrite of the same data would change the bytes.
+test("nowind-surface reports an unchanged edit and skips the write", () => {
+  const f = save(surface({ wait: button("Wait") })), bytes = readFileSync(f);
+  const command = 'set #wait label="Wait"';
+  const out = cli([f, command, "--write", "--json"]), body = JSON.parse(out.stdout);
+  same([out.status, body.status, body.unchanged, readFileSync(f)], [0, "applied", true, bytes]);
+  assert.match(cli([f, command]).stdout, /no change/);
+});
 test("nowind-surface --write saves what applied and exits 0", () => { const f = save(surface()); same([exit(f, ADD, "--write"), childrenOf(JSON.parse(readFileSync(f, "utf8")))], [0, ["b"]]); });
 test("nowind-surface exits 1 on a refused step and leaves the file", () => { const f = save(surface()); same([exit(f, "add Button #b in #root label=3", "--write"), JSON.parse(readFileSync(f, "utf8"))], [1, surface()]); });
 test("nowind-surface --plan writes nothing", () => { const f = save(surface()); same([exit(f, ADD, "--plan", "--write"), JSON.parse(readFileSync(f, "utf8"))], [0, surface()]); });
@@ -877,6 +947,11 @@ test("the MCP server runs, plans, prints, undoes and redoes on one session", () 
   assert.equal(all.length, 7);
   same([words(4), body(5).undone.why, body(6).redone.why], ['add Text #t in #root text="Hi" -- greet', "greet", "greet"]);
   same(body(7).components.map((c) => c.id), ["root", "t"], "the plan kept nothing");
+});
+test("the MCP server reports an unchanged edit and skips the write", () => {
+  const f = save(surface({ wait: button("Wait") })), bytes = readFileSync(f);
+  const { status, body } = mcp(f, ["--write"], [call(1, "surface_run", { commands: ['set #wait label="Wait"'] })]);
+  same([status, body(1).status, body(1).unchanged, readFileSync(f)], [0, "applied", true, bytes]);
 });
 test("the MCP server saves each applied change with --write", () => {
   const f = save(surface());
