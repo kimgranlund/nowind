@@ -56,7 +56,7 @@ jobs:
 
       - name: Decide
         # lane.mjs writes state= whatever it decides; no line means it decided nothing, which is a failure, not a pass. The
-        # status goes on the head lane.mjs read. The run fails only when the PR has something to fix.
+        # status goes on the head lane.mjs read. The run fails when the PR has something to fix, or when a read or a post fails.
         run: |
           status=0
           node tooling/checks/lane.mjs "$RUNNER_TEMP/pr.json" "$RUNNER_TEMP/files.txt" || status=$?

@@ -19,8 +19,9 @@ export const WORKFLOWS = [".github/workflows/pages.yml", ".github/workflows/publ
 const indentOf = (l) => l.length - l.trimStart().length;
 
 // The steps of a workflow with a run: script, in file order, read line by line: [{ id, run, soft }]. id is null without
-// one; soft says the step may be skipped or fail and the job still go on (if:, continue-on-error:).
-export function steps(text) {
+// one; soft says the step may be skipped or fail and the job still go on (if:, continue-on-error:). With every, a uses:
+// step counts too, its run empty.
+export function steps(text, { every = false } = {}) {
   const lines = text.split("\n");
   const out = [];
   for (let i = 0; i < lines.length; i++) {
@@ -52,7 +53,7 @@ export function steps(text) {
         } else run = kv[2].trim() + "\n";
       }
     }
-    if (run) out.push({ id, run, soft });
+    if (run || every) out.push({ id, run: run ?? "", soft });
     i = j - 1;
   }
   return out;
