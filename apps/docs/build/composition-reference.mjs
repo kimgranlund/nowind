@@ -72,16 +72,16 @@ function catalog(unit) {
     const fields = settings(part);
     return [`<li class="flex flex-col gap-1 py-3 border-t border-neutral-5 wrap-anywhere">
       <code class="font-medium">${esc(path)}</code><span>${esc(location)}</span>
-      ${fields.map(([label, text]) => `<p class="text-sm fg-neutral-11">${label} · <code>${esc(text)}</code></p>`).join("")}</li>`,
+      ${fields.map(([label, text]) => `<p class="text-sm fg-neutral-11 max-w-text">${label} · <code class="wrap-anywhere">${esc(text)}</code></p>`).join("")}</li>`,
       "- `" + path + "` · " + location + fields.map(([k, v]) => "\n  - " + k + " · `" + v + "`").join("")];
   });
-  const list = items.map(item => item[0]).join(" · ");
+  const list = items.map(item => item[0]);
   const html = linkedParagraph(list) + details("Parts and settings", `<ol role="list">${parts.map(p => p[0]).join("")}</ol>`);
   return { html, markdown: items.map(i => i[1]).join(" · ") + "\n\n### Parts and settings\n\n" + parts.map(p => p[1]).join("\n") };
 }
 
-function linkedParagraph(html) {
-  return `<p class="max-w-text leading-relaxed">${html}</p>`;
+function linkedParagraph(items) {
+  return `<ul role="list" class="flex flex-wrap gap-x-4 gap-y-2">${items.map(item => `<li>${item}</li>`).join("")}</ul>`;
 }
 
 export function compositionRecord(c, ui) {
@@ -101,7 +101,7 @@ export function compositionRecord(c, ui) {
       html: paragraph(guide.task) + paragraph(guide.adapt) + '<div class="space-y-1 border-s border-neutral-5 ps-4"><h3 class="font-semibold">Expected result</h3>' + paragraph(guide.result) + "</div>",
       markdown: guide.task + "\n\n" + guide.adapt + "\n\n**Expected result**\n\n" + guide.result },
     { id: "built-from", title: "Built from", kind: "interactive",
-      html: linkedParagraph(related.map(x => link(x.name, x.url)).join(" · ")) + paragraph(note)
+      html: linkedParagraph(related.map(x => link(x.name, x.url))) + paragraph(note)
         + '<h3 class="font-semibold">Catalog dependencies</h3>' + resolved.html,
       markdown: related.map(x => `[${x.name}](${x.url})`).join(" · ") + "\n\n" + note + "\n\n### Catalog dependencies\n\n" + resolved.markdown },
     { id: "usage", title: "Usage", kind: "usage", use: c.use, avoid: c.avoid },

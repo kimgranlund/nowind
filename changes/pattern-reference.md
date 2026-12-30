@@ -1,1 +1,1 @@
-- **Pattern guides include a complete HTML page.** Each of the 31 patterns has a change to try, an expected result and instructions for adding a second instance. Inspect the catalog parts and their settings, or open the same guide in Markdown.
+- **Pattern guides include a complete HTML page.** Each of the 31 patterns has a change to try, an expected result and instructions for adding a second instance. Inspect the catalog parts and their settings, or open the same guide in Markdown. Pricing cards now stack when their container is narrow.

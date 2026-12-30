@@ -405,8 +405,8 @@ ${field("pat-confirm", "Type the report's name to confirm", "ph-pencil-simple", 
     {
         "slug": "pricing", "since": "0.20.0", "name": "Pricing", "icon": "ph-currency-eur", "group": "Marketing",
         "components": ["card", "button"],
-        "summary": "Plans side by side from <code>lg</code> up, each a card with a price in tabular figures, what it includes and its own button. The recommended plan takes the accent border.",
-        "html": `<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        "summary": "Plans side by side when space allows, each a card with a price in tabular figures, what it includes and its own button. The recommended plan takes the accent border.",
+        "html": `<div class="grid grid-cols-fit-64 gap-3">
 ${tier("Starter", "€0", "For one person trying it out.", ["3 projects", "Community support"], false)}
 ${tier("Team", "€12", "For teams shipping every week.", ["Unlimited projects", "Shared libraries", "Email support"], true)}
 ${tier("Business", "€24", "For companies with many teams.", ["Everything in Team", "Single sign-on", "Audit log"], false)}

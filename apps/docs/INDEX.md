@@ -38,8 +38,8 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 | `apps/docs/build/composition-tree.mjs` | Resolves the catalog parts, slots, counts, bindings and inherited settings before the agent index exists | yes |
 | `apps/docs/build/pattern-guidance.mjs` | One task, edit, visible result and behavior note for each pattern preview | yes |
 | `apps/docs/build/component-record.mjs` | Resolves each component page from its authored examples, contract, metadata and registry entries | yes |
-| `apps/docs/build/component-reference.mjs` | Writes the component article and Markdown from the same ordered sections and variants | yes |
-| `apps/docs/build/component-nav.mjs` | Builds the grouped component rail and compact topic menu | yes |
+| `apps/docs/build/component-reference.mjs` | Writes the reference article and Markdown from the same ordered sections and variants | yes |
+| `apps/docs/build/component-nav.mjs` | Builds the grouped reference rail and compact topic menu | yes |
 | `apps/docs/build/component-actions.test.mjs` | Tests Text trigger, Link, Toolbar and Context menu examples, accessible labels, copyable code and catalog entries through `tooling/checks/component-reference.test.mjs` | yes |
 | `apps/docs/build/field-reference.mjs` | Builds the component family picker, scoped example scripts and matching Utility, Props and A2UI snippets for HTML and Markdown | yes |
 | `apps/docs/build/field-reference.test.mjs` | Tests the 74 references that use named cases, example markup and catalog properties via `tooling/checks/component-reference.test.mjs` | yes |
