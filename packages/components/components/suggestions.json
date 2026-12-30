@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Suggestions"
   },
-  "description": "A row of follow-up prompts under an answer or over an empty composer. Pressing one sends it, as its action's value.",
+  "description": "A group of prompts to start a conversation or ask a follow-up question. Each button supplies its prompt as the action value.",
   "props": {
     "label": {
       "type": "string",
@@ -55,12 +55,12 @@
     }
   },
   "events": {
-    "press": "click on a prompt; the action's value is its text"
+    "press": "The selected button supplies its prompt text. Your app decides whether to fill the draft or send a message."
   },
   "a11y": {
     "role": "group of buttons",
     "name": "Its label.",
-    "keyboard": "Tab reaches each prompt; Enter or Space sends it."
+    "keyboard": "Tab moves between prompts. Enter or Space activates the focused prompt."
   },
   "alternatives": [
     {

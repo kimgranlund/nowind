@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Kbd"
   },
-  "description": "A key in running text, at the nested height with a keycap's padding and corner, in the mono face.",
+  "description": "A key label in running text. Use one keycap per key in a shortcut.",
   "props": {
     "key": {
       "type": "string",
@@ -24,9 +24,9 @@
   "states": {},
   "events": {},
   "a11y": {
-    "role": "none (kbd)",
-    "name": "Its label.",
-    "keyboard": "None."
+    "role": "The kbd element marks user input.",
+    "name": "The text identifies the key.",
+    "keyboard": "Tab skips the keycap. Displaying a key does not register a shortcut."
   },
   "examples": [
     {

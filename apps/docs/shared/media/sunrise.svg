@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="dawn" x2="0" y2="1">
+      <stop stop-color="#5f6caa"/>
+      <stop offset=".4" stop-color="#ff9981"/>
+      <stop offset=".7" stop-color="#ffcf8b"/>
+    </linearGradient>
+    <linearGradient id="day" x2="0" y2="1">
+      <stop stop-color="#81b8d0"/>
+      <stop offset=".6" stop-color="#ffdaac"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#day)" d="M0 0h640v360H0z"/>
+  <path id="sky" fill="url(#dawn)" d="M0 0h640v360H0z"/>
+  <circle id="sun" cx="410" cy="195" r="63" fill="#fff5cd"/>
+  <g id="clouds" fill="#ffe3bd" opacity=".6">
+    <path d="M-35 99h90q28-28 59-7l44 2 31 5zM233 77l80-4 21 4zM457 122l34-4 21-2 33 6z"/>
+  </g>
+  <path fill="#d66969" d="M0 150l86-29 116 44 55-18 86 50 62-8 93-32 46 7 96-30v226H0z"/>
+  <path fill="#934966" d="M0 161l111 24 101-19 113 47 63 12 105-42 75 5 72-28v200H0z"/>
+  <path fill="#4b3861" d="M0 190l160 36 57-3 92 23 96-6 23-14 74-8 138-36v178H0z"/>
+  <path fill="#ffae8c" d="M131 247h373l-32 8-82 5 144 4 30 12-288 26-95-18 104-17-67-9z"/>
+  <path fill="#ffedaa" d="M331 249h95l-26 3h-48zm6 7h53l-20 3zm26 9h68l-41 4h-45z"/>
+  <path fill="#28284a" d="M0 214l117 31 150 19-67 1 171 22 76-5 140-24 53-25v127H0z"/>
+  <path fill="#191e37" d="M0 227l173 53 169 42 168-28 130-31v97H0z"/>
+  <path id="birds" fill="none" stroke="#342848" stroke-width="2.5" stroke-linecap="round" d="M242 113q11 0 15 7 6-7 16-5m14-14q7 0 10 5 4-5 12-5m-27 29q6-1 10 4 4-5 10-5"/>
+</svg>

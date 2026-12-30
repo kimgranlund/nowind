@@ -9,7 +9,7 @@ const formats = { utilities: ["Utility", "html"], props: ["Props", "js"], a2ui: 
 
 function example(c, spec, item) {
   const { title, note, props, markup } = item;
-  if (!!props === !!item.html) throw Error(c.id + " needs one source for " + title);
+  if (!!props === !!item.html) throw Error(title + " needs one source");
   const enhance = item.enhance ?? spec.enhance;
   const utilities = enhance ? `<div>
 ${markup}
@@ -24,7 +24,7 @@ import contract from "@nowind-ui/components/components/${c.id}.json" with { type
 
 const html = render(contract, ${JSON.stringify(props, null, 2)});`;
     // Child slots in A2UI take component IDs. A literal HTML fragment cannot stand in for a child.
-    if (!props.children && !props.actions && !props.lead && !props.trail) {
+    if (item.a2ui !== false && !props.children && !props.actions && !props.lead && !props.trail) {
       const data = { id: "example", component: c.a2ui.name };
       for (const [name, value] of Object.entries(props)) {
         if (!c.props[name]) throw Error("Unknown property " + c.id + "." + name);
@@ -32,6 +32,10 @@ const html = render(contract, ${JSON.stringify(props, null, 2)});`;
       }
       sources.a2ui = JSON.stringify(data, null, 2);
     }
+  }
+  // Preview the local media build. Copied examples also work outside the Docs site.
+  for (const key of Object.keys(sources)) {
+    sources[key] = sources[key].replaceAll("/site/shared/media/", "https://nowind.nonoun.io/site/shared/media/");
   }
   return { title, note, markup, sources, measure: item.measure ?? spec.measure, enhance };
 }
@@ -92,9 +96,8 @@ function snippets(item) {
 }
 
 export function fieldReference(c, entry, env) {
-  if (!["Forms", "Overlays"].includes(entry.group) || entry.slug === "action-menu") return null;
   const spec = entry.field;
-  if (!spec) throw Error("Missing field reference for " + entry.slug);
+  if (!spec) return null;
   const cases = spec.cases.map(item => example(c, spec, item));
   const first = cases[0];
   const samples = cases.map(item => item.sources.utilities);

@@ -10,13 +10,13 @@
       "value": "current"
     }
   },
-  "description": "A site's main links in a row, where some open a panel of further links, each with a line about it. Works outside a navbar, and without a script.",
+  "description": "A row of page links and buttons that open panels of related links. Native popovers handle opening and closing.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
       "a2ui": "omit",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+      "description": "A unique prefix for the panel IDs. A2UI supplies it."
     },
     "label": {
       "type": "string",
@@ -26,11 +26,11 @@
     "items": {
       "type": "items",
       "required": true,
-      "description": "The links, in order. One another names in under is a button that opens a panel, not a link.",
+      "description": "The links and groups in display order. Set each child’s under field to the group label to turn the group into a button.",
       "fields": {
         "label": {
           "type": "string",
-          "description": "What the link says.",
+          "description": "The text of the link or group button.",
           "required": true
         },
         "href": {
@@ -39,17 +39,17 @@
         },
         "under": {
           "type": "string",
-          "description": "The label of the item whose panel it sits in."
+          "description": "The label of the group button that opens this link’s panel."
         },
         "detail": {
           "type": "string",
-          "description": "A line about the page, in a panel."
+          "description": "An optional description below the link label in a panel."
         }
       }
     },
     "value": {
       "type": "string",
-      "description": "The current page's label, bound."
+      "description": "The exact label of the link to the current page."
     }
   },
   "derive": {
@@ -189,8 +189,8 @@
   },
   "a11y": {
     "role": "navigation, with lists of links",
-    "name": "Its label.",
-    "keyboard": "Tab moves through the links and buttons; Enter or Space opens a panel, whose links come next; Escape closes it."
+    "name": "The label names the navigation landmark. Each panel list takes its name from its button.",
+    "keyboard": "Tab moves through links and buttons. Enter or Space opens a panel. Tab reaches its links and Escape closes it."
   },
   "alternatives": [
     {

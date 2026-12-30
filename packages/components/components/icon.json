@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Icon"
   },
-  "description": "A Phosphor glyph in Nowind's icon box, taking the colour of its text; hidden from screen readers unless it has a label.",
+  "description": "A Phosphor icon that inherits its text color. Add a label when the icon carries meaning on its own.",
   "props": {
     "name": {
       "type": "icon",
@@ -49,8 +49,9 @@
   "states": {},
   "events": {},
   "a11y": {
-    "role": "none, or img with a label",
-    "name": "Its label, when it has one."
+    "role": "An image when labeled. Otherwise hidden from screen readers.",
+    "name": "Use the label to describe the meaning. Omit it when adjacent text says the same thing.",
+    "keyboard": "Tab skips the icon. For an action, put it inside a named button."
   },
   "examples": [
     {

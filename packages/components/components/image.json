@@ -7,16 +7,16 @@
   "a2ui": {
     "name": "Image"
   },
-  "description": "A picture with alt text, fitted to its box, at a feature size, as a header, an avatar or an icon.",
+  "description": "A picture with alternative text, a frame size and a choice of how to fit the frame.",
   "props": {
     "url": {
       "type": "url",
       "required": true,
-      "description": "The picture: https, data or a relative path."
+      "description": "The image file to display."
     },
     "alt": {
       "type": "string",
-      "description": "What it shows; leave it empty when it only decorates."
+      "description": "Describe what the image adds to the surrounding text. Use HTML with an explicit empty alt attribute for decoration."
     },
     "fit": {
       "type": "enum",
@@ -28,7 +28,7 @@
         "scale-down"
       ],
       "default": "cover",
-      "description": "How it fills its box (object-fit)."
+      "description": "Cover fills the frame and crops excess. Contain shows the whole image. Fill stretches it. None keeps its original size. Scale-down only shrinks it to fit."
     },
     "variant": {
       "type": "enum",
@@ -42,7 +42,7 @@
         "tile"
       ],
       "default": "feature",
-      "description": "feature 16:9 with the card corner; header full width without one; avatar a round control-size picture; icon a nested-size square. fill (takes the size its box gives it: a widget's photo) or square (a square tile in a grid: a gallery). tile (fills its box with the inner corner: a photo inside a widget's padding)."
+      "description": "Feature and header use a 16:9 frame. Header has square corners. Avatar is round, icon is small and square, and square spans the column. Fill takes its parent’s dimensions. Tile grows to fill available space with rounded corners."
     }
   },
   "root": {
@@ -75,15 +75,16 @@
   "states": {},
   "events": {},
   "a11y": {
-    "role": "img",
-    "name": "Its alt text."
+    "role": "Image for meaningful pictures. An explicit empty alt attribute marks a decorative picture.",
+    "name": "The alt text conveys the image’s meaning. The renderer omits empty values, so use HTML for a decorative image.",
+    "keyboard": "A static image has no keyboard action. When an image is the only content of a link, use its alt text to name the destination. The link receives focus."
   },
   "examples": [
     {
       "id": "feature",
       "props": {
-        "url": "#",
-        "alt": "A landscape"
+        "url": "https://nowind.nonoun.io/site/shared/media/sunrise.svg",
+        "alt": "Three birds above a river valley at sunrise"
       }
     }
   ]

@@ -7,11 +7,11 @@
   "a2ui": {
     "name": "Chart"
   },
-  "description": "One series drawn in HTML and CSS, after native-dom-charts: columns, a line, an area or low-to-high ranges. Each mark is an element placed by custom properties (--x, --h, --shape) that a geometry function computes from the data, so the chart fills whatever container holds it, with no SVG and no script. Its tick values sit as plain text in a gutter at the plot's start, off the marks, and its x labels below; unframed, the gutter and plot run to the edges of its box (inside a Card, which pads it), and in a card or flush frame they keep the card's padding. A line's scale starts at zero only when its data sits near zero; otherwise it fits the data. A caption names it, an optional summary says what it shows, and a table behind it reads every value.",
+  "description": "One series drawn with HTML and CSS. The renderer calculates mark positions from the data. The caption names the figure, an optional summary explains the finding and a table carries each value for screen readers.",
   "props": {
     "id": {
       "type": "id",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "description": "A unique ID prefix for the caption and tooltips. The A2UI runtime supplies it.",
       "required": true,
       "a2ui": "omit"
     },
@@ -60,7 +60,7 @@
         "range"
       ],
       "default": "column",
-      "description": "column (a bar per datum from zero, rounded at its value end), histogram (already-binned counts as bars flush to the edges with a narrow gap), stacked (a column per datum built from its parts, a legend naming them), line, area (a smoothed curve over a fill that fades down), or range (a row per datum, a bar from low to high on a shared scale: a forecast's temperatures)."
+      "description": "Use column for individual amounts, histogram for counts grouped into intervals and stacked for parts of a total. Use line or area for a trend and range for a low and high per row."
     },
     "data": {
       "type": "items",
@@ -143,7 +143,7 @@
         "snapshot"
       ],
       "default": "full",
-      "description": "full (a large chart: gridlines, tick values, x labels and its legend) or snapshot (a small one: the marks alone, the same data and scale, for a widget or a stat). Both show a tooltip with the label and value on hover."
+      "description": "Full charts include axis labels and grid lines. Snapshots omit the axes and legend. Range charts use labeled rows at either size."
     },
     "fit": {
       "type": "enum",
@@ -152,7 +152,7 @@
         "fill"
       ],
       "default": "ratio",
-      "description": "ratio (the plot is 16:9 of its width, at most 18 spacing units tall (288px at a 16px root), so a chart across a wide page stays a band, not a screen) or fill (it takes the height its container gives it: a box with a fixed height)."
+      "description": "Ratio uses a 16:9 plot between 40 and 72 spacing units tall. Fill uses the height available in a container with a fixed height. Range charts use the height of their rows."
     },
     "frame": {
       "type": "enum",
@@ -162,7 +162,7 @@
         "flush"
       ],
       "default": "none",
-      "description": "none (the chart runs to its box's edges: inside a Card, whose padding is its inset), card (a panel of its own, whose padding the plot keeps, so it lines up with the title), or flush (a card's insets with no surface of its own: the body of a Widget with body bleed, which runs to the widget's edges)."
+      "description": "Use none inside a card that already has padding. Card adds a surface and padding. Flush adds the same padding without a surface."
     },
     "children": {
       "type": "children",
@@ -853,9 +853,9 @@
   "states": {},
   "events": {},
   "a11y": {
-    "role": "figure, named by its caption, holding a summary and a table",
-    "name": "The caption names the figure; the plot is hidden from assistive technology, and the summary and the table behind it say what it shows and read each label and value.",
-    "keyboard": "None yet: each datum's strip is a button (tabindex -1) whose interestfor opens its tooltip on hover, in the top layer; the summary and the table behind the chart carry every value for the keyboard and screen readers."
+    "role": "A figure containing a caption and a data table.",
+    "name": "The caption names the figure. Screen readers get the summary and a table of values in place of the visual plot.",
+    "keyboard": "The marks are outside the Tab order. Hover tooltips work in browsers that support interestfor. Provide a visible table when readers need to look up exact values."
   },
   "alternatives": [
     {

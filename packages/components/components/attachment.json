@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Attachment"
   },
-  "description": "A file in a message or the composer: a thumbnail or the file type's icon, its name and size, and a button that removes it. While it uploads it spins; if it fails, it says so.",
+  "description": "A file in a draft or message. It shows a thumbnail or icon, the filename and the upload status. A draft can include a Remove button.",
   "props": {
     "name": {
       "type": "string",
@@ -35,7 +35,7 @@
         "failed"
       ],
       "default": "ready",
-      "description": "ready, uploading or failed."
+      "description": "Show file details when ready, progress text while uploading or a warning if the upload fails."
     },
     "removable": {
       "type": "boolean",
@@ -164,12 +164,12 @@
     }
   },
   "events": {
-    "press": "click on Remove; the action's value is remove"
+    "press": "Remove sends the action value “remove” in A2UI. Your app removes the file."
   },
   "a11y": {
     "role": "group",
     "name": "The file's name.",
-    "keyboard": "Tab reaches Remove; Enter or Space removes it."
+    "keyboard": "When Remove is available, Tab reaches it and Enter or Space activates it."
   },
   "alternatives": [
     {

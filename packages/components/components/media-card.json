@@ -65,7 +65,10 @@
                 "part": "icon",
                 "element": "i",
                 "class": "icon ph-light ph-{icon} size-6",
-                "when": "!image"
+                "when": "!image",
+                "attrs": {
+                  "aria-hidden": "true"
+                }
               }
             ]
           },
@@ -98,7 +101,10 @@
                     "element": "span",
                     "class": "inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-accent-3-9 fg-accent-3-contrast text-xs font-medium leading-none",
                     "when": "initials",
-                    "text": "{initials}"
+                    "text": "{initials}",
+                    "attrs": {
+                      "aria-hidden": "true"
+                    }
                   },
                   {
                     "part": "byline",
@@ -118,8 +124,8 @@
   "events": {},
   "a11y": {
     "role": "article",
-    "name": "Its title.",
-    "keyboard": "None of its own; a link inside is reached with Tab."
+    "name": "To name the article, give the heading a unique ID and reference it with aria-labelledby on the article.",
+    "keyboard": "This card is static. Its image, title and byline have no keyboard action."
   },
   "alternatives": [
     {

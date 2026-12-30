@@ -7,16 +7,16 @@
   "a2ui": {
     "name": "AudioPlayer"
   },
-  "description": "Audio with the browser's controls, as wide as its column.",
+  "description": "A full-width audio player with native playback controls.",
   "props": {
     "url": {
       "type": "url",
       "required": true,
-      "description": "The audio: https or a relative path."
+      "description": "The recording to play."
     },
     "label": {
       "type": "string",
-      "description": "What it is, for assistive technology."
+      "description": "A short title that identifies this recording to screen readers."
     }
   },
   "root": {
@@ -33,15 +33,16 @@
   "states": {},
   "events": {},
   "a11y": {
-    "role": "none (the browser's player)",
-    "name": "Its label."
+    "role": "Native audio player with browser controls.",
+    "name": "The label names the recording. Match the visible title when there is one.",
+    "keyboard": "Tab to the player. In Chrome and Firefox, press Space to play or pause. Tab through the available controls. Shortcuts vary by browser."
   },
   "examples": [
     {
       "id": "episode",
       "props": {
-        "url": "#",
-        "label": "Episode 12"
+        "url": "https://nowind.nonoun.io/site/shared/media/knock.wav",
+        "label": "Knock at the door"
       }
     }
   ]

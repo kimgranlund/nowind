@@ -7,32 +7,32 @@
   "a2ui": {
     "name": "Carousel"
   },
-  "description": "Slides in a row that snap into place, the neighbours peeking in at each side, with previous and next keys over the peeking edges and a dot per slide, all in CSS (::scroll-button and ::scroll-marker where the browser has them; swiping and snapping everywhere).",
+  "description": "A row of slides that snap into place as you scroll. Supporting browsers can show navigation buttons and a dot for each slide.",
   "props": {
     "label": {
       "type": "string",
       "required": true,
-      "description": "What the slides are, for the list's accessible name."
+      "description": "The list’s accessible name. Describe what the slides have in common."
     },
     "children": {
       "type": "children",
       "required": true,
-      "description": "The slides, in order: a Card, or a Column of Text and the like."
+      "description": "The slides in display order. Each child becomes one list item."
     },
     "keys": {
       "type": "boolean",
       "default": true,
-      "description": "Show previous and next keys."
+      "description": "Show Previous and Next buttons in browsers that support ::scroll-button."
     },
     "dots": {
       "type": "boolean",
       "default": true,
-      "description": "Show a dot per slide."
+      "description": "Show one dot per slide in browsers that support ::scroll-marker."
     },
     "bleed": {
       "type": "boolean",
       "default": false,
-      "description": "Run the slides out through the padding of the card or widget it sits in (md), so a slide passing the edge is cut by the container, not by the carousel; the first slide still starts at the padding."
+      "description": "Extend the list across a card’s medium padding. The first slide still lines up with the card’s content."
     }
   },
   "root": {
@@ -80,8 +80,8 @@
   "events": {},
   "a11y": {
     "role": "list",
-    "name": "The label, as aria-label.",
-    "keyboard": "Tab reaches the keys and the dots; arrow keys scroll the list when it has focus."
+    "name": "The list uses label as its aria-label.",
+    "keyboard": "Use the arrow keys with the list in focus. Add tabindex=\"0\" to the list so Tab can reach it even in browsers without CSS navigation buttons."
   },
   "examples": [
     {
