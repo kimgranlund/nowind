@@ -1,5 +1,5 @@
 // Writes what Nowind ships beside its CSS, for pages and tools outside this repository, all from sources kept elsewhere.
-// For @nowind-ui/core, in packages/core/dist/: js/nowind.lens.js (the glass lens), manifests/ (every manifest a tool
+// For @nowind-ui/core, in packages/core/dist/: js/nowind.lens.js (the glass lens), js/nowind.signals.js (Signals, with its types), manifests/ (every manifest a tool
 // reads: classes, recipes, defaults and the theme's, listed in index.json), vscode/ and nowind.tokens.json (the token
 // interface as DTCG tokens, a copy of packages/core/generated/nowind.tokens.json). For @nowind-ui/a2ui, in
 // packages/a2ui/dist/: js/ (the A2UI runtime, a2ui.js, with the modules it imports, and the same runtime in one file),
@@ -68,6 +68,8 @@ putA2ui("js/a2ui.bundle.js", bundle);
 putA2ui("js/a2ui.d.ts", read("packages/a2ui/src/a2ui.d.ts"));
 putA2ui("js/a2ui.bundle.d.ts", read("packages/a2ui/src/a2ui.d.ts"));
 put("js/nowind.lens.js", read("packages/core/src/lens.js"));
+put("js/nowind.signals.js", read("packages/core/src/signals.js"));
+put("js/nowind.signals.d.ts", read("packages/core/src/signals.d.ts"));
 // nowind-ui ships the tools from packages/tools/src as dist/js copies. Each is two modules: name.browser.mjs, which imports
 // nothing, so a page can load it, and name.mjs, the command, which reads files. The command's copy holds the browser module's
 // text in place of its two import lines, so the one file runs with nothing beside it; it may import only Node's own modules.
@@ -150,4 +152,4 @@ const absoluteLinks = (text) => text.replace(/\]\((?![a-z][a-z0-9+.-]*:|#)([^)\s
 for (const n of ["README.md", "CHANGELOG.md"]) writeFileSync(join(ui, n), absoluteLinks(readFileSync(join(root, n), "utf8")));
 mkdirSync(join(ui, "examples"), { recursive: true });
 copyFileSync(join(root, "packages/core/examples/brand.css"), join(ui, "examples/brand.css"));
-console.log(`packages/core/dist/js/nowind.lens.js; packages/core/dist/manifests: ${index.length} + index.json; packages/core/dist/vscode/nowind.html-data.json; packages/core/dist/nowind.tokens.json; packages/a2ui/dist/js: a2ui.js, a2ui.bundle.js, render.mjs, chart-geometry.mjs, schema.mjs, icons.mjs, bridge.js, kernel.js, mcp.mjs, nowind-surface.mjs; packages/a2ui/dist: the catalogs (${Object.keys(catalog.contracts).length} contracts embedded) and manifests/components.manifest.json; packages/nowind-ui: dist/ (core's, with the tools in dist/js), README.md, CHANGELOG.md, examples/brand.css`);
+console.log(`packages/core/dist/js: nowind.lens.js, nowind.signals.js; packages/core/dist/manifests: ${index.length} + index.json; packages/core/dist/vscode/nowind.html-data.json; packages/core/dist/nowind.tokens.json; packages/a2ui/dist/js: a2ui.js, a2ui.bundle.js, render.mjs, chart-geometry.mjs, schema.mjs, icons.mjs, bridge.js, kernel.js, mcp.mjs, nowind-surface.mjs; packages/a2ui/dist: the catalogs (${Object.keys(catalog.contracts).length} contracts embedded) and manifests/components.manifest.json; packages/nowind-ui: dist/ (core's, with the tools in dist/js), README.md, CHANGELOG.md, examples/brand.css`);

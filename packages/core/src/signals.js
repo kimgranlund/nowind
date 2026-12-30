@@ -1,0 +1,276 @@
+// Nowind Signals: values, the values worked out from them, and effects that run when they change. Optional, and it imports
+// nothing; Nowind's CSS never needs it. A computed value is worked out when it is read, and only when something it read
+// has changed. An effect runs first where it is made, then after each change to what it read, once the outermost batch is
+// done, and never in the middle of another effect. One made inside another belongs to it, and stops when that one runs again.
+// Usage: import { signal, computed, effect, batch, adapt } from "@nowind-ui/core/signals"
+let reader = null, depth = 0, flushing = false, epoch = 0, pulls = 0, pass = 0;
+const queue = new Set();
+
+// An error with nobody left to throw it to: its caller already gets another one.
+const report = (error) => { console.error(error); };
+// Runs every step, whatever the others throw, then throws what they threw.
+const all = (steps) => {
+  const errors = [];
+  for (const step of steps) try { step(); } catch (error) { errors.push(error); }
+  if (errors.length) throw errors.length === 1 ? errors[0] : new AggregateError(errors, `${errors.length} effects or cleanups failed.`);
+};
+const runAs = (observer, fn) => {
+  const previous = reader;
+  reader = observer;
+  try { return fn(); } finally { reader = previous; }
+};
+// One read from outside and all it leads to. Within it each source is looked at once, and effects wait for its end.
+const pull = (fn) => {
+  if (!pulls++) pass++;
+  try { return fn(); }
+  finally { if (!--pulls && queue.size) try { flush(); } catch (error) { report(error); } }
+};
+
+// A source: subscribers to tell of a change, and a version that goes up when its value does. An observer keeps the version
+// of each source it read, in the order it read them.
+const subscribe = (source, observer) => {
+  if (source.subscribers.has(observer)) return;
+  source.subscribers.add(observer);
+  if (source.subscribers.size === 1) source.connect?.();
+};
+const unsubscribe = (source, observer) => {
+  if (source.subscribers.delete(observer) && !source.subscribers.size) source.disconnect?.();
+};
+const invalidate = (source) => { for (const observer of [...source.subscribers]) observer.invalidate(); };
+// Before a read: subscribed first, so a change from then on is told.
+const watch = (source) => {
+  if (reader?.live && !reader.stopped) subscribe(source, reader);
+};
+// After a read. The reader may have been stopped or let go of during it.
+const track = (source) => {
+  if (!reader) return;
+  if (reader.stopped || !reader.live) unsubscribe(source, reader);
+  if (reader.stopped) return;
+  reader.volatile ||= source.volatile;
+  reader.waiting ||= source.waiting;
+  // The version of the first read counts: an effect that reads a signal, then sets it, has to run again.
+  if (reader.inputs.has(source)) return;
+  reader.inputs.set(source, source.version);
+};
+// Runs fn for an observer, replacing what it read last time. What it still reads stays subscribed throughout, so a computed
+// value both runs share isn't let go and taken up again.
+const reread = (observer, fn) => {
+  const before = observer.inputs;
+  observer.inputs = new Map();
+  observer.volatile = observer.waiting = false;
+  try { return runAs(observer, fn); }
+  finally { for (const source of before.keys()) if (observer.stopped || !observer.live || !observer.inputs.has(source)) unsubscribe(source, observer); }
+};
+// Whether anything it read has changed. A source that can't say (it throws) counts as changed, so the reader runs and meets
+// the error itself.
+const changed = (observer) => pull(() => {
+  let volatile = false, waiting = false;
+  for (const [source, version] of observer.inputs) {
+    try { source.refresh?.(); } catch { return true; }
+    if (source.version !== version) return true;
+    volatile ||= source.volatile;
+    waiting ||= source.waiting;
+  }
+  observer.volatile = volatile;
+  observer.waiting = waiting;
+  return false;
+});
+
+// Whether it, or an effect it is in, has stopped or is about to: its signal is aborted, and its turn to hear so is still to come.
+const over = (task) => {
+  for (let outer = task; outer; outer = outer.parent) if (outer.stopped || outer.owner?.aborted) return true;
+  return false;
+};
+
+function flush() {
+  if (depth || flushing || pulls) return;
+  flushing = true;
+  const runs = new Map(), errors = [];
+  const settle = (task) => {
+    queue.delete(task);
+    try {
+      if (task.ran && !changed(task)) return;
+      runs.set(task, (runs.get(task) || 0) + 1);
+      if (runs.get(task) > 100) { all([task.stop, () => { throw new Error("An effect keeps changing what it reads, so it was stopped after 100 runs."); }]); }
+      task.run();
+    } catch (error) { errors.push(error); }
+  };
+  try {
+    for (const task of queue) {
+      // An outer effect goes before the ones inside it, since its run may stop them.
+      while (queue.has(task)) {
+        if (over(task)) { queue.delete(task); break; }
+        let next = task;
+        for (let outer = task.parent; outer; outer = outer.parent) if (queue.has(outer)) next = outer;
+        settle(next);
+        if (next === task) break;
+      }
+    }
+  } finally { flushing = false; }
+  if (errors.length) throw errors.length === 1 ? errors[0] : new AggregateError(errors, `${errors.length} effects failed.`);
+}
+
+export function signal(value) {
+  const source = { subscribers: new Set(), version: 0, volatile: false, waiting: false };
+  return {
+    get() { watch(source); track(source); return value; },
+    set(next) {
+      if (reader?.computing) throw new Error("A computed value can't set a signal. Fix: set it in an effect or a handler.");
+      if (Object.is(next, value)) return;
+      value = next;
+      source.version++;
+      epoch++;
+      invalidate(source);
+      flush();
+    },
+  };
+}
+
+export function computed(fn) {
+  let value, error, failed = false, ran = false, dirty = true, seen = -1, seenPass = -1;
+  const node = {
+    subscribers: new Set(), inputs: new Map(), version: 0, volatile: false, waiting: false, computing: false, live: false,
+    // Subscribed to what it reads only while something watches it, so one nobody watches holds nothing.
+    connect() {
+      node.live = dirty = true;
+      for (const source of node.inputs.keys()) subscribe(source, node);
+    },
+    disconnect() { node.live = false; for (const source of node.inputs.keys()) unsubscribe(source, node); },
+    invalidate() { if (dirty) return; dirty = true; invalidate(node); },
+    // Watched, it is told of changes. Unwatched, it looks for them: when any signal changed, and at each read from outside
+    // when it leads to an adapted value (volatile), which tells nobody. So does a watched one while such a value couldn't be
+    // subscribed to (waiting).
+    refresh() {
+      if (node.computing) throw new Error("A computed value reads itself. Fix: take the circle out of its reads.");
+      const looked = seen === epoch && seenPass === pass;
+      if (ran && (node.live ? !dirty && (!node.waiting || looked) : seen === epoch && (!node.volatile || looked))) return;
+      const at = epoch;
+      node.computing = true;
+      dirty = false; // A change that comes during the work makes it dirty again.
+      try {
+        if (!ran || changed(node)) {
+          const [lastValue, lastError, lastFailed] = [value, error, failed];
+          failed = false;
+          try { value = reread(node, fn); error = undefined; }
+          catch (caught) { error = caught; failed = true; }
+          if (!ran || failed !== lastFailed || !Object.is(failed ? error : value, lastFailed ? lastError : lastValue)) node.version++;
+          ran = true;
+        }
+      } finally { node.computing = false; }
+      seen = at;
+      seenPass = pass;
+    },
+  };
+  return {
+    get: () => pull(() => {
+      try { watch(node); node.refresh(); } finally { track(node); }
+      if (failed) throw error;
+      return value;
+    }),
+  };
+}
+
+/** @param {Parameters<typeof import("./signals.js").effect>[0]} fn @param {Parameters<typeof import("./signals.js").effect>[1]} [options] */
+export function effect(fn, { signal: owner } = {}) {
+  if (reader?.computing) throw new Error("A computed value can't start an effect. Fix: start it beside the computed value.");
+  // One made for an aborted signal, or inside an effect that has stopped, never runs.
+  if (owner?.aborted || over(reader)) return () => {};
+  const parent = reader;
+  let cleanup;
+  // The inner effects stop first, then the cleanup runs.
+  const clean = () => {
+    const last = cleanup;
+    cleanup = undefined;
+    all([...task.inner, () => { if (typeof last === "function") runAs(null, last); }]);
+  };
+  const task = {
+    parent, owner, inputs: new Map(), inner: new Set(), live: true, stopped: false, ran: false, volatile: false, waiting: false,
+    invalidate() { if (!task.stopped) queue.add(task); },
+    run() {
+      all([
+        clean,
+        () => { if (!task.stopped) { task.ran = true; cleanup = reread(task, fn); } },
+        () => { if (task.stopped) clean(); },
+      ]);
+    },
+    stop() {
+      if (task.stopped) return;
+      task.stopped = true;
+      owner?.removeEventListener("abort", quit);
+      parent?.inner.delete(task.stop);
+      queue.delete(task);
+      for (const source of task.inputs.keys()) unsubscribe(source, task);
+      batch(clean); // What a cleanup sets waits until every inner effect has stopped too.
+    },
+  };
+  // For a stop with no caller to throw to: an abort, or a first run that already has an error.
+  const quit = () => { try { task.stop(); } catch (error) { report(error); } };
+  owner?.addEventListener("abort", quit, { once: true });
+  parent?.inner.add(task.stop);
+  // Runs here and now, in a batch or another effect too, so its error is its maker's. What it set waits, as in a batch, and
+  // by then an effect that threw has stopped.
+  try { batch(() => { try { task.run(); } catch (error) { quit(); throw error; } }); }
+  catch (error) { quit(); throw error; }
+  return task.stop;
+}
+
+export function batch(fn) {
+  const late = "batch() takes a function that finishes at once. Fix: await first, then set the signals in a batch.";
+  if (fn.constructor?.name === "AsyncFunction") throw new TypeError(late);
+  let result, error, failed = false;
+  depth++;
+  try {
+    result = /** @type {any} */ (fn());
+    if (typeof result?.then === "function") throw new TypeError(late);
+  } catch (caught) { error = caught; failed = true; }
+  depth--;
+  // fn's own error is the caller's, so an effect's that comes after it is only reported.
+  try { flush(); } catch (caught) { if (!failed) throw caught; report(caught); }
+  if (failed) throw error;
+  return result;
+}
+
+export function adapt(outside) {
+  let value, error, failed = false, off, connected = false, connecting = false, told = false, seen = -1, seenPass = -1;
+  const source = {
+    subscribers: new Set(), version: 0, volatile: true, waiting: false,
+    // Connected, its value stands until it tells of a change. Otherwise it is read once in each read from outside, which
+    // tries to connect when somebody watches, and tells everyone who waited once that works.
+    refresh() {
+      if (connected ? !told : seen === epoch && seenPass === pass) return;
+      const at = epoch, waited = source.waiting;
+      try {
+        if (source.subscribers.size && !connected && !connecting) open();
+        told = false;
+        const next = runAs(null, () => outside.get());
+        if (failed || !Object.is(next, value)) source.version++;
+        value = next;
+        failed = false;
+      } catch (caught) { error = caught; failed = true; source.version++; }
+      source.waiting = source.subscribers.size > 0 && !connected;
+      seen = at;
+      seenPass = pass;
+      if (waited && !source.waiting) invalidate(source);
+    },
+    connect() { seen = -1; },
+    disconnect() {
+      const stop = off;
+      off = undefined;
+      connected = source.waiting = false;
+      seen = -1;
+      try { stop?.(); } catch (caught) { report(caught); }
+    },
+  };
+  // Not before it is connected: get is read right after that, and who waited is told then.
+  const changed = () => { if (connected) { told = true; epoch++; invalidate(source); flush(); } };
+  const open = () => {
+    let stop;
+    connecting = true;
+    try { stop = runAs(null, () => outside.subscribe(changed)); }
+    finally { connecting = false; }
+    off = stop;
+    connected = true;
+    if (!source.subscribers.size) source.disconnect(); // Let go of while it was subscribing.
+  };
+  return { get: () => pull(() => { watch(source); source.refresh(); track(source); if (failed) throw error; return value; }) };
+}
