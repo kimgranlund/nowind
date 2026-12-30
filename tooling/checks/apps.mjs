@@ -424,6 +424,8 @@ export const BREAKS = [
   ["pattern table drops a nested slot", "apps/docs/build/composition-tree.mjs", s => s.replace('slot + ".child"', 'slot + ".wrong"'), "table cells retain slot identity and distinguish overrides from defaults"],
   ["pattern loses its approved introduction", "apps/docs/docs/p-pricing.html", s => s.replace("Use the same billing unit", "Use the wrong billing unit"), "approved introductions and example notes reach both reference formats"],
   ["catalog dependency points to the wrong page", "apps/docs/build/composition-tree.mjs", s => s.replace('contract.docs ?? component', 'contract.docs ?? "missing"'), "composition paths and dependencies match the catalog and agent index"],
+  ["dashboard loses a header omission", "apps/docs/docs/b-dashboard.md", s => s.replace("Omitted · crumbs, share, more", "Omitted · crumbs"), "block embeds preserve overrides, omissions and local data"],
+  ["radio groups shared by two instances", "apps/docs/build/composition-reference.mjs", s => s.replace('name="second-', 'name="'), "second copies keep local references and radio groups separate"],
 ];
 
 // The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.
