@@ -17,7 +17,7 @@ export function navigation(record, components, mainId) {
     <ul role="list" class="mb-2">${items.map(c => c.slug === record.slug
       ? `<li><a href="#${mainId}" aria-current="page" class="flex items-center min-h-8 px-4 rounded-sm font-medium bg-neutral-12 fg-neutral-1 no-underline">${esc(c.name)}</a>
         <ul role="list" aria-label="On this page" class="my-1 ms-4 border-s border-neutral-5">${topics(record, "block py-1 ps-3")}</ul></li>`
-      : `<li><a href="c-${c.slug}.html" class="flex items-center min-h-8 px-4 py-1 rounded-sm state fg-neutral-12 no-underline">${esc(c.name)}</a></li>`).join("\n")}</ul>
+      : `<li><a href="${record.prefix ?? "c"}-${c.slug}.html" class="flex items-center min-h-8 px-4 py-1 rounded-sm state fg-neutral-12 no-underline">${esc(c.name)}</a></li>`).join("\n")}</ul>
   </details>`).join("\n");
   return `<details data-bar class="group bg-page border-b border-neutral-5">
     <summary class="flex items-center gap-2 px-5 min-h-10 cursor-pointer">
@@ -27,7 +27,7 @@ export function navigation(record, components, mainId) {
     <nav aria-label="On this page"><ul role="list" class="grid grid-cols-2 md:grid-cols-3 gap-x-3 px-5 pb-3">${topics(record, "block py-2")}</ul></nav>
   </details>
   <div class="px-5 sm:px-8 lg:px-10 xl:px-12"><div class="mx-auto max-w-container xl:grid xl:grid-cols-12 xl:gap-x-8">
-    <nav data-rail aria-label="Components" class="hidden xl:flex flex-col gap-0.5 xl:col-span-2 self-start overflow-y-auto overscroll-contain scrollbar-thin py-8 -ms-4">
+    <nav data-rail aria-label="${record.directory?.[1] ?? "Components"}" class="${record.prefix ? "text-sm " : ""}hidden xl:flex flex-col gap-0.5 xl:col-span-2 self-start overflow-y-auto overscroll-contain scrollbar-thin py-8 -ms-4">
       ${entries}
     </nav>`;
 }

@@ -121,7 +121,7 @@ export function article(r, ui) {
   const anchors = { Markdown: r.file + ".md", ...r.links };
   const actions = Object.entries(anchors).map(([name,url]) => href({name,url})).join("\n");
   const meta = `<div class="flex flex-wrap gap-x-5 gap-y-2 py-2"><span class="fg-neutral-11">${esc(r.status)}</span><span class="flex flex-wrap gap-x-4 gap-y-1">${actions}</span></div>`;
-  return [ui.heading(r.group, r.name, r.intro, [], ["components-index.html", "Components"], meta),
+  return [ui.heading(r.group, r.name, r.intro, [], r.directory ?? ["components-index.html", "Components"], meta),
     ...r.sections.map(s => ui.section(s.id, esc(s.title), htmlBlock(s, ui)))].join("\n");
 }
 
