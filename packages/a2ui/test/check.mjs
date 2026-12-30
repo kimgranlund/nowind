@@ -165,6 +165,7 @@ export const BREAKS = [
   ["lint that keys a problem by its parts' order", "packages/a2ui/src/kernel.js", (s) => s.replace('add("navbar-buttons", c.id, labelled.map((x) => x.id),', 'add("navbar-buttons", `${c.id} ${labelled.map((x) => x.id).join()}`, labelled.map((x) => x.id),'), "lint lets a problem be made smaller or reordered"],
   ["a bracket that closes nothing", "packages/a2ui/src/kernel.js", (s) => s.replace('if ((ch === "}" || ch === "]") && --depth < 0) fail(`a ${ch} closes nothing in: ${line}`);', 'if (ch === "}" || ch === "]") depth--;'), "a bracket that closes nothing doesn't swallow the why"],
   ["nowind-surface ignores --plan", "packages/a2ui/src/cli.mjs", (s) => s.replace("plan: opts.plan,", "plan: false,"), "nowind-surface --plan writes nothing"],
+  ["tag edit that saves an object", "packages/a2ui/src/a2ui.js", (s) => s.replace('.filter((v) => typeof v !== "object")', ""), "TagInput drops objects when adding and removing a bound tag"],
 ];
 
 export const SUITE = { name: "a2ui", file: join(repo, "packages/a2ui/test/check.mjs"), check, BREAKS, CHECKERS };

@@ -356,6 +356,29 @@ test("a wrong code is tied to its cells, which count from 1", () => {
 });
 // The catalog the bundle loads, which drops what drawing doesn't read: what the runtime does must need nothing more.
 const lean = read("catalogs/dist/nowind.catalog.runtime.json");
+test("TagInput drops objects when adding and removing a bound tag", (t) => {
+  const css = globalThis.CSS;
+  globalThis.CSS = { escape: String };
+  t.after(() => { if (css === undefined) delete globalThis.CSS; else globalThis.CSS = css; });
+  const on = {}, saved = [];
+  const wrap = { dataset: { a2uiNode: "field" }, querySelector: () => null };
+  const host = { addEventListener(k, f) { (on[k] ||= []).push(f); }, querySelector: () => wrap };
+  const s = new R.Surface(host, lean, { onData: data => saved.push([...data.tags]) });
+  s.nodes.set("field", { id: "field", component: "TagInput", tags: { path: "/tags" } });
+  s.draw = () => {};
+  const input = { tagName: "INPUT", value: " b ", dataset: {}, matches: () => false,
+    closest: sel => sel === "[data-a2ui-node]" ? wrap : sel === "input:not([type])" ? input : null };
+  const remove = { tagName: "BUTTON", dataset: { remove: "a" }, matches: () => false,
+    closest: sel => sel === "[data-a2ui-node]" ? wrap : sel === "[data-remove]" ? remove : null };
+  s.data.tags = ["a", { toString: 1 }];
+  for (const fn of on.keydown) fn({ target: input, key: "Enter", preventDefault() {} });
+  same(s.data.tags, ["a", "b"]);
+  s.data.tags = ["a", { toString: 1 }, "b"];
+  for (const fn of on.click) fn({ target: remove, preventDefault() {} });
+  same(s.data.tags, ["b"]);
+  same(saved, [["a", "b"], ["b"]]);
+});
+
 // A surface of one component, on a stand-in that makes its fields anew at every draw, as innerHTML does.
 function fieldsOn(component, tags, props = {}, type = "text") {
   globalThis.CSS = { escape: String };
