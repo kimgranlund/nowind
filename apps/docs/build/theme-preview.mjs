@@ -11,7 +11,7 @@ const button = "inline-flex items-center justify-center state border border-tran
 const badge = "inline-flex items-center w-fit h-6 shrink-0 rounded-full border text-sm font-medium whitespace-nowrap px-2";
 
 const screen = `<div class="flex flex-col gap-4 p-md rounded-md border border-transparent bg-neutral-0">
-                <div class="flex items-center justify-between gap-3"><span class="text-lg font-semibold font-heading fg-neutral-12">Team invites</span><span class="${badge} bg-accent-1-3 border-accent-1-6 fg-accent-1-11"><span>3 waiting</span></span></div>
+                <div class="flex items-center justify-between gap-3"><span class="text-lg font-semibold fg-neutral-12">Team invites</span><span class="${badge} bg-accent-1-3 border-accent-1-6 fg-accent-1-11"><span>3 waiting</span></span></div>
                 <p class="text-base fg-neutral-11">Invites expire after seven days. <span class="fg-accent-1-11 underline">See who joined</span></p>
                 <div class="flex items-center h-8 px-4 rounded-sm border border-accent-1-8 bg-neutral-a2 text-base fg-neutral-12">ada@example.com</div>
                 <div class="flex flex-wrap gap-3"><button type="button" class="${button} bg-accent-1-9 fg-accent-1-contrast">Send invite</button><button type="button" class="${button} bg-neutral-12 fg-neutral-1">Copy link</button></div>
