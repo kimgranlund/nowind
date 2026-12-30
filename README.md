@@ -125,7 +125,7 @@ Nowind is seven packages on npm at one shared version, built from the folders un
 | Package | What it holds |
 |---|---|
 | `nowind-ui` | The easy install: the CSS, the fonts, the manifests and the tools, every path above |
-| `@nowind-ui/core` | The CSS, the fonts, the manifests, the DTCG tokens and VS Code's class data: `nowind-ui`'s exports but the tools |
+| `@nowind-ui/core` | The CSS, the fonts, the manifests, the DTCG tokens and VS Code's class data: `nowind-ui`'s exports but the tools, and [Signals](#signals) at `/signals` |
 | `@nowind-ui/tools` | The purge (`nowind-purge`), the lint (`nowind-lint`), one command for both with a lookup (`nowind`) and the Vite and PostCSS plugins |
 | `@nowind-ui/components` | The component contracts and their schema, with the render, chart-geometry and schema modules |
 | `@nowind-ui/patterns` | The pattern, block and widget trees and their schemas |

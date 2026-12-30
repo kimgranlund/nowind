@@ -22,8 +22,8 @@ export declare function effect(fn: () => void | (() => void), options?: { signal
 export declare function batch<T>(fn: () => T extends PromiseLike<unknown> ? never : T): T;
 /**
  * Another library's value as a signal: get reads it, and subscribe calls back on a change and returns how to stop. It is
- * subscribed only while an effect watches it, and read again at each read when none does. An error from stopping goes to
- * console.error. Effects run inside changed, so call it when get may be read: a TC39 watcher's
- * notify may not read, so there call it from queueMicrotask.
+ * subscribed only while an effect watches it, and read again at each read when none does. Effects run inside changed, or
+ * once the read is done when it is called during one, so call it when get may be read: a TC39 watcher's notify may not read,
+ * so there call it from queueMicrotask. An error that has no caller to reach, such as one from stopping, goes to console.error.
  */
 export declare function adapt<T>(source: { get(): T; subscribe(changed: () => void): () => void }): ReadonlySignal<T>;

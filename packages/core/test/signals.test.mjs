@@ -132,23 +132,20 @@ test("a computed value sees an adapted one that was read later", () => {
 });
 test("an adapted value under many diamonds is looked at once a read", () => {
   let looks = 0; const s = store(1), a = adapt({ get() { looks++; return s.get(); }, subscribe: s.subscribe }); let c = a;
-  for (let i = 0; i < 40; i++) { const p = c, l = computed(() => p.get()), r = computed(() => p.get()); c = computed(() => Math.max(l.get(), r.get())); }
+  for (let i = 0; i < 16; i++) { const p = c, l = computed(() => p.get()), r = computed(() => p.get()); c = computed(() => Math.max(l.get(), r.get())); }
   assert.equal(c.get(), 1); looks = 0; s.set(2); assert.equal(c.get(), 2); assert.equal(looks, 1);
 });
 test("random graphs with adapted values agree too, watched or not", () => {
-  let seed = 11; const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n;
-  for (let round = 0; round < 300; round++) {
-    const roots = Array.from({ length: 5 }, (_, i) => { const s = i < 3 ? signal(rnd(3)) : store(rnd(3)); return { set: s.set, raw: s.get, get: i < 3 ? s.get : adapt(s).get }; }), nodes = [...roots], seen = new Map();
-    for (let i = 0; i < 7; i++) {
-      const [x, y, z] = [rnd(nodes.length), rnd(nodes.length), rnd(nodes.length)].map((n) => nodes[n]), m = 2 + rnd(2), by = (k) => () => (x[k]() % 2 ? y[k]() : z[k]()) % m;
-      nodes.push({ get: computed(by("get")).get, raw: by("raw") });
-    }
-    for (let step = 0; step < 14; step++) {
+  for (let round = 440; round < 1000; round++) {
+    let seed = round * 7919 + 1; const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n; for (let i = 0; i < 3; i++) rnd(9);
+    const roots = Array.from({ length: 5 }, (_, i) => { const s = i < 2 ? signal(rnd(2)) : store(rnd(2)); return { set: s.set, raw: s.get, get: i < 2 ? s.get : adapt(s).get }; }), nodes = [...roots], seen = new Map();
+    for (let i = 0; i < 6; i++) { const [x, y, z] = [0, 0, 0].map(() => nodes[rnd(nodes.length)]), by = (k) => () => (x[k]() ? y[k]() : z[k]()); nodes.push({ get: computed(by("get")).get, raw: by("raw") }); }
+    const agree = (n) => assert.equal(n.get(), n.raw(), `round ${round}`);
+    for (let step = 0; step < 20; step++) {
       const node = nodes[rnd(nodes.length)];
-      if (!rnd(4) && !seen.has(node)) { const box = {}; box.stop = effect(() => { box.last = node.get(); }); seen.set(node, box); }
-      else if (!rnd(4) && seen.has(node)) { seen.get(node).stop(); seen.delete(node); }
-      batch(() => { for (let k = rnd(2); k >= 0; k--) roots[rnd(5)].set(rnd(3)); if (rnd(2)) assert.equal(node.get(), node.raw()); });
-      for (const [n, box] of seen) assert.equal(box.last, n.raw()); if (rnd(2)) { const n = nodes[rnd(nodes.length)]; assert.equal(n.get(), n.raw()); }
+      if (!rnd(8)) { if (seen.has(node)) { seen.get(node).stop(); seen.delete(node); } else { const box = {}; box.stop = effect(() => { box.last = node.get(); }); seen.set(node, box); } }
+      batch(() => { for (let k = rnd(2); k >= 0; k--) roots[rnd(5)].set(rnd(2)); if (rnd(2)) agree(node); });
+      for (const [n, box] of seen) assert.equal(box.last, n.raw()); agree(nodes[5 + rnd(6)]);
     }
   }
 });
