@@ -12,6 +12,7 @@ export declare function computed<T>(fn: () => T): ReadonlySignal<T>;
  * Runs fn now, in a batch too, and again after what it read changes, once the outermost batch is done. What fn returns, when
  * it is a function, runs before the next run and when the effect stops. Aborting the signal stops it. An effect made inside
  * another stops when that one runs again or stops, runs after it when both are due, and never runs once that one has stopped.
+ * One made in a cleanup belongs to nobody: stop it yourself.
  * When the first run throws, this effect is stopped and the error is yours; so is the error of another effect it sets off,
  * unless a batch or an effect is around it. Later errors, a cleanup's too, reach whoever set the signal, after every other
  * effect has run. With nobody to reach, as when an abort stops the effect, an error goes to console.error. Two or more come

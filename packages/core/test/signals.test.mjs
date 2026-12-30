@@ -30,7 +30,7 @@ test("a batch is no transaction, and refuses a promise", () => {
   assert.throws(() => batch(() => { a.set(1); throw new Error("no"); }), /no/); same(seen, [0, 1]);
   assert.throws(() => batch(async () => a.set(9)), TypeError); assert.equal(a.get(), 1); assert.throws(() => batch(() => Promise.resolve()), TypeError); a.set(2); same(seen, [0, 1, 2]);
 });
-test("a value set and set back runs nothing", () => { const a = signal(0), c = computed(() => a.get()), [seen] = watch(() => c.get()); batch(() => { a.set(1); a.set(0); }); same(seen, [0]); });
+test("a computed value back where it was runs nothing", () => { const a = signal(0), c = computed(() => a.get()), [seen] = watch(() => c.get()); batch(() => { a.set(1); a.set(0); }); same(seen, [0]); });
 test("cleanup runs before the next run and at the stop, once", () => {
   const log = [], a = signal(1), stop = effect(() => { const n = a.get(); log.push(n); return () => log.push(`-${n}`); });
   a.set(2); stop(); stop(); a.set(3); same(log, [1, "-1", 2, "-2"]);
@@ -226,6 +226,33 @@ const queue = (more) => createStore({ value: TICKETS(), check: titled, ...more }
 // A session that keeps the state and its history itself, as methods on one object.
 class Kept { #doc; #on = new Set(); history = []; locked = false; constructor(doc) { this.#doc = doc; } get listeners() { return this.#on.size; } get() { return this.#doc; } subscribe(f) { this.#on.add(f); return () => { this.#on.delete(f); }; }
   #tell(doc) { this.#doc = doc; for (const f of [...this.#on]) f(); } commit(next, now) { if (this.locked) return ["The session is locked."]; this.history.push(now); this.#tell(next); } undo() { this.#tell(this.history.pop()); } }
+test("a source that calls back at every read with no change stops its effect", () => {
+  let tell; const a = adapt({ get() { tell?.(); return 1; }, subscribe(f) { tell = f; return () => { tell = undefined; }; } }), go = signal(0);
+  assert.throws(() => { effect(() => { a.get(); go.get(); }); go.set(1); }, /calls back each time it is read/);
+});
+test("a chain of effects may look at one many times", () => {
+  const steps = Array.from({ length: 400 }, () => signal(0)), all = computed(() => steps.reduce((n, s) => n + s.get(), 0) > 0), [seen] = watch(() => all.get());
+  for (let i = 0; i < 399; i++) effect(() => { if (steps[i].get()) steps[i + 1].set(1); });
+  steps[0].set(1); same([seen, steps[399].get()], [[false, true], 1]);
+});
+test("a connected source is read once for each callback", () => {
+  let v = 1, gets = 0, tell; const a = adapt({ get() { gets++; return v; }, subscribe(f) { tell = f; return () => {}; } }), [seen] = watch(() => a.get());
+  v = 2; tell(); const at = gets; a.get(); a.get(); same([seen, gets], [[1, 2], at]);
+});
+test("effects wait for the end of a read whose source sets a signal", () => {
+  const n = signal(0), log = []; watch(() => log.push(n.get())); let v = 0;
+  const a = adapt({ get() { n.set(++v); return v; }, subscribe: () => () => {} }), c = computed(() => { a.get(); log.push("read"); });
+  c.get(); same(log, [0, "read", 1]);
+});
+test("a source read unwatched and then watched in one read is subscribed to", () => {
+  let v = 1, tell; const a = adapt({ get: () => v, subscribe(f) { tell = f; return () => {}; } }), b = adapt({ get: () => a.get(), subscribe: () => () => {} });
+  const c = computed(() => { b.get(); return a.get(); }), [seen] = watch(() => c.get()); v = 2; tell?.(); same(seen, [1, 2]);
+});
+test("a wait for a source outlives a look that finds nothing new", () => {
+  let broken = true; const n = signal(0), odd = computed(() => n.get() % 2), a = adapt({ get: () => 5, subscribe() { if (broken) throw new Error("no"); return () => {}; } });
+  const safe = computed(() => { try { return a.get(); } catch { return 0; } }), c = computed(() => safe.get() + odd.get()), [seen] = watch(() => c.get());
+  n.set(2); broken = false; c.get(); same(seen, [0, 5]);
+});
 test("a store saves a whole valid change, once for each effect", () => {
   const s = queue(), [seen] = watch(() => s.get().tickets.map((t) => t.title).join()); same(s.set((now) => ({ ...now, view: "Open", tickets: now.tickets.slice(1) })), []);
   same(seen, ["Print,Lights,Passes", "Lights,Passes"]); assert.equal(s.get().view, "Open");

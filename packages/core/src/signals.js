@@ -85,10 +85,13 @@ const over = (task) => {
 function flush() {
   if (depth || flushing || pulls) return;
   flushing = true;
-  const runs = new Map(), errors = [];
+  const runs = new Map(), looks = new Map(), errors = [];
   const settle = (task) => {
     queue.delete(task);
     try {
+      // An adapted value that calls back at every read would have it look again for ever, with nothing new to run for.
+      looks.set(task, (looks.get(task) || 0) + 1);
+      if (looks.get(task) > 10000) { all([task.stop, () => { throw new Error("An adapted value calls back each time it is read, so the effect that reads it was stopped. Fix: call back only on a change."); }]); }
       if (task.ran && !changed(task)) return;
       runs.set(task, (runs.get(task) || 0) + 1);
       if (runs.get(task) > 100) { all([task.stop, () => { throw new Error("An effect keeps changing what it reads, so it was stopped after 100 runs."); }]); }
