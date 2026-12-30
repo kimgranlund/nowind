@@ -147,8 +147,9 @@
   "states": {},
   "events": {},
   "a11y": {
-    "role": "none (text)",
-    "name": "Its word."
+    "role": "Plain text.",
+    "name": "The label spells out the status even when the icon or color is unavailable.",
+    "keyboard": "Tab skips the badge. Use a button for an action."
   },
   "alternatives": [
     {

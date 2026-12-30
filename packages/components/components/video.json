@@ -7,20 +7,20 @@
   "a2ui": {
     "name": "Video"
   },
-  "description": "A video with the browser's controls, a poster frame and a 16:9 box.",
+  "description": "A 16:9 video with native playback controls and an optional poster.",
   "props": {
     "url": {
       "type": "url",
       "required": true,
-      "description": "The video: https or a relative path."
+      "description": "The video file to play."
     },
     "poster": {
       "type": "url",
-      "description": "The frame shown before it plays."
+      "description": "An image to show before the video starts."
     },
     "label": {
       "type": "string",
-      "description": "What it is, for assistive technology."
+      "description": "A short title that identifies the video to screen readers."
     }
   },
   "root": {
@@ -38,15 +38,17 @@
   "states": {},
   "events": {},
   "a11y": {
-    "role": "none (the browser's player)",
-    "name": "Its label."
+    "role": "Native video player with browser controls.",
+    "name": "The label names the video. A poster does not provide an accessible name.",
+    "keyboard": "Tab to the player. In Chrome and Firefox, press Space to play or pause. Tab through the available controls. Shortcuts vary by browser."
   },
   "examples": [
     {
       "id": "tour",
       "props": {
-        "url": "#",
-        "label": "Product tour"
+        "url": "https://nowind.nonoun.io/site/shared/media/sunrise.webm",
+        "poster": "https://nowind.nonoun.io/site/shared/media/sunrise.svg",
+        "label": "Sunrise over the valley, silent animation"
       }
     }
   ]

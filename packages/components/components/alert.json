@@ -16,7 +16,7 @@
     },
     "title": {
       "type": "string",
-      "description": "A title; with one, the message is its supporting line."
+      "description": "A heading above the message. Leave it out for a single line."
     },
     "tone": {
       "type": "enum",
@@ -118,8 +118,9 @@
   "states": {},
   "events": {},
   "a11y": {
-    "role": "status (alert for an error that needs action now)",
-    "name": "Its text."
+    "role": "status for every tone. Use role=alert in custom markup only for an urgent update.",
+    "name": "The title and message describe the update in words.",
+    "keyboard": "The message stays out of the Tab order. Keep focus on the current task when the message changes."
   },
   "alternatives": [
     {

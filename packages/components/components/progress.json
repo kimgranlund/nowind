@@ -7,11 +7,11 @@
   "a2ui": {
     "name": "Progress"
   },
-  "description": "A native <progress> under its label, with the value as text at the end of the label row. With no value the bar moves from end to end: under way, for an unknown time.",
+  "description": "A labeled native progress bar with optional status text. Leave out the value when the amount of work is unknown.",
   "props": {
     "id": {
       "type": "id",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "description": "A unique ID linking the bar to its label. The A2UI runtime supplies this ID.",
       "required": true,
       "a2ui": "omit"
     },
@@ -22,16 +22,16 @@
     },
     "value": {
       "type": "number",
-      "description": "How far, out of max. Left out, nobody knows how far."
+      "description": "Amount completed, from zero through max. Omit this property for indeterminate progress."
     },
     "max": {
       "type": "number",
-      "description": "The whole.",
+      "description": "Total amount of work, greater than zero.",
       "default": 100
     },
     "text": {
       "type": "string",
-      "description": "The value as words (64%, 6.4 of 10 GB)."
+      "description": "Visible status beside the label, such as 64% or 9 of 12 files."
     }
   },
   "root": {
@@ -81,8 +81,8 @@
   "events": {},
   "a11y": {
     "role": "progressbar",
-    "name": "Its label.",
-    "keyboard": "None."
+    "name": "The label points to the progress element’s ID. Keep the task name in the label and the changing value in the adjacent text.",
+    "keyboard": "The bar reports progress and has no keyboard action."
   },
   "alternatives": [
     {

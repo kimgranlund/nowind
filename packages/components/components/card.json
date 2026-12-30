@@ -194,7 +194,8 @@
   "events": {},
   "a11y": {
     "role": "article",
-    "name": "Its title."
+    "name": "To name the article, give the heading a unique ID and reference it with aria-labelledby on the article.",
+    "keyboard": "The card itself has no keyboard action. Tab reaches controls inside it."
   },
   "examples": [
     {

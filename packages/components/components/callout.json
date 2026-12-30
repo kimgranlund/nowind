@@ -78,8 +78,9 @@
   "states": {},
   "events": {},
   "a11y": {
-    "role": "note (aside)",
-    "name": "Its title."
+    "role": "An aside for related information.",
+    "name": "The title and body are readable content. The aside has no explicit accessible name.",
+    "keyboard": "The callout contains no controls. It needs no Tab stop or keyboard shortcuts."
   },
   "alternatives": [
     {

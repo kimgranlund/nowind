@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Stat"
   },
-  "description": "One figure in a card: what it counts, the value in tabular figures, how it moved and against what.",
+  "description": "One figure with a label, an optional change and a comparison period.",
   "props": {
     "label": {
       "type": "string",
@@ -21,7 +21,7 @@
     },
     "size": {
       "type": "enum",
-      "description": "md, a figure in a card, for a dashboard; headline for the few figures a page leads with (an annual report's numbers, a launch page's stats band): no card, a rule at its start, the value a step over a section heading (text-4xl), so a row of them reads as one divided band. Keep a headline value to about 7 characters (2.4M, 99.98%), and give headline Stats a phone's full row.",
+      "description": "Use md for a dashboard card. Use headline for a larger value beside a vertical rule. Keep a headline value short, such as 2.4M, and give it a full row on a phone.",
       "values": [
         "md",
         "headline"
@@ -30,11 +30,11 @@
     },
     "change": {
       "type": "string",
-      "description": "How it moved (12%)."
+      "description": "Change from the comparison period, including the direction, such as Up 12%."
     },
     "trend": {
       "type": "enum",
-      "description": "Which way it moved; its colour says whether that is good, by good.",
+      "description": "Direction of the arrow. Set good to the direction that represents an improvement.",
       "values": [
         "up",
         "down"
@@ -43,7 +43,7 @@
     },
     "good": {
       "type": "enum",
-      "description": "Which way is good news: up (revenue, members) or down (load time, open tickets, churn). A change in the good direction is green, the other red.",
+      "description": "Preferred direction, such as up for revenue or down for wait time. When trend matches good, the change uses the success color. Otherwise it uses the danger color.",
       "values": [
         "up",
         "down"
@@ -52,7 +52,7 @@
     },
     "note": {
       "type": "string",
-      "description": "Against what, in about 15 characters (vs. last month, vs. 2.03M). A comparison every Stat shares goes once, in the heading's supporting line, not in each note."
+      "description": "Comparison period or previous value, such as vs. last month or vs. 2.03M. Without a change, the note sits below the value."
     }
   },
   "root": {
@@ -139,9 +139,9 @@
   "states": {},
   "events": {},
   "a11y": {
-    "role": "group",
-    "name": "Its label.",
-    "keyboard": "None."
+    "role": "The figure and label are ordinary text in a div.",
+    "name": "The label precedes the value in reading order. Include the direction in the change text so readers can understand it without the icon.",
+    "keyboard": "The stat has no keyboard action."
   },
   "examples": [
     {

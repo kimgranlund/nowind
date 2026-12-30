@@ -10,11 +10,12 @@ const catalog = JSON.parse(readFileSync("packages/catalogs/dist/a2ui.catalog.jso
 const pages = new Map(fields.map(entry => [entry.slug, component_record(entry)]));
 const sections = entry => Object.fromEntries(pages.get(entry.slug).sections.map(s => [s.id, s]));
 
-test("Forms and Overlays offer a measured example for every case", () => {
-  assert.equal(fields.length, 24);
+test("component families offer a measured example for every case", () => {
+  assert.equal(fields.length, 74);
   for (const entry of fields) {
     const { example, variants, geometry, tokens } = sections(entry);
     const cases = entry.field.cases;
+    assert.ok(cases.length >= 3, entry.slug);
     const source = example.markdown + "\n" + variants.markdown;
     const utilities = [...source.matchAll(/### Utility\n\n```html\n(.*?)\n```/gs)].map(m => m[1]);
     assert.equal(utilities.length, cases.length, entry.slug);
@@ -27,7 +28,7 @@ test("Forms and Overlays offer a measured example for every case", () => {
       assert.ok(item.note && source.includes(item.note), entry.slug);
       assert.ok(item.measure ?? entry.field.measure, entry.slug);
       const markup = item.html ?? drawnWith(pages.get(entry.slug).contractId, item.props);
-      assert.ok(utilities[i].includes(markup), entry.slug);
+      assert.ok(utilities[i].replaceAll("https://nowind.nonoun.io/site/shared/media/", "/site/shared/media/").includes(markup), entry.slug);
       if (!i) assert.ok(example.html.includes(markup), entry.slug);
     }
     const initialCode = example.html.match(/<pre id="code"[^>]*><code>(.*?)<\/code><\/pre>/s);
@@ -59,4 +60,34 @@ test("the shared form page separates checkbox, switch and radio examples", () =>
   assert.doesNotMatch(example.markdown, /role="switch"/);
   assert.match(variants.markdown, /type="checkbox" role="switch"/);
   assert.match(variants.markdown, /type="radio" name="doc-period"/);
+});
+
+test("Agent examples work without a controls import and keep local actions out of A2UI", () => {
+  const agents = fields.filter(e => e.group === "Agent");
+  assert.equal(agents.length, 10);
+  for (const entry of agents) {
+    const page = pages.get(entry.slug);
+    assert.doesNotMatch(page.script, /^import .*a2ui/m, entry.slug);
+    const { example, variants } = sections(entry);
+    const snippets = (example.markdown + "\n" + variants.markdown).split(/^### Utility$/m).slice(1);
+    for (const [i, item] of entry.field.cases.entries()) {
+      if (item.a2ui === false) assert.doesNotMatch(snippets[i], /^### A2UI$/m, item.title);
+    }
+  }
+});
+
+test("media snippets point to published files in every copy format", () => {
+  for (const slug of ["audio-player", "image", "video"]) {
+    const { example, variants } = sections(fields.find(entry => entry.slug === slug));
+    const source = example.markdown + "\n" + variants.markdown;
+    assert.match(source, /https:\/\/nowind\.nonoun\.io\/site\/shared\/media\//);
+    assert.doesNotMatch(source, /"\/site\/shared\/media\//);
+  }
+});
+
+test("keyboard guidance covers static content as well as native and added controls", () => {
+  for (const slug of ["alert", "badge", "tag", "banner", "callout", "empty-state", "loading", "card", "divider", "icon", "list", "audio-player", "image", "video"]) {
+    const keyboard = pages.get(slug).sections.find(s => s.id === "keyboard");
+    assert.ok(keyboard.rows.some(([name, , text]) => name === "keyboard" && text.trim()), slug);
+  }
 });

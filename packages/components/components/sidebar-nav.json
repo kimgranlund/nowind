@@ -10,11 +10,11 @@
       "value": "current"
     }
   },
-  "description": "A titled column of links at the control height, each an icon and a label; the current one is filled charcoal, off-white in dark.",
+  "description": "A titled column of links with optional icons and counts. A filled row marks the current page.",
   "props": {
     "label": {
       "type": "string",
-      "description": "The column's title, and the navigation's name.",
+      "description": "The heading and accessible name of the navigation.",
       "required": true
     },
     "items": {
@@ -34,17 +34,17 @@
         },
         "icon": {
           "type": "icon",
-          "description": "A Phosphor icon before it."
+          "description": "An optional Phosphor icon before the label."
         },
         "count": {
           "type": "number",
-          "description": "A count at the end (unread items)."
+          "description": "A number at the end of the row, such as the unread count."
         }
       }
     },
     "value": {
       "type": "string",
-      "description": "The current link's label, bound."
+      "description": "The exact label of the current link, excluding the count."
     },
     "frame": {
       "type": "enum",
@@ -54,12 +54,12 @@
         "flush"
       ],
       "default": "card",
-      "description": "card (a filled panel, w-fit) or rail (the side of an app shell: a rule on its end side and the full height). flush: no frame of its own, grown to fill a column that draws the rules (an app shell's sidebar with its brand above and its user below)."
+      "description": "A card fits its contents. A rail draws a border at the end. Use flush to fill a flex layout that provides its own borders."
     },
     "collapse": {
       "type": "boolean",
       "default": false,
-      "description": "Hide below lg of the nearest container (an app shell's root), where a Navbar with links set to menu holds the same links."
+      "description": "Hide the sidebar below the nearest container’s lg breakpoint. Provide the same links in a navbar menu at smaller widths."
     }
   },
   "root": {
@@ -134,8 +134,8 @@
   },
   "a11y": {
     "role": "navigation",
-    "name": "Its title (aria-label).",
-    "keyboard": "Tab moves between the links."
+    "name": "The heading also supplies the navigation landmark’s name through aria-label.",
+    "keyboard": "Tab and Shift+Tab move between links. Enter follows the focused link."
   },
   "alternatives": [
     {

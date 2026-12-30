@@ -76,7 +76,7 @@
   "a11y": {
     "role": "group (details)",
     "name": "Its title.",
-    "keyboard": "Enter or Space on the title opens and closes it. With a group, the open one of its others closes."
+    "keyboard": "Enter or Space on the title opens or closes the section. Opening a section closes any open section with the same group name."
   },
   "alternatives": [
     {

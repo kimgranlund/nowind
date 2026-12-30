@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Avatar"
   },
-  "description": "Initials on a solid, or a picture over them, one control height round; in a group each after the first overlaps the one before.",
+  "description": "A circle with initials and an optional picture. Overlap adjacent circles to show a group.",
   "props": {
     "initials": {
       "type": "string",
@@ -78,9 +78,9 @@
   "states": {},
   "events": {},
   "a11y": {
-    "role": "none (text)",
-    "name": "The initials; name adds a title. The picture is decorative, since the initials stand for the same person.",
-    "keyboard": "None."
+    "role": "Text with an optional decorative image.",
+    "name": "The initials remain in the text. The name adds a title on hover. Give the picture empty alt text to avoid repetition.",
+    "keyboard": "Tab skips the avatar. Keep the full name visible when readers need it."
   },
   "examples": [
     {

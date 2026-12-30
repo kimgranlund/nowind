@@ -82,7 +82,8 @@
   "events": {},
   "a11y": {
     "role": "separator",
-    "name": "None."
+    "name": "A labeled separator uses its visible label as its accessible name. Plain rules have no name.",
+    "keyboard": "Static separators stay out of the Tab order."
   },
   "examples": [
     {

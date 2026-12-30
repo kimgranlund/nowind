@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Toast"
   },
-  "description": "A brief confirmation on the inverse colours: an icon, the message, one action, and a close button. It can close by itself, and waits while the pointer or the focus is on it.",
+  "description": "A brief confirmation with an icon, an optional action and an optional close button. The A2UI runtime can dismiss it on a timer.",
   "props": {
     "message": {
       "type": "string",
@@ -104,9 +104,9 @@
     "press": "click"
   },
   "a11y": {
-    "role": "status, or alert for an error",
-    "name": "Its text.",
-    "keyboard": "Tab reaches its action and its close button, and its time stops while the focus is there."
+    "role": "status for success and info, alert for danger.",
+    "name": "The message explains what happened. The action uses its visible label and the close button is named Close.",
+    "keyboard": "Tab reaches the optional buttons. Enter or Space activates them. The A2UI timer pauses while a button has focus."
   },
   "alternatives": [
     {
