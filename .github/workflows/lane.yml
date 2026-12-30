@@ -27,7 +27,9 @@ jobs:
       PR: ${{ github.event.pull_request.number }}
       RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      # First, so a run that stops halfway leaves the PR blocked, never on an older success.
+      # First, so a run that stops after this step leaves the PR blocked. Until it has posted, an older success on the
+      # same head still counts: 6 to 21 s as measured, longer when no runner starts or the post fails. The owner accepts
+      # that gap (AGENTS.md, Lanes and merging).
       - name: Block the merge until this run decides
         env:
           HEAD: ${{ github.event.pull_request.head.sha }}
