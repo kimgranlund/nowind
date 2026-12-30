@@ -669,7 +669,7 @@ Most changes are a token or two, set in `:root` in a stylesheet of your own. To 
 :root { --accent-1-seed: teal; }
 ```
 
-The seeds are `--accent-1-seed` to `--accent-4-seed`, `--danger-seed`, `--warning-seed`, `--success-seed` and `--info-seed`, plus `--paper-seed` for the page and `--ink-seed` for the text, which every grey is mixed from. The seed is step 9, the solid; the other steps, the alpha steps and the text on the solid follow (warning's stays light). Give the paper and the ink a value for each mode, such as `--paper-seed: light-dark(#fffaf0, #1a1712)`. A near-black accent almost disappears on a dark page, and a near-white one on a light page.
+The seeds are `--accent-1-seed` to `--accent-4-seed`, `--danger-seed`, `--warning-seed`, `--success-seed` and `--info-seed`, plus `--paper-seed` for the page and `--ink-seed` for the text, which every grey is mixed from. The seed is step 9, the solid; the other steps, the alpha steps and the text on the solid follow (warning's stays light). Give the paper and the ink a value for each mode, such as `--paper-seed: light-dark(oklch(0.986 0.014 85), oklch(0.206 0.011 81))`. A near-black accent almost disappears on a dark page, and a near-white one on a light page.
 
 For one region, add the class `palette` and set the seeds there. Everything around it stays as it was:
 
@@ -681,7 +681,7 @@ For one region, add the class `palette` and set the seeds there. Everything arou
 <section class="partner palette">…</section>
 ```
 
-A step you set yourself, such as `--accent-1-9: #1f6feb`, wins over its seed on that element, and the steps you leave follow the seed. Remove it and the seed counts again. A `palette` region works its steps out again, so a step set on `:root` stops at its edge: set it on the region too.
+A step you set yourself, such as `--accent-1-9: oklch(0.569 0.202 260)`, wins over its seed on that element, and the steps you leave follow the seed. Remove it and the seed counts again. A `palette` region works its steps out again, so a step set on `:root` stops at its edge: set it on the region too.
 
 At the root:
 
@@ -704,8 +704,8 @@ A theme of your own in place of `nowind-ui/theme.css` sets `color-scheme` too, f
 That order settles two values on the same element. A child takes its parent's value only when nothing sets one on the child itself, and then any value on the child wins, whatever its layer. To change one region, set the token on that region:
 
 ```css
-:root   { --accent-1-9: #1f6feb; }   /* the page */
-.partner { --accent-1-9: #c52916; }  /* this region and everything in it, whatever :root says */
+:root   { --accent-1-9: oklch(0.569 0.202 260); }   /* the page */
+.partner { --accent-1-9: oklch(0.536 0.194 31); }  /* this region and everything in it, whatever :root says */
 ```
 
 | You want | Set |
