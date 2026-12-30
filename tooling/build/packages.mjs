@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const SCOPE = "@nowind-ui";
-export const PACKAGES = [...["core", "components", "patterns", "catalogs", "tools", "a2ui"].map((dir) => ({ dir, name: `${SCOPE}/${dir}` })), { dir: "nowind-ui", name: "nowind-ui" }];
+export const PACKAGES = [...["core", "components", "patterns", "catalogs", "tools", "a2ui"].map((dir) => ({ dir, name: `${SCOPE}/${dir}` })), { dir: "nowind-ui", name: "nowind-ui" }, { dir: "nowind", name: "nowind" }];
 
 // Every package shares one version: release.mjs sets it in <root>/packages/<dir>/package.json, with the exact ranges
 // one package holds on another (dependencies and peerDependencies), as 2-space JSON with a trailing newline, and the

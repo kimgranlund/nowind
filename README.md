@@ -120,11 +120,12 @@ Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` t
 | `nowind-ui/vite`, `nowind-ui/postcss` | The purge as a Vite or PostCSS plugin, run when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)) |
 | `nowind-ui/manifests/*` | The manifests: classes, recipes, defaults and the theme's |
 
-Nowind is seven packages on npm at one shared version, built from the folders under `packages/` in its repository:
+Nowind is eight packages on npm at one shared version, built from the folders under `packages/` in its repository:
 
 | Package | What it holds |
 |---|---|
 | `nowind-ui` | The easy install: the CSS, the fonts, the manifests and the tools, every path above |
+| `nowind` | The `nowind` command alone, so `npx nowind` works without an install. It runs `nowind-ui`'s |
 | `@nowind-ui/core` | The CSS, the fonts, the manifests, the DTCG tokens and VS Code's class data: `nowind-ui`'s exports but the tools, and [Signals](#signals) at `/signals` |
 | `@nowind-ui/tools` | The purge (`nowind-purge`), the lint (`nowind-lint`), one command for both with a lookup (`nowind`) and the Vite and PostCSS plugins |
 | `@nowind-ui/components` | The component contracts and their schema, with the render, chart-geometry and schema modules |
@@ -527,15 +528,15 @@ Each is generated from its utility stack and checked to render the same in every
 ## Look a name up
 
 ```bash
-npx -p nowind-ui nowind find btn                 # a recipe: the classes it stands for and when to use it
-npx -p nowind-ui nowind find hover:bg-neutral-12  # a class: what it declares, its variants and its docs
-npx -p nowind-ui nowind find --accent-1-9        # a token: its value and whether you may set it
-npx -p nowind-ui nowind find rounded             # anything else: the names that hold it
+npx nowind find btn                  # a recipe: the classes it stands for and when to use it
+npx nowind find hover:bg-neutral-12  # a class: what it declares, its variants and its docs
+npx nowind find --accent-1-9         # a token: its value and whether you may set it
+npx nowind find rounded              # anything else: the names that hold it
 ```
 
 A class Nowind removed, or a Tailwind class it leaves out, answers with what to write instead. It exits 0 when you can write every name as it is, 1 when you can't write one (removed, left out, under a variant Nowind doesn't ship, part of a name, or no name at all) and 2 with no name; `--json` prints the records. In an editor or a page, `import { find } from "nowind-ui/find"` is the same lookup on data you hold: `find("btn", { classes, manifest, recipes, tokens, css })`, four files of `nowind-ui/manifests/` parsed (`classes.manifest.json`, `nowind.manifest.json`, `nowind.recipes.manifest.json`, `tokens.registry.json`) and the text of `nowind.all.min.css`.
 
-`nowind lint` and `nowind purge` are the two commands below under the same name: `nowind-lint` and `nowind-purge` take the same options and give the same output. Keep the `-p nowind-ui`, or install the package first: `npx nowind` alone asks npm for another package, called `nowind`.
+`nowind lint` and `nowind purge` are the two commands below under the same name: `nowind-lint` and `nowind-purge` take the same options and give the same output. With `nowind-ui` in your project, `npx nowind` runs the version you installed. Without it, npm fetches the `nowind` package, which runs the newest.
 
 ## Check your page
 
@@ -816,7 +817,7 @@ From 1.0.0, Nowind follows semantic versioning, and what it promises is names.
 
 | | Packages | What a minor release may change |
 |---|---|---|
-| **Stable** | `nowind-ui`, `@nowind-ui/core`, `@nowind-ui/tools` | It adds names and changes looks. It removes or renames nothing |
+| **Stable** | `nowind-ui`, `nowind`, `@nowind-ui/core`, `@nowind-ui/tools` | It adds names and changes looks. It removes or renames nothing |
 | **Experimental** | `@nowind-ui/a2ui`, `@nowind-ui/catalogs`, `@nowind-ui/components`, `@nowind-ui/patterns` | Anything, breaking changes too. The changelog says what broke; pin an exact version |
 
 - **The names that hold.** Every class, each variant it takes (`hover:bg-neutral-4`, `md:flex-row`) and the file that ships it; the attributes `data-color-mode`, `data-tone` and `data-prose`, and the `nowind.styles` layer; every input and public [token](#the-token-interface); every package's export paths, commands and files in `dist` (the font files aside), so a CDN link keeps working; the functions and flags of the tools; and the functions of [Signals](#signals).

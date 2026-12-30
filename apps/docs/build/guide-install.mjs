@@ -82,7 +82,7 @@ import "nowind-ui/core.css";` },
         blocks: [
           'Run a single lookup with Node.js 18 or later. The <code>-p</code> option tells npm which package provides the <code>nowind</code> command.',
           { file: "Terminal", lang: "Shell", source: "npx -p nowind-ui@__VERSION__ nowind find p-surface" },
-          'Look for the <code>needs</code> line. Here it points to the <a href="packages.html#packs">roles pack</a>. After you <a href="packages.html#install">install nowind-ui</a>, run the shorter commands below in your project root. Without a local install, bare <code>npx nowind</code> can fetch a different package.',
+          'Look for the <code>needs</code> line. Here it points to the <a href="packages.html#packs">roles pack</a>. After you <a href="packages.html#install">install nowind-ui</a>, run the shorter commands below in your project root. Without a local install, <code>npx nowind</code> fetches the <code>nowind</code> package, which runs the newest release.',
           { file: "Terminal", lang: "Shell", source: `npx nowind find md:grid btn
 npx nowind find --accent-1-9 --json` },
           'Check which variants a class accepts, which utilities a recipe uses or whether you can set a token. A partial name returns suggestions and exit code <code>1</code>. An exact, usable name returns <code>0</code>.',
