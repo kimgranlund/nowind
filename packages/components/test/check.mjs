@@ -7,13 +7,18 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { repo, CHECKERS, collect, isMain, main } from "../../../tooling/checks/breaks.mjs";
-import { checkContracts, usedIcons } from "../../../tooling/checks/contracts.mjs";
+import { repo, CHECKERS as SHARED, collect, unitErrors, isMain, main } from "../../../tooling/checks/breaks.mjs";
+import { checkContracts, loadContracts, usedIcons } from "../../../tooling/checks/contracts.mjs";
 import { render } from "../lib/render.mjs";
 import { inlineIcons } from "../lib/icons.mjs";
+import { kindOf } from "../../../tooling/build/chooser.mjs";
+
+const TESTS = "packages/components/test/chooser.test.mjs";
+const CHECKERS = [...SHARED, TESTS, "tooling/build/chooser.mjs"];
 
 export function check(root, { until } = {}) {
   const errors = collect(until);
+  errors.push(...unitErrors(root, TESTS, until));
   // 9. Component contracts (packages/components/components/*.json) pass their schema and themselves, render lint-clean in every
   // combination, and match the docs examples (tooling/checks/contracts.mjs).
   if (existsSync(join(root, "packages", "components", "components"))) { try { checkContracts(root, { parts: ["contracts"], errors }); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
@@ -28,6 +33,36 @@ export function check(root, { until } = {}) {
       const margins = [...html.matchAll(/<i class="([^"]+)"/g)].map(([, cls]) => cls.split(" ").filter((c) => c.startsWith("-m")).join(" "));
       if (margins.join(",") !== "-ms-px,-m-px") errors.push(`${file}: incorrect group icon margins. Fix: use -ms-px before a label and -m-px only on a square key.`);
     } catch (e) { errors.push(`${file}: could not draw the zoom buttons (${e.message.split("\n")[0]}).`); }
+  }
+  // The agent files keep contract IDs, even when a component's page has another slug.
+  try {
+    const read = (name) => JSON.parse(readFileSync(join(root, "packages/catalogs/dist", name), "utf8"));
+    const docs = read("components.manifest.json").components;
+    const items = read("components.index.json").items.filter((x) => x.kind === "component");
+    const pages = read("chooser.json").pages;
+    for (const { contract } of loadContracts(root)) {
+      const { id, docs: slug = id } = contract;
+      const item = items.find((x) => x.id === id);
+      const entry = slug === "none" ? undefined : docs.find((d) => d.slug === slug);
+      if (slug !== "none" && !entry) {
+        errors.push(`components.manifest.json: missing docs entry ${slug} for ${id}. Fix: check the component's docs slug and rebuild.`);
+        continue;
+      }
+      const group = entry?.group || "Layout";
+      const job = pages[kindOf(group)]?.jobs.find((j) => j.kind === "component" && j.use === id);
+      const summary = entry?.summary || contract.description || "";
+      const purpose = (summary.match(/^.*?[.!?](?=\s|$)/)?.[0] || summary).trim();
+      const avoid = entry?.avoid?.[0] || contract.donts?.[0]?.label || null;
+      if (!item || item.docs !== entry?.page || item.group !== group || item.purpose !== purpose ||
+          item.avoid !== avoid || Boolean(item.load?.includes("a2ui")) !== Boolean(entry?.scripted)) {
+        errors.push(`components.index.json: ${id} does not match its docs entry (${slug}). Fix: use the contract's docs slug in tooling/build/agents.mjs.`);
+      }
+      if (!job || job.when !== (entry?.use?.[0] || null) || job.job !== purpose) {
+        errors.push(`chooser.json: ${id} does not match its docs entry (${slug}). Fix: use the same docs group and guidance as the index in tooling/build/agents.mjs.`);
+      }
+    }
+  } catch (e) {
+    errors.push(`Component guidance unavailable (${e.message.split("\n")[0]}). Fix: run npm run build and check the catalog files.`);
   }
   // The inline icons (packages/components/icons/phosphor.json, from tooling/build/icons.mjs): an SVG for every icon the
   // contracts and trees can draw, and inlineIcons swapping a font icon for its SVG while keeping its size classes.
@@ -96,6 +131,23 @@ export const BREAKS = [
   ["tag read from free text", "packages/components/components/card.json", (s) => s.replace('"h{level}"', '"h{kicker}"'), "element reads kicker, which isn't an enum prop"],
   ["link address typed as a plain string", "packages/components/components/link.json", (s) => s.replace('"href": {\n      "type": "url"', '"href": {\n      "type": "string"'), "make href a url"],
   ["group icon pulls its label into the cell", "packages/components/components/button-group.json", (s) => s.replace("{?item.iconOnly:-m-px:-ms-px}", "-m-px"), "incorrect group icon margins"],
+  ["checkbox missing its shared docs link", "packages/catalogs/dist/components.index.json", (s) => {
+    const index = JSON.parse(s);
+    delete index.items.find((x) => x.kind === "component" && x.id === "checkbox").docs;
+    return JSON.stringify(index);
+  }, "components.index.json: checkbox does not match its docs entry"],
+  ["checkbox moved to the wrong chooser page", "packages/catalogs/dist/chooser.json", (s) => {
+    const chooser = JSON.parse(s);
+    const jobs = chooser.pages.form.jobs;
+    const i = jobs.findIndex((j) => j.kind === "component" && j.use === "checkbox");
+    chooser.pages.layout.jobs.push(...jobs.splice(i, 1));
+    return JSON.stringify(chooser);
+  }, "chooser.json: checkbox does not match its docs entry"],
+  ["checkbox missing its chooser guidance", "packages/catalogs/dist/chooser.json", (s) => {
+    const chooser = JSON.parse(s);
+    chooser.pages.form.jobs.find((j) => j.kind === "component" && j.use === "checkbox").when = null;
+    return JSON.stringify(chooser);
+  }, "chooser.json: checkbox does not match its docs entry"],
 ];
 
 export { CHECKERS };

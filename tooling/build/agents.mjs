@@ -14,6 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PAGE_KINDS, kindOf } from "./chooser.mjs";
 import { PACKAGES } from "./packages.mjs";
 import { loadContracts, loadPatterns, expandBlock } from "../checks/contracts.mjs";
 import { names as iconNames } from "../../packages/components/lib/icons.mjs";
@@ -105,9 +106,13 @@ function exampleNodes(contract) {
 
 // ---- The components index (#6, #9) ----
 const docs = new Map(["components", "patterns", "blocks", "widgets"].flatMap((k) => manifest[k].map((x) => [`${k}:${x.slug}`, x])));
+function docsFor(kind, id) {
+  const override = kind === "component" ? contracts[id].docs : undefined;
+  return override === "none" ? undefined : docs.get(`${kind}s:${override || id}`);
+}
 const items = [];
 for (const c of Object.values(contracts)) {
-  const d = docs.get(`components:${c.id}`);
+  const d = docsFor("component", c.id);
   const rendered = c.examples.map((x) => render(c, x.props || {}));
   const cls = d?.classes || [...new Set(rendered[0].match(/class="([^"]*)"/g)?.flatMap((m) => m.slice(7, -1).split(/\s+/)) || [])];
   items.push({
@@ -120,7 +125,7 @@ for (const c of Object.values(contracts)) {
 }
 for (const [kind, trees, dir] of [["pattern", patterns, "patterns"], ["block", blocks, "blocks"], ["widget", widgets, "widgets"]]) {
   for (const t of Object.values(trees)) {
-    const d = docs.get(`${dir}:${t.id}`);
+    const d = docsFor(kind, t.id);
     const cls = d?.classes || [];
     items.push({
       id: t.id, kind, name: t.name || d?.name || t.id, group: d?.group || null, purpose: sentence(d?.summary || t.description), status: status(t.since || d?.since),
@@ -148,23 +153,13 @@ const indexText = compact(index, "items");
 for (const p of ["packages/catalogs/dist/components.index.json", "packages/a2ui/dist/manifests/components.index.json"]) write(p, indexText);
 
 // ---- The chooser (#12): jobs to parts, by kind of page ----
-const PAGE_KINDS = {
-  form: { groups: ["Forms", "Actions", "Account"], what: "Ask for input and act on it: fields, choices, buttons, sign-in and settings." },
-  navigation: { groups: ["Navigation", "Overlays", "Disclosure"], what: "Move between places and reveal more: menus, tabs, dialogs, drawers." },
-  status: { groups: ["Status", "Feedback"], what: "Tell people what happened or is happening: alerts, toasts, progress, empty states." },
-  report: { groups: ["Data display", "Data", "Media"], what: "Show data and records: tables, charts, stats, lists, media." },
-  layout: { groups: ["Layout", "Content", "Marketing", "Application"], what: "Lay out a page and its sections: rows, columns, cards, heroes, app shells." },
-  agent: { groups: ["Agent"], what: "Work with an AI agent: messages, composers, tool calls, sources, approvals." },
-  glance: { groups: ["Everyday", "Shopping and travel", "Deciding"], what: "Glanceable cards in three sizes: weather, clocks, metrics." },
-};
-const kindOf = (group) => Object.keys(PAGE_KINDS).find((k) => PAGE_KINDS[k].groups.includes(group)) || "layout";
 const chooser = {
   description: `Nowind ${VERSION}: which part for which job, by kind of page. Each job is a part's own one-line purpose; when says when to pick it, and instead the parts to pick in its place and when (a contract's alternatives). Written from the contracts and the components manifest.`,
   version: VERSION,
   pages: Object.fromEntries(Object.entries(PAGE_KINDS).map(([k, v]) => [k, {
     what: v.what,
     jobs: items.filter((x) => kindOf(x.group) === k).map((x) => {
-      const d = docs.get(`${x.kind === "component" ? "components" : x.kind + "s"}:${x.id}`);
+      const d = docsFor(x.kind, x.id);
       const alt = x.kind === "component" ? (contracts[x.id].alternatives || []).map((a) => ({ use: a.use, when: a.when })) : [];
       return { job: x.purpose, use: x.id, kind: x.kind, when: d?.use?.[0] || null, ...(alt.length ? { instead: alt } : {}) };
     }),

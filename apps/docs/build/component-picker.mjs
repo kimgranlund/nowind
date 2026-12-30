@@ -258,7 +258,7 @@ export function picker(contract, version) {
       "action-menu": "Choose View to try checks and the Export submenu. For each copy, give the menu and its submenu unique IDs and update each matching popovertarget.",
     }[contract.id],
     html: "Nowind styles this button without utility classes.",
-    props: `Install @nowind-ui/components@${version} to render these props as HTML.` + (menu ? " Use a unique id for each menu." : ""),
+    props: `Install @nowind-ui/components@${version} to render these props as HTML. For the exact markup in this preview, copy Utility.` + (menu ? " Use a unique id for each menu." : ""),
     a2ui: "Use a unique id for each entry in the components list of an A2UI updateComponents message.",
   };
   const labels = { utilities: "Utility", html: "HTML", props: "Props", a2ui: "A2UI" };
