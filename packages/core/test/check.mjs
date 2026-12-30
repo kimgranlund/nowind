@@ -544,8 +544,10 @@ export const BREAKS = [
   ["brand example setting an internal token", "packages/core/examples/brand.css", (s) => s.replace("--radius-units: 3;", "--radius-units: 3;\n  --q-slope: 2;"), "sets --q-slope, which is not an input"],
   ["a page colour that loses its hue in Chromium 159", "packages/core/src/theme/theme.colors.css", (s) => s.replace("oklab(from var(--paper-seed) calc(l * 0.766) calc(a * 0.6) calc(b * 0.6))", "oklch(from var(--paper-seed) calc(l * 0.766) calc(c * 0.6) h)"), "keeps a hue in oklch(from"],
   ["a second read that hides an effect's own set", "packages/core/src/signals.js", (s) => s.replace("if (reader.inputs.has(source)) return;\n", "if (reader.inputs.has(source)) reader.inputs.delete(source);\n"), "an effect that reads, sets and reads again runs again"],
-  ["an effect run with nothing new to read", "packages/core/src/signals.js", (s) => s.replace("if (task.ran && !changed(task)) continue;", ""), "an effect whose computed value comes out the same doesn't run"],
-  ["an adapted value watched for ever", "packages/core/src/signals.js", (s) => s.replace("off = undefined; stop?.();", "off = undefined;"), "an adapted value is watched only while an effect reads it"],
+  ["an effect run with nothing new to read", "packages/core/src/signals.js", (s) => s.replace("if (task.ran && !changed(task)) return;", ""), "an effect whose computed value comes out the same doesn't run"],
+  ["an adapted value watched for ever", "packages/core/src/signals.js", (s) => s.replace("try { stop?.(); } catch (error) { report(error); }", ""), "an adapted value is watched only while an effect reads it"],
+  ["a short cut past an adapted value read later", "packages/core/src/signals.js", (s) => s.replace("    volatile ||= source.volatile;\n", "    volatile ||= observer.volatile;\n"), "a computed value sees an adapted one that was read later"],
+  ["an inner effect run before the outer one that stops it", "packages/core/src/signals.js", (s) => s.replace("if (queue.has(outer)) next = outer;", ""), "an outer effect runs before the ones inside it"],
 ];
 
 export const SUITE = { name: "core", file: join(repo, "packages/core/test/check.mjs"), check, BREAKS, CHECKERS };

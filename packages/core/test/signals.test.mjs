@@ -123,3 +123,64 @@ test("fifty diamonds in a row stay quick", () => {
   let runs = 0; const a = signal(1); let c = computed(() => a.get()); for (let i = 0; i < 50; i++) { const p = c; const l = computed(() => p.get()), r = computed(() => p.get()); c = computed(() => { runs++; return Math.max(l.get(), r.get()); }); }
   assert.equal(c.get(), 1); a.set(2); assert.equal(c.get(), 2); assert.equal(runs, 100); const [seen] = watch(() => c.get()); a.set(3); same(seen, [2, 3]);
 });
+
+// Errors that have nobody left to reach go to the console: what fn reports there.
+const reported = (fn) => { const seen = [], before = console.error; console.error = (e) => { seen.push(e.message); }; try { fn(); } finally { console.error = before; } return seen; };
+test("a computed value sees an adapted one that was read later", () => {
+  const s = store(1), a = adapt(s), on = signal(false), c = computed(() => (on.get() ? a.get() : 1)), d = computed(() => c.get());
+  assert.equal(d.get(), 1); on.set(true); assert.equal(d.get(), 1); s.set(2); assert.equal(d.get(), 2);
+});
+test("an adapted value under many diamonds is looked at once a read", () => {
+  let looks = 0; const s = store(1), a = adapt({ get() { looks++; return s.get(); }, subscribe: s.subscribe }); let c = a;
+  for (let i = 0; i < 40; i++) { const p = c, l = computed(() => p.get()), r = computed(() => p.get()); c = computed(() => Math.max(l.get(), r.get())); }
+  assert.equal(c.get(), 1); looks = 0; s.set(2); assert.equal(c.get(), 2); assert.equal(looks, 1);
+});
+test("random graphs with adapted values agree too, watched or not", () => {
+  let seed = 11; const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n;
+  for (let round = 0; round < 300; round++) {
+    const roots = Array.from({ length: 5 }, (_, i) => { const s = i < 3 ? signal(rnd(3)) : store(rnd(3)); return { set: s.set, raw: s.get, get: i < 3 ? s.get : adapt(s).get }; }), nodes = [...roots], seen = new Map();
+    for (let i = 0; i < 7; i++) {
+      const [x, y, z] = [rnd(nodes.length), rnd(nodes.length), rnd(nodes.length)].map((n) => nodes[n]), m = 2 + rnd(2), by = (k) => () => (x[k]() % 2 ? y[k]() : z[k]()) % m;
+      nodes.push({ get: computed(by("get")).get, raw: by("raw") });
+    }
+    for (let step = 0; step < 14; step++) {
+      const node = nodes[rnd(nodes.length)];
+      if (!rnd(4) && !seen.has(node)) { const box = {}; box.stop = effect(() => { box.last = node.get(); }); seen.set(node, box); }
+      else if (!rnd(4) && seen.has(node)) { seen.get(node).stop(); seen.delete(node); }
+      batch(() => { for (let k = rnd(2); k >= 0; k--) roots[rnd(5)].set(rnd(3)); if (rnd(2)) assert.equal(node.get(), node.raw()); });
+      for (const [n, box] of seen) assert.equal(box.last, n.raw()); if (rnd(2)) { const n = nodes[rnd(nodes.length)]; assert.equal(n.get(), n.raw()); }
+    }
+  }
+});
+test("an effect stopped while a computed value is worked out again lets go of what it reads then", () => {
+  const s = store(1), a = adapt(s), x = signal(0), ac = new AbortController(), c = computed(() => { if (x.get()) ac.abort(); return x.get() + a.get(); });
+  effect(() => { c.get(); }, { signal: ac.signal }); assert.equal(s.on.size, 1); x.set(1); assert.equal(s.on.size, 0);
+});
+test("a source's own methods keep their object", () => {
+  class Box { #value = 1; #on = new Set(); get() { return this.#value; } set(v) { this.#value = v; for (const f of this.#on) f(); } subscribe(f) { this.#on.add(f); return () => { this.#on.delete(f); }; } }
+  const box = new Box(), [seen] = watch(adapt(box).get); box.set(2); same(seen, [1, 2]);
+});
+test("a change told while subscribing is seen", () => { let v = 1; const a = adapt({ get: () => v, subscribe(f) { v = 2; f(); return () => {}; } }), [seen] = watch(() => a.get()); assert.equal(seen.at(-1), 2); });
+test("a source that couldn't be subscribed to is tried again", () => {
+  let broken = true; const s = store(1), a = adapt({ get: s.get, subscribe(f) { if (broken) throw new Error("no sub"); return s.subscribe(f); } }), c = computed(() => a.get());
+  assert.throws(() => watch(() => c.get()), /no sub/); broken = false; assert.equal(c.get(), 1); const [seen] = watch(() => c.get()); s.set(2); same(seen, [1, 2]);
+});
+test("an outer effect runs before the ones inside it, whichever was told first", () => {
+  const user = signal("Ann"), name = signal("a"), log = []; effect(() => { if (user.get()) effect(() => { log.push(name.get().toUpperCase()); }); });
+  batch(() => { name.set(null); user.set(null); }); same(log, ["A"]);
+});
+test("an effect made in one that has stopped never runs", () => { const ac = new AbortController(), a = signal(0); let runs = 0; effect(() => { ac.abort(); effect(() => { a.get(); runs++; }); }, { signal: ac.signal }); a.set(1); assert.equal(runs, 0); });
+test("a batch's own error comes before an effect's", () => {
+  const a = signal(0); effect(() => { if (a.get()) throw new Error("effect"); });
+  same(reported(() => { assert.throws(() => batch(() => { a.set(1); throw new Error("fn"); }), /^Error: fn$/); }), ["effect"]);
+});
+test("another effect's error stops the new one that set it off, but not in a batch", () => {
+  const make = () => { const a = signal(0), b = signal(0), box = { runs: 0 }; effect(() => { if (a.get()) throw new Error("other"); }); return { b, box, start: () => effect(() => { box.runs++; b.get(); a.set(1); }) }; };
+  const alone = make(); assert.throws(alone.start, /other/); alone.b.set(1); assert.equal(alone.box.runs, 1);
+  const inside = make(); assert.throws(() => batch(() => { inside.start(); }), /other/); inside.b.set(1); assert.equal(inside.box.runs, 2);
+});
+test("a cleanup that throws doesn't skip the run after it", () => { const a = signal(0), log = []; effect(() => { const n = a.get(); log.push(n); return () => { if (!n) throw new Error("cleanup"); }; }); assert.throws(() => a.set(1), /cleanup/); a.set(2); same(log, [0, 1, 2]); });
+test("a source that throws as it is let go doesn't keep the others", () => {
+  const s = store(1), bad = adapt({ get: () => 1, subscribe: () => () => { throw new Error("off"); } }), good = adapt(s), log = [], stop = effect(() => { bad.get(); good.get(); return () => { log.push("clean"); }; });
+  same(reported(stop), ["off"]); same(log, ["clean"]); assert.equal(s.on.size, 0);
+});
