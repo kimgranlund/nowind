@@ -60,7 +60,7 @@ export function variants(c) {
   ];
 }
 
-const href = ({ url, name }) => `<a class="fg-accent-1-11 hover:fg-neutral-12 underline underline-offset-2" href="${esc(url)}">${esc(name)}</a>`;
+const href = ({ url, name }) => `<a class="fg-accent-1-11 hover:fg-neutral-12 underline" href="${esc(url)}">${esc(name)}</a>`;
 const note = s => s ? `<p class="fg-neutral-11 max-w-text">${s}</p>` : "";
 const list = items => `<ul class="flex flex-col gap-2 ps-5 list-disc">${items.map(s => `<li>${s}</li>`).join("")}</ul>`;
 const code = s => `<code class="wrap-anywhere">${esc(s)}</code>`;

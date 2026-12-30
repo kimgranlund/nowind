@@ -1868,7 +1868,7 @@ ${CALENDAR_DAYS}
     },
     {
         "slug": "button-group", "since": "0.20.0", "name": "Button group", "icon": "ph-rows-plus-bottom", "group": "Actions",
-        "summary": "A hairline (<code>gap-px</code>) separates Undo from Redo. A wider gap (<code>gap-3</code>) separates those actions from the zoom controls.",
+        "summary": "Keep related actions visible in a single row of buttons. Use a narrow gap within each group and a wider gap between groups.",
         "html": `<div class="flex flex-wrap items-center gap-3">
 ${groupedButtons("button-group", "history", 1)}
 ${groupedButtons("button-group", "zoom", 1)}
@@ -1878,7 +1878,7 @@ ${groupedButtons("button-group", "zoom", 1)}
     },
     {
         "slug": "split-button", "since": "0.20.0", "name": "Split button", "icon": "ph-caret-circle-down", "group": "Actions",
-        "summary": "Save takes the width of its icon and label. A square button opens the other save options. Keep the two buttons one pixel apart with <code>gap-px</code>.",
+        "summary": "Put the most common action on a button and offer variations in the adjacent menu. For example, keep Save visible and put “Save as copy” in the menu.",
         "html": groupedButtons("split-button", "save"),
         "use": ["When one action is the common one and the others are its variations.", "Name the key after what it opens (More save options)."],
         "avoid": ["A split button whose menu holds unrelated actions; use an action menu."],
