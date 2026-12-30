@@ -7,6 +7,7 @@
   ],
   "scripts": {
     "build": "node tooling/build/build.mjs",
+    "dev": "node apps/playground/serve.mjs",
     "test": "node tooling/checks/check.mjs && node tooling/checks/check.mjs --self-test"
   },
   "engines": {
