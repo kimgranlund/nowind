@@ -1,21 +1,14 @@
 {
   "file": "theme.colors.css",
   "files": {
-    "theme.colors.css": "Imported by ../theme.css. Imports colors-raw/globals.css, all nine palettes, and the blue and slate families for authors who bring the look before 1.8.0 back; defines the companions (surface, indicator, track), the usage roles for every palette. Family-agnostic: never changes on rebrand.",
-    "colors-semantic/accent-1.css": "Imports orange; defines --accent-1-1..12, --accent-1-a1..a12 and the --accent-1-contrast values.",
-    "colors-semantic/accent-2.css": "Imports violet; defines --accent-2-1..12, --accent-2-a1..a12 and the --accent-2-contrast values.",
-    "colors-semantic/accent-3.css": "Imports plum; defines --accent-3-1..12, --accent-3-a1..a12 and the --accent-3-contrast values.",
-    "colors-semantic/accent-4.css": "Imports crimson; defines --accent-4-1..12, --accent-4-a1..a12 and the --accent-4-contrast values.",
-    "colors-semantic/neutral.css": "Imports sand; defines --neutral-1..12, --neutral-a1..a12 and the --neutral-contrast values.",
-    "colors-semantic/danger.css": "Imports red; defines --danger-1..12, --danger-a1..a12 and the --danger-contrast values.",
-    "colors-semantic/warning.css": "Imports amber; defines --warning-1..12, --warning-a1..a12 and the --warning-contrast values.",
-    "colors-semantic/success.css": "Imports green; defines --success-1..12, --success-a1..a12 and the --success-contrast values.",
-    "colors-semantic/info.css": "Imports indigo; defines --info-1..12, --info-a1..a12 and the --info-contrast values."
+    "theme.colors.css": "Imported by ../theme.css. Imports colors-raw/globals.css, the family each palette takes its default seed from, the blue and slate families for authors who bring the look before 1.8.0 back, and the palettes; defines the page background, the companions (surface, indicator, track) and the usage roles for every palette. Family-agnostic: never change it to rebrand.",
+    "../../generated/theme/theme.palettes.css": "Written by tooling/build/palettes.mjs: the ten seeds and every --{palette}-contrast-white and -black on :root, and the steps, alpha steps and --{palette}-contrast of all nine palettes on :root and .palette."
   },
-  "description": "Nowind colour theme: colors-semantic/ maps colour families from colors-raw/ to nine palettes (accent-1, accent-2, accent-3, accent-4, neutral, danger, warning, success, info); theme.colors.css maps those to usage roles. Every value uses light-dark(), so light and dark mode come from color-scheme (colors-raw/globals.css).",
+  "description": "Nowind colour theme: nine palettes (accent-1, accent-2, accent-3, accent-4, neutral, danger, warning, success, info), each mixed from a seed colour (neutral from two, the page and the text) whose default is a step of a family in colors-raw/; theme.colors.css maps them to usage roles. Light and dark mode come from color-scheme (colors-raw/globals.css): neutral switches through light-dark(), and every other palette is mixed with it.",
   "interface": {
     "note": "The token interface. inputs: tokens you may set, stable across minor releases. public: tokens you may read with var() and rely on (every input is also public). Every other token here is internal and may change in any release. Patterns: {a,b} a set, {1..12} a number, {palette} and {role} the names in the colour and type-role manifests, {name} any part. Once released, an input or public token stays, or gets an entry in deprecated in packages/core/src/theme/tokens.lock.json (checked).",
     "inputs": [
+      "--{accent-1,accent-2,accent-3,accent-4,danger,warning,success,info,paper,ink}-seed",
       "--{palette}-{1..12}",
       "--{palette}-a{1..12}",
       "--{palette}-contrast",
@@ -38,81 +31,98 @@
       "--scrim"
     ]
   },
+  "seeds": {
+    "note": "One value recolours a palette. Set a seed on :root for the page, or on a region with the class palette for that region alone; anything else that sets a seed changes nothing, since the steps are worked out on :root and .palette. A step you set yourself wins over its seed on the element you set it on; a .palette region works its steps out again, so set the step there too. Remove the step and the seed counts again.",
+    "tokens": [
+      {
+        "token": "--{accent-1,accent-2,accent-3,accent-4,danger,warning,success,info}-seed",
+        "use": "The palette's colour, and its step 9. Its other steps and its alpha steps are mixed from it. Any CSS colour, light-dark() included. A near-black seed almost disappears on a dark page, and a near-white one on a light page."
+      },
+      {
+        "token": "--paper-seed",
+        "use": "The colour of the panels, neutral step 1: the page background and every neutral and accent step are worked out from it. Give it light-dark(), or both modes get the one colour."
+      },
+      {
+        "token": "--ink-seed",
+        "use": "The colour of the text, neutral step 12: every neutral step mixes it into the paper. Give it light-dark(), or both modes get the one colour."
+      }
+    ]
+  },
   "palettes": {
     "accent-1": {
-      "file": "colors-semantic/accent-1.css",
+      "file": "../../generated/theme/theme.palettes.css",
       "family": "orange",
       "use": "Main brand accent: focus, links, live states and the accent tone (main actions and chosen items are neutral-12)",
-      "steps": "--accent-1-1..12 → --colors-orange-1..12; --accent-1-a1..a12 → --colors-orange-a1..a12",
-      "contrast": "var(--accent-1-contrast-white)",
-      "contrastNote": "Light text in both modes, as the library labels orange."
+      "steps": "--accent-1-seed is orange 9; --accent-1-1..12 and --accent-1-a1..a12 mix it with neutral",
+      "contrast": "oklch(from var(--accent-1-9) clamp(0.18, (0.7 - l) * 1000, 0.94) 0 0)",
+      "contrastNote": "Follows step 9: light text below 70% lightness, dark above. On orange that is light in both modes, as the library labels it."
     },
     "accent-2": {
-      "file": "colors-semantic/accent-2.css",
+      "file": "../../generated/theme/theme.palettes.css",
       "family": "violet",
       "use": "Second brand accent",
-      "steps": "--accent-2-1..12 → --colors-violet-1..12; --accent-2-a1..a12 → --colors-violet-a1..a12",
-      "contrast": "var(--accent-2-contrast-white)"
+      "steps": "--accent-2-seed is violet 9; --accent-2-1..12 and --accent-2-a1..a12 mix it with neutral",
+      "contrast": "oklch(from var(--accent-2-9) clamp(0.18, (0.7 - l) * 1000, 0.94) 0 0)"
     },
     "accent-3": {
-      "file": "colors-semantic/accent-3.css",
+      "file": "../../generated/theme/theme.palettes.css",
       "family": "plum",
       "use": "Third brand accent",
-      "steps": "--accent-3-1..12 → --colors-plum-1..12; --accent-3-a1..a12 → --colors-plum-a1..a12",
-      "contrast": "var(--accent-3-contrast-white)"
+      "steps": "--accent-3-seed is plum 9; --accent-3-1..12 and --accent-3-a1..a12 mix it with neutral",
+      "contrast": "oklch(from var(--accent-3-9) clamp(0.18, (0.7 - l) * 1000, 0.94) 0 0)"
     },
     "accent-4": {
-      "file": "colors-semantic/accent-4.css",
+      "file": "../../generated/theme/theme.palettes.css",
       "family": "crimson",
       "use": "Fourth brand accent",
-      "steps": "--accent-4-1..12 → --colors-crimson-1..12; --accent-4-a1..a12 → --colors-crimson-a1..a12",
-      "contrast": "var(--accent-4-contrast-white)"
+      "steps": "--accent-4-seed is crimson 9; --accent-4-1..12 and --accent-4-a1..a12 mix it with neutral",
+      "contrast": "oklch(from var(--accent-4-9) clamp(0.18, (0.7 - l) * 1000, 0.94) 0 0)"
     },
     "neutral": {
-      "file": "colors-semantic/neutral.css",
+      "file": "../../generated/theme/theme.palettes.css",
       "family": "sand",
       "use": "Everything that isn't an accent or a status: page and surfaces, component fills, borders and text",
-      "steps": "--neutral-1..12 → --colors-sand-1..12; --neutral-a1..a12 → --colors-sand-a1..a12",
-      "contrast": "light-dark(var(--neutral-contrast-white), var(--neutral-contrast-black))"
+      "steps": "--paper-seed is sand 1, --ink-seed sand 12; --neutral-1..12 and --neutral-a1..a12 mix the ink into the paper",
+      "contrast": "oklch(from var(--neutral-9) clamp(0.18, (0.7 - l) * 1000, 0.94) 0 0)"
     },
     "danger": {
-      "file": "colors-semantic/danger.css",
+      "file": "../../generated/theme/theme.palettes.css",
       "family": "red",
       "use": "Errors, destructive actions, failed states",
-      "steps": "--danger-1..12 → --colors-red-1..12; --danger-a1..a12 → --colors-red-a1..a12",
-      "contrast": "var(--danger-contrast-white)",
-      "contrastNote": "Light text in both modes, as the library labels red."
+      "steps": "--danger-seed is red 9; --danger-1..12 and --danger-a1..a12 mix it with neutral",
+      "contrast": "oklch(from var(--danger-9) clamp(0.18, (0.7 - l) * 1000, 0.94) 0 0)",
+      "contrastNote": "Follows step 9: light text below 70% lightness, dark above. On red that is light in both modes, as the library labels it."
     },
     "warning": {
-      "file": "colors-semantic/warning.css",
+      "file": "../../generated/theme/theme.palettes.css",
       "family": "amber",
       "use": "Caution, pending risk, degraded states",
-      "steps": "--warning-1..12 → --colors-amber-1..12; --warning-a1..a12 → --colors-amber-a1..a12",
+      "steps": "--warning-seed is amber 9; --warning-1..12 and --warning-a1..a12 mix it with neutral",
       "contrast": "var(--warning-contrast-white)",
-      "contrastNote": "Light text in both modes by choice. The library's solidLabel for amber is dark in both modes."
+      "contrastNote": "Light text in both modes by choice, whatever the seed: set --warning-contrast to var(--warning-contrast-black) for dark text. The library's solidLabel for amber is dark in both modes."
     },
     "success": {
-      "file": "colors-semantic/success.css",
+      "file": "../../generated/theme/theme.palettes.css",
       "family": "green",
       "use": "Completed, valid, healthy states",
-      "steps": "--success-1..12 → --colors-green-1..12; --success-a1..a12 → --colors-green-a1..a12",
-      "contrast": "var(--success-contrast-white)",
-      "contrastNote": "Light text in both modes, as the library labels green."
+      "steps": "--success-seed is green 9; --success-1..12 and --success-a1..a12 mix it with neutral",
+      "contrast": "oklch(from var(--success-9) clamp(0.18, (0.7 - l) * 1000, 0.94) 0 0)",
+      "contrastNote": "Follows step 9: light text below 70% lightness, dark above. On green that is light in both modes, as the library labels it."
     },
     "info": {
-      "file": "colors-semantic/info.css",
+      "file": "../../generated/theme/theme.palettes.css",
       "family": "indigo",
       "use": "Neutral notices, tips, informational badges",
-      "steps": "--info-1..12 → --colors-indigo-1..12; --info-a1..a12 → --colors-indigo-a1..a12",
-      "contrast": "var(--info-contrast-white)",
-      "contrastNote": "Light text in both modes, as the library labels indigo."
+      "steps": "--info-seed is indigo 9; --info-1..12 and --info-a1..a12 mix it with neutral",
+      "contrast": "oklch(from var(--info-9) clamp(0.18, (0.7 - l) * 1000, 0.94) 0 0)",
+      "contrastNote": "Follows step 9: light text below 70% lightness, dark above. On indigo that is light in both modes, as the library labels it."
     }
   },
   "rebrand": {
     "steps": [
-      "In colors-semantic/<palette>.css, change the @import and every --colors-<family>-* reference to the new family.",
-      "Set --{palette}-contrast from library.solidLabel.families in this manifest: light in both modes → var(--{palette}-contrast-white); dark in both → var(--{palette}-contrast-black); light then dark → light-dark(var(--{palette}-contrast-white), var(--{palette}-contrast-black)).",
-      "To add a palette, copy a palette file in colors-semantic/, rename the prefix and family, set its contrast from solidLabel, import it in theme.colors.css, and copy one palette's companion and role block in theme.colors.css with the new name. Then run node tooling/build/utilities.mjs and node tooling/build/bundle.mjs."
+      "At runtime, set a seed (seeds in this manifest). To change Nowind's own default, change the palette's family here (palettes), with its use, steps and contrastNote, and run node tooling/build/palettes.mjs: it writes the seed from the family's step 9 (neutral: sand 1 and 12).",
+      "palettes[].contrast is either the formula that follows step 9 (light text below 70% lightness, dark above) or var(--{palette}-contrast-white), which keeps light text whatever the seed. tooling/build/palettes.mjs refuses anything else.",
+      "To add a palette, add it to palettes, import its family in theme.colors.css, and copy one palette's companion and role block there with the new name. Then run npm run build."
     ],
     "handCopied": [
       "--accent-1-contrast-white",
@@ -134,7 +144,7 @@
       "--accent-4-contrast-white",
       "--accent-4-contrast-black"
     ],
-    "notes": "Every accent and every status takes light text on step 9 in both modes, so its -contrast is -contrast-white in light and dark: for amber by choice, against the library's solidLabel, which is dark. Neutral (sand) takes light text in light mode and dark text in dark mode."
+    "notes": "The hand-copied values are written in tooling/build/palettes.mjs. On the default seeds every accent and status takes light text on step 9 in both modes: amber by choice, against the library's solidLabel, which is dark. Neutral (sand) takes light text in light mode and dark text in dark mode."
   },
   "naming": {
     "pattern": "--{group}[-accent-1|-accent-2|-accent-3|-accent-4|-danger|-warning|-success|-info][-weak|-strong]",
@@ -153,13 +163,13 @@
   "palette": [
     {
       "token": "--{palette}-{1..12}",
-      "maps": "--colors-{family}-{1..12}",
-      "use": "Scale steps of each palette; families are listed under palettes."
+      "maps": "color-mix(in oklab, var(--{palette}-seed) N%, var(--neutral-M)); neutral: the ink into the paper",
+      "use": "Scale steps of each palette; the seeds' families are listed under palettes."
     },
     {
       "token": "--{palette}-a{1..12}",
-      "maps": "--colors-{family}-a{1..12}",
-      "use": "Transparent versions of steps 1–12; they match the solid steps over --neutral-1. For overlays and varied surfaces."
+      "maps": "the same shares, mixed with transparent or a neutral alpha step",
+      "use": "Transparent versions of steps 1–12, close to the solid steps over --neutral-1. For overlays and varied surfaces."
     }
   ],
   "companions": {
@@ -178,8 +188,8 @@
     "tokens": [
       {
         "token": "--{palette}-contrast",
-        "file": "colors-semantic/{palette}.css",
-        "use": "Text and icons on --solid-{palette} (neutral: --solid). Built from --{palette}-contrast-white and -black, hand-copied from the library's solved on-solid values; see palettes[].contrast."
+        "file": "../../generated/theme/theme.palettes.css",
+        "use": "Text and icons on --solid-{palette} (neutral: --solid): light below 70% lightness and dark above, worked out from step 9; warning keeps light text. See palettes[].contrast."
       },
       {
         "token": "--{palette}-surface",

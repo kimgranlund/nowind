@@ -49,12 +49,8 @@ const paint = (role) => {
 };
 
 // The glass face is the neutral fill at an alpha: step 1 in light (the page), step 3 in dark (one layer lighter than
-// the page, as Massimo's glass sits lighter than its host). Read from the palette, since no color-mix() is allowed.
-const neutralCss = readFileSync(join(root, "packages/core/src/theme/colors-semantic/neutral.css"), "utf8");
-const family = neutralCss.match(/colors-raw\/([\w-]+)\.css/)[1];
-const raw = JSON.parse(readFileSync(join(root, `packages/core/generated/theme/colors-raw/${family}.json`), "utf8"));
-const step = (n, scheme) => raw.steps[n][scheme].css.match(/^oklch\(([^)]+)\)$/)[1];
-const face = (alpha) => `light-dark(oklch(${step(1, "light")} / ${alpha}), oklch(${step(3, "dark")} / ${alpha}))`;
+// the page, as Massimo's glass sits lighter than its host), read from the palette, so it follows a theme's page colour.
+const face = (alpha) => `light-dark(oklch(from var(--neutral-1) l c h / ${alpha}), oklch(from var(--neutral-3) l c h / ${alpha}))`;
 
 const css = `:root {
 ${Object.entries(ROLES).map(([n, role]) => `  --paint-${n}: ${paint(role)};`).join("\n")}
@@ -76,7 +72,7 @@ const manifest = {
   },
   glass: {
     tokens: ["--glass-face-frosted", "--glass-face-clear"],
-    rule: `The neutral fill (${family}) at ${GLASS_FACE.frosted * 100}% (frosted) or ${GLASS_FACE.clear * 100}% (clear): step 1 in light, step 3 in dark, so the glass sits lighter than the page.`,
+    rule: `The neutral fill at ${GLASS_FACE.frosted * 100}% (frosted) or ${GLASS_FACE.clear * 100}% (clear): step 1 in light, step 3 in dark, so the glass sits lighter than the page.`,
     lens: "The lens class refracts the backdrop of a glass part through an SVG displacement filter: packages/core/src/lens.js (which every site page loads) draws a map per element at its size and corner radius (a rounded-edge bend along the rim, a slight overall magnification, an R/G/B fringe) and sets data-lens=\"on\" on the root in Chromium, the only engine that applies an SVG filter in backdrop-filter. Elsewhere glass keeps its blur. A page outside this site links dist/js/nowind.lens.js (from packages/core/src/lens.js), which does the same.",
     notDone: ["Massimo's glass band (a contrast and brightness filter per scheme that presses the backdrop into a readable band) and the frost texture are not ported."],
   },
@@ -90,4 +86,4 @@ const manifest = {
   usage: "Set a material on a region with material-physical, material-frosted, material-glass or material-outline (material-flat resets it). Parts say what they are with relief-raised (buttons), relief-raised-solid (primary buttons), relief-recessed (tracks, wells), relief-field (inputs), relief-etched, relief-ground (cards) and relief-overlay (popovers, dialogs). The nearest material wins: the classes are @scope rules that stop at a nested material.",
 };
 writeFileSync(join(root, "packages/core/generated/theme/theme.materials.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
-console.log(`theme.materials.css: ${Object.keys(ROLES).length} paint roles, glass faces from ${family}`);
+console.log(`theme.materials.css: ${Object.keys(ROLES).length} paint roles, glass faces from neutral`);

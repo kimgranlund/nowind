@@ -74,8 +74,7 @@ export function tokenInterface(root) {
   const read = (f) => JSON.parse(readFileSync(join(root, f), "utf8"));
   const colors = read("packages/core/src/theme/theme.colors.manifest.json");
   const vocab = { palette: Object.keys(colors.palettes), status: ["danger", "warning", "success", "info"], role: read("packages/core/src/theme/theme.type-roles.manifest.json").roles.map((r) => r.role.slice(2)) };
-  const files = [...["packages/core/src/theme", "packages/core/generated/theme"].flatMap((d) => readdirSync(join(root, d)).filter((n) => n.endsWith(".css")).map((n) => join(root, d, n))),
-    ...readdirSync(join(root, "packages/core/src/theme/colors-semantic")).filter((n) => n.endsWith(".css")).map((n) => join(root, "packages/core/src/theme/colors-semantic", n))];
+  const files = [...["packages/core/src/theme", "packages/core/generated/theme"].flatMap((d) => readdirSync(join(root, d)).filter((n) => n.endsWith(".css")).map((n) => join(root, d, n)))];
   for (const f of [...files]) for (const m of readFileSync(f, "utf8").matchAll(/@import\s+"([^"]*colors-raw\/[^"]+\.css)"/g)) files.push(join(dirname(f), m[1]));
   const universe = new Set();
   for (const f of new Set(files)) if (existsSync(f)) for (const m of readFileSync(f, "utf8").matchAll(/(--[\w-]+)\s*:/g)) universe.add(m[1]);
@@ -219,17 +218,21 @@ export function check(root, { until } = {}) {
     if ([...famsRemote].sort().join() !== [...famsLocal].sort().join()) errors.push(`packages/core/generated/fonts.local.css: holds ${[...famsLocal].join(", ") || "no faces"}, but packages/core/src/fonts.css loads ${[...famsRemote].join(", ")}. Fix: node tooling/build/fonts.mjs (online).`);
   }
 
-  // 1. No comments in the CSS. 2. No color-mix().
+  // 1. No comments in the CSS. 2. color-mix() only in the palette steps tooling/build/palettes.mjs writes.
   for (const file of ownCss(root)) {
     const css = readFileSync(file, "utf8");
     if (/\/\*/.test(css)) errors.push(`${rel(file)}: has a comment. Fix: move the note into its manifest.`);
-    if (/color-mix\(/.test(css)) errors.push(`${rel(file)}: uses color-mix(). Fix: use an alpha step (--{palette}-a1..a12).`);
+    const built = /^packages\/core\/(generated\/theme\/theme\.palettes\.css|dist\/)/.test(rel(file));
+    const steps = built ? css.replace(/--(?:accent-\d|neutral|danger|warning|success|info)-a?\d+\s*:[^;}]*/g, "") : css;
+    if (/color-mix\(/.test(steps)) errors.push(`${rel(file)}: uses color-mix() outside the palette steps. Fix: use an alpha step (--{palette}-a1..a12).`);
   }
 
-  // The colours manifest names the family each palette file maps (the docs and the token descriptions print it).
+  // The colours manifest names the family each palette takes its default seed from (the docs and the token descriptions
+  // print it).
   for (const [name, p] of Object.entries(JSON.parse(readFileSync(join(root, "packages/core/src/theme/theme.colors.manifest.json"), "utf8")).palettes)) {
-    const maps = new RegExp(`--${name}-9:[^;]*--colors-([a-z]+)-9`).exec(readFileSync(join(root, "packages/core/src/theme", p.file), "utf8"))?.[1];
-    if (maps !== p.family) errors.push(`packages/core/src/theme/theme.colors.manifest.json: says ${name} is ${p.family}, but ${p.file} maps ${maps}. Fix: its family, use and contrastNote.`);
+    const [seed, n] = name === "neutral" ? ["paper", 1] : [name, 9];
+    const css = readFileSync(join(root, "packages/core/generated/theme/theme.palettes.css"), "utf8"), step = JSON.parse(readFileSync(join(root, `packages/core/generated/theme/colors-raw/${p.family}.json`), "utf8")).steps[n];
+    if (!css.includes(`--${seed}-seed: ${step.light.css === step.dark.css ? step.light.css : `light-dark(${step.light.css}, ${step.dark.css})`};`)) errors.push(`packages/core/src/theme/theme.colors.manifest.json: says ${name} is ${p.family}, but --${seed}-seed isn't ${p.family} ${n}. Fix: node tooling/build/palettes.mjs, and the palette's use and contrastNote.`);
   }
 
   // 2d. Nowind's own corners take the theme's curve and only they do: a radius sets corner-shape: var(--corner-shape)
@@ -325,7 +328,7 @@ export function check(root, { until } = {}) {
   }
   // 2b. Every Nowind layer sits under one nowind layer, so a page's own reset, defaults or styles layer (or Tailwind's)
   // never merges with one of Nowind's: each layer file opens with the full nested order, and no CSS of Nowind's
-  // declares a bare reset, defaults, styles, recipes or utilities layer. The fonts are unlayered. The theme's tokens sit in
+  // declares a bare theme, packs, reset, defaults, styles, recipes or utilities layer. The fonts are unlayered. The theme's tokens sit in
   // nowind.theme, under nowind.packs, so a pack beats a default and an unlayered value of yours beats both.
   {
     const steps = ["sm", "md", "lg", "xl", "2xl"];
@@ -339,7 +342,7 @@ export function check(root, { until } = {}) {
     }
     const css = [...new Set([...ownCss(root), ...["packages/core/generated/roles.css", "packages/core/examples/brand.css"].map((f) => join(root, f))])].filter(existsSync);
     for (const file of css) {
-      const bare = readFileSync(file, "utf8").match(/@layer\s+(?:[\w.-]+\s*,\s*)*(reset|defaults|styles|recipes|utilities)\b(?![\w.-])/);
+      const bare = readFileSync(file, "utf8").match(/@layer\s+(?:[\w.-]+\s*,\s*)*(theme|packs|reset|defaults|styles|recipes|utilities)\b(?![\w.-])/);
       if (bare) errors.push(`${rel(file)}: declares a bare @layer ${bare[1]}, outside the nowind layer, so it merges with any page's own ${bare[1]} layer. Fix: name it nowind.${bare[1]}.`);
     }
   }
@@ -361,7 +364,7 @@ export function check(root, { until } = {}) {
     const css = readFileSync(file, "utf8").replace(/"(?:\\.|[^"\\])*"/g, '""');
     for (const m of css.matchAll(/([^{};]*)([{};])/g)) {
       if (m[2] === "{") { open.push(m[1].trim()); continue; }
-      if (open.length && !open.some((at) => /^@(?:layer|(?:-webkit-)?keyframes)\b/.test(at)) && /^\s*--[\w-]+\s*:/.test(m[1])) { errors.push(`${rel(file)}: sets ${m[1].trim().split(":")[0]} on ${open.at(-1).slice(0, 60)} outside any layer. Fix: node tooling/build/bundle.mjs, which keeps the theme in nowind.theme.`); break; }
+      if (open.length && !open.some((at) => /^@(?:layer\s+nowind\.|(?:-webkit-)?keyframes\b)/.test(at)) && /^\s*--[\w-]+\s*:/.test(m[1])) { errors.push(`${rel(file)}: sets ${m[1].trim().split(":")[0]} on ${open.at(-1).slice(0, 60)} outside any nowind layer. Fix: node tooling/build/bundle.mjs, which keeps the theme in nowind.theme.`); break; }
       if (m[2] === "}") open.pop();
     }
   }
@@ -400,8 +403,7 @@ export function check(root, { until } = {}) {
   const roles = JSON.parse(readFileSync(join(root, "packages/core/src", "theme", "theme.type-roles.manifest.json"), "utf8")).roles.map((r) => r.role.slice(2));
   const VOCAB = { palette: Object.keys(colors.palettes), status: ["danger", "warning", "success", "info"], role: roles };
   const shapes = [...new Set(docText.match(/--[a-zA-Z0-9{},.|-]*(\{[^}]*\}|-N\b|-N-)[a-zA-Z0-9{},.|-]*/g) || [])].map((p) => patternRegex(p, VOCAB)).filter(Boolean);
-  const themeCss = [...["packages/core/src/theme", "packages/core/generated/theme"].flatMap((d) => readdirSync(join(root, d)).filter((n) => n.endsWith(".css")).map((n) => join(root, d, n))),
-    ...readdirSync(join(root, "packages/core/src", "theme", "colors-semantic")).filter((n) => n.endsWith(".css")).map((n) => join(root, "packages/core/src", "theme", "colors-semantic", n))];
+  const themeCss = [...["packages/core/src/theme", "packages/core/generated/theme"].flatMap((d) => readdirSync(join(root, d)).filter((n) => n.endsWith(".css")).map((n) => join(root, d, n)))];
   const seen = new Set();
   for (const file of themeCss) {
     for (const m of readFileSync(file, "utf8").matchAll(/(--[\w-]+)\s*:/g)) {
@@ -459,7 +461,8 @@ export function check(root, { until } = {}) {
       const m = /^(:root(?:, *\.[\w-]+)+) *\{/m.exec(readFileSync(join(root, file), "utf8"));
       return m ? m[1].split(",").map((x) => x.trim()).sort().join(", ") : "";
     };
-    const geometry = scopesOf("packages/core/src/theme/theme.geometry.css"), roles = scopesOf("packages/core/src/theme/theme.colors.css");
+    const geometry = scopesOf("packages/core/src/theme/theme.geometry.css"), every = scopesOf("packages/core/src/theme/theme.colors.css"), roles = every.replace(/\.palette, /, "");
+    if (every === roles) errors.push("packages/core/src/theme/theme.colors.css: the role block isn't declared on .palette, so a seed set on a region doesn't reach its roles. Fix: add .palette to its selector.");
     if (geometry !== roles) errors.push(`packages/core/src/theme/theme.colors.css: the role block is declared on ${roles || ":root alone"}, but the scopes are ${geometry}. Fix: declare it on the same selectors, so a palette set on a scope reaches its roles.`);
   }
   return errors;
@@ -488,18 +491,20 @@ export const BREAKS = [
   ["a square link in the reading face", "packages/core/generated/defaults.css", (s) => s.replace(/, \.size-\d(?=[,)])/g, ""), "a square link at a control's height doesn't take"],
   ["a hover wash rounder than its control", "packages/core/generated/nowind.css", (s) => s.replace("border-radius: inherit; corner-shape: inherit", "border-radius: inherit"), "without corner-shape: inherit"],
   ["a control-height link off the control face", "packages/core/generated/defaults.css", (s) => s.replace("a:is(.h-6,", "a:is(.h-60,"), "a link at a control's height doesn't take --font-control"],
-  ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
+  ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix() outside the palette steps"],
+  ["color-mix() in a seed", "packages/core/generated/theme/theme.palettes.css", (s) => s.replace(/--accent-1-seed: [^;]+;/, "--accent-1-seed: color-mix(in oklab, red, blue);"), "uses color-mix() outside the palette steps"],
+  ["a region whose seed misses its roles", "packages/core/src/theme/theme.colors.css", (s) => s.replace(":root, .palette, .scope", ":root, .scope"), "isn't declared on .palette"],
   ["a reset that beats a page's colour mode", "packages/core/generated/reset.css", (s) => s.replace("html:not(.light, .dark, [data-color-mode])", "html"), "so data-color-mode no longer switches the page"],
   ["a theme group outside its layer", "packages/core/src/theme.css", (s) => s.replace('theme.motion.css" layer(nowind.theme)', 'theme.motion.css"'), "outside nowind.theme, so its tokens beat a pack"],
-  ["a shipped token outside any layer", "packages/core/dist/nowind.theme.min.css", (s) => s + ":root{--F:17px}\n", "sets --F on :root outside any layer"],
-  ["a shipped token outside any layer, in a media query", "packages/core/dist/nowind.theme.min.css", (s) => s + "@media (min-width:1px){:root{--F:17px}}\n", "sets --F on :root outside any layer"],
+  ["a shipped token outside any layer", "packages/core/dist/nowind.theme.min.css", (s) => s + ":root{--F:17px}\n", "sets --F on :root outside any nowind layer"],
+  ["a shipped token outside any layer, in a media query", "packages/core/dist/nowind.theme.min.css", (s) => s + "@media (min-width:1px){:root{--F:17px}}\n", "sets --F on :root outside any nowind layer"],
   ["a library step split into its two modes", "packages/core/generated/theme/colors-raw/blue.css", (s) => s.replace(":root {", ":root {\n  --colors-blue-1-light: oklch(0.9 0 0);"), "declares --colors-blue-1-light, which nothing reads"],
   ["the library's tonal scale", "packages/core/generated/theme/colors-raw/blue.css", (s) => s.replace(":root {", ":root {\n  --palette-blue-050: oklch(0.9 0 0);"), "declares --palette-blue-050, which nothing reads"],
   ["token no manifest names", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
   ["manifest naming a missing token inside var()", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],
   ["manifest names an undefined token", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
   ["an input a scope sets back to its default", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace(":root {\n  --font-control", ":root, .scope {\n  --font-control"), "a value set on :root stops at a scope"],
-  ["roles declared on the root alone", "packages/core/src/theme/theme.colors.css", (s) => s.replace(":root, .scope, .tier-product, .tier-content, .tier-brand {\n  --neutral-surface", ":root {\n  --neutral-surface"), "the role block is declared on"],
+  ["roles declared on the root alone", "packages/core/src/theme/theme.colors.css", (s) => s.replace(":root, .palette, .scope, .tier-product, .tier-content, .tier-brand {\n  --neutral-surface", ":root {\n  --neutral-surface"), "the role block is declared on"],
   ["web font back in the theme", "packages/core/src/theme.css", (s) => '@import url("https://fonts.googleapis.com/css2?family=Inter");\n' + s, "from another host"],
   ["local fonts behind the import", "packages/core/src/fonts.css", (s) => s.replace("&display=swap", "&family=Roboto&display=swap"), "but packages/core/src/fonts.css loads"],
   ["Paper Mono without its file", "packages/core/generated/fonts.local.css", (s) => s.replace("fonts/paper-mono.woff2", "fonts/paper.woff2"), "names fonts/paper.woff2"],
@@ -515,6 +520,7 @@ export const BREAKS = [
   ["retired class that still ships", "packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-control"'), "retired names h-control, which still ships"],
   ["border width of all sides written after one side", "packages/core/generated/nowind.css", (s) => { const rule = /^  \.border-0 \{.*\n/m.exec(s)[0]; return s.replace(rule, "").replace(/^  \.border-t \{.*\n/m, (m) => m + rule); }, ".border-0 is written after a class for fewer sides"],
   ["bare layer outside nowind", "packages/core/generated/roles.css", (s) => s + "@layer styles {\n  .x-test { color: red; }\n}\n", "packages/core/generated/roles.css: declares a bare @layer styles"],
+  ["a bare theme layer, which would merge with Tailwind's", "packages/core/generated/roles.css", (s) => s + "@layer theme {\n  .x-test { color: red; }\n}\n", "packages/core/generated/roles.css: declares a bare @layer theme"],
   ["layer order not nested", "packages/core/dist/nowind.roles.min.css", (s) => s.replace("nowind.utilities.base,", "nowind.base,"), "packages/core/dist/nowind.roles.min.css: doesn't open with Nowind's nested layer order"],
   ["public token removed without a deprecation", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, ""), "public token --max-w-form disappeared from the interface without a deprecation entry"],
   ["input dropped from its manifest's marks", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace('"--F",\n', ""), "input --F disappeared from the interface"],

@@ -4,10 +4,9 @@ Contents: [Adding a palette](#adding-a-palette) · [Adding a type role](#adding-
 
 ## Adding a palette
 
-1. Copy a file in `packages/core/src/theme/colors-semantic/`, rename the prefix and the family, and set `--{name}-contrast` from the family's `solidLabel`, recorded under `library.solidLabel.families` in [`packages/core/src/theme/theme.colors.manifest.json`](theme/theme.colors.manifest.json): light in both modes → `var(--{name}-contrast-white)`, dark in both → `var(--{name}-contrast-black)`, light then dark → `light-dark(var(--{name}-contrast-white), var(--{name}-contrast-black))`.
-2. Import it in `packages/core/src/theme/theme.colors.css` and copy one palette's companion and role block with the new name.
-3. Add it to `palettes` in `packages/core/src/theme/theme.colors.manifest.json`.
-4. Run `node tooling/build/utilities.mjs`, `node tooling/build/bundle.mjs` and `node tooling/checks/check.mjs`. The specimen finds it by itself.
+1. Add it to `palettes` in [`packages/core/src/theme/theme.colors.manifest.json`](theme/theme.colors.manifest.json): the family its default seed comes from, its use and its `contrast`, either the formula the others have (its label follows step 9) or `var(--{name}-contrast-white)` to keep light text.
+2. In `packages/core/src/theme/theme.colors.css`, import the family and copy one palette's companion and role block with the new name.
+3. Add its name to the seed pattern under `interface.inputs` and `seeds` in the manifest, run `npm run build`, lock the new tokens (`node tooling/checks/check.mjs --lock-tokens`) and run `node tooling/checks/check.mjs`. The specimen finds it by itself.
 
 ## Adding a type role
 

@@ -2154,6 +2154,7 @@
       "p-sm": "sm md lg xl 2xl",
       "p-xl": "sm md lg xl 2xl",
       "p-xs": "sm md lg xl 2xl",
+      "palette": "",
       "pb-0": "",
       "pb-0.5": "",
       "pb-1": "",
