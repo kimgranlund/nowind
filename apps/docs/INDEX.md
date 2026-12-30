@@ -16,7 +16,7 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 | `apps/docs/shared/search.json` | Search index for pages, sections, components, patterns, blocks, widgets and classes | no, `node apps/docs/build/templates.mjs` |
 | `apps/docs/specimen.html` | Every token, the reset and every class, read live from the stylesheets | yes, except between the `<!--nowind:` markers, which `apps/docs/build/templates.mjs` stamps |
 | `apps/docs/utilities.html` | Demo page built only from classes | yes, except between the `<!--nowind:` markers, which `apps/docs/build/templates.mjs` stamps |
-| `apps/docs/docs/c-*.md` | Markdown for the component pages, from the same records as their HTML | no, `node apps/docs/build/templates.mjs` |
+| `apps/docs/docs/*.md` | Markdown for component and pattern pages, from the same records as their HTML | no, `node apps/docs/build/templates.mjs` |
 | `apps/docs/docs/*.html` | Docs site, in the one page template every page shares (shared header, section links and label-column blocks; section map in `SECTIONS` in `apps/docs/build/templates.mjs`): home, guide, reference, control layouts (its examples are `LAYOUT_DEMOS` there), regular and role class lists (`classes.html`, `roles.html`, read from `packages/core/generated/classes.md` and sorted by `is_role` in `apps/docs/build/templates.mjs`), changelog, a `c-*.html` page per component and a `p-*.html` page per pattern and a `b-*.html` page per block, and a `w-*.html` page per widget (listed under Blocks in the site map), with their indexes (`components-index.html`, `patterns-index.html`, `blocks-index.html`, `widgets-index.html`) | no, `node apps/docs/build/templates.mjs` |
 | `apps/docs/components.html` | Component showcase built only from classes: no `<style>`, and `style=` only for data properties ([`apps/docs/INSTRUCTIONS.md`](INSTRUCTIONS.md#rules)) | yes, except between the `<!--nowind:` markers, which `apps/docs/build/templates.mjs` stamps |
 
@@ -33,6 +33,10 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 | `apps/docs/build/home.json` | Approved product, social and identity values, starter theme inputs, sample prompt and the agent's returned HTML | yes |
 | `apps/docs/build/home.html`, `apps/docs/build/home.css`, `apps/docs/build/home.js` | Product template with links to the brand and design guides, Search Console verification, layout, theme switch, code views and copy actions | yes |
 | `apps/docs/build/share.html`, `apps/docs/build/nowind.svg` | Card template and the cut N master derived from the owner's sketch | yes |
+| `apps/docs/build/composition-reference.mjs` | Builds the example, complete document, second instance, adaptation and catalog sections for HTML and Markdown | yes |
+| `apps/docs/build/composition-reference.test.mjs` | Checks HTML, Markdown, search, copy, slot identity and component links against catalogs and the agent index | yes |
+| `apps/docs/build/composition-tree.mjs` | Resolves the catalog parts, slots, counts, bindings and inherited settings before the agent index exists | yes |
+| `apps/docs/build/pattern-guidance.mjs` | One task, edit, visible result and behavior note for each pattern preview | yes |
 | `apps/docs/build/component-record.mjs` | Resolves each component page from its authored examples, contract, metadata and registry entries | yes |
 | `apps/docs/build/component-reference.mjs` | Writes the component article and Markdown from the same ordered sections and variants | yes |
 | `apps/docs/build/component-nav.mjs` | Builds the grouped component rail and compact topic menu | yes |

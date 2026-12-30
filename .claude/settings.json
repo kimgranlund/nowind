@@ -25,7 +25,7 @@
       "Edit(./packages/*/llms.txt)",
       "Edit(./packages/*/agents.json)",
       "Edit(./apps/docs/docs/*.html)",
-      "Edit(./apps/docs/docs/c-*.md)",
+      "Edit(./apps/docs/docs/*.md)",
       "Edit(./apps/docs/shared/search.json)",
       "Edit(./packages/core/generated/theme/colors-raw/**)"
     ]
