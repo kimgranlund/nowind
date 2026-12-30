@@ -679,7 +679,6 @@ for (const figure of document.querySelectorAll("main[data-reading] figure[data-d
   const status = document.createElement("span");
   status.setAttribute("role", "status");
   status.className = "sr-only";
-  caption.className = "flex items-center justify-between gap-2 ps-3 pe-1 py-2 border-b border-neutral-3";
   const details = figure.closest("details");
   const language = caption.lastElementChild;
   if (details) {
@@ -722,6 +721,15 @@ for (const figure of document.querySelectorAll("main[data-reading] figure[data-d
         : "Clipboard unavailable. Select the code and copy it manually.";
     } finally {
       copy.removeAttribute("aria-busy");
+    }
+  });
+}
+
+// Keyboard focus can land on a partially visible tab at the edge of a narrow example.
+for (const strip of document.querySelectorAll('[data-example] :is([role="tablist"], nav).overflow-x-auto')) {
+  strip.addEventListener("focusin", (event) => {
+    if (strip.scrollWidth > strip.clientWidth && event.target.matches(":focus-visible")) {
+      event.target.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   });
 }

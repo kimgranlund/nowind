@@ -27,6 +27,7 @@ export const OUTPUTS = [
   "/packages/*/llms.txt",
   "/packages/*/agents.json",
   "/apps/docs/docs/*.html",
+  "/apps/docs/docs/c-*.md",
   "/apps/docs/shared/search.json",
 ];
 
