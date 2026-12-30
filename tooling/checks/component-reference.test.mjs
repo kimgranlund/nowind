@@ -1,4 +1,5 @@
 import test from "node:test";
+import "../../apps/docs/build/component-actions.test.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { COMPONENTS } from "../../apps/docs/build/component_docs.mjs";

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-color-mode="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket list · Nowind Signals</title>
+<link rel="stylesheet" href="/core/nowind.fonts.local.css"><link rel="stylesheet" href="/core/nowind.min.css"><link rel="stylesheet" href="lab.css">
+</head>
+<body class="bg-page fg-neutral-12">
+<header id="mast"></header>
+<main class="desk">
+<p class="eyebrow"><i></i> Nowind Signals / Live example</p>
+<div class="line title"><h1>Night Shift tickets</h1><button id="undo" disabled>↶ Undo</button></div>
+<p class="sub">Edit any title and press Enter to save. Use the circle to close or reopen a ticket.</p>
+<noscript>Enable JavaScript for the live queue. Sample ticket below.</noscript>
+<div class="workspace">
+<div class="board">
+<div class="tools"><div id="filters" role="group" aria-label="Filter tickets"><button aria-pressed="true">All</button><button aria-pressed="false">Open</button><button aria-pressed="false">Closed</button></div>
+<select id="sort" aria-label="Sort tickets"><option value="queue">Queue order</option><option value="title">Title A–Z</option><option value="new">Newest</option></select></div>
+<ul id="tickets">
+<li data-key="NW-101"><button class="icon status" aria-label="Closed NW-101" data-nw-pressed="closed"><span></span></button>
+<div class="field"><input data-nw-value="title" aria-label="Title NW-101" value="Print the door list" type="text" required maxlength="80" autocomplete="off" spellcheck="false"><div class="meta"><span data-nw-text="id">NW-101</span> · <span data-nw-text="area">Box office</span></div></div>
+<button class="save" hidden>Save</button>
+<button class="icon more" aria-expanded="false" title="Ticket details"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="16" cy="10" r="1.6"/></svg></button>
+<div popover="manual" class="pop"><strong data-nw-text="id"></strong><p data-nw-text="detail"></p><button>Close details</button></div></li>
+<template data-nw-each="visibleTickets" data-nw-key="id"><li><button class="icon status" data-nw-pressed="closed"><span></span></button>
+<div class="field"><input data-nw-value="title" type="text" required maxlength="80" autocomplete="off" spellcheck="false"><div class="meta"><span data-nw-text="id"></span> · <span data-nw-text="area"></span></div></div>
+<button class="save" hidden>Save</button>
+<button class="icon more" aria-expanded="false" title="Ticket details"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="16" cy="10" r="1.6"/></svg></button>
+<div popover="manual" class="pop"><strong data-nw-text="id"></strong><p data-nw-text="detail"></p><button>Close details</button></div></li></template></ul>
+<p id="empty" hidden>No tickets in this view. <button>Show all</button></p>
+<form id="add"><input name="title" type="text" required maxlength="80" aria-label="New ticket title" placeholder="New ticket title" autocomplete="off"><button>+ Add</button></form>
+<div class="line foot"><small id="count"></small><button class="quiet" id="reset">Reset sample</button></div>
+<p id="local" role="status"></p><p role="status" id="pending" hidden>Close the open details to finish reordering.</p>
+</div>
+<aside aria-label="Agent experiment">
+<div class="box">
+<div class="eyebrow"><i></i> Scripted local agent</div>
+<h2>Move a ticket mid-edit</h2>
+<p id="intro"></p>
+
+<div id="progress" hidden><span></span><span></span><span></span></div>
+<p id="result" role="status" aria-live="polite"></p>
+<button id="stop" hidden>Stop stream</button>
+<div class="line" id="decision" hidden><button id="apply" class="primary">Apply</button><button id="discard">Discard</button></div>
+<div id="receipt" hidden><h3>At the move</h3><dl></dl></div>
+<button class="primary" id="run">Run the move ↑</button>
+<details id="custom"><summary>Try another command</summary>
+<form id="request">
+<label>Ticket<select name="id"></select></label>
+<label>Action<select name="action"><option value="promote">Move to top</option><option value="close">Close</option><option value="reopen">Reopen</option></select></label>
+<label class="check"><input type="checkbox" name="fault">Simulate a broken stream</label>
+<button>Preview change</button>
+</form></details>
+<details id="trace"><summary>JSON stream <small id="frames"></small></summary><pre id="log">Run a command to see its messages.</pre></details>
+</div>
+<div class="line engine"><small id="engine"></small><a id="switch"></a></div>
+</aside></div>
+</main>
+<script src="shared.js"></script><script type="module" src="app.js"></script>
+</body></html>

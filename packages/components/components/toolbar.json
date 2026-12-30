@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Toolbar"
   },
-  "description": "A row of tools in one box: buttons that act, toggles that stay pressed (Bold, Italic), and dividers between groups. The arrow keys move between the tools, Home and End to the first and last.",
+  "description": "A named row of commands and independent toggles. Use arrow keys to move between tools and dividers to separate groups.",
   "props": {
     "label": {
       "type": "string",
@@ -22,7 +22,7 @@
         "label": {
           "type": "string",
           "required": true,
-          "description": "The tool's name: its text, or its accessible name when it shows only an icon."
+          "description": "Visible text or the accessible name for an icon button. Use an empty string for a divider."
         },
         "icon": {
           "type": "icon",
@@ -43,7 +43,7 @@
         },
         "pressed": {
           "type": "boolean",
-          "description": "A toggle that is on."
+          "description": "Sets the initial state of a toggle. Omit it for an action or divider."
         }
       }
     }
@@ -168,19 +168,22 @@
   },
   "states": {
     "pressed": {
-      "trigger": "aria-pressed on a toggle"
+      "trigger": "Each toggle tracks its own aria-pressed value. Actions have no pressed state."
     },
     "hover": {
       "trigger": ":hover"
+    },
+    "focus": {
+      "trigger": ":focus-visible"
     }
   },
   "events": {
-    "press": "click on a tool; the action's value is its label"
+    "press": "A click activates the tool. Its label supplies the action value."
   },
   "a11y": {
     "role": "toolbar",
-    "name": "Its label.",
-    "keyboard": "Tab reaches the tools; Left and Right move between them, Home and End to the first and last; Enter or Space presses one."
+    "name": "The toolbar label names the task. Each button uses its text or, for an icon alone, its label as aria-label.",
+    "keyboard": "With controls(), Left and Right move focus in the direction of the arrow and wrap at either end. Home and End focus the first and last enabled tools. Navigation skips dividers and disabled buttons. Enter or Space activates the focused tool. Each enabled button is a Tab stop by default. Add roving tabindex to keep only the last focused tool in the Tab order."
   },
   "alternatives": [
     {
@@ -189,7 +192,7 @@
     },
     {
       "use": "button-group",
-      "when": "the buttons are two or three actions of equal weight"
+      "when": "a few commands such as Undo and Redo each need their own Tab stop"
     }
   ],
   "examples": [

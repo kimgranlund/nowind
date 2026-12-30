@@ -1,0 +1,1 @@
+- **Try the Signals ticket queue locally.** The prototype includes a roadmap, editable tickets and a scripted gateway. Follow the [setup instructions](apps/signals-prototype/README.md) to try a move while typing.

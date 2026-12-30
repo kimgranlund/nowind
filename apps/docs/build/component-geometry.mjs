@@ -11,6 +11,63 @@ const step = (classes, name) => {
 function sizesFor(contract) {
   const { root, props } = contract;
   const glyph = part => step(part.class, "size") - 2 * step(part.class, "p");
+  const registry = JSON.parse(readFileSync(new URL("../../../packages/core/generated/tokens.registry.json", import.meta.url)));
+  const token = name => registry.tokens.find(t => t.token === name).value;
+  const iconBox = parseFloat(token("--icon-box")) / parseFloat(token("--spacing"));
+  if (contract.id === "link") {
+    return {
+      intro: "An inline link inherits the surrounding text size. A standalone link uses the base size and leaves a gap before its optional arrow. Neither style sets a fixed height.",
+      rows: [
+        ["Standalone text", 4],
+        ["Arrow gap", step(root.variants.kind.standalone, "gap")],
+        ["Arrow cell", iconBox],
+      ],
+    };
+  }
+  if (contract.id === "text-trigger") {
+    const caret = root.children.find(p => p.part === "caret");
+    return {
+      intro: "The button starts at the text or icon so it lines up with the surrounding content. The caret has extra padding inside its cell.",
+      rows: [
+        ["Button height", step(root.class, "h")],
+        ["Side padding", step(root.class, "px")],
+        ["Gap", step(root.class, "gap")],
+        ["Icon cell", iconBox],
+        ["Caret", iconBox - 2 * step(caret.class, "p")],
+      ],
+    };
+  }
+  if (contract.id === "toolbar") {
+    const tools = root.children.find(p => p.part === "slot").children;
+    const tool = tools.find(p => p.part === "tool");
+    const inset = step(root.class, "border");
+    return {
+      intro: `The buttons fill the toolbar inside a ${inset} px rim. Each icon-only button is square. A divider adds space on both sides.`,
+      rows: [
+        ["Toolbar height", step(root.class, "h")],
+        ["Icon cell", iconBox],
+        ["Icon", iconBox - 2 * step(tool.children[0].class, "p")],
+        ["Icon to label", step(tool.class, "gap")],
+        ["Label end padding", step(tool.class, "pe")],
+        ["Divider margin per side", step(tools.find(p => p.part === "divider").class, "mx")],
+      ],
+    };
+  }
+  if (contract.id === "context-menu") {
+    const list = root.children.find(p => p.part === "popover").children.find(p => p.part === "list");
+    const action = list.children.find(p => p.part === "entry").children.find(p => p.part === "action");
+    const icon = action.children.find(p => p.part === "icon");
+    const shortcut = action.children.find(p => p.part === "shortcut");
+    return {
+      intro: "The diagram measures the first command on its own. In the menu, rows stretch to match the widest command. Icons and check marks occupy the same space.",
+      rows: [
+        ["Row height", step(action.class, "h")],
+        ["Icon cell", step(icon.class, "size")],
+        ["Icon", glyph(icon)],
+        ["Shortcut start padding", step(shortcut.class, "ps")],
+      ],
+    };
+  }
   if (contract.id === "button-group") {
     const button = root.children[0];
     const icon = button.children.find(p => p.part === "icon");
@@ -86,8 +143,7 @@ function sizesFor(contract) {
   const sizes = props.size.values;
   const icon = root.children.find(p => p.part === "icon");
   const cell = size => step(icon.variants.size[size], "size");
-  const registry = JSON.parse(readFileSync(new URL("../../../packages/core/generated/tokens.registry.json", import.meta.url)));
-  const radius = registry.tokens.find(t => t.token === "--radius-units").value;
+  const radius = token("--radius-units");
   const corner = size => {
     const cls = root.variants.size[size];
     return cls.includes("rounded-sm") ? radius : radius * step(cls, "rounded") / 4;
@@ -113,7 +169,8 @@ function control(key, label, choices, initial) {
 }
 
 export function geometry(contract) {
-  if (!["button", "split-button", "button-group", "icon-button", "segmented", "action-menu"].includes(contract?.id)) return null;
+  if (!["button", "split-button", "button-group", "icon-button", "segmented", "action-menu",
+    "link", "toolbar", "text-trigger", "context-menu"].includes(contract?.id)) return null;
   const split = contract.id === "split-button";
   const { sizes = ["md"], rows, radius, intro: detail } = sizesFor(contract);
   const single = sizes.length === 1;
@@ -183,6 +240,13 @@ function mountGeometry() {
   const segmented = kind === "segmented";
   const grouped = kind === "button-group";
   const squared = kind === "icon-button" || kind === "action-menu";
+  const toolbar = kind === "toolbar";
+  const link = kind === "link";
+  const trigger = kind === "text-trigger";
+  const menu = kind === "context-menu";
+  const track = segmented || toolbar;
+  const sourceSelector = link ? "a" : toolbar ? "[role=toolbar]" : menu ? "[role=menu] button"
+    : squared || trigger ? "button" : "[role=group]";
   const n = x => Number(x.toFixed(2));
   const bounds = el => el.getBoundingClientRect();
   const length = (el, name) => parseFloat(getComputedStyle(el)[name]);
@@ -199,22 +263,24 @@ function mountGeometry() {
     scope.style.transform = "none";
     scope.style.fontSize = base + "px";
     scope.style.setProperty("--text-base", base + "px");
+    if (menu) scope.style.setProperty("--text-sm", base * 0.875 + "px");
     if (icon) {
       scope.innerHTML = samples[(size?.value || "md") + "-" + icon.value];
     } else {
-      const source = live?.querySelector(squared ? "button" : "[role=group]");
+      const source = live?.querySelector(sourceSelector);
       if (!source) return;
       const copy = source.cloneNode(true);
       for (const part of [copy, ...copy.querySelectorAll("*")]) {
         part.removeAttribute("id");
         part.removeAttribute("popovertarget");
         part.removeAttribute("data-action");
+        part.removeAttribute("tabindex");
       }
       scope.replaceChildren(copy);
     }
     const group = scope.firstElementChild;
-    const [main, key] = scope.querySelectorAll("button");
-    const label = main.querySelector("span");
+    const [main, key] = scope.querySelectorAll("button, a");
+    const label = main.querySelector("span") || (link ? main : null);
     const mark = main.querySelector("i");
     const caret = key?.querySelector("i");
     if (kind === "button") {
@@ -237,7 +303,7 @@ function mountGeometry() {
       }
     }
     for (const button of scope.querySelectorAll("button")) {
-      if (segmented) continue;
+      if (track) continue;
       button.classList.replace("border-transparent", "border-neutral-8");
       button.classList.remove("bg-neutral-12", "fg-neutral-1");
       button.classList.add("bg-transparent", "whitespace-nowrap");
@@ -259,17 +325,24 @@ function mountGeometry() {
         shade + " " + head + "px, transparent " + head + "px, transparent calc(100% - " + tail + "px), " + shade + " 0)";
       face.style.backgroundClip = "padding-box";
     }
-    const description = [`width ${n(w)}`, `height ${n(h)}`, `corner ${n(radius)}`, `side padding ${n(end)}`];
-    if (mark) description.push(`icon cell ${n(bounds(mark).width)}`, `icon ${n(glyph(mark))}`);
+    const description = [`width ${n(w)}`, `height ${n(h)}`];
+    if (!link && !toolbar) description.push(`corner ${n(radius)}`, `end padding ${n(end)}`);
+    const symbolName = el => el.matches(".ph-caret-down") ? "caret" : el.hasAttribute("data-check") ? "check" : "icon";
+    for (const symbol of main.querySelectorAll("i")) {
+      const title = symbolName(symbol);
+      description.push(`${title} cell ${n(bounds(symbol).width)}`, `${title} ${n(glyph(symbol))}`);
+    }
     if (split) description.push(`caret ${n(glyph(caret))}`, `menu button ${n(bounds(key).width)}`, `gap ${gap}`);
-    if (segmented) description.push(`inset ${length(group, "borderInlineStartWidth")}`, `inner button height ${n(bounds(main).height)}`);
+    if (track) description.push(`inset ${length(group, "borderInlineStartWidth")}`, `inner button height ${n(bounds(main).height)}`);
     if (grouped) {
       description.push(`gap ${gap}`);
       const textButton = group.querySelector("span")?.closest("button");
       if (textButton) description.push(`text padding ${n(length(textButton, "paddingInlineEnd"))}`);
     }
     if (squared) description.push(`icon padding ${length(mark, "paddingInlineStart")}`);
-    const name = split ? label.textContent + " options" : group.getAttribute("aria-label") || label?.textContent || "Button";
+    if ((trigger || link) && main.children.length > 1) description.push(`gap ${length(main, "columnGap")}`);
+    const name = split ? label.textContent + " options" : trigger ? [...main.querySelectorAll("span")].map(el => el.textContent).join(" ")
+      : group.getAttribute("aria-label") || label?.textContent || "Button";
     box.setAttribute("aria-label", `${name} at ${base} px. Measurements in pixels, ${description.join(", ")}.`);
 
     const labels = panel.querySelector("[data-labels]");
@@ -301,15 +374,17 @@ function mountGeometry() {
 
     // Draw in CSS pixels. Only the inert specimen is enlarged. Labels stay legible at phone widths.
     const compact = width < 520;
-    const margin = compact ? 42 : 86;
+    const heightSpace = compact ? Math.max(26, String(n(h)).length * 7 + 4) : 74;
+    const margin = heightSpace + (compact ? 16 : 12);
     const zoom = Math.min(Math.max(1, width - margin - 12) / w, (compact ? 110 : 188) / h);
     const top = 56;
     const bottom = top + zoom * h;
     const start = (width - zoom * w - margin + 12) / 2;
-    box.style.height = Math.ceil(bottom + (split || grouped || segmented ? 112 : 96)) + "px";
+    box.style.height = Math.ceil(bottom + (split || grouped || track ? 112 : 96)) + "px";
     const origin = bounds(box).left + box.clientLeft;
     const shift = start - (bounds(group).left - origin);
-    scope.style.transform = `translate(${shift}px, ${top}px) scale(${zoom})`;
+    const rise = top - (bounds(group).top - bounds(scope).top) * zoom;
+    scope.style.transform = `translate(${shift}px, ${rise}px) scale(${zoom})`;
     const rect = el => {
       const r = bounds(el);
       return { x: r.left - origin, end: r.right - origin, width: r.width, mid: r.left - origin + r.width / 2 };
@@ -334,16 +409,21 @@ function mountGeometry() {
       const cell = rect(el);
       const pad = length(el, "paddingInlineStart") * zoom;
       const px = cell.width - 2 * pad;
-      dashed.push(band(cell.x, top, cell.width, cell.width), band(cell.x + pad, top + pad, px, px));
+      const y = bounds(el).top - bounds(box).top - box.clientTop;
+      dashed.push(band(cell.x, y, cell.width, cell.width), band(cell.x + pad, y + pad, px, px));
       measure(cell.x + pad, cell.end - pad, 36, title, px / zoom, true, cell.width);
       if (withCell) measure(cell.x, cell.end, bottom + 17, split && el === caret ? "menu" : "cell", cell.width / zoom);
     };
     const padding = (x, x2) => measure(x, x2, bottom + 17, "pad", (x2 - x) / zoom);
-    function labelMarks(el) {
+    function labelMarks(el, title = "label") {
       const span = rect(el);
       const r = bounds(el);
-      dashed.push(band(span.x, r.top - bounds(box).top - box.clientTop, span.width, r.height));
-      measure(span.x, span.end, bottom + 17, "label", span.width / zoom);
+      const pad = length(el, "paddingInlineStart") * zoom;
+      const x = span.x + (rtl ? 0 : pad);
+      const end = span.end - (rtl ? pad : 0);
+      dashed.push(band(x, r.top - bounds(box).top - box.clientTop, end - x, r.height));
+      measure(x, end, bottom + 17, title, (end - x) / zoom);
+      measure(x, end, 36, "text", length(el, "fontSize"), true);
     }
     if (squared) {
       part(mark, "icon", false);
@@ -351,9 +431,9 @@ function mountGeometry() {
       padding(B.x, B.x + pad);
       padding(B.end - pad, B.end);
       measure(B.x + pad, B.end - pad, bottom + 17, "icon", (B.width - 2 * pad) / zoom);
-    } else if (grouped || segmented) {
+    } else if (grouped || track) {
       const inset = length(group, "borderInlineStartWidth") * zoom;
-      if (segmented) {
+      if (track) {
         dashed.push(band(B.x + inset, top + inset, B.width - 2 * inset, h * zoom - 2 * inset));
         say(B.mid, bottom + 54, "inset " + n(inset / zoom), "", B.width);
       }
@@ -368,15 +448,26 @@ function mountGeometry() {
           if (!symbol || rtl) padding(face.x + border, label.x);
           if (!symbol || !rtl) padding(label.end, face.end - border);
           labelMarks(span);
-          measure(label.x, label.end, 36, "text", length(span, "fontSize"), true);
         }
+      }
+    } else if (link || trigger || menu) {
+      if (label === main) labelMarks(main);
+      for (const el of main.children) {
+        if (el.matches("i")) part(el, symbolName(el));
+        else if (el.matches("span")) labelMarks(el, el === label ? "label" : menu ? "shortcut" : "detail");
+      }
+      if (menu) {
+        const head = length(main, "paddingInlineStart");
+        const left = (rtl ? end : head) * zoom;
+        const right = (rtl ? head : end) * zoom;
+        if (left) padding(M.x + bw, M.x + bw + left);
+        if (right) padding(M.end - bw - right, M.end - bw);
       }
     } else {
       if (mark) part(mark, "icon");
       if (split) part(caret, "caret");
       if (!mark || rtl) padding(M.x + bw, L.x);
       if (!mark || !rtl) padding(L.end, M.end - bw);
-      measure(L.x, L.end, 36, "text", length(label, "fontSize"), true);
       labelMarks(label);
     }
     if (split || grouped) {
@@ -387,12 +478,12 @@ function mountGeometry() {
       line(center, bottom + 49, center + (rtl ? 7 : -7), bottom + 49);
       say(center + (rtl ? 30 : -30), bottom + 53, "gap " + n(gap), String(n(gap)), 46);
     }
-    const y = bottom + (split || grouped || segmented ? 76 : 62);
+    const y = bottom + (split || grouped || track ? 76 : 62);
     measure(B.x, B.end, y, "width", w);
     const x = B.end + (compact ? 11 : 13);
     line(x, top, x, bottom);
     for (const pos of [top, bottom]) line(x - 4, pos, x + 4, pos);
-    say(x + (compact ? 17 : 39), (top + bottom) / 2 + 4, "height " + n(h), String(n(h)), compact ? 26 : 74);
+    say(x + heightSpace / 2 + (compact ? 4 : 2), (top + bottom) / 2 + 4, "height " + n(h), String(n(h)), heightSpace);
     const svg = (classes, content) => `<svg aria-hidden="true" dir="ltr" class="absolute inset-0 w-full h-full ${classes}" font-size="${fs}">${content}</svg>`;
     box.querySelectorAll(":scope > svg").forEach(el => el.remove());
     scope.insertAdjacentHTML("beforebegin", svg("fg-accent-2-5", `<g fill="currentColor">${fill.join("")}</g>`));
@@ -411,7 +502,7 @@ function mountGeometry() {
     });
     picker?.addEventListener("change", () => { control.value = picker.value; draw(); });
   }
-  if (live) new MutationObserver(draw).observe(live, { childList: true, subtree: true, attributeFilter: ["aria-pressed"] });
+  if (live) new MutationObserver(draw).observe(live, { childList: true, subtree: true, attributeFilter: ["aria-pressed", "aria-checked", "class"] });
   text.addEventListener("input", draw);
   let lastWidth;
   new ResizeObserver(() => {

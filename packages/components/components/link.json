@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Link"
   },
-  "description": "Goes somewhere: inline in running text, underlined, or standing alone with an arrow; a link that leaves the site says so.",
+  "description": "Navigate to a page, a section or a file. Underline a link in a sentence or give it an arrow on its own line.",
   "props": {
     "label": {
       "type": "string",
@@ -26,7 +26,7 @@
         "standalone"
       ],
       "default": "inline",
-      "description": "inline inside running text (underlined); standalone on its own line (medium weight, an arrow)."
+      "description": "Use inline for underlined words in a sentence. The standalone style uses medium weight and accepts an optional arrow."
     },
     "icon": {
       "type": "icon",
@@ -35,7 +35,7 @@
     "external": {
       "type": "boolean",
       "default": false,
-      "description": "Leaves the site: opens in a new tab, with rel=noopener."
+      "description": "Open in a new tab with rel=\"noopener\". Set the arrow separately with icon."
     },
     "tone": {
       "type": "enum",
@@ -78,13 +78,14 @@
         "part": "icon",
         "element": "i",
         "when": "kind=standalone&icon",
+        "attrs": { "aria-hidden": "true" },
         "class": "icon ph-bold ph-{icon}"
       }
     ]
   },
   "states": {
     "hover": {
-      "trigger": ":hover (from the accent to neutral-12)"
+      "trigger": ":hover (both tones change to neutral 12)"
     },
     "focus": {
       "trigger": ":focus-visible (the reset's ring)"
@@ -104,8 +105,12 @@
   "alternatives": [
     {
       "use": "button",
-      "when": "it does something on this page instead of going somewhere",
-      "why": "A button acts; people expect a link to change where they are."
+      "when": "the command changes something here, such as saving a file",
+      "why": "People expect to be able to copy a link or open it in another tab."
+    },
+    {
+      "use": "text-trigger",
+      "when": "a label opens a popover beside the text"
     },
     {
       "use": "breadcrumbs",
@@ -138,15 +143,15 @@
     {
       "id": "inline",
       "props": {
-        "label": "migration guide",
-        "href": "#"
+        "label": "page layout guide",
+        "href": "https://nowind.nonoun.io/site/docs/guide.html"
       }
     },
     {
       "id": "standalone",
       "props": {
         "label": "All components",
-        "href": "#",
+        "href": "https://nowind.nonoun.io/site/docs/components-index.html",
         "kind": "standalone",
         "icon": "arrow-right"
       }

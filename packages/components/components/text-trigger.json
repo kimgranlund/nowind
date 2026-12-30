@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "TextTrigger"
   },
-  "description": "A label that opens something, with no box: no fill, border or side padding, so its text lines up with the text around it. A caret at its end says it opens; its height is a control's, so it keeps the tap target and sits in a row of controls.",
+  "description": "Open a popover from a label that lines up with nearby text. The button keeps its full height and has no side padding.",
   "props": {
     "label": {
       "type": "string",
@@ -41,7 +41,7 @@
         "dialog"
       ],
       "default": "none",
-      "description": "What it opens, as aria-haspopup; none for a plain popover."
+      "description": "Match aria-haspopup to the role of the popup. Leave it at none for a plain popover."
     },
     "disabled": {
       "type": "boolean",
@@ -118,8 +118,8 @@
   "alternatives": [
     {
       "use": "button",
-      "when": "it does something instead of opening something",
-      "why": "An action needs a box to be found and pressed."
+      "when": "the command acts immediately, such as saving a file",
+      "why": "A visible button gives the action a clear target."
     },
     {
       "use": "menu",
@@ -127,7 +127,7 @@
     },
     {
       "use": "link",
-      "when": "it goes to another page"
+      "when": "the label leads to a page, section or file"
     }
   ],
   "donts": [

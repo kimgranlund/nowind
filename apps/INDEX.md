@@ -21,3 +21,4 @@ What each file in `apps/` is, and whether it is edited by hand. The routes and r
 | `apps/night-shift/gallery.css` | Poster wall and artwork controls | yes |
 | `apps/night-shift/gallery.js` | Poster, ticket and one-ink comparisons with URL restoration | yes |
 | `apps/night-shift/viewer.css` | NOWIND menu in a reserved strip, omitted from templates | yes |
+| `apps/signals-prototype/` | Local Signals specification, ticket queue, loopback server and browser fixtures. See its README. Excluded from the public site and package entry points. | yes |
