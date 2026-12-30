@@ -325,21 +325,44 @@ export function check(root, { until } = {}) {
   }
   // 2b. Every Nowind layer sits under one nowind layer, so a page's own reset, defaults or styles layer (or Tailwind's)
   // never merges with one of Nowind's: each layer file opens with the full nested order, and no CSS of Nowind's
-  // declares a bare reset, defaults, styles, recipes or utilities layer. The theme and the fonts are unlayered.
+  // declares a bare reset, defaults, styles, recipes or utilities layer. The fonts are unlayered. The theme's tokens sit in
+  // nowind.theme, under nowind.packs, so a pack beats a default and an unlayered value of yours beats both.
   {
     const steps = ["sm", "md", "lg", "xl", "2xl"];
-    const order = "@layer nowind.reset,nowind.defaults,nowind.styles,nowind.recipes,nowind.utilities;"
+    const order = "@layer nowind.theme,nowind.packs,nowind.reset,nowind.defaults,nowind.styles,nowind.recipes,nowind.utilities;"
       + `@layer ${["base", ...steps.map((b) => `bp-${b}`), ...steps.map((c) => `cq-${c}`), "scroll", "state"].map((x) => `nowind.utilities.${x}`).join(",")};`;
     const flat = (css) => css.replace(/\s+/g, " ").replace(/\s*([,;])\s*/g, "$1").trimStart();
-    const layerFiles = ["packages/core/generated/reset.css", "packages/core/generated/defaults.css", "packages/core/generated/nowind.css", "packages/core/generated/roles.css",
-      ...walk(join(root, "packages/core/dist")).filter((p) => p.endsWith(".css")).map(rel).filter((f) => !["packages/core/dist/nowind.theme.min.css", "packages/core/dist/nowind.fonts.css", "packages/core/dist/nowind.fonts.local.css"].includes(f))];
+    const layerFiles = ["packages/core/src/theme.css", "packages/core/generated/reset.css", "packages/core/generated/defaults.css", "packages/core/generated/nowind.css", "packages/core/generated/roles.css",
+      ...walk(join(root, "packages/core/dist")).filter((p) => p.endsWith(".css")).map(rel).filter((f) => !["packages/core/dist/nowind.fonts.css", "packages/core/dist/nowind.fonts.local.css"].includes(f))];
     for (const f of layerFiles) {
-      if (!flat(readFileSync(join(root, f), "utf8")).startsWith(order)) errors.push(`${f}: doesn't open with Nowind's nested layer order (@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; then the nowind.utilities sublayers), so linked beside another part it can cascade differently. Fix: regenerate it (node tooling/build/utilities.mjs, bundle.mjs, recipes.mjs).`);
+      if (!flat(readFileSync(join(root, f), "utf8")).startsWith(order)) errors.push(`${f}: doesn't open with Nowind's nested layer order (@layer nowind.theme, nowind.packs, nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; then the nowind.utilities sublayers), so linked beside another part it can cascade differently. Fix: regenerate it (node tooling/build/utilities.mjs, bundle.mjs, recipes.mjs).`);
     }
     const css = [...new Set([...ownCss(root), ...["packages/core/generated/roles.css", "packages/core/examples/brand.css"].map((f) => join(root, f))])].filter(existsSync);
     for (const file of css) {
       const bare = readFileSync(file, "utf8").match(/@layer\s+(?:[\w.-]+\s*,\s*)*(reset|defaults|styles|recipes|utilities)\b(?![\w.-])/);
       if (bare) errors.push(`${rel(file)}: declares a bare @layer ${bare[1]}, outside the nowind layer, so it merges with any page's own ${bare[1]} layer. Fix: name it nowind.${bare[1]}.`);
+    }
+  }
+
+  // 2k. The reset comes after the theme, whose [data-color-mode] and .light, .dark rules pick a page's mode: a color-scheme
+  // the reset or the defaults set leaves out a page that picks one.
+  for (const f of ["packages/core/generated/reset.css", "packages/core/generated/defaults.css"]) {
+    for (const m of readFileSync(join(root, f), "utf8").matchAll(/([^{};]+)\{[^{}]*\bcolor-scheme\s*:/g)) {
+      if (!m[1].includes(":not(.light, .dark, [data-color-mode])")) errors.push(`${f}: ${m[1].trim()} sets color-scheme after the theme, so data-color-mode no longer switches the page. Fix: :where(html:not(.light, .dark, [data-color-mode])) in tooling/build/utilities.mjs.`);
+    }
+  }
+  // 2j. Every token the theme declares is in nowind.theme: one outside a layer would beat a pack and an app's own earlier value.
+  for (const m of readFileSync(join(root, "packages/core/src/theme.css"), "utf8").matchAll(/@import\s+"([^"]+)"([^;]*);/g)) {
+    if (m[2].trim() !== "layer(nowind.theme)") errors.push(`packages/core/src/theme.css: imports ${m[1]} outside nowind.theme, so its tokens beat a pack and an app's own. Fix: @import "${m[1]}" layer(nowind.theme);`);
+  }
+  for (const file of walk(join(root, "packages/core/dist")).filter((p) => p.endsWith(".css"))) {
+    // The blocks around each declaration: one of them has to be a layer, whatever @media or @supports it also sits in.
+    const open = [];
+    const css = readFileSync(file, "utf8").replace(/"(?:\\.|[^"\\])*"/g, '""');
+    for (const m of css.matchAll(/([^{};]*)([{};])/g)) {
+      if (m[2] === "{") { open.push(m[1].trim()); continue; }
+      if (open.length && !open.some((at) => /^@(?:layer|(?:-webkit-)?keyframes)\b/.test(at)) && /^\s*--[\w-]+\s*:/.test(m[1])) { errors.push(`${rel(file)}: sets ${m[1].trim().split(":")[0]} on ${open.at(-1).slice(0, 60)} outside any layer. Fix: node tooling/build/bundle.mjs, which keeps the theme in nowind.theme.`); break; }
+      if (m[2] === "}") open.pop();
     }
   }
 
@@ -466,6 +489,10 @@ export const BREAKS = [
   ["a hover wash rounder than its control", "packages/core/generated/nowind.css", (s) => s.replace("border-radius: inherit; corner-shape: inherit", "border-radius: inherit"), "without corner-shape: inherit"],
   ["a control-height link off the control face", "packages/core/generated/defaults.css", (s) => s.replace("a:is(.h-6,", "a:is(.h-60,"), "a link at a control's height doesn't take --font-control"],
   ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
+  ["a reset that beats a page's colour mode", "packages/core/generated/reset.css", (s) => s.replace("html:not(.light, .dark, [data-color-mode])", "html"), "so data-color-mode no longer switches the page"],
+  ["a theme group outside its layer", "packages/core/src/theme.css", (s) => s.replace('theme.motion.css" layer(nowind.theme)', 'theme.motion.css"'), "outside nowind.theme, so its tokens beat a pack"],
+  ["a shipped token outside any layer", "packages/core/dist/nowind.theme.min.css", (s) => s + ":root{--F:17px}\n", "sets --F on :root outside any layer"],
+  ["a shipped token outside any layer, in a media query", "packages/core/dist/nowind.theme.min.css", (s) => s + "@media (min-width:1px){:root{--F:17px}}\n", "sets --F on :root outside any layer"],
   ["a library step split into its two modes", "packages/core/generated/theme/colors-raw/blue.css", (s) => s.replace(":root {", ":root {\n  --colors-blue-1-light: oklch(0.9 0 0);"), "declares --colors-blue-1-light, which nothing reads"],
   ["the library's tonal scale", "packages/core/generated/theme/colors-raw/blue.css", (s) => s.replace(":root {", ":root {\n  --palette-blue-050: oklch(0.9 0 0);"), "declares --palette-blue-050, which nothing reads"],
   ["token no manifest names", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
