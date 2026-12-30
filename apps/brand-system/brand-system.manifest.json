@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "1.0",
+  "systemId": "nowind",
+  "records": [
+    {
+      "id": "logo.docs-header.approval",
+      "kind": "authority",
+      "role": "identity.logo",
+      "scope": {
+        "surface": "docs-header"
+      },
+      "aliases": [
+        "docs header logo approval"
+      ],
+      "source": {
+        "owner": "kimgranlund",
+        "locator": "apps/brand-system/logo-approval.md",
+        "revision": "sha256:e4c910f986ea93ab9e84b1dc3e3270437750a113b14aed30596d1e2ac33c8483"
+      },
+      "rights": {
+        "status": "cleared",
+        "basis": "Nowind owns the artwork and can distribute it (apps/brand-system/index.html, The docs home link). The repository is MIT licensed."
+      },
+      "visibility": "public",
+      "states": {
+        "decision": "approved",
+        "adoption": "adopted",
+        "verification": "not-verified",
+        "publication": "unpublished"
+      },
+      "links": []
+    },
+    {
+      "id": "logo.docs-header.cut-n",
+      "kind": "variant",
+      "role": "identity.logo",
+      "scope": {
+        "surface": "docs-header"
+      },
+      "aliases": [
+        "cut N",
+        "docs header logo"
+      ],
+      "source": {
+        "owner": "kimgranlund",
+        "locator": "apps/docs/build/nowind.svg",
+        "revision": "git:7188ca15fc6f91af1fdc612b6f1b27267d3a137d"
+      },
+      "rights": {
+        "status": "cleared",
+        "basis": "Nowind owns the artwork and can distribute it (apps/brand-system/index.html, The docs home link). The repository is MIT licensed."
+      },
+      "visibility": "public",
+      "states": {
+        "decision": "approved",
+        "adoption": "adopted",
+        "verification": "not-verified",
+        "publication": "published"
+      },
+      "links": [
+        {
+          "relation": "variant-of",
+          "target": "logo.docs-header.approval"
+        }
+      ]
+    },
+    {
+      "id": "logo.browser-tab.approval",
+      "kind": "authority",
+      "role": "identity.logo",
+      "scope": {
+        "surface": "browser-tab"
+      },
+      "aliases": [
+        "browser tab icon approval"
+      ],
+      "source": {
+        "owner": "kimgranlund",
+        "locator": "apps/brand-system/logo-approval.md",
+        "revision": "sha256:e4c910f986ea93ab9e84b1dc3e3270437750a113b14aed30596d1e2ac33c8483"
+      },
+      "rights": {
+        "status": "cleared",
+        "basis": "Nowind owns the artwork and can distribute it (apps/brand-system/index.html, The docs home link). The repository is MIT licensed."
+      },
+      "visibility": "public",
+      "states": {
+        "decision": "approved",
+        "adoption": "adopted",
+        "verification": "not-verified",
+        "publication": "unpublished"
+      },
+      "links": []
+    },
+    {
+      "id": "logo.browser-tab.cut-n",
+      "kind": "variant",
+      "role": "identity.logo",
+      "scope": {
+        "surface": "browser-tab"
+      },
+      "aliases": [
+        "cut N",
+        "browser tab icon"
+      ],
+      "source": {
+        "owner": "kimgranlund",
+        "locator": "apps/docs/build/nowind.svg",
+        "revision": "git:7188ca15fc6f91af1fdc612b6f1b27267d3a137d"
+      },
+      "rights": {
+        "status": "cleared",
+        "basis": "Nowind owns the artwork and can distribute it (apps/brand-system/index.html, The docs home link). The repository is MIT licensed."
+      },
+      "visibility": "public",
+      "states": {
+        "decision": "approved",
+        "adoption": "adopted",
+        "verification": "not-verified",
+        "publication": "published"
+      },
+      "links": [
+        {
+          "relation": "variant-of",
+          "target": "logo.browser-tab.approval"
+        }
+      ]
+    }
+  ]
+}

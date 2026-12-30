@@ -10,17 +10,17 @@
       "value": "current"
     }
   },
-  "description": "The app's top bar: a wordmark, the main links, then actions at the end. Narrower than lg (its own width, a container query) the links move into a menu behind a button at the start. With links set to menu the bar shows only the menu, for an app shell whose sidebar takes over from lg.",
+  "description": "A header with a wordmark and optional links and actions. The links move into a menu when the bar is narrower than the lg container breakpoint.",
   "props": {
     "id": {
       "type": "id",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "description": "A unique ID for the menu panel. A2UI supplies it.",
       "required": true,
       "a2ui": "omit"
     },
     "brand": {
       "type": "string",
-      "description": "The wordmark's text.",
+      "description": "The wordmark text. The link points to the top of the page by default.",
       "required": true
     },
     "brandIcon": {
@@ -30,7 +30,7 @@
     },
     "items": {
       "type": "items",
-      "description": "The main links. Optional: a bar with only the brand and its actions (an app shell whose links are in the sidebar) leaves it out.",
+      "description": "The main links. Omit this list to show only the wordmark and any actions.",
       "fields": {
         "label": {
           "type": "string",
@@ -51,15 +51,15 @@
         "menu"
       ],
       "default": "bar",
-      "description": "bar (the links sit in the bar from lg up, in the menu below) or menu (the links are only the narrow menu: an app shell whose sidebar holds them from lg up)."
+      "description": "Use bar to show the links in the header from lg up. Use menu when a separate sidebar shows them from lg up. Both options show a menu below lg."
     },
     "value": {
       "type": "string",
-      "description": "The current link's label, bound."
+      "description": "The exact label of the current link."
     },
     "children": {
       "type": "children",
-      "description": "The actions at the end: icon buttons, an avatar, and at most one labelled button (Get started). A phone has room for the menu, the wordmark and one such button; a second (Sign in) goes in items, so it folds into the menu."
+      "description": "Actions at the end of the bar. Keep at most one labeled action visible on a phone and put secondary destinations in items."
     }
   },
   "root": {
@@ -212,9 +212,9 @@
     "navigate": "click"
   },
   "a11y": {
-    "role": "banner holding navigation",
-    "name": "The links' nav is Main.",
-    "keyboard": "Tab moves through the links and actions; below lg, Enter on Menu opens the links."
+    "role": "banner for a page header, with optional navigation",
+    "name": "The navigation landmark is named Main. The button that reveals the links is named Menu.",
+    "keyboard": "Tab moves through the links and actions. Enter or Space on Menu opens the panel. Tab reaches its links and Escape closes it."
   },
   "alternatives": [
     {

@@ -365,3 +365,55 @@ test("Night Shift shares ticket artwork and copyable theme inputs with all eight
     }
   }
 });
+
+test("each task guide is reachable from Docs, the menu, search and the published sitemap", () => {
+  const html = docs("docs-home");
+  const menu = html.split('id="site-map-docs"')[1].split('role="tabpanel"')[0];
+  const cards = html.split('<section id="guides"')[1].split("</section>")[0];
+  const rows = JSON.parse(read("site/shared/search.json"));
+  const sitemap = read("sitemap.xml");
+  const slugs = [...cards.matchAll(/href="([^"]+)\.html"/g)].map(m => m[1]);
+  for (const expected of ["packages", "cli", "themes", "palette-seeds", "agents", "playground", "a2ui", "surface-tools"]) {
+    assert.ok(slugs.includes(expected), expected);
+  }
+  assert.equal(slugs.length, new Set(slugs).size);
+  for (const slug of slugs) {
+    const path = "docs/" + slug + ".html";
+    const page = docs(slug);
+    assert.equal(menu.split(`href="${slug}.html"`).length, 2, path);
+    assert.equal(rows.filter(([, url, kind]) => kind === "Page" && url === path).length, 1, path);
+    assert.equal(sitemap.split("/site/" + path + "</loc>").length, 2, path);
+    assert.ok(page.includes("data-doc-code") && !page.includes("__VERSION__"), path);
+    const ids = Array.from(page.matchAll(/<section id="([^"]+)"/g), m => m[1]);
+    assert.ok(ids.length, path);
+    for (const id of ids) {
+      assert.ok(rows.some(([, url, kind]) => kind === "Section" && url === path + "#" + id), path + "#" + id);
+    }
+  }
+  const home = read("index.html").split('<section id="go"')[1].split("</section>")[0];
+  for (const slug of ["packages", "classes", "components-index"]) assert.ok(home.includes('href="site/docs/' + slug + '.html"'), slug);
+});
+
+test("search offers filters for every kind and can find a widget by its description", async () => {
+  const rows = JSON.parse(read("site/shared/search.json"));
+  const open = {}, input = { value: "", select() {}, setAttribute() {}, addEventListener(k, fn) { this[k] = fn; } };
+  const list = {}, dialog = {
+    setAttribute() {}, addEventListener() {}, showModal() {},
+    querySelectorAll: () => [],
+    querySelector: s => s === "input" ? input : s === "ul" ? list : { addEventListener() {} },
+  };
+  const document = {
+    currentScript: { src: "https://example.org/site/shared/site.js" }, body: { append() {} },
+    createElement: () => dialog, addEventListener() {},
+    querySelectorAll: s => s === "[data-search-open]" ? [{ addEventListener(k, fn) { open[k] = fn; } }] : [],
+  };
+  // Run the search closure on its own, without the page settings or audits.
+  const script = read("site/shared/site.js").split("\n})();")[0] + "\n})();";
+  const { runInNewContext } = await import("node:vm");
+  runInNewContext(script, { document, URL, fetch: async () => ({ json: async () => rows }) });
+  await open.click();
+  for (const kind of new Set(rows.map(row => row[2]))) assert.ok(dialog.innerHTML.includes(`data-filter="${kind}"`), kind);
+  input.value = "temperature";
+  input.input();
+  assert.match(list.innerHTML, /href="https:\/\/example.org\/site\/docs\/w-weather.html"/);
+});

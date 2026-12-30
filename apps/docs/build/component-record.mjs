@@ -93,7 +93,7 @@ export function componentRecord(entry, { contract: c, alternatives, donts }, env
     Contract: "https://cdn.jsdelivr.net/npm/@nowind-ui/components@" + env.version + "/components/" + c.id + ".json",
     Source: "https://github.com/kimgranlund/nowind/blob/main/packages/components/components/" + c.id + ".json",
   } : {};
-  const field = c && fieldReference(c, entry, env);
+  const field = fieldReference(c, entry, env);
   const pick = field || (c && env.picker(c, env.version));
   const examples = entry.examples ?? [];
   const reserved = new Set(examples.map(x => x.id));

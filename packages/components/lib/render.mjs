@@ -27,6 +27,12 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "
 
 export function withDefaults(contract, props) {
   const out = { ...props };
+  // Only choice groups and tags accept lists. Drop objects before a field derives its display from the value.
+  for (const [k, dom] of Object.entries(contract.a2ui?.bind || {})) {
+    if (typeof out[k] !== "object") continue;
+    if (dom === "tags" && Array.isArray(out[k])) out[k] = out[k].filter(plain);
+    else if (dom !== "group" || !Array.isArray(out[k])) out[k] = undefined;
+  }
   for (const [k, p] of Object.entries(contract.props)) if (out[k] === undefined && p.default !== undefined) out[k] = p.default;
   return out;
 }
@@ -214,7 +220,7 @@ function markChosen(contract, props, html) {
   const first = Object.entries(contract.a2ui?.bind || {}).find(([, d]) => MARKS[d])?.[0];
   for (const [prop, dom] of Object.entries(contract.a2ui?.bind || {})) {
     const value = props[prop];
-    if (!MARKS[dom] || value === undefined || value === null || value === "") continue;
+    if (!MARKS[dom] || value === undefined || !plain(value) || value === "") continue;
     const [attr, on] = MARKS[dom];
     const pattern = esc(value).replace(/[.*+?^$(){}|[\]\\]/g, (c) => "\\" + c);
     const re = new RegExp(`<[^>]*\\sdata-value="${pattern}"[^>]*>`, "g");

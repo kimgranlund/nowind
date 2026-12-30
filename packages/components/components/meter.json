@@ -11,7 +11,7 @@
   "props": {
     "id": {
       "type": "id",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "description": "A unique ID linking the label to the meter. The A2UI runtime supplies it.",
       "required": true,
       "a2ui": "omit"
     },
@@ -98,8 +98,8 @@
   "events": {},
   "a11y": {
     "role": "meter",
-    "name": "Its label.",
-    "keyboard": "None: it shows a value."
+    "name": "The label points to the meter by ID. Include units in the label or the visible value.",
+    "keyboard": "The meter is read-only. Tab skips it and the arrow keys cannot change its value."
   },
   "alternatives": [
     {

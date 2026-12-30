@@ -83,8 +83,9 @@
   "states": {},
   "events": {},
   "a11y": {
-    "role": "status (the spinner); hidden (the skeleton)",
-    "name": "The label."
+    "role": "The spinner has a status region. The skeleton is hidden from assistive technology.",
+    "name": "The visible label describes the task. A skeleton needs a separate message if the wait is not already clear.",
+    "keyboard": "Neither indicator takes focus or accepts keyboard input."
   },
   "examples": [
     {

@@ -63,7 +63,8 @@
   "events": {},
   "a11y": {
     "role": "status",
-    "name": "Its text."
+    "name": "The message describes the update. The link takes its name from linkLabel.",
+    "keyboard": "Tab reaches the link when present. Enter follows it. The message itself stays out of the Tab order."
   },
   "alternatives": [
     {

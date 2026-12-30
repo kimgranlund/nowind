@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Tag"
   },
-  "description": "A label someone added, at the nested height on a full round, in a neutral, tinted, solid or draft face.",
+  "description": "A topic or category someone assigned. The label can be neutral, tinted, solid or dashed for a draft.",
   "props": {
     "label": {
       "type": "string",
@@ -49,8 +49,9 @@
   "states": {},
   "events": {},
   "a11y": {
-    "role": "none (text)",
-    "name": "Its word."
+    "role": "Plain text.",
+    "name": "The label names the topic. Give any separate remove button a name such as Remove Design.",
+    "keyboard": "Tab skips the label. In a removable tag, Tab reaches the added button and Enter or Space activates it."
   },
   "alternatives": [
     {

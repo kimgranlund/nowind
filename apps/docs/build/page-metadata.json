@@ -40,42 +40,43 @@
   },
   "c-accordion.html": {
     "description": "Group questions in sections that expand and collapse with the HTML <details> element.",
-    "intro": "Use <code>&lt;details&gt;</code> for questions readers can open independently. Give the items a shared <code>name</code> to keep just one open at a time."
+    "intro": "Use <code>&lt;details&gt;</code> for sections readers can open independently. Give the sections a shared <code>name</code> to keep at most one open at a time."
   },
   "c-action-menu.html": {
     "description": "Put actions for one item behind an icon button. Group related commands and put destructive ones last."
   },
   "c-alert.html": {
-    "description": "Compare a single line of status text with a longer alert that has a title and icon.",
-    "intro": "Use a single line for a short update. Add a heading when readers also need to know what to do next."
+    "description": "Show a status update near the task it affects. Add a title and a next step for a warning or an error.",
+    "intro": "Use one sentence for a short update. When someone needs to act, put the problem in the title and explain what to do below it."
   },
   "c-approval.html": {
-    "description": "Show the exact change an agent proposes and why it needs permission before offering Allow and Deny.",
-    "intro": "Show the command and explain what it will change before asking for permission. Here the agent wants to install a project’s dependencies.",
-    "exampleNote": "No command runs here. Your app decides what each permission allows and how long it lasts."
+    "description": "Ask before an agent changes files. Show the exact command or path and keep the decision with the request.",
+    "intro": "Show what the agent wants to change and why. Once someone answers, keep the decision in the conversation. Your app decides what each permission allows and how long it lasts."
   },
   "c-attachment.html": {
-    "description": "Show a file’s name, size and upload status beside a thumbnail or file icon."
+    "description": "Show a file’s name, size and upload status in a draft or sent message.",
+    "intro": "Show which file belongs to a message and whether it finished uploading. Try removing a file from a draft. The upload states are examples and no files are transferred."
   },
   "c-audio-player.html": {
-    "description": "Fit an audio player to its column with built-in browser controls and an accessible name.",
-    "exampleNote": "The player has no recording attached. Supply an audio source to enable playback."
+    "description": "Give an audio player an accessible name, a visible title or a transcript. Try playback with a short sound effect.",
+    "intro": "Use the browser’s controls for playback and volume. Give each clip a name people can recognize before they press Play. These examples play two knocks, a pause and three more knocks."
   },
   "c-avatar.html": {
     "title": "Avatars",
-    "description": "Use initials for one person or overlap avatars to show a group.",
+    "description": "Show a person’s initials while a picture loads, or overlap avatars and count the other people in a group.",
     "intro": "Use initials when a photo is missing. In a group, show a few people and give the remaining count its own circle."
   },
   "c-badge.html": {
-    "description": "Give a status or category a short label that fits inside another control.",
+    "description": "Compare short invoice status labels with icons, subtle backgrounds and solid fills.",
     "intro": "Put a short status like “Paid” or “Pending” next to the item it describes. The words should make sense without the color."
   },
   "c-banner.html": {
-    "description": "Put a message and one link across the top of a page or section."
+    "description": "Place a notice at the top of a page or section and include a link when readers need more detail.",
+    "intro": "Use a banner for news that affects everyone on the page. Keep the message short and give readers one link if they need more detail."
   },
   "c-breadcrumbs.html": {
-    "description": "Show a page’s position in the site and link back to its parent sections.",
-    "intro": "Link each parent section and mark the current page with <code>aria-current</code>. Here, Settings belongs to the Nowind project."
+    "description": "Show where a page sits in a site and give readers a link to each parent section.",
+    "intro": "Breadcrumbs trace a path from the top of a site to the current page. Follow a parent link to move up a level."
   },
   "c-button-group.html": {
     "description": "Join related buttons in a row with a thin gap between actions and rounded outer corners.",
@@ -91,34 +92,36 @@
     "intro": "Use a calendar when the weekday matters. A customer picking a delivery date can compare Fridays without opening a separate picker."
   },
   "c-callout.html": {
-    "description": "Set a note apart from the surrounding text with a title, a tinted background and a line along one edge.",
-    "intro": "Keep a tip beside the step it explains. A tinted background and a line along the edge set it apart from the instructions."
+    "description": "Give a note a title, an icon and a tinted background to distinguish it from nearby instructions.",
+    "intro": "Use a callout to set a note apart from the surrounding text. Give it a title that tells readers why the note matters."
   },
   "c-card.html": {
-    "description": "Group related content on a single surface with consistent padding."
+    "description": "Build a card for one item. Try a guide summary, an accent card and a packing list with expandable details.",
+    "intro": "A card groups information about one item. Start with the title and a short description. Add a category, an icon or a control when it helps people identify or use the item."
   },
   "c-carousel.html": {
-    "description": "Scroll through slides that snap into place. Supporting browsers also show previous and next buttons."
+    "description": "Build a scrolling row of cards with CSS snap points, optional navigation buttons and a dot for each slide.",
+    "intro": "Give each slide most of the row and leave the next one partly visible. People can swipe or scroll to bring it into view."
   },
   "c-chart.html": {
-    "description": "Plot values with columns, stacked columns, lines, areas and ranges using HTML and CSS.",
-    "intro": "Choose a chart for the comparison you want to make. The first example plots monthly revenue and calls out June’s high of €48,000."
+    "description": "Compare columns, stacked columns, histograms, lines, areas and ranges in HTML and CSS.",
+    "intro": "Choose a chart for the comparison you want to make. The columns show monthly revenue, with June highest at €48,000. A table gives screen readers every value."
   },
   "c-chat-list.html": {
-    "description": "List conversations newest first with the last message, time and unread count.",
-    "intro": "Give each conversation a title and a short preview. A “Working” label shows which thread still has a reply in progress."
+    "description": "List recent conversations, highlight the current chat and show unread replies or work in progress.",
+    "intro": "List conversations newest first. Select a chat to move the highlight and clear its unread count. The examples update the list locally without loading a conversation."
   },
   "c-choice-group.html": {
     "description": "Compare radio and checkbox groups with one legend. Try selecting answers in lists, chips, cards and joined rows.",
     "intro": "Use the legend to ask one question. Each answer gets its own label. Choose radio buttons for one answer or checkboxes for several, then pick a layout based on how much detail each answer needs."
   },
   "c-citation.html": {
-    "description": "Link a numbered citation directly to its source and repeat the number in the source list."
+    "description": "Link a numbered citation to its source and match it to the same number in the list below the answer.",
+    "intro": "Place a number after the claim it supports. Readers can follow it directly to the source or look up the same number in the list below the answer."
   },
   "c-code-block.html": {
-    "description": "Label a code sample with its file name, add a copy button and let long lines scroll horizontally.",
-    "intro": "Name the file above the code so readers know where to paste it. Keep long lines inside the code block.",
-    "exampleNote": "The Copy button inside the example is a placeholder. Connect it to the code text and confirm the copy only after it succeeds."
+    "description": "Label a code sample with its file name, copy its text and scroll long lines horizontally.",
+    "intro": "Name the file above the code so readers know where to paste it. Keep long lines inside the code block."
   },
   "c-color-picker.html": {
     "title": "Color picker",
@@ -134,9 +137,8 @@
     "intro": "A command palette gives frequent users a shortcut to destinations across your app. This example searches trip files and people in place. Its script handles filtering, previews and dismissal. The panel leaves the rest of the page available."
   },
   "c-composer.html": {
-    "description": "Let a message field grow as the writer types. Keep attachments and context controls within reach.",
-    "intro": "Try typing a message. Send replaces the microphone when the field contains text. Shift+Enter starts a new line.",
-    "exampleNote": "Send clears the field in this example. Connect the form to your messaging service before sending real messages."
+    "description": "Build a message field with attachments, a model picker and keyboard shortcuts for sending a draft or adding a line.",
+    "intro": "Type a message to reveal Send. In these examples, Send clears the draft and Attach shows a filename. The file and message stay on your device. Dictation is disabled."
   },
   "c-context-menu.html": {
     "description": "Open a context menu with a right-click or press Shift+F10 when the area has focus.",
@@ -152,23 +154,24 @@
     "intro": "Ask for only the detail you need. An invoice needs a due date, a daily pickup needs a time and a tour needs both."
   },
   "c-description-list.html": {
-    "description": "Match each term with its value. Stack them on a phone and align them side by side on wider screens.",
-    "intro": "Use a description list to pair each label with its value. Here a subscriber can check their plan, seat count and renewal date."
+    "description": "Pair terms with values for a plan, a receipt or a glossary. See how the pairs stack on a phone.",
+    "intro": "Use a description list for facts about one thing. Keep each term next to its value in the markup so the pairs still read in order when they stack."
   },
   "c-dialog.html": {
     "description": "Open a native modal dialog for a focused task. Try Close, a required field and an alert with Cancel as the first action.",
     "intro": "A dialog puts one task in the center of the screen and blocks the page until the dialog closes. Give it a title that says what will happen, especially when the decision is hard to reverse."
   },
   "c-divider.html": {
-    "description": "Separate groups with a horizontal rule or divide items in a row with a vertical line.",
-    "intro": "Separate groups with a horizontal rule. In a single row, use a vertical line between unrelated actions."
+    "description": "Separate groups with a plain or labeled horizontal rule, or put a vertical divider between items in a row.",
+    "intro": "Use a divider to mark a change between groups. A short label can tell readers what comes next, such as the first unread message."
   },
   "c-drawer.html": {
     "description": "Open a native modal drawer for filters or settings. Compare applying changes, keeping edits and dismissing the panel with Escape.",
     "intro": "A drawer is a modal dialog at the edge of the screen. On a wide screen, some results may stay visible. On a phone, the panel can cover them. People must close the drawer before they can use the page again."
   },
   "c-empty-state.html": {
-    "description": "Explain what belongs in an empty view and give people a way to add the first item."
+    "description": "Explain what belongs in a new view, help people recover from a search with no matches or confirm a task is complete.",
+    "intro": "Tell people why there’s nothing to show. Offer a way to add the first item or change a filter when either would help."
   },
   "c-file-upload.html": {
     "description": "Open the native file picker from a labeled area, suggest file types and show the selected names before uploading.",
@@ -184,46 +187,52 @@
     "intro": "Give an icon button a name that describes the action. Keep its square hit area as tall as the buttons beside it."
   },
   "c-icon.html": {
-    "description": "Compare three sizes of Phosphor icons that inherit the surrounding text color."
+    "description": "Match a Phosphor icon to the surrounding text and give it an accessible name when it stands alone.",
+    "intro": "Use a small icon beside supporting text, a medium one beside body text and a large one beside a title. The icon inherits the text color."
   },
   "c-image.html": {
-    "description": "Fit a picture inside a frame or crop it to fill the space. Include alt text with the image.",
-    "intro": "Use <code>object-cover</code> to fill a frame and crop the edges. Use <code>object-contain</code> to keep the entire image in view."
+    "description": "Compare a wide image with two ways to fit it in a square. Learn when to describe an image and when to leave the alt attribute empty.",
+    "intro": "Choose a frame, then decide which parts of the picture need to stay visible. Use <code>object-cover</code> to fill the frame or <code>object-contain</code> to show the whole picture."
   },
   "c-kbd.html": {
-    "description": "Set keyboard shortcuts in monospace keycaps that sit inside a line of text.",
-    "intro": "Wrap each key in <code>&lt;kbd&gt;</code> so readers can pick out a shortcut in the middle of a sentence."
+    "description": "Show a single key, a shortcut or a sequence of keys in running text.",
+    "intro": "Wrap each key in <code>&lt;kbd&gt;</code> so readers can pick out a shortcut in the middle of a sentence. The markup displays the keys. Your app or the browser handles the shortcut."
   },
   "c-link.html": {
     "description": "Compare inline and standalone links, choose an accent or quiet tone and see how a link opens in a new tab.",
     "intro": "A link takes you to a destination. Underline the words in a sentence so readers can find them by more than color alone. On its own line, a link can end with an arrow."
   },
   "c-list.html": {
-    "description": "Arrange list items in a row or column with optional lines between them."
+    "description": "Arrange related items in a column or a wrapping row. Compare compact lines with larger rows for items that include a second line.",
+    "intro": "Give each item its own place in a list. Stack items with details, bring short lines closer together or let a row wrap as space runs out."
   },
   "c-loading.html": {
-    "description": "Use a spinner for a brief wait or show the shapes of the content that’s loading.",
+    "description": "Pair a spinner with a task label or show a skeleton in the shape of the content that’s loading.",
     "intro": "Use a spinner for a brief wait. If you know the shape of the content, reserve its place with a skeleton."
   },
   "c-media-card.html": {
-    "description": "Place a photo or video above the title and byline in a narrow card. On wider cards the media sits beside the text."
+    "description": "Build a media card that adapts to its container. Try a byline, an icon and an illustration with alt text.",
+    "intro": "A media card pairs a picture or icon with a title and optional byline. Its layout follows the width of the column it sits in, so the same card works in a sidebar and in the main column."
   },
   "c-menu.html": {
     "description": "Use a popover listbox for a single choice such as sort order. Try keyboard selection, dismissal and two independent menus.",
     "intro": "A popover menu keeps one option selected, such as the sort order for a list. The browser opens and dismisses the popover. The example script moves focus, marks the choice and shows it on the button."
   },
   "c-menubar.html": {
-    "description": "Group app commands in a row of menus and move between them with the arrow keys."
+    "description": "Group app commands in a row of menus and move between them with the arrow keys.",
+    "intro": "Use a menubar to group commands in an app. The examples show which command you choose and update checkmarks. Connect the commands to your app to carry out the work."
   },
   "c-meter.html": {
-    "description": "Show a value within a known range and change the fill color as it crosses each threshold.",
-    "intro": "Use a meter for a measurement with known limits, such as storage used. Set thresholds to show when a value needs attention."
+    "description": "Show a measurement within known limits. Compare storage, seat capacity and a score with different preferred ranges.",
+    "intro": "Use a meter when readers need to judge a value against a limit. Write the value beside the label and set thresholds to show when it needs attention."
   },
   "c-navbar.html": {
-    "description": "Keep the wordmark and actions in view as the main links move into a menu on a narrow bar."
+    "description": "Build a responsive navigation bar with a home link, a compact menu or a sidebar that takes over on wider layouts.",
+    "intro": "A navbar keeps the site name in view and moves the main links into a menu when the bar gets narrow. The switch depends on the width of the bar, so it also works inside a narrow pane."
   },
   "c-navigation-menu.html": {
-    "description": "Open panels of related links from the main navigation using native popovers."
+    "description": "Combine direct links and native popovers in one navigation row. Try descriptions, two panels and a short list that wraps.",
+    "intro": "A navigation menu puts related pages in panels and keeps frequent destinations one click away. The browser opens and closes the panels without JavaScript."
   },
   "c-number-field.html": {
     "description": "Build a number field with named step buttons, minimum and maximum values, and feedback for invalid quantities.",
@@ -234,8 +243,8 @@
     "intro": "Give the group a name that tells people which code to enter. Each cell has a number so people can find and correct a single digit."
   },
   "c-pagination.html": {
-    "description": "Arrange links to pages of results and mark the current page with aria-current.",
-    "intro": "Link to each page of results and mark the current one with <code>aria-current=&quot;page&quot;</code>."
+    "description": "Move through pages of results with numbered links and Previous and Next controls.",
+    "intro": "Pagination lets people jump to a page or move one page at a time. Mark the visible page with <code>aria-current=\"page\"</code>."
   },
   "c-password-field.html": {
     "description": "Try keyboard controls for revealing and hiding a password, compare autocomplete settings and correct a password length error.",
@@ -246,8 +255,8 @@
     "intro": "A popover card gives readers context without sending them away from a sentence. The name is a button. The browser handles opening and dismissal, and supporting browsers position the card next to the name."
   },
   "c-progress.html": {
-    "description": "Compare native progress and meter elements with a custom track and fill.",
-    "intro": "Use progress for work underway, such as a file upload. Use a meter for a measurement, such as disk space used."
+    "description": "Show task progress as a percentage or a count, or omit the value when the total is unknown.",
+    "intro": "Use a progress bar for work underway. These examples show sample states. As work finishes, update the bar and its text together."
   },
   "c-range-slider.html": {
     "description": "Build a two-handle range slider for prices, years or other numeric limits. Show both values and keep the handles in order.",
@@ -258,11 +267,12 @@
     "intro": "A rating fills every star through the selected score. Only the chosen button reports itself as pressed. Choosing it again keeps the same score."
   },
   "c-response-actions.html": {
-    "description": "Put copy, feedback, retry and version controls under a generated answer.",
-    "exampleNote": "These buttons show where the actions go. Connect each one to the answer it belongs to."
+    "description": "Let readers copy a generated answer, rate it, retry or compare versions.",
+    "intro": "Put the controls under the answer they affect. The Utility script copies the visible text, stores ratings in memory and cycles through sample answers. Connect Retry to your own service to generate a new answer."
   },
   "c-rich-text.html": {
-    "description": "Format an answer or rendered Markdown with headings, lists, quotes and code in a single column."
+    "description": "Format HTML from Markdown or a content editor with Nowind’s prose styles for lists, quotations and code.",
+    "intro": "Add <code>data-prose</code> to the container when a content editor or Markdown renderer supplies the HTML. You can style individual elements with utilities where needed."
   },
   "c-segmented.html": {
     "description": "Show one active option at a time and mark the selected segment with aria-pressed.",
@@ -273,52 +283,56 @@
     "intro": "A select keeps a long list in one field and shows the current choice when closed. The browser handles selection and keyboard navigation. Browsers with customizable select support also apply the theme to the popup."
   },
   "c-sidebar-nav.html": {
-    "description": "Pair icons and labels in a vertical list of links and highlight the current page."
+    "description": "Build a sidebar with labeled links, icons, counts and a current page indicator. Compare a compact card with a full-width rail.",
+    "intro": "A sidebar keeps related pages in a column. Its heading names the navigation for screen readers, and the current link stays visible as you move through the list."
   },
   "c-slider.html": {
     "description": "Build a labeled range input with a live value, fixed steps, negative values or a disabled state.",
     "intro": "A slider lets people try nearby settings without typing. Choose a minimum, a maximum and a step that match the adjustments people can make."
   },
   "c-sortable-table.html": {
-    "description": "Make column headings into sort buttons and use aria-sort to expose the current order.",
-    "intro": "Turn a column heading into a button and put <code>aria-sort</code> on the header cell. Here the rows start in alphabetical order by name.",
-    "exampleNote": "The rows stay in their initial order. On a heading click, reorder the rows and update aria-sort on the header cells."
+    "description": "Sort a table by text, numbers or dates with keyboard-accessible header buttons and aria-sort on the active column.",
+    "intro": "Choose a column to sort the rows. Choose it again to reverse the order. The arrow and <code>aria-sort</code> on the active header show which way the rows run."
   },
   "c-sources.html": {
-    "description": "List each source below an answer with its citation number, title and website."
+    "description": "List the pages an answer cites in order of first mention. Give each a numbered link, title and optional site name.",
+    "intro": "List the pages an answer cites in order of first mention. Each row links to one source. Include the site name when it helps readers choose which page to open."
   },
   "c-split-button.html": {
     "description": "Join a common action to a button that opens a menu of alternatives.",
     "intro": "Give the most common command its own button. Keep alternatives like “Save as copy” in the adjoining menu."
   },
   "c-split.html": {
-    "description": "Resize two panes by dragging the divider or using the arrow keys. Home and End move to the limits."
+    "description": "Drag a divider or use the keyboard to resize two panes. Compare starting widths and set minimum and maximum percentages.",
+    "intro": "A resizable split keeps two related views side by side. Drag the divider to give either view more room, or focus it and use the arrow keys. The script in Setup enables both interactions."
   },
   "c-stat.html": {
-    "description": "Present one figure in a card with its label and the change since the previous period."
+    "description": "Show a key figure with a short label, a comparison period and the direction of change.",
+    "intro": "Use a stat to highlight one number. Give it a label and a unit, then explain how it compares with an earlier value."
   },
   "c-steps.html": {
-    "description": "Show completed steps, the current step and what comes next in a numbered sequence.",
-    "intro": "Mark the current step with <code>aria-current=&quot;step&quot;</code>. A checkmark shows which steps are complete."
+    "description": "Show which stages of a task are complete, where someone is now and what remains.",
+    "intro": "Show the stages of a task in order. A check marks each finished stage and <code>aria-current=\"step\"</code> identifies the current one."
   },
   "c-suggestions.html": {
-    "description": "Offer follow-up prompts below an answer or above an empty message field.",
-    "exampleNote": "Connect each suggestion to the message field so people can edit it before sending."
+    "description": "Offer conversation starters or follow-up questions and let people edit a prompt before sending it.",
+    "intro": "Offer a few questions under an answer or above an empty message field. Choose one to preview its text or use the editable example to refine the question before sending."
   },
   "c-table.html": {
-    "description": "Show records in rows and allow horizontal scrolling on narrow screens."
+    "description": "Compare records in a table, sort by a column and try a layout that keeps every cell visible on a phone.",
+    "intro": "Use a table to compare the same fields across several records. Try sorting by name or seat count, then see how a ticket queue stacks on a phone."
   },
   "c-tabs.html": {
-    "description": "Use tabs for separate panels and mark the selected tab with aria-selected.",
-    "intro": "Use tabs to switch panels on the same page. When each destination has its own URL, use the link example below.",
-    "exampleNote": "The first example shows the tab row alone. Add a panel for each tab, keyboard navigation and a handler that updates aria-selected."
+    "description": "Show one panel at a time and use arrow keys to switch between related views.",
+    "intro": "Use tabs when people can read related panels in any order. Keep one tab selected and show its panel in place."
   },
   "c-tag-input.html": {
     "description": "Turn typed or pasted text into removable tags with Enter and remove the last tag with Backspace in an empty field.",
     "intro": "Keep the tags next to the input so people can review the list as they type. Each remove button includes its tag in its accessible name."
   },
   "c-tag.html": {
-    "description": "Compare neutral, tinted, solid and draft tags, with an optional remove button."
+    "description": "Compare neutral, tinted, solid and draft topic labels. Try removing and restoring tags with the keyboard.",
+    "intro": "A tag names a topic someone assigned. Use plain labels for reading and add a named remove button when people can edit the list."
   },
   "c-text-field.html": {
     "description": "Try a labeled text field with and without icons, correct an email error and compare read-only and disabled inputs.",
@@ -333,16 +347,16 @@
     "intro": "Press Enter to start a new line and Tab to leave the field. Where the browser supports content sizing, the field grows as you type."
   },
   "c-timeline.html": {
-    "description": "List events from newest to oldest with a marker, title and timestamp for each one.",
-    "intro": "Put the newest event first when readers need to see what just happened. Give each event a timestamp and a short title."
+    "description": "List events from newest to oldest with an icon, a title and a timestamp for each event.",
+    "intro": "Use a timeline to show what happened and when. Put the latest event first so readers can catch up quickly."
   },
   "c-toast.html": {
-    "description": "Show a brief confirmation with an optional action, or add a title and detail for a longer message.",
-    "intro": "Use a brief message to confirm a change. When it’s easy to reverse, put Undo beside the confirmation.",
-    "exampleNote": "The timed example shows a confirmation without copying a link. In your app, show the message once the copy succeeds."
+    "description": "Show a brief confirmation, try Undo with the keyboard and see how a timed message pauses.",
+    "intro": "Use a short message to confirm a change. When the change is easy to reverse, put Undo beside the confirmation."
   },
   "c-tool-call.html": {
-    "description": "Show which tool an agent used, what it acted on and how to inspect the input and result."
+    "description": "Show the tool an agent used, its target and status. Open a call to inspect its input, result or error.",
+    "intro": "Show one call to a tool, from its input to its result. Readers can open the row to inspect the call. These examples show sample data and run no tools."
   },
   "c-toolbar.html": {
     "description": "Group commands and independent toggles in a toolbar. Move between tools with the arrow keys and use one Tab stop for the row."
@@ -352,15 +366,16 @@
     "intro": "A tooltip can help someone check what an unfamiliar icon does before pressing it. The button has its own accessible name. The hint repeats that name and never takes focus."
   },
   "c-trace.html": {
-    "description": "Show the status of each step an agent takes, with elapsed time and expandable details when available."
+    "description": "Show an agent’s progress step by step, inspect a failed step or fold the entire run into a summary.",
+    "intro": "Show each step of an agent’s work with its status or duration. Readers can open a step for details or expand a summary to see the whole run."
   },
   "c-tree.html": {
-    "description": "Open folders to reveal nested files and mark the current file with aria-current."
+    "description": "Group related links in folders that readers can expand and collapse with the keyboard.",
+    "intro": "Use folders to group related pages. Open the folder that contains the current page and mark its link with <code>aria-current=\"page\"</code>."
   },
   "c-video.html": {
-    "description": "A video with the browser's controls, a poster frame and a 16:9 box, so the layout doesn't jump when it loads.",
-    "intro": "Reserve a 16:9 frame before the video loads. A poster fills that space until playback starts.",
-    "exampleNote": "This example shows the poster. Add a video source for playback."
+    "description": "Play a video with the browser’s controls. Reserve the frame before playback and add a poster or a written description.",
+    "intro": "Let viewers start the video when they’re ready. A poster previews the scene while the player reserves space for the clip. The silent examples show a sunrise over a valley."
   },
   "changelog.html": {
     "description": "Browse release notes from newest to oldest and see how to pin a version in your CDN link."

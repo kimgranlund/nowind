@@ -1,0 +1,3 @@
+- **Try examples on 50 more component pages.** Navigate a tree with the keyboard, inspect a tool call or sort a table. Each example includes measurements and code you can copy. Rich text and Sortable table are HTML examples.
+- **Play the media examples locally.** The Audio player and Video pages include a short sound and a silent clip. The preview server now sends their file types and lengths.
+- **Media card keeps decorative icons and initials out of screen reader names.** The author’s name is read once.

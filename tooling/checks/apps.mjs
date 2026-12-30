@@ -106,11 +106,15 @@ export function check(root, { until } = {}) {
 
   // 6. Examples (component snippets, showcase blocks) use regular classes only; apps/docs/build/templates.mjs --lint lists any role class.
   try {
-    execFileSync(process.execPath, [join(root, "apps", "docs", "build", "templates.mjs"), "--lint"], { cwd: root, encoding: "utf8" });
+    execFileSync(process.execPath, [join(root, "apps", "docs", "build", "templates.mjs"), "--lint"], { cwd: root, encoding: "utf8", stdio: "pipe" });
   } catch (e) {
     const lines = String(e.stdout || "").split("\n").filter(Boolean);
     if (lines.length) errors.push(...lines);
-    else errors.push(`apps/docs/build/templates.mjs --lint failed: ${String(e.stderr || e.message).trim().split("\n").pop()}`);
+    else {
+      const report = String(e.stderr || e.message).trim().split("\n");
+      const reason = report.find(line => /^\w*Error: /.test(line)) ?? report.at(-1);
+      errors.push(`apps/docs/build/templates.mjs --lint failed: ${reason}`);
+    }
   }
 
   // 6b. The page lint (templates.mjs --lint-file) passes a page written with recipes, expanding them to
@@ -321,7 +325,7 @@ export const BREAKS = [
   ["changelog page that misplaces a wrapped bullet", "apps/docs/build/templates.mjs", (s) => s.replace("item.push(`${item.pop()} ${line.trim()}`);", "cur[3].push(inline_md(line.trim()));"), "read_releases reads a wrapped"],
   ["page lint that crashes on a missing page", "apps/docs/build/templates.mjs", (s) => s.replace("const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());", "const off = [];"), "--lint-file no-such-page.html: exits 1"],
   ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("tier-product p-4 rounded-sm border border-neutral-3 bg-neutral-1", "tier-product p-4 rounded-sm border border-neutral-4 bg-neutral-1"), "border-neutral-4 on the site's own frame or rule"],
-  ["docs example frame in its panel's grey", "apps/docs/docs/c-stat.html", (s) => s.replace("tier-product p-4 rounded-sm border border-neutral-5", "tier-product p-4 rounded-sm border border-neutral-3 bg-neutral-1"), "c-stat.html: a panel"],
+  ["docs example frame in its panel's grey", "apps/docs/docs/c-stat.html", (s) => s.replace('<div data-example id="live" class="', '<div data-example id="live" class="bg-neutral-1 '), "c-stat.html: a panel"],
   ["docs table's frame in the page's colour", "apps/docs/build/templates.mjs", (s) => s.replace("rounded-md border border-neutral-5 overflow-x-auto", "rounded-md border border-neutral-3 overflow-x-auto"), "border-neutral-3 on a frame with no fill"],
   ["playground script's frame on a fill's step", "apps/playground/geometry/jig.js", (s) => s.replace("border-t border-neutral-5", "border-t border-neutral-4"), "jig.js: border-neutral-4 on the site's own frame or rule"],
   ["studio eval report's frame on a fill's step", "evals/studio-judge.mjs", (s) => s.replace("border border-neutral-3", "border border-neutral-4"), "studio-judge.mjs: border-neutral-4 on the site's own frame or rule"],
@@ -340,7 +344,7 @@ export const BREAKS = [
   ["playground session naming a missing context source", "apps/playground/agent-chat/session.json", (s) => s.replace(/("sources": \[\s*)"classes"/, '$1"clases"'), "isn't in the context file"],
   ["playground context source cut at its maxChars", "apps/playground/agent-chat/context.json", (s) => s.replace('"maxChars": 180000', '"maxChars": 90000'), "longer than its maxChars"],
   ["full-size control inside a table's frame", "apps/docs/build/pattern_docs.mjs", (s) => s.replace('class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-danger-9', 'class="inline-flex items-center justify-center h-8 ps-1 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "full-size control inside a table"],
-  ["card spacing its text and controls at one text step", "apps/docs/build/component_docs.mjs", (s) => s.replace('shadow-sm max-w-form space-y-4">', 'shadow-sm max-w-form space-y-1">'), "at one text step"],
+  ["card spacing its text and controls at one text step", "apps/docs/build/block_docs.mjs", (s) => s.replace("border-transparent space-y-4", "border-transparent space-y-1"), "at one text step"],
   ["update_ui data key sent back when empty", "apps/playground/playground-agent.mjs", (s) => s.replace("if (!k || [", "if (["), "update_ui's shape check or merge is off"],
   ["update_ui data key merged as a path", "apps/playground/playground-agent.mjs", (s) => s.replace("path: `/${escapeKey(k)}`", "path: `/${k}`"), "update_ui's shape check or merge"],
   ["update_ui remove that leaves the id in its parent", "apps/playground/playground-agent.mjs", (s) => s.replace('.map((id) => ({ op: "remove", args: { id } }))', '.map((id) => ({ op: "move", args: { id, parent: null } })).slice(0, 0)'), "update_ui's shape check or merge is off"],
@@ -360,7 +364,7 @@ export const BREAKS = [
   ["public server lifted by a pass short enough to guess", "apps/playground/server/server.mjs", (s) => s.replace("!pass || own.length < PASS_LENGTH", "!pass"), "a wrong pass, or one short enough to guess, lifts nothing"],
   ["a stream cut short read as a whole plan", "apps/signals-prototype/public/gateway.js", (s) => s.replace("if (size || next !== 4)", "if (size && next !== 4)"), "reader validates every frame and waits for EOF"],
   ["playground gateway off its schema", "apps/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
-  ["example style setting a property that isn't data", "apps/docs/build/component_docs.mjs", (s) => s.replace('<table class="w-full">', '<table class="w-full" style="left: 2px; --w: 1%">'), "style sets left"],
+  ["example style setting a property that isn't data", "apps/docs/build/examples-gallery.mjs", (s) => s.replace('<table class="w-full"', '<table class="w-full" style="left: 2px; --w: 1%"'), "style sets left"],
   ["small control beside full-size ones", "apps/docs/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-6 p-0" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],
   ["padding beside an icon cell", "apps/docs/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-danger-9'), "pads the side its icon cell already fills"],
   ["gap beside an icon cell", "apps/docs/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-0 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "puts a gap beside its icon cell"],
@@ -386,16 +390,16 @@ export const BREAKS = [
   ["oval round marker", "apps/docs/components.html", (s) => s.replace(/size-6 p-0 shrink-0 rounded-full border-2/, "p-1 shrink-0 rounded-full border-2"), "so it is an oval"],
   ["control gap from the space scale", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?h-8 px-4 )/, "$1gap-xs "), "control: gap gap-xs"],
   ["control sized by padding", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?<button class="[^"]*?)\bh-8 px-4\b/, "$1py-3 px-4"), "<button> is sized by padding"],
-  ["text padding at an icon edge", "apps/docs/build/component_docs.mjs", (s) => s.replace("py-3 ps-3 pe-4 rounded-md bg-neutral-12", "py-3 px-4 rounded-md bg-neutral-12"), "pads its icon edge like a text edge"],
+  ["text padding at an icon edge", "packages/components/components/banner.json", (s) => s.replace('py-3 ps-3 pe-4 rounded-md bg-neutral-12', 'py-3 px-4 rounded-md bg-neutral-12'), "pads its icon edge like a text edge"],
   ["page CSS reusing a Nowind class", "apps/docs/specimen.html", (s) => s.replace(".spec-grid {", ".grid {"), "redefines .grid"],
   ["text trigger off the geometry contract", "apps/docs/build/component_docs.mjs", (s) => s.replace('<button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent', '<button class="inline-flex items-center gap-4 h-8 px-0 rounded-xs border-0 bg-transparent'), "text trigger: gap gap-4"],
   ["site text trigger without its corner", "apps/docs/docs/c-text-trigger.html", (s) => s.replace("h-8 px-0 rounded-xs border-0", "h-8 px-0 rounded-sm border-0"), "lacks rounded-xs"],
   ["class that doesn't exist in a role demo", "apps/docs/components.html", (s) => s.replace('relief-ground bg-neutral-1 border border-transparent space-y-4">', 'relief-ground bg-neutral-1 border border-transparent space-y-nope">'), "class space-y-nope is not in the bundle"],
   ["frame border step on a control", "apps/docs/components.html", (s) => s.replace("border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8", "border border-neutral-2 hover:border-neutral-7 focus-within:border-accent-1-8"), "border border-neutral-2 (borders take"],
   ["quiet text inside a chosen row", "apps/docs/components.html", (s) => s.replace('<i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New document', '<i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow fg-neutral-11">New document'), "inside an element that turns solid when chosen"],
-  ["icon row with no alignment", "apps/docs/build/component_docs.mjs", (s) => s.replace('<aside class="flex items-first-line gap-1', '<aside class="flex gap-1'), "an icon leads a row of text with no alignment"],
-  ["scroll-state variant with no container", "apps/docs/build/component_docs.mjs", (s) => s.replace('<aside class="flex items-first-line gap-1', '<aside class="flex items-first-line gap-1 stuck:shadow-sm'), "has no scroll-state container above it"],
-  ["first-line row at another size", "apps/docs/build/component_docs.mjs", (s) => s.replace("border-s-4 text-lg border-info-7", "border-s-4 text-base border-info-7"), "items-first-line row text is text-base"],
+  ["icon row with no alignment", "packages/components/components/callout.json", (s) => s.replace('flex items-first-line gap-1', 'flex gap-1'), "an icon leads a row of text with no alignment"],
+  ["scroll-state variant with no container", "packages/components/components/callout.json", (s) => s.replace('flex items-first-line gap-1', 'flex items-first-line gap-1 stuck:shadow-sm'), "has no scroll-state container above it"],
+  ["first-line row at another size", "packages/components/components/callout.json", (s) => s.replace('border-s-4 text-lg', 'border-s-4 text-base'), "items-first-line row text is text-base"],
   ["hover that keeps the text colour", "apps/docs/components.html", (s) => s.replace("fg-danger-11 hover:fg-danger-12", "fg-danger-11"), "keeps its text colour"],
   ["hover tint in place of state", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
   ["hover tint on a product card", "apps/docs/index.html", (s) => s.replace("text-lg state hover:border-neutral-7", "text-lg hover:bg-neutral-2"), "published home: the page lint finds: <a> tints its fill"],
@@ -403,13 +407,18 @@ export const BREAKS = [
   ["billing period the size of body text", "apps/docs/build/templates.mjs", (s) => s.replace('text-sm fg-neutral-11">Per month', 'text-base fg-neutral-11">Per month'), "type price: supporting text is text-base"],
   ["Color button without its height", "apps/docs/build/templates.mjs", (s) => s.replace('["Neutral", \'<button type="button" class="inline-flex items-center justify-center h-8', '["Neutral", \'<button type="button" class="inline-flex items-center justify-center'), "color Neutral: control: no height class"],
   ["unknown utility in reset comparison", "apps/docs/build/templates.mjs", (s) => s.replace('class="rounded-none">Save', 'class="rounded-unknown">Save'), "resets rounded-none: class rounded-unknown"],
-  ["code frame shows a different field case", "apps/docs/build/field-reference.mjs", (s) => s.replace("source: first.sources.utilities", "source: cases.at(-1).sources.utilities"), "Forms and Overlays offer a measured example for every case"],
-  ["A2UI entry includes a raw HTML slot", "apps/docs/build/field-reference.mjs", (s) => s.replace("if (!props.children && !props.actions && !props.lead && !props.trail)", "if (true)"), "copied A2UI entries use required catalog properties and omit HTML slots"],
+  ["code frame shows a different field case", "apps/docs/build/field-reference.mjs", (s) => s.replace("source: first.sources.utilities", "source: cases.at(-1).sources.utilities"), "component families offer a measured example for every case"],
+  ["A2UI entry includes a raw HTML slot", "apps/docs/build/field-reference.mjs", (s) => s.replace("if (item.a2ui !== false && !props.children && !props.actions && !props.lead && !props.trail)", "if (true)"), "copied A2UI entries use required catalog properties and omit HTML slots"],
   ["radio picker case off the size contract", "apps/docs/build/examples-choices.mjs", (s) => s.replace('text-base cursor-pointer"><input type="radio" name="doc-period"', 'text-sm cursor-pointer"><input type="radio" name="doc-period"'), "form-controls Radio buttons: option label"],
   ["Markdown drops a component section", "apps/docs/docs/c-split-button.md", (s) => s.replace("## Geometry", "### Geometry"), "component pages and Markdown follow the same ordered sections"],
   ["code frame missing its fill", "apps/docs/build/templates.mjs", (s) => s.replace("rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden", "rounded-sm border border-neutral-3 overflow-hidden"), "templates.mjs: border-neutral-3 on a frame with no fill"],
   ["picker preview uses a fill step as its border", "apps/docs/build/component-picker.mjs", (s) => s.replace("p-4 rounded-sm border border-neutral-3 bg-neutral-1", "p-4 rounded-sm border border-neutral-4 bg-neutral-1"), "component-picker.mjs: border-neutral-4 on the site's own frame"],
   ["component variants missing their fill", "apps/docs/build/component-reference.mjs", (s) => s.replace("p-4 bg-neutral-1 border border-neutral-3 rounded-sm", "p-4 border border-neutral-3 rounded-sm"), "component-reference.mjs: border-neutral-3 on a frame with no fill"],
+  ["local approval sent as an A2UI example", "apps/docs/build/field-reference.mjs", (s) => s.replace("item.a2ui !== false && ", ""), "Agent examples work without a controls import and keep local actions out of A2UI"],
+  ["local media path copied outside Docs", "apps/docs/build/field-reference.mjs", (s) => s.replace("https://nowind.nonoun.io/site/shared/media/", "/site/shared/media/"), "media snippets point to published files in every copy format"],
+  ["keyboard row dropped", "apps/docs/build/component-record.mjs", (s) => s.replace("entries(c.a11y).map", 'entries(c.a11y).filter(([key]) => key !== "keyboard").map'), "keyboard guidance covers static content as well as native and added controls"],
+  ["component without an example module", "apps/docs/build/examples-status.mjs", (s) => s.replace('entry.slug === "badge"', 'entry.slug === "missing-badge"'), "Missing component examples for badge."],
+  ["component with too few cases", "apps/docs/build/component_docs.mjs", (s) => s.replace("if (spec) break;", 'if (spec && entry.slug === "badge") spec.cases = spec.cases.slice(0, 2); if (spec) break;'), "Missing component examples for badge."],
 ];
 
 // The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.
