@@ -38,6 +38,10 @@
     "./vscode/html-data.json": "./dist/vscode/nowind.html-data.json",
     "./brand.example.css": "./examples/brand.css",
     "./lens": "./dist/js/nowind.lens.js",
+    "./signals": {
+      "types": "./dist/js/nowind.signals.d.ts",
+      "default": "./dist/js/nowind.signals.js"
+    },
     "./tokens.json": "./dist/nowind.tokens.json",
     "./manifests/*": "./dist/manifests/*",
     "./dist/*": "./dist/*",

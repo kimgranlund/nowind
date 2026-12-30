@@ -8,6 +8,7 @@ import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, mkdirSync, rm
 import { dirname, join, sep } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { validate } from "../../packages/components/lib/schema.mjs";
 import { childIds, render, renderTree } from "../../packages/components/lib/render.mjs";
 import { PACKAGES } from "../build/packages.mjs";
@@ -17,6 +18,9 @@ import { NAMES, nameErrors } from "./names.mjs";
 import { typeErrors } from "./types.mjs";
 import { steps } from "./workflows.mjs";
 import { repo, CHECKERS, collect, unitErrors, builtErrors, deprecating, isMain, main } from "./breaks.mjs";
+
+// .github/workflows/lane.yml as it was reviewed, comments and blank lines aside: a change to it sets this too.
+const LANE_WORKFLOW = "0c8835ede40bd5cf";
 
 // Read the index as shipped. A valid root alone isn't enough: every child in the flat list must be
 // legal, reachable and resolvable (also in named slots such as Modal.actions and Split.end).
@@ -461,7 +465,7 @@ export function check(root, { twice = false, until } = {}) {
     const wf = join(root, ".github/workflows");
     const jobs = new Set(readdirSync(wf).filter((f) => f.endsWith(".yml")).map((f) => readFileSync(join(wf, f), "utf8")).filter((t) => /^ {2}pull_request(_target)?:/m.test(t)).flatMap((t) => [...(t.split(/^jobs:\n/m)[1] || "").matchAll(/^ {2}([\w-]+):|\/statuses\/.* -f context=([\w-]+)/gm)].map((m) => m[1] || m[2])));
     // The lane is a status, pending while a PR waits. A job of that name would be a second, green check beside it.
-    for (const f of readdirSync(wf).filter((f) => f.endsWith(".yml"))) if (/^ {2}lane:|^ {4}name:\s*["']?lane["']?\s*$/m.test(readFileSync(join(wf, f), "utf8").split(/^jobs:.*\n/m)[1] || "")) errors.push(`.github/workflows/${f}: has a job named lane, whose green would read as the lane gate's while the status lane is pending. Fix: another job id.`);
+    for (const f of readdirSync(wf).filter((f) => f.endsWith(".yml"))) if (/^ {2}["']?lane["']?:|^ {4}name:\s*["']?lane["']?\s*(?:#.*)?$/m.test(readFileSync(join(wf, f), "utf8").split(/^jobs:.*\n/m)[1] || "")) errors.push(`.github/workflows/${f}: has a job named lane, whose green would read as the lane gate's while the status lane is pending. Fix: another job id.`);
     // The type check needs TypeScript, so a job that runs it installs first: a tag's publish job would fail with nothing
     // published. A step that may be skipped or fail (soft) installs nothing the job can count on, nor does npm ci without
     // the development dependencies. A package's own suite (npm test -w) reads no types.
@@ -476,11 +480,23 @@ export function check(root, { twice = false, until } = {}) {
         installed ||= !s.soft && INSTALLS.test(run);
       }
     }
-    // The lane's status: pending first, so no older success outlives a run that stops, then what lane.mjs decided.
-    const laneSteps = steps(readFileSync(join(wf, "lane.yml"), "utf8")).map((s) => [s, [...s.run.matchAll(/\/statuses\/.* -f context=lane -f state=(\S+)/g)].map((m) => m[1])]);
+    // The lane's status: pending first, so no older success outlives a run that stops, then what lane.mjs decided. These
+    // rules say what is wrong with the usual slips; the pin after them holds the rest of the file, comments aside.
+    const plain = (f) => readFileSync(join(wf, f), "utf8").replace(/(^|\s)#.*$/gm, "$1").replace(/[ \t]+$/gm, "").replace(/\n{2,}/g, "\n");
+    const lane = plain("lane.yml"), laneJobs = (lane.split(/^jobs:\n/m)[1] || "").split(/^(?= {2}\S)/m).filter((t) => t.trim());
+    const softJob = /^ {4}["']?(if|needs|continue-on-error|strategy)["']?:/m.exec(laneJobs[0] || "")?.[1];
+    if (laneJobs.length !== 1 || softJob) errors.push(`.github/workflows/lane.yml: ${softJob ? `its job has ${softJob}:, so it can be skipped and leave an older success standing` : `has ${laneJobs.length} jobs, so which one decides isn't sure`}. Fix: one job, with nothing that skips it.`);
+    const laneSteps = steps(laneJobs[0] || "", { every: true }).map((s) => [s, [...s.run.matchAll(/\/statuses\/.* -f context=lane -f state=(\S+)/g)].map((m) => m[1])]);
     const [first, ...rest] = laneSteps, posts = rest.filter(([, p]) => p.length);
-    if (first?.[0].soft || first?.[1].join() !== "pending") errors.push(`.github/workflows/lane.yml: its first step doesn't post the status lane as pending, so a run that stops leaves an older success standing. Fix: that post, in the first step, with nothing that skips it.`);
+    if (first?.[0].soft || first?.[1].join() !== "pending") errors.push(`.github/workflows/lane.yml: its first step doesn't post the status lane as pending, so a run that stops leaves an older success standing. Fix: that post, in the first step, before any uses:, with nothing that skips it.`);
     if (posts.length !== 1 || posts[0][0].soft || posts[0][1].join() !== '"$state"' || !/lane\.mjs/.test(posts[0][0].run)) errors.push(`.github/workflows/lane.yml: after the first step, the status lane isn't posted once, with the state tooling/checks/lane.mjs decided. Fix: -f state="$state", in the step that runs it.`);
+    const pin = createHash("sha256").update(lane).digest("hex").slice(0, 16);
+    if (pin !== LANE_WORKFLOW) errors.push(`.github/workflows/lane.yml: isn't the workflow that was reviewed (${pin}, not ${LANE_WORKFLOW}). Fix: undo the change, or, when it is meant, run its steps against a stand-in for gh, then set LANE_WORKFLOW in tooling/checks/repo.mjs to ${pin}.`);
+    // Any other workflow that can write a status or a check could post a green lane of its own.
+    for (const f of readdirSync(wf).filter((f) => /\.ya?ml$/.test(f) && f !== "lane.yml")) {
+      const may = /["']?\b(statuses|checks)["']?:\s*["']?write\b|\bwrite-all\b/.exec(plain(f));
+      if (may) errors.push(`.github/workflows/${f}: may write ${may[1] || "everything"}, so it could post a lane that passes. Fix: leave statuses and checks to .github/workflows/lane.yml.`);
+    }
     const rules = JSON.parse(readFileSync(join(root, ".github/rulesets/main.json"), "utf8")).rules || [];
     if (!/^ {2}pull_request_target:/m.test(readFileSync(join(wf, "lane.yml"), "utf8"))) errors.push(`.github/workflows/lane.yml: doesn't run on pull_request_target, so a PR runs its own copy of the lane gate and can loosen it. Fix: on: pull_request_target, with no checkout of the PR's head.`);
     // GitHub alone runs the whole self-test before a merge (AGENTS.md, After a change), so one job of ci.yml runs all three
@@ -494,7 +510,7 @@ export function check(root, { twice = false, until } = {}) {
       if (soft) errors.push(`.github/workflows/ci.yml: the job ${gate} has ${soft}:, so it can pass, or count as passed, with a gate failing or skipped. Fix: take it out of the job that runs the gates.`);
       if (!rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks?.some((c) => c.context === gate)) errors.push(`.github/rulesets/main.json: doesn't require the check ${gate}, which the reviewer reads instead of running the gates, so a PR could merge with them failing. Fix: require it.`);
     }
-    for (const { context } of rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks || []) if (!jobs.has(context)) errors.push(`.github/rulesets/main.json: requires the check ${context}, which no workflow in .github/workflows runs on pull_request, so every PR waits for it forever. Fix: the job's id, or the ruleset.`);
+    for (const { context } of rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks || []) if (!jobs.has(context)) errors.push(`.github/rulesets/main.json: requires the check ${context}, which no workflow in .github/workflows runs on pull_request, so every PR waits for it forever. Fix: the job's id, the status's context (lane), or the ruleset.`);
   }
 
   // 3b. The shipped scripts hold their types (tooling/checks/types.mjs).
@@ -727,6 +743,11 @@ export const BREAKS = [
   ["a lane job that reads as the lane gate", ".github/workflows/lane.yml", (s) => s.replace("  decide:\n", "  lane:\n"), "has a job named lane"],
   ["a lane job shown as the lane gate", ".github/workflows/lane.yml", (s) => s.replace("  decide:\n", "  decide:\n    name: lane\n"), "has a job named lane"],
   ["a lane run that starts on an older success", ".github/workflows/lane.yml", (s) => s.replace("-f state=pending", "-f state=success"), "its first step doesn't post the status lane as pending"],
+  ["a lane run that checks out before it blocks", ".github/workflows/lane.yml", (s) => s.replace("      - uses: actions/checkout@v5\n\n", "").replace("    steps:\n", "    steps:\n      - uses: actions/checkout@v5\n"), "its first step doesn't post the status lane as pending"],
+  ["a lane run whose first post is a comment", ".github/workflows/lane.yml", (s) => s.replace('            gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD"', '            exit 0 # gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD"'), "its first step doesn't post the status lane as pending"],
+  ["a lane job that can be skipped", ".github/workflows/lane.yml", (s) => s.replace("  decide:\n", "  decide:\n    if: github.actor != 'x'\n"), "its job has if:"],
+  ["a lane workflow changed unseen", ".github/workflows/lane.yml", (s) => s.replace("            gh api", "            false && gh api"), "isn't the workflow that was reviewed"],
+  ["another workflow that can post the lane", ".github/workflows/ci.yml", (s) => s.replace(/^jobs:/m, "permissions:\n  statuses: write\n\njobs:"), "ci.yml: may write statuses"],
   ["a lane status that isn't the decision", ".github/workflows/lane.yml", (s) => s.replace('-f state="$state"', "-f state=success"), "the status lane isn't posted once"],
   ["a lane gate that waits on a verdict it can't read", "tooling/checks/lane.mjs", (s) => s.replace("(pending|fail\\b.*)?$/", "/"), 'case "a verdict with a full stop"'],
   ["a lane gate that passes a PR waiting for its review", "tooling/checks/lane.mjs", (s) => s.replace('waits.length ? "pending" : "success"', '"success"'), 'case "standard without review" should be pending'],
