@@ -93,6 +93,9 @@
             "md": "size-8 p-1.5",
             "lg": "size-9 p-2"
           }
+        },
+        "attrs": {
+          "aria-hidden": "true"
         }
       }
     ]

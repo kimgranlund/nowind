@@ -267,8 +267,7 @@
   },
   "c-segmented.html": {
     "description": "Show one active option at a time and mark the selected segment with aria-pressed.",
-    "intro": "Use a segmented control when one choice changes the current view. For example, a calendar can show a day, a week or a month.",
-    "exampleNote": "The selected view is fixed here. When a button is pressed, update aria-pressed on the group’s buttons and show the corresponding view."
+    "intro": "Use a segmented control when one choice changes the current view. For example, a calendar can show a day, a week or a month."
   },
   "c-select.html": {
     "description": "Style a native select, group related options and show an ellipsis when the selected value is too long."
