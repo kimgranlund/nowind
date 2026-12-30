@@ -1,9 +1,12 @@
 import { readFileSync } from "node:fs";
+import { gallery, lab, palettesOnly, preview } from "./theme-preview.mjs";
 
 const { example } = JSON.parse(readFileSync(new URL("home.json", import.meta.url), "utf8"));
 const steps = Array.from({ length: 12 }, (_, i) => i + 1);
 const crimson = [...steps, ...steps.map(n => "a" + n)]
   .map(step => `  --accent-1-${step}: var(--colors-crimson-${step});`).join("\n");
+
+const crimsonTokens = Object.fromEntries([...steps, ...steps.map(n => "a" + n)].map(step => [`--accent-1-${step}`, `var(--colors-crimson-${step})`]));
 
 const page = href => `<!doctype html>
 <html lang="en">
@@ -29,6 +32,7 @@ export const themeGuides = [
           { file: "theme.css", lang: "CSS", source: `:root {
   --accent-1-9: var(--colors-crimson-9);
 }` },
+          preview({ "--accent-1-9": "var(--colors-crimson-9)" }),
           'Open <code>index.html</code>. The Send invite button turns crimson. Disable the declaration in your browser’s developer tools to see the original orange. Every <code>bg-accent-1-9</code> reads that step. Links and pale fills still use their own steps.',
         ],
       },
@@ -39,7 +43,8 @@ export const themeGuides = [
 ${crimson}
   --accent-1-contrast: var(--accent-1-contrast-white);
 }` },
-          'See <a href="colour.html">Color</a> to choose a step for each use. The <a href="palette-seeds.html">palette seeds</a> on <code>main</code> require a different build. Setting a seed in 1.11.1 has no effect.',
+          preview({ ...crimsonTokens, "--accent-1-contrast": "var(--accent-1-contrast-white)" }, { palettes: [["accent-1", "Accent 1, steps 1 to 12"], ["accent-1", "Accent 1, transparent steps a1 to a12", true]] }),
+          'See <a href="colour.html">Color</a> to choose a step for each use. The <a href="palette-seeds.html">palette seeds</a> on <code>main</code> require a different build. Setting a seed in 1.11.1 has no effect. See <a href="palette-seeds.html#themes">six example themes</a> made from seeds.',
         ],
       },
       {
@@ -52,6 +57,7 @@ ${crimson}
   --font-control: var(--font-body);
   --radius-units: 3;
 }` },
+          preview({ "font-size": "18px", "--fluid": "0", "--font-body": "system-ui, sans-serif", "--font-control": "var(--font-body)", "--radius-units": "3" }, { palettes: [] }),
           'Inspect the button. At an 18px base, one spacing unit is 4.5px and <code>h-8</code> is 36px tall. Change the root size to 16px and the button becomes 32px tall. Remove <code>--fluid</code> to restore viewport scaling. See <a href="type-space.html">Type and space</a>.',
         ],
       },
@@ -61,6 +67,12 @@ ${crimson}
           { file: "index.html", lang: "HTML", source: `<div id="partner" class="scope">
 ${example.html}
 </div>` },
+          { html: `<div data-theme-preview class="flex flex-wrap items-center gap-3 p-4 rounded-md bg-neutral-1">
+${example.html}
+<div class="scope" style="${Object.entries({ ...crimsonTokens, "--accent-1-contrast": "var(--accent-1-contrast-white)" }).map(([k, v]) => `${k}: ${v}`).join("; ")}">
+${example.html}
+</div>
+          </div>` },
           'The first button returns to orange. The second turns crimson. Direct step utilities inherit the override. The <code>scope</code> class recalculates color roles and element defaults there too. A scope sizes controls from its own font size. Set <code>--font-control</code> and <code>--bg-page</code> locally if those need to change.',
         ],
       },
@@ -71,6 +83,7 @@ ${example.html}
           { file: "theme.css", lang: "CSS", source: `#partner {
   --accent-1-9: light-dark(#b51d54, #d83272);
 }` },
+          preview({ "--accent-1-9": "light-dark(#b51d54, #d83272)" }),
         ],
       },
       {
@@ -87,6 +100,18 @@ ${example.html}
     description: "Build a palette from one color with the CSS on main. The published 1.11.1 package uses individual steps.",
     sections: [
       {
+        id: "try", title: "Try your own colors", blocks: [
+          "Start from a theme or pick the colors yourself. Accent makes the brand palette. Paper and ink make the grays.",
+          ...lab(),
+        ],
+      },
+      {
+        id: "themes", title: "Example themes", blocks: [
+          "Six themes on the same screen, with the palettes each one generates. Copy the CSS and change what you like.",
+          ...gallery(),
+        ],
+      },
+      {
         id: "build", title: "Use the build from main", blocks: [
           'For the npm or CDN files at 1.11.1, follow <a href="themes.html">Themes</a>. To try seeds, run <code>npm ci</code> and <code>npm run build</code> in a checkout of <a href="https://github.com/kimgranlund/nowind/tree/main">main</a>. Copy <code>packages/core/dist/nowind.min.css</code> beside your page.',
           'Load the local file in place of the CDN link. Start with an empty <code>theme.css</code> so earlier overrides don’t hide the effect of the seed.',
@@ -98,8 +123,10 @@ ${example.html}
           { file: "theme.css", lang: "CSS", source: `:root {
   --accent-1-seed: teal;
 }` },
+          preview({ "--accent-1-seed": "teal" }, { palettes: [["accent-1", "Accent 1, steps 1 to 12"], ["accent-1", "Accent 1, transparent steps a1 to a12", true]] }),
           'Send invite turns teal. The seed supplies solid step 9. Nowind mixes the other steps with neutrals, builds the alpha steps and picks the label color from step 9. Warning keeps a light label. See <a href="colour.html">Color</a> for the steps.',
-          'Each accent from <code>--accent-1-seed</code> through <code>--accent-4-seed</code> has its own input. The status colors use <code>--danger-seed</code>, <code>--warning-seed</code>, <code>--success-seed</code> and <code>--info-seed</code>.',
+          'Each accent from <code>--accent-1-seed</code> through <code>--accent-4-seed</code> has its own input. The status colors use <code>--danger-seed</code>, <code>--warning-seed</code>, <code>--success-seed</code> and <code>--info-seed</code>. These are the default palettes, each from its one seed.',
+          palettesOnly({}, [["accent-1", "--accent-1-seed"], ["accent-2", "--accent-2-seed"], ["accent-3", "--accent-3-seed"], ["accent-4", "--accent-4-seed"], ["danger", "--danger-seed"], ["warning", "--warning-seed"], ["success", "--success-seed"], ["info", "--info-seed"], ["neutral", "--paper-seed to --ink-seed"]]),
         ],
       },
       {
@@ -110,6 +137,7 @@ ${example.html}
   --ink-seed: light-dark(#282119, #fff4df);
   --accent-1-seed: light-dark(#006761, #67d9ca);
 }` },
+          preview({ "--paper-seed": "light-dark(#fffaf0, #1a1712)", "--ink-seed": "light-dark(#282119, #fff4df)", "--accent-1-seed": "light-dark(#006761, #67d9ca)" }, { palettes: [["neutral", "Neutral, from paper to ink"], ["accent-1", "Accent 1, steps 1 to 12"]] }),
           'Append the rule and switch <code>data-color-mode</code> on <code>&lt;html&gt;</code> between <code>light</code> and <code>dark</code>. Check the page background, button fill and label in each mode.',
         ],
       },
@@ -122,6 +150,12 @@ ${example.html}
           { file: "theme.css", lang: "CSS", source: `#partner {
   --accent-1-seed: crimson;
 }` },
+          { html: `<div data-theme-preview class="palette flex flex-wrap items-center gap-3 p-4 rounded-md bg-neutral-1" style="--accent-1-seed: teal">
+${example.html}
+<div class="palette" style="--accent-1-seed: crimson">
+${example.html}
+</div>
+          </div>` },
           'Only the second button turns crimson. If you remove <code>palette</code>, the region inherits the steps calculated on the root.',
         ],
       },
@@ -131,6 +165,7 @@ ${example.html}
           { file: "theme.css", lang: "CSS", source: `:root {
   --accent-1-9: var(--colors-blue-9);
 }` },
+          preview({ "--accent-1-seed": "teal", "--accent-1-9": "var(--colors-blue-9)" }, { palettes: [["accent-1", "Accent 1: step 9 is pinned, the rest still come from the teal seed"]] }),
           'The partner button stays crimson. A <code>palette</code> region recalculates every step, even one you pinned on the root. Repeat a pin on the region if you need it there too.',
           'For normal token declarations on the same element, unlayered CSS wins over <code>nowind.styles</code>, then <code>nowind.packs</code>, then <code>nowind.theme</code>. Load Nowind first to establish that order. A value set directly on a child always wins over an inherited value.',
         ],

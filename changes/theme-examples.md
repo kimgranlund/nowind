@@ -1,0 +1,1 @@
+- **See what a theme does before you copy it.** Palette seeds has six example themes and a color picker that writes the CSS for you. Each rule there and on Themes now shows its result in light and dark, with the palettes it generates.

@@ -10,6 +10,7 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 | `apps/docs/shared/media/sunrise.svg` | First frame shared by the Image and Video examples | original asset |
 | `apps/docs/shared/media/sunrise.webm` | Silent sunrise clip for Video | original asset |
 | `apps/docs/shared/media/knock.wav` | Short door knock for Audio player | original asset |
+| `apps/docs/shared/theme-lab.js` | The color picker on Palette seeds: puts the chosen colors on its preview and in the CSS under it. The page shows every example without it | yes |
 | `apps/docs/shared/component-nav.css` | Responsive component navigation, in-flow compact menu without JavaScript and wrapping for narrow examples | yes |
 | `apps/docs/shared/component-nav.js` | Enables sticky compact navigation and tracks the current section and the space occupied by the header and menu | yes |
 | `apps/docs/shared/site.js` | The script keeps keyboard focus visible in scrolling example tab strips. On generated pages the script adds a Copy action to each marked Docs code frame, with manual selection if the clipboard is unavailable. The one script every page loads: the ⌘K command palette over `apps/docs/shared/search.json` (filter chips, grouped one-line results), the site map dialog (one section's pages at a time, chosen by its tabs), the display settings panel (theme light, dark or system; base size 12 to 18px on the root; fluid scale on or off (`--fluid` on the root, copied into example frames); tier product, content or brand on the main region and example frames, each region keeping its own until one is chosen; a fixed 14px `scope text-chrome` panel; each saved in `localStorage` once chosen, the theme, size and fluid scale applied before paint by a head script; a page may start from its own size and fluid scale through `style` on its root, as the design studio does) and loads the glass lens (`packages/core/src/lens.js`) | yes |
@@ -26,6 +27,7 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 |---|---|---|
 | `apps/docs/build/guide-install.mjs` | Package choices, stylesheet setup, CLI and build plugins | yes |
 | `apps/docs/build/guide-theme.mjs` | Theme overrides, palette seeds and migration examples | yes |
+| `apps/docs/build/theme-preview.mjs` | The previews on the Themes and Palette seeds pages: one small screen in light and dark, the palettes a theme generates, the six example themes and the color picker | yes |
 | `apps/docs/build/guide-agents.mjs` | Coding agents, Playground demos, templates and local setup | yes |
 | `apps/docs/build/guide-runtime.mjs` | A2UI messages, file editing, proposals and browser tools | yes |
 | `apps/docs/build/page-metadata.json` | Browser descriptions, optional title and introduction overrides and notes on what the examples do keyed by the generated docs filename. The template adds the Nowind suffix. | yes |
