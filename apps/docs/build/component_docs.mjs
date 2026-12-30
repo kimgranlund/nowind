@@ -11,6 +11,16 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { render, renderTree } from "../../../packages/components/lib/render.mjs";
 
+import { fields } from "./examples-fields.mjs";
+import { choices } from "./examples-choices.mjs";
+import { dates } from "./examples-dates.mjs";
+import { numbers } from "./examples-numbers.mjs";
+import { media } from "./examples-media.mjs";
+import { inputs } from "./examples-inputs.mjs";
+import { overlays } from "./examples-overlays.mjs";
+import { popups } from "./examples-popups.mjs";
+
+const groups = [fields, choices, dates, numbers, media, inputs, overlays, popups];
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 
 export const BTN = "inline-flex items-center justify-center h-8 px-4 rounded-sm";
@@ -26,60 +36,30 @@ export const NESTED_ICON = "inline-flex items-center justify-center size-6 p-0 r
 export const CARD = "p-6 rounded-md bg-neutral-1 border border-neutral-6";
 export const MENU_ITEM = "flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1";
 
-export const CALENDAR_DAYS = `    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="1 March 2027"><span>1</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="2 March 2027"><span>2</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-accent-1-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer font-semibold" aria-pressed="false" aria-current="date" aria-label="3 March 2027"><span>3</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="4 March 2027"><span>4</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="true" aria-label="5 March 2027"><span>5</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="6 March 2027"><span>6</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="7 March 2027"><span>7</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="8 March 2027"><span>8</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="9 March 2027"><span>9</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="10 March 2027"><span>10</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="11 March 2027"><span>11</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="12 March 2027"><span>12</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="13 March 2027"><span>13</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="14 March 2027"><span>14</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="15 March 2027"><span>15</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="16 March 2027"><span>16</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="17 March 2027"><span>17</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="18 March 2027"><span>18</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="19 March 2027"><span>19</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="20 March 2027"><span>20</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="21 March 2027"><span>21</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="22 March 2027"><span>22</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="23 March 2027"><span>23</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="24 March 2027"><span>24</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="25 March 2027"><span>25</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="26 March 2027"><span>26</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="27 March 2027"><span>27</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="28 March 2027"><span>28</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="29 March 2027"><span>29</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="30 March 2027"><span>30</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="31 March 2027"><span>31</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-8 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="1 April 2027"><span>1</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-8 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="2 April 2027"><span>2</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-8 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="3 April 2027"><span>3</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-8 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="4 April 2027"><span>4</span></button>`;
-
 export const GHOST_ICON = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12";
 
 // Components drawn from their contracts: the snippet is the contract's example rendered by packages/components/lib/render.mjs, so the
 // markup lives once, in the contract, and the docs, the A2UI catalog and the runtime draw the same thing.
 let _DRAWN = null;
+const byPage = new Map();
 
-// The markup of contract cid's example eid, drawn by packages/components/lib/render.mjs; with no eid, pattern cid's tree.
-export function drawn(cid, eid = null) {
+function loadDrawings() {
   if (_DRAWN == null) {
     const read = (d) => readdirSync(join(ROOT, d)).filter((n) => n.endsWith(".json")).map((n) => JSON.parse(readFileSync(join(ROOT, d, n), "utf8")));
     const byId = {};
     _DRAWN = {};
     for (const c of read("packages/components/components")) {
       byId[c.id] = c;
+      if (c.docs !== "none") byPage.set(c.docs ?? c.id, c);
       _DRAWN[c.id] = Object.fromEntries((c.examples || []).map((x) => [x.id, render(c, x.props)]));
     }
     _DRAWN._patterns = Object.fromEntries(read("packages/patterns/patterns").map((p) => [p.id, renderTree(p.tree, byId, { prefix: "doc-" + p.id + "-", data: p.data || {} })]));
   }
+}
+
+// The markup of contract cid's example eid, drawn by packages/components/lib/render.mjs; with no eid, pattern cid's tree.
+export function drawn(cid, eid = null) {
+  loadDrawings();
   return eid == null ? _DRAWN._patterns[cid] : _DRAWN[cid][eid];
 }
 
@@ -675,31 +655,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
     },
     {
         "slug": "text-field", "since": "0.6.0", "name": "Text field", "icon": "ph-textbox", "group": "Forms",
-        "summary": "A labelled field built from slots: a leading icon that says what kind of value it takes, a prefix, the input, a suffix and a trailing action. The box is the control; the input inside is bare.",
-        "html": `<div class="flex flex-col gap-4 max-w-form">
-  <div class="flex flex-col gap-2">
-    <label for="doc-name" class="text-sm font-semibold">Full name</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
-      <i class="icon ph ph-user-circle fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
-      <input id="doc-name" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="name" placeholder="Ada Lovelace" aria-describedby="doc-name-help">
-    </div>
-    <span id="doc-name-help" class="text-sm fg-neutral-11">Shown on your profile.</span>
-  </div>
-  <div class="flex flex-col gap-2">
-    <label for="doc-email" class="text-sm font-semibold">Email</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
-      <i class="icon ph ph-envelope-simple fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
-      <input id="doc-email" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="doc-email-error">
-      <i class="icon ph ph-warning-circle fg-danger-11 size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i>
-    </div>
-    <span id="doc-email-error" class="text-sm fg-danger-11">Enter a complete email address.</span>
-  </div>
-  <div class="flex flex-col gap-2">
-    <label for="doc-photo" class="text-sm font-semibold">Photo</label>
-    <input id="doc-photo" type="file" accept="image/*" aria-describedby="doc-photo-help">
-    <span id="doc-photo-help" class="text-sm fg-neutral-11">PNG or JPEG, up to 5 MB. The reset themes the button.</span>
-  </div>
-</div>`,
+        "summary": "Collect one line of text with a visible label, an optional icon and a hint or error.",
         "examples": [
             {"id": "slots", "label": "Slots",
              "summary": "Five slots, always in this order: leading icon, prefix, input, suffix, trailing. Any of them can be left out. An icon or a nested control at either end sits one margin from the edge, the same as in a button.",
@@ -820,9 +776,14 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
       <span class="fg-neutral-8" aria-hidden="true">min</span>
     </div>
   </div>
+  <div class="flex flex-col gap-2">
+    <label for="doc-photo" class="text-sm font-semibold">Photo</label>
+    <input id="doc-photo" type="file" accept="image/png,image/jpeg" aria-describedby="doc-photo-help">
+    <span id="doc-photo-help" class="text-sm fg-neutral-11">Choose a PNG or JPEG. The file stays on this device.</span>
+  </div>
 </div>`},
             {"id": "states", "label": "States",
-             "summary": "The box shows every state of the input inside it: <code>focus-within:</code> turns the border accent, <code>has-invalid:</code> turns it danger. A disabled or read-only field says so with its fill as well as its text.",
+             "summary": "These examples show fixed states. The count and error text stay in place as you type. Try the email example above to see validation update.",
              "html": `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
   <div class="flex flex-col gap-2">
     <label for="doc-handle" class="text-sm font-semibold">Handle</label>
@@ -857,33 +818,18 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
   </div>
 </div>`},
         ],
-        "use": ["A leading icon for the kind of value, so a long form scans by shape.", "Prefixes and suffixes for parts the person doesn't type: a scheme, a currency sign, a unit.", "Use <code>gap-2</code> between the label, field and help text. Leave <code>gap-4</code> between fields."],
-        "avoid": ["A placeholder instead of a label.", `A unit inside the value ("72.5 kg"): it breaks number keyboards and parsing.`, "More than one trailing action in a box."],
+        "use": ["When someone needs to enter a single value, such as a name or email address.", "Match the input type and autocomplete value to the information you need. Give each input a unique ID so its label and hint point to it.", "Explain how to correct an error. The error replaces the hint and sets aria-invalid. Your app decides when to clear it."],
+        "avoid": ["Using a placeholder as the only label. It disappears when someone starts typing.", "Squeezing a message into one line. Use a Textarea for longer answers.", "Passing disabled or readonly as component properties. Both examples use native HTML attributes on the input."],
     },
     {
         "slug": "password-field", "since": "1.7.0", "name": "Password field", "icon": "ph-password", "group": "Forms",
-        "summary": "A password with a key that shows what was typed. The key is a toggle: <code>aria-pressed</code> says whether the password shows, and the input's <code>type</code> follows.",
-        "html": `<div class="flex flex-col gap-4 max-w-form">
-${drawn("password-field", "current")}
-${drawn("password-field", "new")}
-${drawn("password-field", "error")}
-</div>
-` + CONTROLS_SCRIPT,
-        "use": ["Use <code class=\"whitespace-normal wrap-anywhere\">autocomplete=\"new-password\"</code> so a password manager can suggest a strong password.", "The rule for a new password as help, before they type.", "Hide it again when the form is sent, so the browser doesn't save it as plain text; <code>controls()</code> does."],
-        "avoid": ["A second field to confirm it; the show key lets people check.", "Blocking paste: it breaks password managers."],
+        "summary": "Mask a password and let people check it with a Show password button.",
+        "use": ["When someone signs in, creates an account or changes a password and needs to check what they typed.", "Use current-password for a saved password and new-password for a replacement. Put any requirements in the hint.", "Keep the button’s name stable. The controls script updates aria-pressed when the password is visible and hides it again on form submission."],
+        "avoid": ["Blocking paste or autofill. Both help people use password managers.", "Putting a real password in the example or the page source.", "Using a password field for a verification code. Use One-time code for a code made of digits."],
     },
     {
         "slug": "select", "since": "0.6.0", "name": "Select", "icon": "ph-list-dashes", "group": "Forms",
-        "summary": "A native select. <code>select-base</code> turns on the customizable select, so the picker takes the theme; a <code>&lt;button&gt;</code> holding <code>&lt;selectedcontent&gt;</code> lets a long value end in an ellipsis instead of wrapping.",
-        "html": `<div class="flex flex-col gap-2 max-w-form">
-  <label for="doc-tz" class="text-sm font-semibold">Time zone</label>
-  <select id="doc-tz" class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full">
-    <button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate"></selectedcontent></button>
-    <option>Europe/Helsinki (UTC+2)</option>
-    <option>Europe/London (UTC+0)</option>
-    <option>America/New_York (UTC−5)</option>
-  </select>
-</div>`,
+        "summary": "Choose one value from a fixed list in a native picker.",
         "examples": [
             {"id": "groups", "label": "Groups",
              "summary": `<code>&lt;optgroup&gt;</code> names a group, <code>&lt;hr&gt;</code> draws a rule between groups, and <code>disabled</code> dims an option.`,
@@ -904,12 +850,12 @@ ${drawn("password-field", "error")}
   </select>
 </div>`},
         ],
-        "use": ["Five or more options; fewer fit a segmented control or radios."],
-        "avoid": ["Options people need to compare side by side."],
+        "use": ["Use Select when people need one answer from a fixed list and can recognize it by name.", "Keep the label visible after selection. Give each select a unique ID and match the label to it.", "Use native HTML for option groups, dividers or individual disabled options. The component accepts a list of strings and can disable the whole field."],
+        "avoid": ["For a few choices people need to compare, show radio buttons in a Choice group.", "If an answer outside the list is valid, offer suggestions with a Combobox."],
     },
     {
         "slug": "form-controls", "since": "0.6.0", "name": "Checkbox, radio and switch", "icon": "ph-toggle-right", "group": "Forms",
-        "summary": `Native inputs drawn by the reset at Affine's mark size. A switch is a checkbox with <code>role="switch"</code>.`,
+        "summary": "Compare a checkbox for an independent choice, a switch for an immediate setting and radio buttons for a single answer.",
         "html": `<div class="flex flex-col gap-3">
   <label class="inline-flex items-center gap-3 text-base cursor-pointer"><input type="checkbox" checked> Product updates</label>
   <label class="inline-flex items-center gap-3 text-base cursor-pointer"><input type="radio" name="doc-plan" checked> Team plan</label>
@@ -919,7 +865,7 @@ ${drawn("password-field", "error")}
 </div>`,
         "examples": [
             {"id": "mixed", "label": "Select all",
-             "summary": `A checkbox over a list shows a dash while only some are on. HTML has no attribute for it: a line of script sets <code>indeterminate</code>.`,
+             "summary": "A dash means some notifications are on. Set the indeterminate property in JavaScript each time the selection changes.",
              "html": `<fieldset class="flex flex-col gap-3 border-0 p-0" id="doc-topics">
   <legend class="sr-only">Notifications</legend>
   <label class="inline-flex items-center gap-3 text-base cursor-pointer"><input type="checkbox" data-all> All notifications</label>
@@ -939,8 +885,8 @@ ${drawn("password-field", "error")}
 }
 </script>`},
         ],
-        "use": ["A switch for a setting that applies at once; a checkbox for one that waits for Save.", "Wrap each one in its label, so the text is part of the target."],
-        "avoid": ["Wrapping inputs in custom elements; the reset styles the native ones."],
+        "use": ["Use a checkbox when each choice stands on its own, a switch when a change applies immediately and radio buttons when only one answer is allowed.", "Wrap each input in a label to make the text clickable. Space toggles a checkbox or switch. For radios, give the group a legend and use the arrow keys to change the selection."],
+        "avoid": ["Avoid a switch when people must press Save to apply the change.", "Reserve the mixed state for a checkbox that summarizes a partial selection. Keep switches strictly on or off."],
     },
     {
         "slug": "card", "since": "0.6.0", "name": "Card", "icon": "ph-cards", "group": "Layout",
@@ -1004,7 +950,7 @@ ${drawn("password-field", "error")}
     },
     {
         "slug": "menu", "since": "0.6.0", "name": "Popover menu", "icon": "ph-list", "group": "Overlays",
-        "summary": "A menu that opens with <code>popovertarget</code> and sits against its button with <code>anchor-bottom</code>. No script.",
+        "summary": "Choose one value from a short list that opens beside a button.",
         "html": `<div class="group inline-block">
 <button class="inline-flex items-center justify-center h-8 ps-0 pe-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer gap-1" popovertarget="doc-sort"><i class="icon ph ph-sort-ascending size-8 p-1.5 -ms-px -me-1"></i><span>Sort</span><i class="icon ph ph-caret-down transition group-open:rotate-180 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></button>
 <div id="doc-sort" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
@@ -1014,30 +960,26 @@ ${drawn("password-field", "error")}
   </div>
 </div>
 </div>`,
-        "use": ["Put layout classes such as <code>flex</code> on an inner element: on the popover itself they would keep it visible when closed."],
-        "avoid": ["A menu for the page's main navigation."],
+        "use": ["Use a popover menu for one setting that can change while the page stays available.", "Give each option a distinct label. Its label is also its value.", "In these examples, open with Enter or Space, move with Up and Down and choose with Enter or Space. Escape or a click outside dismisses the list without changing the value."],
+        "avoid": ["Use an Action menu for commands such as Rename and Delete. Use a Select to submit a value with a form.", "If several settings need attention together, use a Drawer or keep them on the page."],
     },
     {
         "slug": "dialog", "since": "0.6.0", "name": "Dialog", "icon": "ph-app-window", "group": "Overlays",
-        "summary": "A modal <code>&lt;dialog&gt;</code> opened with the <code>command</code> attribute; the reset dims the page behind it.",
-        "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-dialog" command="show-modal"><i class="icon ph ph-trash size-8 p-1.5 -ms-px"></i><span>Delete project…</span></button>
-<dialog id="doc-dialog" class="m-auto p-8 rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full" aria-labelledby="doc-dialog-title">
-  <div class="flex flex-col gap-6">
-    <h3 id="doc-dialog-title" class="text-lg font-semibold">Delete project?</h3>
-    <p class="text-base fg-neutral-11">This removes the project for everyone. You can't undo this.</p>
-    <div class="flex justify-end gap-3">
-      <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-dialog" command="close"><span>Cancel</span></button>
-      <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer" commandfor="doc-dialog" command="close"><span>Delete</span></button>
-    </div>
-  </div>
-</dialog>`,
+        "summary": "Pause work for one decision or a short task in a centered modal.",
         "examples": [
             {"id": "alert", "label": "Alert dialog",
-             "summary": "Cancel takes focus first. Cancel and Escape close this alert. Connect Delete to your app and close the dialog after the project is removed.",
-             "html": drawn("dialog", "alert")},
+             "summary": "Cancel takes focus first. Both buttons and Escape dismiss this example. In your app, close the dialog only after deletion succeeds.",
+             "html": drawnWith("dialog", {
+    id: "cx-dialog-alert",
+    label: "Delete project…",
+    title: "Delete project?",
+    alert: true,
+    children: ['<p class="text-base fg-neutral-11">This removes the project for everyone.</p>'],
+    actions: [`<button class="${BTN} state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer" type="button" commandfor="cx-dialog-alert" command="close"><span>Delete</span></button>`]
+})},
         ],
-        "use": ["<code>m-auto</code> centers it; the reset zeroes margins.", "Confirm destructive actions with the action's own word, not OK."],
-        "avoid": ["Dialogs that open on page load."],
+        "use": ["Use a dialog when someone needs to finish or dismiss a short task before continuing.", "Give each dialog its own ID. The title names it, and the browser moves focus inside. Escape closes it and returns focus to the button that opened it.", "Reserve alert dialogs for urgent decisions. Put Cancel first and give the other button a specific verb such as Discard."],
+        "avoid": ["Use a Drawer for a group of filters or settings that can occupy the edge of the screen. Both controls block the page.", "Use a popover for a detail people can dismiss by clicking elsewhere."],
     },
     {
         "slug": "accordion", "since": "0.6.0", "name": "Accordion", "icon": "ph-rows", "group": "Disclosure",
@@ -1154,7 +1096,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "tooltip", "since": "0.8.0", "name": "Tooltip", "icon": "ph-chat-centered-text", "group": "Overlays",
-        "summary": "A hint that shows when its trigger is hovered or focused. The wrapper is a <code>group</code>; the hint uses <code>group-hover:</code> and <code>group-focus-within:</code>. No script.",
+        "summary": "Show an icon button’s name on hover and keyboard focus.",
         "html": `<span class="group relative inline-block">
   <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Copy link" aria-describedby="doc-tip"><i class="icon ph ph-link size-8 p-1.5 -m-px"></i></button>
   <span id="doc-tip" role="tooltip" class="absolute top-full start-0 z-20 mt-1 px-3 py-1 rounded-xs bg-neutral-12 fg-neutral-1 text-sm whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity">Copy link</span>
@@ -1181,21 +1123,14 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
   </span>
 </div>`},
         ],
-        "use": ["A short label for an icon-only button, also given as its <code>aria-label</code>.", "<code>group-focus-within:</code> as well as <code>group-hover:</code>, so keyboard users see it."],
-        "avoid": ["Anything people need to read to finish a task; put it on the page."],
+        "use": ["Use a tooltip for a short, optional reminder on a familiar icon button.", "The button’s label supplies both its accessible name and the hint text. Keep the label brief because some screen readers may announce it twice.", "CSS shows the hint on hover or focus. The example script also lets you press Escape while the button has focus."],
+        "avoid": ["Keep essential instructions visible, especially on touch screens where hover may be unavailable.", "Use a Popover card for a short profile. Keep links and other controls out of the hint."],
     },
     {
         "slug": "combobox", "since": "0.8.0", "name": "Combobox", "icon": "ph-magnifying-glass", "group": "Forms",
-        "summary": "A text field with suggestions, using the native <code>list</code> attribute and a <code>&lt;datalist&gt;</code>.",
-        "html": `<div class="flex flex-col gap-2 max-w-form">
-  <label for="doc-country" class="text-sm font-semibold">Country</label>
-  <input id="doc-country" list="doc-countries" class="h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full" placeholder="Start typing">
-  <datalist id="doc-countries">
-    <option value="Finland"></option><option value="France"></option><option value="Germany"></option><option value="Japan"></option>
-  </datalist>
-</div>`,
-        "use": ["Long lists where typing is faster than scrolling, and free text is allowed."],
-        "avoid": ["A fixed set of five or fewer; use radios or a segmented control."],
+        "summary": "Suggest common answers as people type and accept free text.",
+        "use": ["Use Combobox when people can enter their own answer and a few suggestions could save typing.", "Keep a visible label. Give each input a unique ID and point its list attribute to the matching datalist.", "Test the suggestions with the browsers and screen readers your audience uses. People must be able to finish by typing alone."],
+        "avoid": ["Use Select for a fixed set of allowed answers. A datalist does not validate membership.", "Use Text field when there are no suggestions or when people need a persistent hint or error message."],
     },
     {
         "slug": "sortable-table", "since": "0.8.0", "name": "Sortable table", "icon": "ph-sort-ascending", "group": "Data display",
@@ -1220,16 +1155,9 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "date-range", "since": "0.8.0", "name": "Date range", "icon": "ph-calendar-blank", "group": "Forms",
-        "summary": "Two native date fields grouped as one, with their own labels.",
-        "html": `<fieldset class="flex flex-col gap-2 border-0 p-0">
-  <legend class="text-sm font-semibold pb-4">Stay</legend>
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <div class="flex flex-col gap-2"><label for="doc-from" class="text-sm font-normal fg-neutral-11">Check in</label><input id="doc-from" type="date" class="h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full" value="2027-03-01"></div>
-    <div class="flex flex-col gap-2"><label for="doc-to" class="text-sm font-normal fg-neutral-11">Check out</label><input id="doc-to" type="date" class="h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full" value="2027-03-05"></div>
-  </div>
-</fieldset>`,
-        "use": ["Native date inputs: they bring the platform's picker and keyboard support."],
-        "avoid": ["A single text field for both dates."],
+        "summary": "Two labeled date inputs for the start and end of a period.",
+        "use": ["When people need to enter two related dates, such as the first and last days of a report.", "Tab through the two native fields. Each label identifies its date even when the fields stack.", "Each date limits the other when the fields first render. The example script updates those limits as you edit, without replacing either input."],
+        "avoid": ["The fields allow equal dates and empty values. Check any minimum stay or required dates in your app.", "For one day, use a date field or a calendar."],
     },
     {
         "slug": "media-card", "since": "0.8.0", "name": "Media card", "icon": "ph-image", "group": "Layout",
@@ -1252,32 +1180,13 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "textarea", "since": "0.20.0", "name": "Textarea", "icon": "ph-text-align-left", "group": "Forms",
-        "summary": "A field for more than one line. It pads like a text field and grows with <code>rows</code>.",
-        "html": `<div class="flex flex-col gap-2 max-w-form">
-  <label for="doc-bio" class="text-sm font-semibold">Bio</label>
-  <textarea id="doc-bio" rows="4" class="px-4 py-3 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full" aria-describedby="doc-bio-help" placeholder="A few words about you"></textarea>
-  <span id="doc-bio-help" class="text-sm fg-neutral-11">Up to 280 characters.</span>
-</div>`,
-        "use": ["Set <code>rows</code> to the length you expect; the reset lets people resize it vertically.", "Tie the help line to the field with <code>aria-describedby</code>."],
-        "avoid": ["A textarea for one line of text; use a text field."],
+        "summary": "A labeled field for several lines of plain text.",
+        "use": ["Use a textarea when an answer may span several lines, such as a profile bio or delivery instructions.", "Give the field a visible label. Use the linked help text for instructions that people need while they type.", "Use the field-sizing-fixed class to start at the height set by rows. People can still resize the field vertically."],
+        "avoid": ["A short title only needs a single-line text field.", "A hint alone cannot enforce a character limit. Add maxlength to the HTML if the limit matters."],
     },
     {
         "slug": "slider", "since": "0.20.0", "name": "Slider", "icon": "ph-sliders-horizontal", "group": "Forms",
-        "summary": "A native range input, themed by the reset: a grey track, with the fill and thumb in charcoal (off-white in dark). Its value prints beside the label in tabular figures.",
-        "html": `<div class="flex flex-col gap-4 max-w-form">
-  <div class="flex flex-col gap-2">
-    <div class="flex justify-between text-sm font-medium"><label for="doc-volume">Volume</label><span class="fg-neutral-11 tabular-nums">60%</span></div>
-    <input id="doc-volume" type="range" min="0" max="100" value="60" class="w-full">
-  </div>
-  <div class="flex flex-col gap-2">
-    <label for="doc-radius" class="text-sm font-semibold">Corner radius</label>
-    <div class="flex items-center gap-4">
-      <span class="text-sm fg-neutral-11 tabular-nums">0</span>
-      <input id="doc-radius" type="range" min="0" max="24" value="8" class="grow">
-      <span class="text-sm fg-neutral-11 tabular-nums">24</span>
-    </div>
-  </div>
-</div>`,
+        "summary": "Adjust one setting along a track and read its value beside the label.",
         "examples": [
             {"id": "upright", "label": "Upright",
              "summary": `Set <code class="whitespace-normal wrap-anywhere">aria-orientation="vertical"</code> and give the slider a height. The lowest value goes at the bottom.`,
@@ -1286,55 +1195,32 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
   <div class="flex flex-col items-center gap-2"><input id="doc-treble" type="range" aria-orientation="vertical" min="0" max="10" value="4" class="h-40"><label for="doc-treble" class="text-sm font-medium">Treble</label></div>
 </div>`},
         ],
-        "use": ["Print the value next to the label so the slider isn't the only way to read it.", "Show the ends of the range when they mean something."],
-        "avoid": ["A slider for an exact number; pair it with a number field or use one."],
+        "use": ["Use a slider when people can judge a setting as they change it, such as volume or zoom.", "Give the input a visible label. Arrow keys move one step, Home goes to the minimum and End goes to the maximum.", "Start on a valid step so the printed number matches the handle position."],
+        "avoid": ["For precise entry, use a number field. For two limits, use a range slider.", "Avoid relying on the handle alone to show the current value. Keep the printed number in sync when your app changes the setting."],
     },
     {
         "slug": "range-slider", "since": "1.7.0", "name": "Range slider", "icon": "ph-arrows-horizontal", "group": "Forms",
-        "summary": `Two native range inputs over one track (<code>range-pair</code>), for the lowest and the highest of a range. The A2UI runtime's <code>controls()</code> stops the handles from crossing and moves the fill.`,
-        "html": drawn("range-slider", "price") + "\n" + CONTROLS_SCRIPT,
-        "use": ["Print both values, so the handles aren't the only way to read them.", "Name what the range is of; each handle says whether it is the lowest or the highest."],
-        "avoid": ["Exact numbers; use two number fields.", "Dates; use a date range."],
+        "summary": "Choose a lower and upper limit with two handles on one track.",
+        "use": ["Use a range slider when people want results between two adjustable limits, such as a nightly price range.", "Name the group for the quantity. The two inputs are named Lowest and Highest.", "Use Tab to reach each handle and the arrow keys to change its value. Start with both values in bounds and the lower value first."],
+        "avoid": ["For one setting, use a slider. For exact limits, use two labeled number fields.", "For arrival and departure dates, use a date range."],
     },
     {
         "slug": "number-field", "since": "0.20.0", "name": "Number field", "icon": "ph-plus-minus", "group": "Forms",
-        "summary": "A field box with a step button at each end and a bare number input between, so people can type or step.",
-        "html": `<div class="flex flex-col gap-2">
-  <label for="doc-seats" class="text-sm font-semibold">Seats</label>
-  <div class="flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition w-fit">
-    <button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 cursor-pointer" aria-label="Fewer seats"><i class="icon ph ph-minus size-6 p-1.5 -m-px"></i></button>
-    <input id="doc-seats" type="number" min="1" max="50" value="5" inputmode="numeric" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 appearance-none text-center tabular-nums">
-    <button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 cursor-pointer" aria-label="More seats"><i class="icon ph ph-plus size-6 p-1.5 -m-px"></i></button>
-  </div>
-</div>`,
-        "use": ["Label each step button with what it does (Fewer seats, More seats), not with minus and plus."],
-        "avoid": ["Step buttons for a value people mostly type, such as a year."],
+        "summary": "Type a number or change it with a pair of step buttons.",
+        "use": ["Use a number field when people need an exact quantity and often adjust it by a step or two.", "Name the quantity in the label and supply a plural unit so the buttons announce actions such as More seats and Fewer seats.", "Use Up and Down to step from the input, or Tab to a button and press Enter or Space. Explain limits in words so people can correct invalid entries."],
+        "avoid": ["For an approximate setting, use a slider.", "For identifiers such as postal codes, use a text field so leading zeros stay intact."],
     },
     {
         "slug": "file-upload", "since": "0.20.0", "name": "File upload", "icon": "ph-upload-simple", "group": "Forms",
-        "summary": "A drop zone that is a label for a hidden file input, so a click opens the picker and the whole area is the target.",
-        "html": `<label class="flex flex-col items-center justify-center text-center gap-3 p-8 rounded-md border-2 border-dashed border-neutral-6 hover:border-neutral-8 bg-neutral-1 cursor-pointer max-w-form transition">
-  <span class="inline-flex items-center justify-center p-4 shrink-0 rounded-full bg-neutral-3 fg-neutral-11"><i class="icon ph ph-upload-simple size-6"></i></span>
-  <span class="text-lg font-semibold">Drop files to upload</span>
-  <span class="text-sm fg-neutral-11">or click to choose · PNG or JPG, up to 10 MB</span>
-  <input type="file" accept="image/png, image/jpeg" multiple class="sr-only">
-</label>`,
-        "use": ["Say which files it takes and how large, before anyone tries.", "Keep the input in the label (<code>sr-only</code>), so keyboard and screen reader users get the native picker."],
-        "avoid": ["A drop zone with no click fallback."],
+        "summary": "Choose one or more files from a device with a native file picker.",
+        "use": ["When someone needs to attach a local file, such as a receipt or a set of photos.", "Put format and size limits in the hint. Check them again on the server before accepting files.", "Keep the input inside its label so the title and hint name it. Tab moves focus to the input and highlights the label."],
+        "avoid": ["Promising drag and drop without a drop handler. The label opens the picker.", "Treating a selection as a successful upload. Read the input’s files on change and confirm success only after the server accepts them."],
     },
     {
         "slug": "tag-input", "since": "0.20.0", "name": "Tag input", "icon": "ph-tag-simple", "group": "Forms",
-        "summary": "Chips inside a field box, each with its own remove button, then a bare input for the next one.",
-        "html": `<div class="flex flex-col gap-2 max-w-form">
-  <label for="doc-topic" class="text-sm font-semibold">Topics</label>
-  <div class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
-    <span class="inline-flex items-center h-6 ps-2.5 pe-0 rounded-xs bg-neutral-3 text-sm font-medium gap-0.5"><span>design</span><button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Remove design"><i class="icon ph-bold ph-x p-0.5"></i></button></span>
-    <span class="inline-flex items-center h-6 ps-2.5 pe-0 rounded-xs bg-neutral-3 text-sm font-medium gap-0.5"><span>tokens</span><button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Remove tokens"><i class="icon ph-bold ph-x p-0.5"></i></button></span>
-    <input id="doc-topic" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Add a topic">
-  </div>
-</div>`,
-        "use": ["Name each remove button after its chip (Remove design).", "Inside a field box the chips take <code>rounded-xs</code>, the nested corner, as a nested select does."],
-        "avoid": ["Chips for a single value; use a select."],
+        "summary": "A field for entering and removing several short labels.",
+        "use": ["Use a tag input when people can supply their own short labels, such as topics or places.", "Include the script with the HTML to add and remove tags. Text stays in the field until someone presses Enter."],
+        "avoid": ["Free entry invites typos when only a few labels are allowed. Offer a choice group instead.", "Tags imply that people can add several items. For a single choice from a list, use a select."],
     },
     {
         "slug": "sidebar-nav", "since": "0.20.0", "name": "Sidebar navigation", "icon": "ph-sidebar-simple", "group": "Navigation",
@@ -1438,33 +1324,16 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "drawer", "since": "0.20.0", "name": "Drawer", "icon": "ph-sidebar", "group": "Overlays",
-        "summary": "A modal <code>&lt;dialog&gt;</code> that sits against the end edge, opened with <code>command</code>. For filters and settings that work on the page behind it.",
-        "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer" command="show-modal"><i class="icon ph ph-funnel size-8 p-1.5 -ms-px"></i><span>Filters</span></button>
-<dialog id="doc-drawer" class="ms-auto me-3 my-3 p-8 rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-auto" aria-labelledby="doc-drawer-title">
-  <div class="flex flex-col gap-6">
-    <div class="flex items-center justify-between gap-4">
-      <h3 id="doc-drawer-title" class="text-lg font-semibold">Filters</h3>
-      <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" commandfor="doc-drawer" command="close" aria-label="Close filters"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
-    </div>
-    <div class="flex flex-col gap-4">
-      <label class="flex items-center gap-3 text-base"><input type="checkbox" checked><span>Assigned to me</span></label>
-      <label class="flex items-center gap-3 text-base"><input type="checkbox"><span>Has attachments</span></label>
-      <div class="flex justify-end gap-3">
-        <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer" command="close"><span>Reset</span></button>
-        <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer" commandfor="doc-drawer" command="close"><span>Apply</span></button>
-      </div>
-    </div>
-  </div>
-</dialog>`,
+        "summary": "Group related settings or filters in a modal panel at the edge of the screen.",
         "examples": [
             {"id": "start", "label": "From the start edge",
              "summary": "<code>me-auto ms-3</code> instead of <code>ms-auto me-3</code>: navigation and outlines open from the side they belong to.",
-             "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer-start" command="show-modal"><i class="icon ph ph-list size-8 p-1.5 -ms-px"></i><span>Navigation</span></button>
+             "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer-start" command="show-modal"><i class="icon ph ph-list size-8 p-1.5 -ms-px" aria-hidden="true"></i><span>Navigation</span></button>
 <dialog id="doc-drawer-start" class="me-auto ms-3 my-3 p-8 rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-auto" aria-labelledby="doc-drawer-start-title">
   <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between gap-4">
       <h3 id="doc-drawer-start-title" class="text-lg font-semibold">Navigation</h3>
-      <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" commandfor="doc-drawer-start" command="close" aria-label="Close"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
+      <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" commandfor="doc-drawer-start" command="close" aria-label="Close"><i class="icon ph ph-x size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
     </div>
     <p class="text-base fg-neutral-11">The same drawer, placed by its margins.</p>
     <div class="flex justify-end gap-3">
@@ -1474,12 +1343,12 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
 </dialog>`},
             {"id": "sheet", "label": "Bottom sheet",
              "summary": "<code>mt-auto mb-3 mx-auto</code> sets it on the bottom edge, centred: the phone's sheet, for a few choices close to the thumb.",
-             "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer-sheet" command="show-modal"><i class="icon ph ph-share-network size-8 p-1.5 -ms-px"></i><span>Share</span></button>
+             "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer-sheet" command="show-modal"><i class="icon ph ph-share-network size-8 p-1.5 -ms-px" aria-hidden="true"></i><span>Share</span></button>
 <dialog id="doc-drawer-sheet" class="mt-auto mb-3 mx-auto p-8 rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full" aria-labelledby="doc-drawer-sheet-title">
   <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between gap-4">
       <h3 id="doc-drawer-sheet-title" class="text-lg font-semibold">Share</h3>
-      <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" commandfor="doc-drawer-sheet" command="close" aria-label="Close"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
+      <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" commandfor="doc-drawer-sheet" command="close" aria-label="Close"><i class="icon ph ph-x size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
     </div>
     <p class="text-base fg-neutral-11">The same drawer, placed by its margins.</p>
     <div class="flex justify-end gap-3">
@@ -1489,12 +1358,12 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
 </dialog>`},
             {"id": "full", "label": "Full height",
              "summary": "<code>h-dvh max-h-dvh my-0 me-0</code> runs it the height of the window against the end edge, and <code>justify-between</code> keeps its actions at the foot: for long settings.",
-             "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer-full" command="show-modal"><i class="icon ph ph-gear-six size-8 p-1.5 -ms-px"></i><span>Settings</span></button>
+             "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer-full" command="show-modal"><i class="icon ph ph-gear-six size-8 p-1.5 -ms-px" aria-hidden="true"></i><span>Settings</span></button>
 <dialog id="doc-drawer-full" class="ms-auto me-0 my-0 h-dvh max-h-dvh p-8 rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full" aria-labelledby="doc-drawer-full-title">
   <div class="flex flex-col gap-6 h-full justify-between">
     <div class="flex items-center justify-between gap-4">
       <h3 id="doc-drawer-full-title" class="text-lg font-semibold">Settings</h3>
-      <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" commandfor="doc-drawer-full" command="close" aria-label="Close"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
+      <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" commandfor="doc-drawer-full" command="close" aria-label="Close"><i class="icon ph ph-x size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
     </div>
     <p class="text-base fg-neutral-11">The same drawer, placed by its margins.</p>
     <div class="flex justify-end gap-3">
@@ -1503,8 +1372,8 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
   </div>
 </dialog>`},
         ],
-        "use": ["<code>ms-auto</code> pushes it to the end edge; <code>my-3 me-3</code> keep it off the window's edges."],
-        "avoid": ["A drawer for a short confirmation; use a dialog."],
+        "use": ["Use a drawer for related filters or settings that people can adjust without interacting with the rest of the page.", "Give each drawer a unique ID and a short title. The title names the panel and its Close button. Escape dismisses the panel and returns focus to the trigger.", "Decide whether changes take effect immediately or only on Apply. Closing a native dialog leaves its fields as they are unless your app resets them."],
+        "avoid": ["Use a centered Dialog for a single confirmation or a popover menu for one choice.", "Keep controls inline when people need to work with the results as they make changes. A drawer blocks interaction with those results.", "The component opens at the end edge. Other placements in these examples use utility classes."],
     },
     {
         "slug": "carousel", "since": "0.21.0", "name": "Carousel", "icon": "ph-slideshow", "group": "Data display",
@@ -1594,41 +1463,15 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "choice-group", "since": "0.21.0", "name": "Choice group", "icon": "ph-list-checks", "group": "Forms",
-        "summary": "A labelled set of options: radios when one is chosen, checkboxes when several are, chips for a compact row, or rows joined in one frame when each option needs a line and a figure (a plan and its price). One <code>&lt;fieldset&gt;</code> and its <code>&lt;legend&gt;</code> name them all.",
-        "html": `<div class="flex flex-col gap-4 max-w-form">
-  <fieldset class="flex flex-col gap-2 border-0 p-0">
-    <legend class="text-sm font-semibold pb-2">Plan</legend>
-    <label class="inline-flex items-center gap-3 text-base cursor-pointer"><input type="radio" name="doc-plan2" value="Team" checked><span>Team</span></label>
-    <label class="inline-flex items-center gap-3 text-base cursor-pointer"><input type="radio" name="doc-plan2" value="Business"><span>Business</span></label>
-  </fieldset>
-  <fieldset class="flex flex-col gap-2 border-0 p-0">
-    <legend class="text-sm font-semibold pb-2">Billing</legend>
-    <div class="flex flex-col gap-px rounded-sm border border-neutral-5 bg-neutral-5 overflow-hidden">
-      <label class="flex items-center gap-4 p-4 bg-neutral-1 hover:bg-neutral-a3 active:bg-neutral-a4 has-checked:bg-neutral-5 cursor-pointer"><input type="radio" name="doc-plan3" value="Monthly" checked><span class="flex flex-col grow min-w-0"><span class="flex items-baseline gap-4"><span class="grow min-w-0 text-lg font-medium">Monthly</span><span class="text-lg font-mono tabular-nums fg-neutral-11 text-end">€12/mo</span></span><span class="text-sm fg-neutral-11">Cancel any time</span></span></label>
-      <label class="flex items-center gap-4 p-4 bg-neutral-1 hover:bg-neutral-a3 active:bg-neutral-a4 has-checked:bg-neutral-5 cursor-pointer"><input type="radio" name="doc-plan3" value="Yearly"><span class="flex flex-col grow min-w-0"><span class="flex items-baseline gap-4"><span class="grow min-w-0 text-lg font-medium">Yearly</span><span class="text-lg font-mono tabular-nums fg-neutral-11 text-end">€120/yr</span></span><span class="text-sm fg-neutral-11">Saves €24</span></span></label>
-    </div>
-  </fieldset>
-  <fieldset class="flex flex-col gap-2 border-0 p-0">
-    <legend class="text-sm font-semibold pb-2">Topics</legend>
-    <div class="flex flex-wrap gap-2">
-      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5"><input type="checkbox" class="sr-only" value="Design" checked><span>Design</span></label>
-      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5"><input type="checkbox" class="sr-only" value="Tokens"><span>Tokens</span></label>
-      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5"><input type="checkbox" class="sr-only" value="Motion"><span>Motion</span></label>
-    </div>
-  </fieldset>
-</div>`,
-        "use": ["Radios for up to about five choices of one; a select for more."],
-        "avoid": ["Chips for choices people need to read in full."],
+        "summary": "Show the possible answers together with radio buttons or checkboxes, as a list, chips, cards or joined rows.",
+        "use": ["Use Choice group when people need to compare a short set of answers or choose several at once.", "Give each group a unique ID. The inputs share that name, so reusing it can make a radio in one group clear a selection in another.", "Supply options for lists and chips. Supply choices for cards and joined rows, with distinct labels that also serve as values."],
+        "avoid": ["Keep long descriptions out of chips. Use cards when each answer needs an explanation.", "Use Select for one answer from a long list. Use Segmented control when the choice switches a view."],
     },
     {
         "slug": "date-time-field", "since": "0.21.0", "name": "Date and time field", "icon": "ph-calendar-blank", "group": "Forms",
-        "summary": "A labelled date, time or date-and-time input at the control height, using the browser's own picker.",
-        "html": `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-form">
-  <div class="flex flex-col gap-2"><label for="doc-when" class="text-sm font-semibold">Date</label><input id="doc-when" type="date" value="2027-03-01" class="h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full"></div>
-  <div class="flex flex-col gap-2"><label for="doc-at" class="text-sm font-semibold">Time</label><input id="doc-at" type="time" value="09:30" class="h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full"></div>
-</div>`,
-        "use": ["Set min and max when only some dates make sense."],
-        "avoid": ["Three selects for day, month and year."],
+        "summary": "One native input for a date, a time or both.",
+        "use": ["When people know a date or time and can enter it directly or use the browser’s picker.", "Give the field a visible label. Tab to the input and follow the browser’s controls to edit its parts.", "Set min and max in the same format as the value. They include the endpoints and still allow an empty field."],
+        "avoid": ["A local date and time carries no time zone. State which zone applies when people schedule across regions.", "For two dates, use a date range. To compare weekdays at a glance, use a calendar."],
     },
     {
         "slug": "description-list", "since": "0.20.0", "name": "Description list", "icon": "ph-list-dashes", "group": "Data display",
@@ -1786,25 +1629,14 @@ ${contextMenuExample("layer")}
     },
     {
         "slug": "popover-card", "since": "0.20.0", "name": "Popover card", "icon": "ph-identification-card", "group": "Overlays",
-        "summary": "A preview of a person or a thing, opened from its name with <code>popovertarget</code> and placed with <code>anchor-bottom</code>. It can open on hover too.",
-        "html": `<p class="text-base max-w-text">Reviewed by <button class="inline p-0 border-0 bg-transparent fg-accent-1-11 hover:fg-neutral-12 font-medium underline cursor-pointer" popovertarget="doc-person">Ada Lovelace</button> on Monday.</p>
-<div id="doc-person" popover class="anchor-bottom w-fit max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg text-sm">
-  <div class="flex gap-4 p-3">
-    <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 self-start rounded-full bg-accent-2-9 fg-accent-2-contrast text-sm font-medium leading-none">AL</span>
-    <div class="flex flex-col gap-1">
-      <span class="text-lg font-semibold">Ada Lovelace</span>
-      <span class="text-sm fg-neutral-11">Analyst · London</span>
-      <p class="text-base">Reviews the quarterly reports and owns the forecasting model.</p>
-    </div>
-  </div>
-</div>`,
+        "summary": "Preview a person or team from a name in a sentence.",
         "examples": [
             {"id": "hover", "label": "Hover card",
-             "summary": `The same card with <code>interestfor</code> beside <code>popovertarget</code>: a moment's hover or keyboard focus opens it, and moving away closes it. Where a browser lacks <code>interestfor</code>, a press still opens it. No script.`,
+             "summary": "In browsers that support interestfor, hovering or focusing opens the card. Press the name to open it in other browsers.",
              "html": `<div class="text-base max-w-text">Reviewed by ${drawn("popover-card", "hover")} on Monday.</div>`},
         ],
-        "use": ["Facts that help people decide whether to open the full page."],
-        "avoid": ["Anything people need to finish a task; a card that only shows on hover is easy to miss."],
+        "use": ["Use a popover card when a role, location or short introduction can help readers identify someone.", "Give the trigger a recognizable name and use up to two initials. The card can include a supporting line, a sentence or both.", "Tab to the name and press Enter or Space. Escape dismisses the card. With hover enabled, a press still works in browsers that support popovers but lack interestfor."],
+        "avoid": ["Use a Tooltip for a few words that name an icon button. Use a Dialog for a task that requires an answer.", "Keep required information on the page. The card has no slot for links or actions."],
     },
     {
         "slug": "tree", "since": "0.20.0", "name": "Tree", "icon": "ph-tree-structure", "group": "Navigation",
@@ -1829,46 +1661,15 @@ ${contextMenuExample("layer")}
     },
     {
         "slug": "calendar", "since": "0.20.0", "name": "Calendar", "icon": "ph-calendar", "group": "Forms",
-        "summary": `A month as a seven-column grid of day buttons. The chosen day is <code>aria-pressed</code>, today carries <code>aria-current="date"</code>, and days from the next month are quieter.`,
-        "exampleNote": "This example is static. March 3 marks today and March 5 is selected. The buttons do not change the date.",
-        "html": `<div class="w-fit p-6 rounded-md bg-neutral-0 border border-transparent space-y-4">
-  <div class="flex items-center justify-between gap-4">
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Previous month"><i class="icon ph-bold ph-caret-left size-8 p-2 -m-px"></i></button>
-    <span class="text-lg font-semibold">March 2027</span>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Next month"><i class="icon ph-bold ph-caret-right size-8 p-2 -m-px"></i></button>
-  </div>
-  <div class="grid grid-cols-7 gap-1 text-center text-sm fg-neutral-11" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
-  <div class="grid grid-cols-7 gap-1" role="group" aria-label="March 2027">
-${CALENDAR_DAYS}
-  </div>
-</div>`,
-        "use": ["Label each day with the full date, so a screen reader doesn't read a bare number.", "Prefer the native date field (see Date range) unless people need to see the month."],
-        "avoid": ["A calendar for a date years away, such as a birthday; let people type it."],
+        "summary": "A month of day buttons for choosing a single date.",
+        "use": ["When people need to compare nearby dates by weekday.", "In these examples, Tab reaches the month buttons and then the selected day or the first day. Use the arrow keys to move by a day or a week. Press Enter or Space to select.", "Each button names its full date. The selected day has aria-pressed set to true. Your app supplies the marker for today and the script for arrow keys."],
+        "avoid": ["For a known date such as a birthday, use a date field. For a start and an end, use a date range.", "The calendar has no built-in limits for unavailable dates. Use a date field with a minimum and maximum for a fixed window."],
     },
     {
         "slug": "command-palette", "since": "0.20.0", "name": "Command palette", "icon": "ph-command", "group": "Overlays",
-        "summary": "A search field with a close button and filters over grouped results, one line each, with the active result <code>aria-selected</code> and marked with the Enter key, and the keys in a footer. Shown here in place; on a page it is a modal <code>&lt;dialog&gt;</code> opened with ⌘K.",
-        "html": `<div class="flex flex-col rounded-lg bg-neutral-1 fg-neutral-12 border border-neutral-6 shadow-xl" role="dialog" aria-label="Command menu">
-  <div class="flex items-center gap-1 ps-6 pe-3 py-3">
-    <i class="icon ph ph-magnifying-glass fg-neutral-11"></i><input class="grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-base outline-0" role="combobox" aria-expanded="true" aria-controls="doc-cmd-results" aria-activedescendant="doc-cmd-option-1" aria-label="Search commands" placeholder="Search commands" value="new">
-    <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-neutral-12 cursor-pointer"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
-  </div>
-  <div class="px-6 pb-3 border-b border-neutral-6 overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2">
-    <button type="button" aria-pressed="true" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium whitespace-nowrap cursor-pointer"><span>All</span></button><button type="button" aria-pressed="false" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium whitespace-nowrap cursor-pointer"><span>Files</span></button><button type="button" aria-pressed="false" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium whitespace-nowrap cursor-pointer"><span>People</span></button>
-  </div></div>
-  <ul id="doc-cmd-results" role="listbox" class="flex flex-col px-3 py-inset list-none">
-    <li role="presentation" class="px-4 pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">Create</li>
-    <li id="doc-cmd-option-1" role="option" aria-selected="true" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition"><i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New document</span><i class="icon ph ph-arrow-elbow-down-left size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
-    <li id="doc-cmd-option-2" role="option" aria-selected="false" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition"><i class="icon ph ph-folder-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New folder</span><i class="icon ph ph-arrow-elbow-down-left invisible size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
-    <li role="presentation" class="px-4 pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">Team</li>
-    <li id="doc-cmd-option-3" role="option" aria-selected="false" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition"><i class="icon ph ph-user-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Invite a new member</span><i class="icon ph ph-arrow-elbow-down-left invisible size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
-  </ul>
-  <div class="flex flex-wrap items-center gap-6 px-6 py-3 border-t border-neutral-6 text-sm fg-neutral-11">
-    <span class="inline-flex items-center gap-1"><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">↑</kbd><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">↓</kbd><span>Navigate</span></span><span class="inline-flex items-center gap-1"><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">↵</kbd><span>Open</span></span><span class="inline-flex items-center gap-1"><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">Tab</kbd><span>Filter</span></span><span class="inline-flex items-center gap-1"><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">Esc</kbd><span>Close</span></span>
-  </div>
-</div>`,
-        "use": ["Group results by kind, and keep each to one line.", "Keep focus in the field and move the selection with <code>aria-activedescendant</code>."],
-        "avoid": ["A palette as the only way to reach a command; it is a shortcut, not the menu."],
+        "summary": "Search across groups of commands or destinations and open a result from the keyboard.",
+        "use": ["Use a command palette when people know the name of a command or destination but might have to visit several menus to find it.", "With focus in the search field, use Up and Down to change the active result and Enter to open it. Tab reaches Close and then any filters. Escape returns focus to Open search.", "Give results unique labels. Keep the field’s active descendant and the selected row in sync, and clear both when nothing matches."],
+        "avoid": ["Keep a visible route to each command. Use an Action menu for a few actions on one item or a Combobox to fill a field.", "Rendering the panel alone adds no shortcut or modal behavior. In A2UI, connect filter choices, result actions and dismissal to your app."],
     },
     {
         "slug": "link", "since": "0.21.0", "name": "Link", "icon": "ph-link", "group": "Actions",
@@ -1930,34 +1731,9 @@ ${groupedButtons("button-group", "zoom", 1)}
     },
     {
         "slug": "color-picker", "since": "0.20.0", "name": "Colour picker", "icon": "ph-palette", "group": "Forms",
-        "summary": "The platform colour input as the swatch, a row of presets that are pressed when chosen, and the hue and lightness as labelled sliders with their values printed.",
-        "html": `<div class="flex flex-col gap-6 max-w-form p-6 rounded-md bg-neutral-0 border border-transparent" role="group" aria-labelledby="doc-colour-label">
-  <div class="flex items-center gap-4">
-    <input id="doc-colour" type="color" value="#3e63dd" class="size-8 p-0 shrink-0 rounded-sm border border-neutral-6 bg-neutral-1 cursor-pointer">
-    <div class="flex flex-col gap-1"><label id="doc-colour-label" for="doc-colour" class="text-sm font-semibold">Accent colour</label><span class="text-sm fg-neutral-11 font-mono">#3e63dd</span></div>
-  </div>
-  <div class="flex flex-wrap items-center gap-3" role="group" aria-label="Presets">
-    <button class="size-8 p-0 shrink-0 rounded-full border-2 border-transparent hover:border-neutral-6 pressed:border-neutral-8 bg-info-9 cursor-pointer" aria-pressed="true" aria-label="Blue"></button>
-    <button class="size-8 p-0 shrink-0 rounded-full border-2 border-transparent hover:border-neutral-6 pressed:border-neutral-8 bg-accent-2-9 cursor-pointer" aria-pressed="false" aria-label="Violet"></button>
-    <button class="size-8 p-0 shrink-0 rounded-full border-2 border-transparent hover:border-neutral-6 pressed:border-neutral-8 bg-accent-3-9 cursor-pointer" aria-pressed="false" aria-label="Plum"></button>
-    <button class="size-8 p-0 shrink-0 rounded-full border-2 border-transparent hover:border-neutral-6 pressed:border-neutral-8 bg-success-9 cursor-pointer" aria-pressed="false" aria-label="Green"></button>
-    <button class="size-8 p-0 shrink-0 rounded-full border-2 border-transparent hover:border-neutral-6 pressed:border-neutral-8 bg-warning-9 cursor-pointer" aria-pressed="false" aria-label="Amber"></button>
-  </div>
-  <div class="flex flex-col gap-2">
-    <div class="flex justify-between text-sm font-medium"><label for="doc-hue">Hue</label><span class="fg-neutral-11 tabular-nums">245°</span></div>
-    <input id="doc-hue" type="range" min="0" max="360" value="245" class="w-full">
-  </div>
-  <div class="flex flex-col gap-2">
-    <div class="flex justify-between text-sm font-medium"><label for="doc-light">Lightness</label><span class="fg-neutral-11 tabular-nums">65%</span></div>
-    <input id="doc-light" type="range" min="0" max="100" value="65" class="w-full">
-  </div>
-  <div class="flex justify-end gap-3">
-    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
-    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Apply</span></button>
-  </div>
-</div>`,
-        "use": ["The native colour input for the swatch: it brings the platform's picker.", "Name each preset by its colour, not its value."],
-        "avoid": ["Colour without a name or value beside it; not everyone can tell the swatches apart."],
+        "summary": "Pick a custom color with a labeled swatch and read its hex value.",
+        "use": ["When people can choose any color for an item, such as a calendar or a chart series.", "Give each swatch a distinct label so people can identify it as they Tab through the form.", "Start with a six-digit hex value and update the displayed text as the color changes."],
+        "avoid": ["Relying on color alone to distinguish settings. Keep the name and value visible.", "Assuming every browser offers the same tools. The component has no separate opacity control or built-in presets."],
     },
     {
         "slug": "response-actions", "since": "0.20.0", "name": "Response actions", "icon": "ph-thumbs-up", "group": "Agent",
@@ -1997,17 +1773,16 @@ ${groupedButtons("button-group", "zoom", 1)}
     },
     {
         "slug": "otp", "since": "0.20.0", "name": "One-time code", "icon": "ph-password", "group": "Forms",
-        "summary": `Six square cells in two groups of three, one digit each. A few lines of script move to the next cell as you type, back on Backspace, and spread a pasted or autofilled code across the cells. The first cell takes <code>autocomplete="one-time-code"</code>, so a phone offers the code from the message.`,
-        "html": otp("doc-otp", "Verification code", { value: "482" }),
+        "summary": "Six labeled cells for a numeric verification code.",
         "examples": [
             {"id": "invalid", "label": "Wrong code",
-             "summary": "<code>aria-invalid</code> on every cell paints the border in the danger colour; the reason goes under the cells.",
-             "html": otp("doc-otp-bad", "Verification code", { value: "482913", invalid: true }).replace('id="doc-otp-bad"', 'id="doc-otp-bad" aria-describedby="doc-otp-bad-error"').replaceAll("</div>\n</div>", `</div>
-  <span id="doc-otp-bad-error" class="text-sm fg-danger-11">That code doesn’t match. Check the latest email, or send a new one.</span>
+             "summary": "Each cell has aria-invalid. The error clears when you change the code.",
+             "html": otp("doc-otp-bad", "Verification code", { value: "482913", invalid: true, script: false }).replace('id="doc-otp-bad"', 'id="doc-otp-bad" aria-describedby="doc-otp-bad-error"').replaceAll("</div>\n</div>", `</div>
+  <span id="doc-otp-bad-error" class="text-sm fg-danger-11">That code didn’t match. Check the digits in your latest email.</span>
 </div>`)},
         ],
-        "use": [`<code>inputmode="numeric"</code> on every cell, so phones show the number pad.`, "Without the script the cells still work one by one; the script only moves focus and spreads a paste."],
-        "avoid": ["Clearing every cell on a wrong code; let people fix the digit they got wrong."],
+        "use": ["Use a one-time code when someone needs to copy six digits from a message or an authenticator app.", "The first cell requests one-time code autofill. The script distributes the digits and moves focus. Backspace in an empty cell moves to the previous one.", "Check that all six cells contain a digit before verifying the code. The pattern allows empty cells, and marking a code invalid for assistive technology does not change native validity."],
+        "avoid": ["For a longer code or one with letters, switch to a text field.", "Clearing the whole code after a failed attempt makes people retype digits they got right."],
     },
 ];
 
@@ -2219,21 +1994,6 @@ ${drawn("attachment", "failed")}
     },
 ]);
 
-export const RATING_SCRIPT = `<script>
-document.querySelectorAll("[data-rating]:not([data-rating-ready])").forEach((r) => {
-  r.dataset.ratingReady = "";
-  const stars = [...r.querySelectorAll("button")], text = r.parentElement.querySelector("span");
-  stars.forEach((b, i) => b.addEventListener("click", () => {
-    stars.forEach((s, j) => {
-      s.setAttribute("aria-pressed", String(j === i));
-      s.firstElementChild.classList.toggle("fg-warning-9", j <= i);
-      s.firstElementChild.classList.toggle("fg-neutral-7", j > i);
-    });
-    if (text) text.textContent = \`\${i + 1} of \${stars.length}\`;
-  }));
-});
-</script>`;
-
 const _SPLIT_FILES = [["file-css", "theme.css"], ["file-css", "reset.css"], ["file-js", "site.js"], ["file-text", "README.md"]].map(([i, n]) => `<li><a href="#" class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent no-underline text-base fg-neutral-12"><i class="icon ph ph-${i} size-8 p-1.5 -ms-px"></i><span class="truncate">${n}</span></a></li>`).join("\n");
 
 function _split() {
@@ -2262,10 +2022,9 @@ COMPONENTS.push(...[
     },
     {
         "slug": "rating", "since": "0.34.0", "name": "Rating", "icon": "ph-star", "group": "Forms",
-        "summary": "A score out of a few stars. Each star is a button named for what it means (Poor … Excellent); pressing one sets the score, the stars up to it fill, and the score is written out after them.",
-        "html": drawn("rating", "four").replace(`role="group"`, `data-rating role="group"`) + "\n" + RATING_SCRIPT,
-        "use": ["Name each star for what it means, so a screen reader says Very good, not 4.", "Write the score after the stars."],
-        "avoid": ["A rating for a choice between words; use a choice group.", "More than five or so stars; use a slider."],
+        "summary": "Choose a score from a short row of named star buttons.",
+        "use": ["Use a rating when people can judge an experience on a short scale from poor to excellent.", "Name what people are rating and give each score a distinct meaning. Tab reaches each star and Enter or Space selects it.", "Set a whole number from zero through the number of stars. If you include a count, update its text whenever the score changes."],
+        "avoid": ["For choices without a ranking, use a choice group. For a longer scale, use a slider.", "For a score people can only read, show plain text such as 4 of 5."],
     },
     {
         "slug": "meter", "since": "0.34.0", "name": "Meter", "icon": "ph-gauge", "group": "Status",
@@ -2286,3 +2045,19 @@ ${drawn("meter", "good")}
         "avoid": ["A split on a phone; stack the panes, or open the second in a drawer."],
     },
 ]);
+
+loadDrawings();
+// The States guide also embeds the compact Form controls, Menu and Tooltip snippets.
+// All other fields draw their primary snippet from the same case as the reference page.
+for (const entry of COMPONENTS) {
+  if (!["Forms", "Overlays"].includes(entry.group) || entry.slug === "action-menu") continue;
+  const c = byPage.get(entry.slug);
+  for (const group of groups) {
+    const spec = group(c, entry, { BTN, BTN_PRIMARY, BTN_SECONDARY, FIELD, drawnWith });
+    if (!spec) continue;
+    entry.field = spec;
+    for (const item of spec.cases) item.markup = item.html ?? render(c, item.props);
+    entry.html ??= spec.cases[0].markup;
+    break;
+  }
+}

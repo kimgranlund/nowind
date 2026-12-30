@@ -12,34 +12,34 @@
       "filter": "pressed"
     }
   },
-  "description": "A search field with a close button, an optional row of filters, results in groups, one line each, with the active result selected and marked with the Enter key, and the keys in a footer. Typing filters the results (a group with none left hides its heading); Up and Down move the active one; Enter opens it; Tab moves to the filters.",
+  "description": "A search field above a list of results with optional headings and filters. A2UI handles text matching and arrow keys. The app decides what each filter includes, how to open a result and how to close the panel.",
   "props": {
     "id": {
       "type": "id",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "description": "A unique ID for the linked parts. A2UI supplies it automatically.",
       "required": true,
       "a2ui": "omit"
     },
     "label": {
       "type": "string",
-      "description": "What it searches (Search commands): the field's name and placeholder.",
+      "description": "The accessible name of the dialog and search field, also used as the placeholder.",
       "required": true
     },
     "query": {
       "type": "string",
-      "description": "What is typed, bound."
+      "description": "The text in the search field. In A2UI, typing filters results by label."
     },
     "filters": {
       "type": "options",
-      "description": "Kinds to narrow the results to (All, Pages, Components), shown as a group under the field; the chosen one is pressed."
+      "description": "Buttons to narrow the results. The app maps each label to the results it includes."
     },
     "filter": {
       "type": "string",
-      "description": "The filter in force, bound: a click on a filter writes it back."
+      "description": "The label of the pressed filter. A2UI updates it when the user chooses a filter."
     },
     "items": {
       "type": "items",
-      "description": "The results in order, each group's heading first.",
+      "description": "Results in display order. Put each group’s heading before its results and give each result a unique label.",
       "required": true,
       "fields": {
         "label": {
@@ -63,7 +63,7 @@
     },
     "value": {
       "type": "string",
-      "description": "The active result, bound."
+      "description": "The label of the active result."
     }
   },
   "derive": {
@@ -319,8 +319,8 @@
   },
   "a11y": {
     "role": "dialog holding a combobox and a listbox",
-    "name": "Its label; the field names the active result (aria-activedescendant).",
-    "keyboard": "Typing searches; Up and Down move the active result; Enter opens it; Tab moves to the filters; Escape closes the palette."
+    "name": "The label names both the dialog and the field. The field identifies the active option with aria-activedescendant.",
+    "keyboard": "In A2UI, type to search, use Up and Down in the field to move through matches and press Enter to activate a result. Tab reaches Close before any filters. The app handles Close, Escape and focus return."
   },
   "alternatives": [
     {

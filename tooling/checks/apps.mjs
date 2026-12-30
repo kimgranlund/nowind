@@ -403,6 +403,9 @@ export const BREAKS = [
   ["billing period the size of body text", "apps/docs/build/templates.mjs", (s) => s.replace('text-sm fg-neutral-11">Per month', 'text-base fg-neutral-11">Per month'), "type price: supporting text is text-base"],
   ["Color button without its height", "apps/docs/build/templates.mjs", (s) => s.replace('["Neutral", \'<button type="button" class="inline-flex items-center justify-center h-8', '["Neutral", \'<button type="button" class="inline-flex items-center justify-center'), "color Neutral: control: no height class"],
   ["unknown utility in reset comparison", "apps/docs/build/templates.mjs", (s) => s.replace('class="rounded-none">Save', 'class="rounded-unknown">Save'), "resets rounded-none: class rounded-unknown"],
+  ["code frame shows a different field case", "apps/docs/build/field-reference.mjs", (s) => s.replace("source: first.sources.utilities", "source: cases.at(-1).sources.utilities"), "Forms and Overlays offer a measured example for every case"],
+  ["A2UI entry includes a raw HTML slot", "apps/docs/build/field-reference.mjs", (s) => s.replace("if (!props.children && !props.actions && !props.lead && !props.trail)", "if (true)"), "copied A2UI entries use required catalog properties and omit HTML slots"],
+  ["radio picker case off the size contract", "apps/docs/build/examples-choices.mjs", (s) => s.replace('text-base cursor-pointer"><input type="radio" name="doc-period"', 'text-sm cursor-pointer"><input type="radio" name="doc-period"'), "form-controls Radio buttons: option label"],
   ["Markdown drops a component section", "apps/docs/docs/c-split-button.md", (s) => s.replace("## Geometry", "### Geometry"), "component pages and Markdown follow the same ordered sections"],
   ["code frame missing its fill", "apps/docs/build/templates.mjs", (s) => s.replace("rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden", "rounded-sm border border-neutral-3 overflow-hidden"), "templates.mjs: border-neutral-3 on a frame with no fill"],
   ["picker preview uses a fill step as its border", "apps/docs/build/component-picker.mjs", (s) => s.replace("p-4 rounded-sm border border-neutral-3 bg-neutral-1", "p-4 rounded-sm border border-neutral-4 bg-neutral-1"), "component-picker.mjs: border-neutral-4 on the site's own frame"],
@@ -410,7 +413,7 @@ export const BREAKS = [
 ];
 
 // The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.
-const OWN = [...CHECKERS, "tooling/checks/component-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
+const OWN = [...CHECKERS, "tooling/checks/component-reference.test.mjs", "apps/docs/build/component-actions.test.mjs", "apps/docs/build/field-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS: OWN };
 

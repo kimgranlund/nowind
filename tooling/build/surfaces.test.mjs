@@ -44,7 +44,7 @@ test("calendar pages identify distinct examples", () => {
 
 test("calendar identifies the static days", () => {
   const html = docs("c-calendar").split('<section id="example"')[1].split("</section>")[0];
-  assert.match(html, /This example is static\./);
+  assert.match(html, /March 3, 2027 as today/);
   const buttons = [...html.matchAll(/<button [^>]+><span>\d+<\/span><\/button>/g)].map((m) => m[0]);
   for (const [attr, day] of [['aria-current="date"', 3], ['aria-pressed="true"', 5]]) {
     const marked = buttons.filter((b) => b.includes(attr));

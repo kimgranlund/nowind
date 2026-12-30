@@ -7,31 +7,31 @@
   "a2ui": {
     "name": "FileUpload"
   },
-  "description": "A drop zone that is also a button: an icon, a title, what it takes, and a hidden file input.",
+  "description": "A native file input inside a large, clickable label. It lets people choose files on their device. Your app handles validation and upload.",
   "props": {
     "title": {
       "type": "string",
       "required": true,
-      "description": "What to do (Drop files to upload)."
+      "description": "The action and the kind of file to choose."
     },
     "hint": {
       "type": "string",
-      "description": "What it takes."
+      "description": "Optional instructions, such as the formats your app accepts."
     },
     "accept": {
       "type": "string",
-      "description": "The file types (image/png, image/jpeg)."
+      "description": "A comma-separated list of extensions or MIME types to suggest in the picker. People can override this filter."
     },
     "multiple": {
       "type": "boolean",
       "default": false,
-      "description": "Several files at once."
+      "description": "Allow more than one file in a single selection."
     }
   },
   "root": {
     "part": "root",
     "element": "label",
-    "class": "flex flex-col items-center justify-center text-center gap-3 p-8 rounded-md border-2 border-dashed border-neutral-6 hover:border-neutral-8 bg-neutral-1 cursor-pointer transition text-base",
+    "class": "flex flex-col items-center justify-center text-center gap-3 p-8 rounded-md border-2 border-dashed border-neutral-6 hover:border-neutral-8 focus-within:border-accent-1-8 bg-neutral-1 cursor-pointer transition text-base",
     "children": [
       {
         "part": "mark",
@@ -75,26 +75,32 @@
       "trigger": ":hover (a stronger border)"
     },
     "focus": {
-      "trigger": ":focus-within"
+      "trigger": ":focus-within on the label when the input has focus"
     }
   },
   "events": {
     "change": "change"
   },
   "a11y": {
-    "role": "button (the label of a file input)",
-    "name": "Its title and hint.",
-    "keyboard": "Enter or Space opens the picker."
+    "role": "Native file input inside a label.",
+    "name": "The title and optional hint inside the label.",
+    "keyboard": "With keyboard navigation enabled, Tab to the input and press Enter or Space to open the file picker."
   },
   "examples": [
     {
       "id": "images",
       "props": {
-        "title": "Drop files to upload",
-        "hint": "or click to choose · PNG or JPG, up to 10 MB",
+        "title": "Choose photos",
+        "hint": "One or more PNG or JPEG files",
         "accept": "image/png, image/jpeg",
         "multiple": true
       }
+    }
+  ],
+  "alternatives": [
+    {
+      "use": "text-field",
+      "when": "people can paste a link to a file that’s already online"
     }
   ]
 }

@@ -310,6 +310,39 @@ function setup(version, menu, weights, segmented, toolbar) {
 const js = value => JSON.stringify(value).replaceAll("<", "\\u003c");
 const fence = (language, code) => ["```" + language, code, "```"].join("\n");
 
+const labels = { utilities: "Utility", html: "HTML", props: "Props", a2ui: "A2UI" };
+
+export function pickerFrame({ name, menus, src, button, help, head, setupNote, markup, note, caseNote, source = markup,
+  ground = "tier-product flex flex-col items-center justify-center min-h-36 p-4 rounded-sm border border-neutral-3 bg-neutral-1" }) {
+  const compact = Object.keys(src).map(way => `<option value="${way}">${labels[way]}</option>`).join("");
+  const tabs = Object.keys(src).map(way =>
+    `<button type="button" data-way="${way}" aria-pressed="${way === "utilities"}" class="inline-flex items-center h-full px-2.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>${labels[way]}</span></button>`).join("");
+  return `<details class="group">
+    <summary class="flex items-center gap-1 w-fit text-sm font-mono fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${help}</summary>
+    <div class="pt-2 flex flex-col gap-2"><p class="text-base max-w-text">${setupNote} <a href="docs-home.html#start">Get started</a></p>
+    <figure data-doc-code class="flex flex-col min-w-0 rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden">
+      <figcaption class="flex items-center justify-between gap-2 ps-4 pe-1 py-1 border-b border-neutral-3"><span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">head.html</span><span class="inline-flex items-center h-8 pe-3 text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span></figcaption>
+      <pre class="px-4 py-3 whitespace-pre-wrap wrap-anywhere text-sm font-mono"><code>${esc(head)}</code></pre>
+    </figure></div>
+  </details>
+  <div data-picker-only hidden class="grid ${caseNote ? "grid-cols-1 max-w-form w-full" : "grid-cols-4"} gap-3">${menus.map(select).join("")}</div>${caseNote ? `
+  <noscript><p class="fg-neutral-11 max-w-text">This preview shows the starting state. Enable JavaScript to switch examples and try the scripted behavior.</p></noscript>
+  <p data-picker-only hidden data-case-note class="fg-neutral-11 max-w-text">${esc(caseNote)}</p>` : ""}
+  <div data-example id="live" class="${ground}">${markup}</div>
+  <p id="needs" class="text-sm fg-neutral-11 max-w-text wrap-anywhere">${note}</p>
+  <p role="status" id="preview-result" hidden class="text-sm fg-neutral-11"></p>
+  <figure data-doc-code class="flex flex-col min-w-0 rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden">
+    <figcaption class="flex items-center justify-between gap-2 ps-4 pe-1 py-1 border-b border-neutral-3">
+      <span class="sr-only">${esc(name)} example</span>
+      <select id="pick-format" data-picker-only hidden aria-label="Code format" class="select-base sm:hidden grow w-0 min-w-0 h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base">${compact}</select>
+      <div data-picker-only hidden role="group" aria-label="Code format" class="hidden sm:flex min-w-0 w-fit max-w-full h-8 rounded-sm border-2 border-transparent bg-neutral-a2 overflow-x-auto scrollbar-none">${tabs}</div>
+      <span class="inline-flex items-center h-8 pe-3 text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
+    </figcaption>
+    <pre id="code" class="px-4 py-3 whitespace-pre-wrap wrap-anywhere text-sm font-mono"><code>${esc(source)}</code></pre>
+  </figure>
+  ${!button ? "" : '\n  <a class="text-sm w-fit fg-accent-1-11 hover:fg-neutral-12" href="recipes.html">Button recipes</a>'}`;
+}
+
 export function picker(contract, version) {
   if (!["button", "split-button", "button-group", "icon-button", "segmented", "action-menu", "toolbar", "text-trigger", "link", "context-menu"].includes(contract?.id)) return null;
   contract = { ...contract, frames: frames(contract) };
@@ -344,37 +377,12 @@ export function picker(contract, version) {
       (contract.id === "text-trigger" ? " Connect the popover in the host. The controls ID belongs to HTML." :
         contract.frames ? " This describes the component alone. Copy Utility for the surrounding example." : ""),
   };
-  const labels = { utilities: "Utility", html: "HTML", props: "Props", a2ui: "A2UI" };
-  const compact = Object.keys(src).map(way => `<option value="${way}">${labels[way]}</option>`).join("");
-  const tabs = Object.keys(src).map(way =>
-    `<button type="button" data-way="${way}" aria-pressed="${way === "utilities"}" class="inline-flex items-center h-full px-2.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>${labels[way]}</span></button>`).join("");
   const segmented = contract.id === "segmented";
   const head = setup(version, menu, weights, segmented, toolbar);
   const help = toolbar ? "Setup · CSS, icons and toolbar keys" : menu ? "Setup · CSS, icons and menu keys" : segmented ? "Setup · CSS and selection" : "Setup · CSS and icons";
   const setupNote = "Add this once in the document head. The font stylesheet matches the preview and is optional. " +
     (toolbar ? "The script gives each toolbar one Tab stop and adds arrow keys and toggles." : menu ? "The script adds keyboard navigation to the menu." : segmented ? "The script keeps one option selected in the Range example. Update the selector if you change its name." : button || contract.id === "button-group" ? "Skip Phosphor for text-only buttons." : "");
-  const html = `<details class="group">
-    <summary class="flex items-center gap-1 w-fit text-sm font-mono fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${help}</summary>
-    <div class="pt-2 flex flex-col gap-2"><p class="text-base max-w-text">${setupNote} <a href="docs-home.html#start">Get started</a></p>
-    <figure data-doc-code class="flex flex-col min-w-0 rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden">
-      <figcaption class="flex items-center justify-between gap-2 ps-4 pe-1 py-1 border-b border-neutral-3"><span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">head.html</span><span class="inline-flex items-center h-8 pe-3 text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span></figcaption>
-      <pre class="px-4 py-3 whitespace-pre-wrap wrap-anywhere text-sm font-mono"><code>${esc(head)}</code></pre>
-    </figure></div>
-  </details>
-  <div data-picker-only hidden class="grid grid-cols-4 gap-3">${menus.map(select).join("")}</div>
-  <div data-example id="live" class="tier-product flex flex-col items-center justify-center min-h-36 p-4 rounded-sm border border-neutral-3 bg-neutral-1">${markup}</div>
-  <p id="needs" class="text-sm fg-neutral-11 max-w-text wrap-anywhere">${notes.utilities}</p>
-  <p role="status" id="preview-result" hidden class="text-sm fg-neutral-11"></p>
-  <figure data-doc-code class="flex flex-col min-w-0 rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden">
-    <figcaption class="flex items-center justify-between gap-2 ps-4 pe-1 py-1 border-b border-neutral-3">
-      <span class="sr-only">${esc(contract.name)} example</span>
-      <select id="pick-format" data-picker-only hidden aria-label="Code format" class="select-base sm:hidden grow w-0 min-w-0 h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base">${compact}</select>
-      <div data-picker-only hidden role="group" aria-label="Code format" class="hidden sm:flex min-w-0 w-fit max-w-full h-8 rounded-sm border-2 border-transparent bg-neutral-a2 overflow-x-auto scrollbar-none">${tabs}</div>
-      <span class="inline-flex items-center h-8 pe-3 text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
-    </figcaption>
-    <pre id="code" class="px-4 py-3 whitespace-pre-wrap wrap-anywhere text-sm font-mono"><code>${esc(markup)}</code></pre>
-  </figure>
-  ${!button ? "" : '\n  <a class="text-sm w-fit fg-accent-1-11 hover:fg-neutral-12" href="recipes.html">Button recipes</a>'}`;
+  const html = pickerFrame({ name: contract.name, menus, src, button, help, head, setupNote, markup, note: notes.utilities });
   const markdown = [
     "### " + help, setupNote, fence("html", head),
     ...Object.keys(src).filter(way => src[way] !== null).flatMap(way => ["### " + labels[way], notes[way], fence(({ props: "js", a2ui: "json" })[way] || "html", src[way])]),

@@ -11,18 +11,18 @@
       "end": "value"
     }
   },
-  "description": "Two dates under one legend: where a range starts and where it ends.",
+  "description": "Two native date fields with separate labels and a shared legend.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
       "a2ui": "omit",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+      "description": "The base for the two field IDs. The A2UI runtime supplies it."
     },
     "label": {
       "type": "string",
       "required": true,
-      "description": "What the range is, as the legend."
+      "description": "The legend that names the pair of dates."
     },
     "startLabel": {
       "type": "string",
@@ -36,11 +36,11 @@
     },
     "start": {
       "type": "string",
-      "description": "The first date, ISO 8601."
+      "description": "The start date in YYYY-MM-DD format. It also sets the earliest allowed end date when rendered."
     },
     "end": {
       "type": "string",
-      "description": "The last date, ISO 8601."
+      "description": "The end date in YYYY-MM-DD format. It also sets the latest allowed start date when rendered."
     }
   },
   "root": {
@@ -121,7 +121,7 @@
   },
   "states": {
     "invalid": {
-      "trigger": ":invalid (the end before the start)"
+      "trigger": "A date outside its input’s min or max matches :invalid. The limits include both endpoints."
     }
   },
   "events": {
@@ -129,13 +129,17 @@
   },
   "a11y": {
     "role": "group",
-    "name": "The legend; each date by its label.",
-    "keyboard": "Each date as a date field."
+    "name": "The legend names the group. Each label names its own field.",
+    "keyboard": "Tab moves through the parts of each date in the browser’s order."
   },
   "alternatives": [
     {
+      "use": "date-time-field",
+      "when": "a single date or time is enough"
+    },
+    {
       "use": "calendar",
-      "when": "people pick days by looking at the month"
+      "when": "people need to see the whole month to pick one day"
     }
   ],
   "examples": [

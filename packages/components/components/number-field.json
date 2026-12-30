@@ -11,22 +11,22 @@
       "value": "value"
     }
   },
-  "description": "A labelled number with a step button at each end, inside one field box.",
+  "description": "A labeled number input with a decrease button and an increase button in the same field.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
       "a2ui": "omit",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+      "description": "Links the label to the input. A2UI supplies this ID."
     },
     "label": {
       "type": "string",
       "required": true,
-      "description": "What it counts."
+      "description": "The quantity to enter."
     },
     "value": {
       "type": "number",
-      "description": "The number."
+      "description": "The starting number. Omit it for an empty field."
     },
     "min": {
       "type": "number",
@@ -38,11 +38,11 @@
     },
     "step": {
       "type": "number",
-      "description": "How much a step changes it."
+      "description": "The increment for the arrow keys and step buttons. The browser uses 1 if omitted."
     },
     "unit": {
       "type": "string",
-      "description": "What one step is, for the buttons' names (seat, day)."
+      "description": "A plural noun for the button names, such as seats in More seats."
     }
   },
   "root": {
@@ -121,7 +121,7 @@
       "trigger": ":focus-within on the box"
     },
     "invalid": {
-      "trigger": ":invalid (outside min and max)"
+      "trigger": ":invalid on the input, including a value outside the limits or off step"
     }
   },
   "events": {
@@ -129,13 +129,17 @@
   },
   "a11y": {
     "role": "spinbutton",
-    "name": "The label, by for and id.",
-    "keyboard": "Arrow Up and Down step; typing sets it."
+    "name": "The label names the input. Fewer and More introduce the unit in the button names.",
+    "keyboard": "Type a number or use Up and Down to step. Tab to either button and press Enter or Space."
   },
   "alternatives": [
     {
       "use": "slider",
       "when": "an approximate value in a range is enough"
+    },
+    {
+      "use": "text-field",
+      "when": "digits form an identifier such as a postal code"
     }
   ],
   "examples": [

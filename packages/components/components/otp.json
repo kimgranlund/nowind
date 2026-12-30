@@ -12,26 +12,26 @@
     },
     "action": "enter"
   },
-  "description": "A one-time code as a row of single-digit cells: typing moves to the next, a pasted or autofilled code spreads across them, and the digits join into one value.",
+  "description": "A group of numbered fields for a one-time code. The default layout has six cells.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
       "a2ui": "omit",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+      "description": "Connects the visible label to the first cell. A2UI supplies this ID."
     },
     "label": {
       "type": "string",
       "required": true,
-      "description": "What the code is (Verification code)."
+      "description": "Names the group and directs focus to the first cell when pressed."
     },
     "value": {
       "type": "string",
-      "description": "The code so far, bound."
+      "description": "The digits entered so far, in order. Use a string to preserve leading zeros."
     },
     "error": {
       "type": "string",
-      "description": "What is wrong with the code, under the cells; sets aria-invalid on every cell. Keep the digits, so people can fix the one they got wrong."
+      "description": "An explanation below the group. It marks all cells with aria-invalid and describes the first cell."
     },
     "cells": {
       "type": "options",
@@ -44,7 +44,7 @@
         ""
       ],
       "a2ui": "omit",
-      "description": "One entry per digit, filled from the value when there is one."
+      "description": "One entry per cell. When supplied, value fills the cells from the start."
     }
   },
   "derive": {
@@ -119,8 +119,8 @@
   },
   "a11y": {
     "role": "group of text fields",
-    "name": "The label; each cell by its digit, from Digit 1.",
-    "keyboard": "Typing moves to the next cell; Backspace in an empty cell to the one before; arrow keys move; Enter sends its action, when it has one."
+    "name": "The group takes its name from the label. Each cell has a numbered name starting with Digit 1.",
+    "keyboard": "With the script, typing a digit advances focus. Left and Right move between cells. Backspace in an empty cell moves back. In A2UI, Enter runs the configured action."
   },
   "alternatives": [
     {

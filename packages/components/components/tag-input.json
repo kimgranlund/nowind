@@ -11,13 +11,13 @@
       "tags": "tags"
     }
   },
-  "description": "Chips inside a field box, each with its own remove button, then a bare input for the next one.",
+  "description": "A text field for adding tags, with a remove button for each tag.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
       "a2ui": "omit",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+      "description": "Connects the visible label to the field. A2UI supplies this ID."
     },
     "label": {
       "type": "string",
@@ -26,7 +26,7 @@
     },
     "tags": {
       "type": "options",
-      "description": "The tags so far, bound: Enter adds one, a chip's remove button takes it out."
+      "description": "The current tags in display order. The script adds a new tag on Enter and skips exact duplicates."
     },
     "placeholder": {
       "type": "string",
@@ -104,14 +104,18 @@
     "change": "input"
   },
   "a11y": {
-    "role": "textbox with a list of tags",
-    "name": "The label; each remove button by its tag.",
-    "keyboard": "Enter adds the typed tag; Backspace in an empty field removes the last."
+    "role": "textbox and buttons",
+    "name": "The visible label names the input. Each button includes the tag in its name, such as Remove design.",
+    "keyboard": "With the script, Enter adds a tag. Backspace in an empty input removes the last tag. Tab to a remove button and press Space or Enter to remove that tag."
   },
   "alternatives": [
     {
       "use": "choice-group",
       "when": "the tags come from a short, fixed list"
+    },
+    {
+      "use": "select",
+      "when": "people must choose one item from a list"
     }
   ],
   "examples": [

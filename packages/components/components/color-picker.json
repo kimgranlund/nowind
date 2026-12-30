@@ -10,23 +10,23 @@
       "value": "value"
     }
   },
-  "description": "The browser's colour input as a swatch, with the label and the colour's hex beside it.",
+  "description": "A native color input with a label and a six-digit hex value.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
       "a2ui": "omit",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+      "description": "A unique ID linking the label to the swatch. The A2UI runtime supplies it."
     },
     "label": {
       "type": "string",
       "required": true,
-      "description": "What the colour is for."
+      "description": "The part of the design this color changes."
     },
     "value": {
       "type": "string",
       "default": "#3e63dd",
-      "description": "The colour, as #rrggbb."
+      "description": "The starting color in #rrggbb format."
     }
   },
   "root": {
@@ -80,18 +80,28 @@
     "change": "input"
   },
   "a11y": {
-    "role": "button that opens a colour picker",
-    "name": "The label, by for and id.",
-    "keyboard": "Enter or Space opens the picker."
+    "role": "Native color input. The picker depends on the browser and operating system.",
+    "name": "The label points to the swatch by ID.",
+    "keyboard": "Where the browser supports keyboard access, Tab to the swatch and press Enter or Space. Offer a text field for direct hex entry."
   },
   "examples": [
     {
       "id": "accent",
       "props": {
         "id": "cx-colour",
-        "label": "Accent colour",
+        "label": "Accent color",
         "value": "#3e63dd"
       }
+    }
+  ],
+  "alternatives": [
+    {
+      "use": "choice-group",
+      "when": "people must select one of a few named colors"
+    },
+    {
+      "use": "text-field",
+      "when": "people need to paste a hex value directly"
     }
   ]
 }

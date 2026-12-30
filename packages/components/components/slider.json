@@ -10,23 +10,23 @@
       "value": "value"
     }
   },
-  "description": "A labelled range with its value printed beside the label.",
+  "description": "A labeled range input with the current value beside its label.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
       "a2ui": "omit",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+      "description": "Links the label to the input. A2UI supplies this ID."
     },
     "label": {
       "type": "string",
       "required": true,
-      "description": "What it sets."
+      "description": "The setting and its unit, such as Zoom (%)."
     },
     "value": {
       "type": "number",
       "required": true,
-      "description": "The current value."
+      "description": "Start on a step between the minimum and maximum, including the endpoints."
     },
     "min": {
       "type": "number",
@@ -40,7 +40,7 @@
     },
     "step": {
       "type": "number",
-      "description": "The step between values."
+      "description": "The distance between settings. The browser uses 1 if omitted."
     }
   },
   "root": {
@@ -100,13 +100,17 @@
   },
   "a11y": {
     "role": "slider",
-    "name": "The label, by for and id.",
-    "keyboard": "Arrow keys step; Home and End go to the ends."
+    "name": "The label points to the input by ID.",
+    "keyboard": "Arrow keys move one step. Home and End go to the minimum and maximum."
   },
   "alternatives": [
     {
       "use": "number-field",
       "when": "people need an exact number"
+    },
+    {
+      "use": "range-slider",
+      "when": "people choose both ends of an interval"
     }
   ],
   "examples": [

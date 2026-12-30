@@ -1,4 +1,6 @@
 // Source for the two component reference formats. Never read the finished Docs or the downstream agent index here.
+import { fieldReference } from "./field-reference.mjs";
+
 const show = value => typeof value === "string" ? value : JSON.stringify(value);
 const entries = obj => Object.entries(obj ?? {});
 
@@ -19,7 +21,7 @@ function anatomy(node, prefix = "") {
     ...(node.children || []).flatMap(child => anatomy(child, key + (node.each ? "[]." : ".")))];
 }
 
-function themeInputs(id, registry) {
+function themeInputs(id, registry, custom) {
   const actions = {
     link: {
       "--accent-1-11": "Colors the standard link.", "--neutral-11": "Colors a quiet link.", "--neutral-12": "Colors either link on hover.",
@@ -37,7 +39,7 @@ function themeInputs(id, registry) {
       "--neutral-11": "Colors keyboard shortcuts.", "--danger-11": "Colors Delete.", "--radius-units": "Shapes the target and menu.",
     },
   };
-  const descriptions = actions[id] ?? {
+  const descriptions = custom ?? actions[id] ?? {
     "--fluid": "Set to 0 to keep the scale fixed as the window grows.",
     "--radius-units": ({
       "split-button": "Shapes the outer corners. The two inner corners use a smaller radius.",
@@ -91,7 +93,8 @@ export function componentRecord(entry, { contract: c, alternatives, donts }, env
     Contract: "https://cdn.jsdelivr.net/npm/@nowind-ui/components@" + env.version + "/components/" + c.id + ".json",
     Source: "https://github.com/kimgranlund/nowind/blob/main/packages/components/components/" + c.id + ".json",
   } : {};
-  const pick = c && env.picker(c, env.version);
+  const field = c && fieldReference(c, entry, env);
+  const pick = field || (c && env.picker(c, env.version));
   const examples = entry.examples ?? [];
   const reserved = new Set(examples.map(x => x.id));
   const sections = [];
@@ -104,16 +107,17 @@ export function componentRecord(entry, { contract: c, alternatives, donts }, env
   }
   function example(id, title, html, note) {
     const script = id !== "example" && pick?.behavior ? "\n" + pick.behavior : "";
+    if (field?.extraScript && id === "invalid") html += field.extraScript;
     const source = html + script;
     add(id, title, { kind: "example", html, source, note, setup: env.setup(source), filename: slug + (id === "example" ? "" : "-" + id) + ".html" });
   }
   if (pick) {
     add("example", "Example", { kind: "interactive", html: pick.html, markdown: pick.markdown });
-    add("variants", "Variants", { kind: "variants", groups: env.variants(c) });
-    add("geometry", "Geometry", { kind: "interactive", ...env.geometry(c) });
+    add("variants", "Variants", field?.variants ?? { kind: "variants", groups: env.variants(c) });
+    add("geometry", "Geometry", { kind: "interactive", ...(field?.geometry ?? env.geometry(c)) });
     // Keep utility-only compositions distinct from the contract's supported choices.
     for (const item of examples) {
-      if (!["showcase", "toolbar", "icons", "parts", "disabled", "layer"].includes(item.id)) continue;
+      if (!field && !["showcase", "toolbar", "icons", "parts", "disabled", "layer"].includes(item.id)) continue;
       example(item.id, item.label, item.html, item.summary);
     }
   } else {
@@ -122,7 +126,7 @@ export function componentRecord(entry, { contract: c, alternatives, donts }, env
   }
   add("usage", "Usage", { kind: "usage", use: entry.use, avoid: entry.avoid });
   if (c) {
-    const note = slug === "form-controls" ? "Applies to Checkbox and Switch. Radio is a separate control." : "";
+    const note = slug === "form-controls" ? "Applies to Checkbox and Switch. Radio is a separate control. The Radio example uses native inputs with one shared name." : "";
     table("props", "Props", properties(c.props), note);
     table("parts", "Parts", anatomy(c.root), note);
     table("states", "States and events", [
@@ -179,14 +183,14 @@ export function componentRecord(entry, { contract: c, alternatives, donts }, env
     { label: "Hiding the main command", why: "Keep Save visible and put variations such as Save as copy in the menu beside it.", link: env.related("split-button") }
   );
   if (mistakes.length) add("donts", "Common mistakes", { kind: "mistakes", items: mistakes });
-  if (pick) table("tokens", "Theme tokens", themeInputs(slug, env.tokens), "Reference values in light mode at 16 px with fluid sizing off. Your theme may override them.");
-  const samples = pick ? [...pick.samples, ...sections.find(s => s.kind === "variants").groups.flatMap(g => g.items.map(i => i.html))]
+  if (pick) table("tokens", "Theme tokens", themeInputs(slug, env.tokens, field?.tokens), "Reference values in light mode at 16 px with fluid sizing off. Your theme may override them.");
+  const samples = field ? [...field.samples] : pick ? [...pick.samples, ...sections.find(s => s.kind === "variants").groups.flatMap(g => g.items.map(i => i.html))]
     : [entry.html, ...examples.map(x => x.html)];
   if (pick) samples.push(...sections.filter(x => x.kind === "example").map(x => x.html));
   const markup = samples.join("\n");
   const classes = env.classes(markup);
   if (classes.length) add("classes", "Classes", { kind: "classes", items: classes });
   return { slug, file, name, group, intro, version: env.version, status: c ? status : "Example", links,
-    catalog: env.catalog(entry, pick?.behavior ? markup + env.controls : markup, classes),
+    catalog: env.catalog(entry, pick?.behavior || field?.controls ? markup + env.controls : markup, classes),
     contractId: c?.id ?? null, sections, script: pick?.script };
 }

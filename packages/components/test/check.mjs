@@ -121,7 +121,7 @@ export const BREAKS = [
   ["don't its rule doesn't flag", "packages/components/components/button.json", (s) => s.replace('"label": "Publish",\n          "tone": "primary"', '"label": "Publish",\n          "tone": "secondary"'), "doesn't flag it"],
   ["alternative that isn't a component", "packages/components/components/link.json", (s) => s.replace('"use": "breadcrumbs"', '"use": "breadcrumb-trail"'), "isn't a component or pattern"],
   ["contract since that disagrees with its docs entry", "packages/components/components/card.json", (s) => s.replace('"since": "0.6.0"', '"since": "0.5.0"'), "but its docs entry says"],
-  ["docs example whose help line nothing names", "apps/docs/build/component_docs.mjs", (s) => s.replace(' aria-describedby="doc-name-help"', ""), "Shown on your profile.\" under doc-name isn't linked"],
+  ["docs example whose help line nothing names", "apps/docs/build/component_docs.mjs", (s) => s.replace(' aria-describedby="doc-photo-help"', ""), "under doc-photo isn't linked"],
   ["field that names its help only where it isn't drawn", "packages/components/components/text-field.json", (s) => s.replace("{?help&!error:{id}-help:}", "{?help&error:{id}-help:}"), "isn't linked to its field"],
   ["field whose help line nothing names", "packages/components/components/text-field.json", (s) => s.replace("{?help&!error:{id}-help:}", ""), "isn't linked to its field"],
   ["help line without its id", "packages/components/components/textarea.json", (s) => s.replace('"id": "{id}-help"', '"id": "{id}-hint"'), "isn't linked to its field"],

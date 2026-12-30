@@ -10,13 +10,13 @@
       "value": "group"
     }
   },
-  "description": "A labelled set of options: radios when one is chosen, checkboxes when several are, or chips for a compact row.",
+  "description": "One question with a visible set of answers. Radio buttons allow one answer. Checkboxes allow any combination. Both can appear as a list, chips, cards or joined rows.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
       "a2ui": "omit",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+      "description": "The shared name of the inputs. Give each group a unique name to keep its radios independent. A2UI derives it."
     },
     "label": {
       "type": "string",
@@ -44,11 +44,11 @@
           "description": "A figure at the card's end (€120 a year)."
         }
       },
-      "description": "With display cards or joined: the options, in order."
+      "description": "The options for cards and joined rows. Give each one a distinct label so its value identifies a single answer."
     },
     "value": {
       "type": "string",
-      "description": "The chosen option (or, with multiple, the chosen options), bound."
+      "description": "The selected option text or card label. With multiple enabled, A2UI can bind a list of selected values."
     },
     "multiple": {
       "type": "boolean",
@@ -64,7 +64,7 @@
         "joined"
       ],
       "default": "list",
-      "description": "list stacks radios or checkboxes; chips sets them in a row as pills; cards stacks each as a bordered card with a line under its label and a figure at its end (a plan and its price), from choices. joined stacks the same rows in one frame, a hairline between them, the chosen row filled to the frame's edge: options that belong together (a plan)."
+      "description": "List and chips use options. A list stacks the inputs and chips wrap across rows. Cards and joined rows use choices for a label, description and optional figure. Joined rows share one frame."
     }
   },
   "root": {
@@ -97,7 +97,7 @@
             "variants": {
               "display": {
                 "list": "inline-flex items-center gap-3 text-base cursor-pointer",
-                "chips": "inline-flex items-center h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5",
+                "chips": "inline-flex items-center h-6 px-2.5 rounded-full border border-neutral-6 focus-within:border-accent-1-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5",
                 "cards": "",
                 "joined": ""
               }
@@ -199,21 +199,21 @@
       "trigger": ":checked (has-checked: on a chip)"
     },
     "focus": {
-      "trigger": ":focus-visible"
+      "trigger": ":focus-visible on the input and :focus-within on a chip label"
     }
   },
   "events": {
     "change": "change"
   },
   "a11y": {
-    "role": "group (radiogroup without multiple)",
-    "name": "The legend.",
-    "keyboard": "Arrow keys move between radios; Space toggles a checkbox."
+    "role": "group",
+    "name": "The legend names the fieldset. Each wrapping label names its input, including the price and description on a card.",
+    "keyboard": "Tab into a radio group, then use the arrow keys to move and select. Tab visits each checkbox separately. Space toggles the focused checkbox."
   },
   "alternatives": [
     {
       "use": "select",
-      "when": "there are more than about five options"
+      "when": "people need one answer from a long list"
     },
     {
       "use": "segmented",
@@ -306,7 +306,7 @@
           "Germany"
         ]
       },
-      "why": "A long column of radios pushes everything else down and is slow to scan. Past six or seven options, a select or a combobox holds them in one control.",
+      "why": "A long column of radio buttons pushes other fields out of view. Use a select when the answer must come from the list.",
       "instead": "select"
     }
   ]

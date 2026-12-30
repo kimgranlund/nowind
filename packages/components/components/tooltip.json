@@ -7,11 +7,11 @@
   "a2ui": {
     "name": "Tooltip"
   },
-  "description": "An icon button with a hint that shows on hover and focus, from group-hover and group-focus-within. No script.",
+  "description": "An icon button with a short hint. CSS shows the hint when the wrapper has hover or focus within it.",
   "props": {
     "id": {
       "type": "id",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "description": "A unique ID for the linked parts. A2UI supplies it automatically.",
       "required": true,
       "a2ui": "omit"
     },
@@ -29,7 +29,7 @@
   "root": {
     "part": "root",
     "element": "span",
-    "class": "group relative inline-block",
+    "class": "group relative inline-flex size-8 shrink-0",
     "children": [
       {
         "part": "trigger",
@@ -70,13 +70,13 @@
   },
   "a11y": {
     "role": "button with a tooltip",
-    "name": "Its label (aria-label), repeated by the hint.",
-    "keyboard": "Focus shows the hint; Enter presses the button."
+    "name": "The button’s aria-label also supplies the text of the tooltip linked by aria-describedby.",
+    "keyboard": "Tab to the button to see the hint. Enter or Space activates the button. Escape dismissal needs a script."
   },
   "alternatives": [
     {
       "use": "popover-card",
-      "when": "the extra content is more than a few words, or holds a link"
+      "when": "a name opens a short profile"
     }
   ],
   "examples": [
