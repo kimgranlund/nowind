@@ -212,7 +212,7 @@ export function check(root, { twice = false, until } = {}) {
     const chooser = "packages/catalogs/dist/chooser.json";
     if (existsSync(join(root, chooser)) && existsSync(join(root, file))) {
       const jobs = new Set(Object.values(JSON.parse(readFileSync(join(root, chooser), "utf8")).pages || {}).flatMap((p) => p.jobs.map((j) => `${j.kind}:${j.use}`)));
-      for (const x of JSON.parse(readFileSync(join(root, file), "utf8")).items || []) if (!jobs.has(`${x.kind}:${x.id}`)) errors.push(`${chooser}: no job picks the ${x.kind} ${x.id}. Fix: PAGE_KINDS in tooling/build/agents.mjs must cover its group.`);
+      for (const x of JSON.parse(readFileSync(join(root, file), "utf8")).items || []) if (!jobs.has(`${x.kind}:${x.id}`)) errors.push(`${chooser}: no job picks the ${x.kind} ${x.id}. Fix: PAGE_KINDS in tooling/build/chooser.mjs must cover its group.`);
     }
   }
 
