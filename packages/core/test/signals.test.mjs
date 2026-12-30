@@ -197,6 +197,24 @@ test("one abort stops every effect it is given to before any runs again", () => 
 test("a source that couldn't be subscribed to is tried again from any height", () => {
   let broken = true, looks = 0; const s = store(1), a = adapt({ get() { looks++; return s.get(); }, subscribe(f) { if (broken) throw new Error("no sub"); return s.subscribe(f); } }); let top = a;
   for (let i = 0; i < 16; i++) { const p = top, l = computed(() => p.get()), r = computed(() => p.get()); top = computed(() => Math.max(l.get(), r.get())); }
-  const go = signal(0), [seen] = watch(() => { go.get(); try { return top.get(); } catch (e) { return e.message; } }); same(seen, ["no sub"]); assert.throws(() => top.get(), /no sub/);
-  broken = false; looks = 0; assert.equal(top.get(), 1); assert.ok(looks < 5); assert.equal(s.on.size, 1); go.set(1); s.set(2); same(seen, ["no sub", 1, 2]);
+  const [seen] = watch(() => { try { return top.get(); } catch (e) { return e.message; } }); same(seen, ["no sub"]); assert.throws(() => top.get(), /no sub/); same(seen, ["no sub"]);
+  broken = false; looks = 0; assert.equal(top.get(), 1); assert.equal(looks, 1); assert.equal(s.on.size, 1); same(seen, ["no sub", 1]); s.set(2); same(seen, ["no sub", 1, 2]);
 });
+test("whoever connects to a source tells every effect that waited for it", () => {
+  let broken = true; const s = store(1), a = adapt({ get: s.get, subscribe(f) { if (broken) throw new Error("no sub"); return s.subscribe(f); } }), one = computed(() => a.get()), ten = computed(() => a.get() * 10), caught = computed(() => { try { return a.get(); } catch { return -1; } });
+  const [first] = watch(() => { try { return one.get(); } catch (e) { return e.message; } }), [early] = watch(() => caught.get()); same(early, [-1]); broken = false; const [second] = watch(() => ten.get()); same(first, ["no sub", 1]); same(early, [-1, 1]);
+  s.set(2); same(first, ["no sub", 1, 2]); same(early, [-1, 1, 2]); same(second, [10, 20]); assert.equal(s.on.size, 1);
+});
+test("a connected source's value stands until it tells of a change", () => {
+  let v = 1, tell; const a = adapt({ get: () => ({ v }), subscribe(f) { tell = f; return () => {}; } }), twice = computed(() => a.get().v * 2), go = signal(0), [seen] = watch(() => { go.get(); return [a.get().v, twice.get()]; });
+  v = 2; go.set(1); same([a.get().v, twice.get()], [1, 2]); tell(); same(seen, [[1, 2], [1, 2], [2, 4]]);
+});
+test("an effect that sets a signal and throws in its first run is stopped before anything runs", () => {
+  let runs = 0; const a = signal(0); assert.throws(() => effect(() => { runs++; a.set(a.get() + 1); throw new Error("no"); }), /no/); assert.equal(runs, 1); assert.equal(a.get(), 1);
+  const user = signal("Ann"), log = []; assert.throws(() => effect(() => { effect(() => { log.push(user.get()?.length); }); user.set(null); throw new Error("no"); }), /no/); same(log, [3]);
+});
+test("what cleanups set reaches others once, when everything has stopped", () => { const a = signal(0), stop = effect(() => { for (const n of [1, 2, 3]) effect(() => () => { a.set(n); }); }), [seen] = watch(() => a.get()); stop(); assert.equal(seen.length, 2); });
+test("a cleanup's error at an abort is reported, and the others still stop", () => {
+  const ac = new AbortController(), log = []; effect(() => () => { throw new Error("cleanup"); }, { signal: ac.signal }); effect(() => () => { log.push("clean"); }, { signal: ac.signal }); same(reported(() => { ac.abort(); }), ["cleanup"]); same(log, ["clean"]);
+});
+test("the error of an effect that never settles comes with its cleanup's", () => { const go = signal(0), a = signal(0); effect(() => { if (go.get()) a.set(a.get() + 1); return () => { if (a.get() > 99) throw new Error("cleanup"); }; }); assert.throws(() => go.set(1), (e) => [e, ...e.errors].some((x) => /100 runs/.test(x.message)) || e.errors.some((x) => x.errors?.some((y) => /100 runs/.test(y.message)))); });

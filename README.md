@@ -808,7 +808,7 @@ stop();
 - **Set a new value, don't change the old one.** A signal compares with `Object.is`, so changing an array in place tells nobody.
 - **An effect runs at once,** then after each change to what it read. What it returns, when that is a function, cleans up before the next run and at the end. `effect(fn, { signal })` stops with an `AbortSignal`.
 - **`batch(fn)` groups sets,** so each effect runs once, when `fn` is done. It isn't a transaction: a set before an error stays.
-- **`adapt({ get, subscribe })` reads another library's value** as a signal, and listens to it only while an effect needs it.
+- **`adapt({ get, subscribe })` reads another library's value** as a signal, and listens to it only while an effect needs it. Its value then stands until the library says it changed, so `subscribe` has to call back on each change.
 
 ## Stability
 
