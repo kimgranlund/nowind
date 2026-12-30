@@ -33,7 +33,7 @@ export const themeGuides = [
           { file: "index.html", lang: "HTML", source: page("https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css") },
           { file: "theme.css", lang: "CSS", source: css(brand) },
           preview(brand, { palettes: [["accent-1", "Accent 1, steps 1 to 12"], ["accent-1", "Accent 1, transparent steps a1 to a12", true]] }),
-          'One seed makes all 12 steps, their transparent counterparts and the label color, so links, pale fills and borders follow the button. <a href="palette-seeds.html">Palette seeds</a> has a color picker, six example themes and the seeds for grays and status colors.',
+          'One seed makes all 12 steps, their transparent counterparts and the label color, so links, pale fills and borders follow the button. <a href="palette-seeds.html">Palette seeds</a> has controls to try your own, six example themes and the seeds for grays and status colors.',
           'Seeds are newer than 1.11.1, where this rule has no effect. Use the <a href="palette-seeds.html#build">build from main</a>, or <a href="#palette">set every step</a>.',
         ],
       },
@@ -49,7 +49,7 @@ ${crimson}
         ],
       },
       {
-        id: "size", title: "Resize the controls", blocks: [
+        id: "size", title: "Set fonts, size and corners", blocks: [
           'Append this rule to use the system font for body text and controls, tighten the corners and keep the base size fixed as the window changes width.',
           { file: "theme.css", lang: "CSS", source: `:root {
   font-size: 18px;
@@ -101,8 +101,8 @@ ${example.html}
     description: "Build a palette from one color with the CSS on main. The published 1.11.1 package uses individual steps.",
     sections: [
       {
-        id: "try", title: "Try your own colors", blocks: [
-          "Start from a theme or pick the colors yourself. Accent makes the brand palette. Paper and ink make the grays.",
+        id: "try", title: "Try your own theme", blocks: [
+          "Start from a theme, then change its colors, fonts, size and corners. Accent makes the brand palette. Paper and ink make the grays. Size sets the text, and spacing and controls follow it.",
           ...lab(),
         ],
       },

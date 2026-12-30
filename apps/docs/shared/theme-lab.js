@@ -1,15 +1,20 @@
-// Palette seeds, "Try your own colors": puts the chosen colors on the preview's two regions and in the CSS under it.
+// Palette seeds, "Try your own theme": puts the choices on the preview's two regions and in the CSS under it.
 (() => {
   const lab = document.querySelector("[data-theme-lab]"), preview = document.getElementById("theme-lab");
   if (!lab || !preview) return;
   const themes = JSON.parse(lab.querySelector("[data-theme-list]").textContent);
   const code = preview.parentElement.querySelector("[data-doc-code] code"), inputs = [...lab.querySelectorAll("[data-theme-input]")];
   const regions = [...preview.querySelectorAll("[data-theme-region]")], picks = [...lab.querySelectorAll("[data-theme-pick]")];
+  const fonts = JSON.parse(lab.querySelector("[data-theme-fonts]").textContent), faces = [...lab.querySelectorAll("[data-theme-font]")], slides = [...lab.querySelectorAll("[data-theme-slide]")];
+  // Where each slider writes, and what it stands at when the theme leaves it alone.
+  const SLIDES = { size: ["font-size", 16], corners: ["--radius-units", 4], border: ["--border-width", 1] };
   let tokens = {};
   const show = () => {
     for (const region of regions) {
       region.removeAttribute("style");
       for (const [name, value] of Object.entries(tokens)) region.style.setProperty(name, value);
+      // The text steps read the root size, which a region can't change: the tiers' own offset carries it.
+      if (tokens["font-size"]) region.style.setProperty("--tier-text", `calc(${tokens["font-size"]} - 1rem)`);
     }
     const lines = Object.entries(tokens).map(([name, value]) => `  ${name}: ${value};`);
     code.textContent = lines.length ? `:root {\n${lines.join("\n")}\n}` : "/* The default theme needs no CSS. */";
@@ -37,7 +42,14 @@
       const [name, mode] = input.dataset.themeInput.split("-");
       input.value = hex(regions[mode === "light" ? 0 : 1], `--${name === "accent" ? "accent-1" : name}-seed`);
     }
+    for (const face of faces) face.value = fonts.find((font) => font.stack === (tokens[`--font-${face.dataset.themeFont}`] ?? null))?.id ?? "default";
+    for (const slide of slides) {
+      const [token, usual] = SLIDES[slide.dataset.themeSlide];
+      slide.value = parseFloat(tokens[token] ?? usual);
+    }
+    label();
   };
+  const label = () => { for (const slide of slides) lab.querySelector(`[data-theme-value="${slide.dataset.themeSlide}"]`).textContent = slide.dataset.themeSlide === "size" && !tokens["font-size"] ? "fluid" : slide.value + slide.dataset.unit; };
   const press = (id) => { for (const pick of picks) pick.setAttribute("aria-pressed", String(pick.dataset.themePick === id)); };
   for (const pick of picks) pick.addEventListener("click", () => {
     tokens = { ...themes.find((theme) => theme.id === pick.dataset.themePick).tokens };
@@ -52,6 +64,23 @@
     press(null);
     show();
   });
+  for (const face of faces) face.addEventListener("change", () => {
+    const { stack } = fonts.find((font) => font.id === face.value);
+    for (const name of face.dataset.themeFont === "body" ? ["--font-body", "--font-control"] : ["--font-heading", "--font-display"]) {
+      if (stack) tokens[name] = stack; else delete tokens[name];
+    }
+    press(null);
+    show();
+  });
+  for (const slide of slides) slide.addEventListener("input", () => {
+    const [token] = SLIDES[slide.dataset.themeSlide];
+    tokens[token] = slide.value + slide.dataset.unit;
+    if (token === "font-size") tokens["--fluid"] = "0";
+    label();
+    press(null);
+    show();
+  });
   tokens = { ...themes.find((theme) => theme.id === "harbor").tokens };
+  fill();
   lab.hidden = false;
 })();
