@@ -157,7 +157,8 @@ test("a source's own methods keep their object", () => {
   class Box { #value = 1; #on = new Set(); get() { return this.#value; } set(v) { this.#value = v; for (const f of this.#on) f(); } subscribe(f) { this.#on.add(f); return () => { this.#on.delete(f); }; } }
   const box = new Box(), [seen] = watch(adapt(box).get); box.set(2); same(seen, [1, 2]);
 });
-test("a change told while subscribing is seen", () => { let v = 1; const a = adapt({ get: () => v, subscribe(f) { v = 2; f(); return () => {}; } }), [seen] = watch(() => a.get()); assert.equal(seen.at(-1), 2); });
+test("a change told while subscribing is seen", () => { let v = 1; const a = adapt({ get: () => v, subscribe(f) { v = 2; f(); return () => {}; } }), [seen] = watch(() => a.get()); same(seen, [2]); });
+test("a source that calls back as it is subscribed to, then fails, doesn't set its readers off", () => { let runs = 0; const a = adapt({ get: () => 1, subscribe(f) { f(); throw new Error("no sub"); } }); effect(() => { runs++; try { a.get(); } catch {} }); assert.equal(runs, 1); assert.throws(() => a.get(), /no sub/); assert.equal(runs, 1); });
 test("a source that couldn't be subscribed to is tried again", () => {
   let broken = true; const s = store(1), a = adapt({ get: s.get, subscribe(f) { if (broken) throw new Error("no sub"); return s.subscribe(f); } }), c = computed(() => a.get());
   assert.throws(() => watch(() => c.get()), /no sub/); broken = false; assert.equal(c.get(), 1); const [seen] = watch(() => c.get()); s.set(2); same(seen, [1, 2]);

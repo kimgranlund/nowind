@@ -261,10 +261,12 @@ export function adapt(outside) {
       try { stop?.(); } catch (caught) { report(caught); }
     },
   };
+  // Not before it is connected: get is read right after that, and who waited is told then.
+  const changed = () => { if (connected) { told = true; epoch++; invalidate(source); flush(); } };
   const open = () => {
     let stop;
     connecting = true;
-    try { stop = runAs(null, () => outside.subscribe(() => { told = true; epoch++; invalidate(source); flush(); })); }
+    try { stop = runAs(null, () => outside.subscribe(changed)); }
     finally { connecting = false; }
     off = stop;
     connected = true;
