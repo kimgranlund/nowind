@@ -68,7 +68,12 @@ function position(){
   const active=document.activeElement
   const other=active.closest('#tickets li') && !pop.parentNode.contains(active)
   const placeAbove=other ? active.getBoundingClientRect().top>=box.bottom : box.bottom+pop.offsetHeight+8>innerHeight
-  pop.style.top=(placeAbove?box.top-pop.offsetHeight-4:box.bottom+4)+'px'
+  const above=box.top-pop.offsetHeight-4, below=box.bottom+4
+  // Never over what has the focus, wherever on the page it is.
+  const held=active!==document.body && !pop.parentNode.contains(active) && active.getBoundingClientRect()
+  const covers=top=>held && held.top<top+pop.offsetHeight && held.bottom>top
+  const top=placeAbove?above:below
+  pop.style.top=(covers(top)?(placeAbove?below:above):top)+'px'
 }
 function show(el){
   hide()
@@ -241,7 +246,7 @@ function apply(plan,guided=false){
         mark(id,'Move undone. Back at position '+from+'.')
         marker.tabIndex=-1
         marker.focus({preventScroll:true})
-        marker.scrollIntoView({block:'center'})
+        marker.scrollIntoView({block:'center',behavior:'instant'})
       }
     })
     position()
@@ -272,11 +277,17 @@ function mark(id,text,action,fn){
   row(id)?.prepend(marker)
 }
 function waitForRelease(plan,ctrl){
-  const conflicts=()=>fallback && plan.action==='promote' && pop &&
-    pop.parentNode===row(plan.id) && $('#tickets').contains(document.activeElement) &&
-    !row(plan.id).contains(document.activeElement)
+  // Without moveBefore, a row holding focus and a row holding open details can't cross: moving either would drop its state.
+  const next=[plan.id,...queue.get().map(t=>t.id).filter(id=>id!==plan.id)]
+  const conflicts=()=>{
+    const active=document.activeElement.closest('#tickets li'), open=pop?.parentNode
+    if(!fallback || plan.action!=='promote' || !open || !active || active===open)return false
+    const openFirst=Boolean(open.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING)
+    return openFirst!==(next.indexOf(open.dataset.key)<next.indexOf(active.dataset.key))
+  }
   if(!conflicts())return
-  message('Move paused. Press Escape to close details, or return to '+plan.id+'.')
+  message(pop.parentNode===row(plan.id)?'Move paused. Press Escape to close details, or return to '+plan.id+'.'
+    :'Move paused. Press Escape to close the details of '+pop.parentNode.dataset.key+'.')
   $('#stop').textContent='Cancel move'
   mark(plan.id,'Paused. Close details to move.','Cancel',()=>$('#stop').click())
   return new Promise((resolve,reject)=>{

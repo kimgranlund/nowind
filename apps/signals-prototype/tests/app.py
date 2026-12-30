@@ -3,7 +3,7 @@ from pathlib import Path
 origin='http://127.0.0.1:'+os.environ.get('PORT','5253')
 from playwright.sync_api import sync_playwright
 from concurrent.futures import ThreadPoolExecutor
-base="http://127.0.0.1:5253/"
+base=origin+"/"
 def run(test):
  engine,fallback=test
  with sync_playwright() as pw:
@@ -75,4 +75,4 @@ def run(test):
   print('PASS',test,'layout, edit during move, caret, details, save, undo x2, stale rejection, stop, truncated stream, preview/apply, filter, add, sort, undo',flush=True)
   browser.close()
 with ThreadPoolExecutor(3) as pool:
- list(pool.map(run,[('chromium',False),('chromium',True),('webkit',False)]))
+ list(pool.map(run,[(e,f) for e in ['chromium','webkit','firefox'] for f in [False,True]]))

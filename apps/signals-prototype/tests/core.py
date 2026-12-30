@@ -8,7 +8,7 @@ html = """<ul>
 <li><span data-nw-text="id"></span><input data-nw-value="title"><button data-nw-pressed="pin">Pin</button><div popover="manual"></div></li>
 </template></ul>"""
 with sync_playwright() as pw:
- for engine in [pw.chromium,pw.webkit]:
+ for engine in [pw.chromium,pw.webkit,pw.firefox]:
   browser=engine.launch()
   page=browser.new_page()
   def handle(route):
