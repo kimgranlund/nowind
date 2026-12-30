@@ -104,6 +104,10 @@ export const BREAKS = [
   ["still Select that ignores its value", "packages/catalogs/dist/nowind.catalog.runtime.json", (s) => s.replace("{?index=@picked:selected:}", ""), "a component drawn without the runtime shows its value"],
   ["still ChoicePicker that reads only one value", "packages/components/lib/render.mjs", (s) => s.replace("[].concat(get(props, m[1]) ?? [])", "[get(props, m[1])]"), "a component drawn without the runtime shows its value"],
   ["hostile value that stops a surface", "packages/components/lib/chart-geometry.mjs", (s) => s.replace('typeof value === "string" && /^', "/^"), "a value that is an object draws as none, live and still"],
+  ["object sent to a live field", "packages/a2ui/src/a2ui.js", (s) => s.replace('field[dom] = typeof value === "object" ?', 'field[dom] = false ?'), "every bound field clears an object and takes the next value"],
+  ["object marking a live option", "packages/a2ui/src/a2ui.js", (s) => s.replace('typeof chosen !== "object" && ', ""), "every bound field clears an object and takes the next value"],
+  ["object marking a still option", "packages/components/lib/render.mjs", (s) => s.replace('|| !plain(value) ||', '||'), "every bound field clears an object and takes the next value"],
+  ["object used to derive a field's display", "packages/components/lib/render.mjs", (s) => s.replace('if (typeof out[k] !== "object") continue;', "continue;"), "every bound field clears an object and takes the next value"],
   ["hostile list item that stops a still component", "packages/components/lib/render.mjs", (s) => s.replace("try { return String(v); } catch { return \"[object Object]\"; }", "return String(v);"), "a value that is an object draws as none, live and still"],
   ["still Select that misses an option with outer spaces", "packages/components/lib/chart-geometry.mjs", (s) => s.replace("optionValue(o) === String(value)", "String(o) === String(value)"), "a component drawn without the runtime shows its value"],
   ["live choice list that misses a number", "packages/a2ui/src/a2ui.js", (s) => s.replace('chosen.some((v) => typeof v !== "object" && String(v) === input.value)', "chosen.includes(input.value)"), "a live choice list checks the options its data holds"],
@@ -172,6 +176,7 @@ export const BREAKS = [
   ["lint that keys a problem by its parts' order", "packages/a2ui/src/kernel.js", (s) => s.replace('add("navbar-buttons", c.id, labelled.map((x) => x.id),', 'add("navbar-buttons", `${c.id} ${labelled.map((x) => x.id).join()}`, labelled.map((x) => x.id),'), "lint lets a problem be made smaller or reordered"],
   ["a bracket that closes nothing", "packages/a2ui/src/kernel.js", (s) => s.replace('if ((ch === "}" || ch === "]") && --depth < 0) fail(`a ${ch} closes nothing in: ${line}`);', 'if (ch === "}" || ch === "]") depth--;'), "a bracket that closes nothing doesn't swallow the why"],
   ["nowind-surface ignores --plan", "packages/a2ui/src/cli.mjs", (s) => s.replace("plan: opts.plan,", "plan: false,"), "nowind-surface --plan writes nothing"],
+  ["tag edit that saves an object", "packages/a2ui/src/a2ui.js", (s) => s.replace('.filter((v) => typeof v !== "object")', ""), "TagInput drops objects when adding and removing a bound tag"],
 ];
 
 export const SUITE = { name: "a2ui", file: join(repo, "packages/a2ui/test/check.mjs"), check, BREAKS, CHECKERS };

@@ -19,6 +19,7 @@
     },
     "value": {
       "type": "number",
+      "default": 0,
       "description": "The score, 0 to the number of stars; bound."
     },
     "stars": {
