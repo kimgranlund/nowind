@@ -10,7 +10,7 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 | `apps/docs/shared/component-nav.css` | Responsive component navigation, in-flow compact menu without JavaScript and wrapping for narrow examples | yes |
 | `apps/docs/shared/component-nav.js` | Enables sticky compact navigation and tracks the current section and the space occupied by the header and menu | yes |
 | `apps/docs/shared/site.js` | The script keeps keyboard focus visible in scrolling example tab strips. On generated pages the script adds a Copy action to each marked Docs code frame, with manual selection if the clipboard is unavailable. The one script every page loads: the ⌘K command palette over `apps/docs/shared/search.json` (filter chips, grouped one-line results), the site map dialog (one section's pages at a time, chosen by its tabs), the display settings panel (theme light, dark or system; base size 12 to 18px on the root; fluid scale on or off (`--fluid` on the root, copied into example frames); tier product, content or brand on the main region and example frames, each region keeping its own until one is chosen; a fixed 14px `scope text-chrome` panel; each saved in `localStorage` once chosen, the theme, size and fluid scale applied before paint by a head script; a page may start from its own size and fluid scale through `style` on its root, as the design studio does) and loads the glass lens (`packages/core/src/lens.js`) | yes |
-| `apps/docs/shared/search.json` | Search index: every page, block heading, component and class | no, `node apps/docs/build/templates.mjs` |
+| `apps/docs/shared/search.json` | Search index for pages, sections, components, patterns, blocks, widgets and classes | no, `node apps/docs/build/templates.mjs` |
 | `apps/docs/specimen.html` | Every token, the reset and every class, read live from the stylesheets | yes, except between the `<!--nowind:` markers, which `apps/docs/build/templates.mjs` stamps |
 | `apps/docs/utilities.html` | Demo page built only from classes | yes, except between the `<!--nowind:` markers, which `apps/docs/build/templates.mjs` stamps |
 | `apps/docs/docs/c-*.md` | Markdown for the component pages, from the same records as their HTML | no, `node apps/docs/build/templates.mjs` |
@@ -21,6 +21,10 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 
 | Path | What it is | Edit by hand? |
 |---|---|---|
+| `apps/docs/build/guide-install.mjs` | Package choices, stylesheet setup, CLI and build plugins | yes |
+| `apps/docs/build/guide-theme.mjs` | Theme overrides, palette seeds and migration examples | yes |
+| `apps/docs/build/guide-agents.mjs` | Coding agents, Playground demos, templates and local setup | yes |
+| `apps/docs/build/guide-runtime.mjs` | A2UI messages, file editing, proposals and browser tools | yes |
 | `apps/docs/build/page-metadata.json` | Browser descriptions, optional title and introduction overrides and notes on what the examples do keyed by the generated docs filename. The template adds the Nowind suffix. | yes |
 | `apps/docs/build/home.mjs` | Supplies `brandMark` and the shared site map, search, display settings and GitHub controls. Builds the product and card from the site shell, local fonts, utility CSS, and the approved record | yes |
 | `apps/docs/build/home.json` | Approved product, social and identity values, starter theme inputs, sample prompt and the agent's returned HTML | yes |
