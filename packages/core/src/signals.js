@@ -1,6 +1,7 @@
 // Nowind Signals: values, the values worked out from them, and effects that run when they change. Optional, and it imports
 // nothing; Nowind's CSS never needs it. A computed value is worked out when it is read, and only when something it read
-// has changed. Effects run at once, after the outermost batch, and never while another effect runs.
+// has changed. An effect runs first where it is made, then after each change to what it read, once the outermost batch is
+// done, and never in the middle of another effect. One made inside another belongs to it, and stops when that one runs again.
 // Usage: import { signal, computed, effect, batch, adapt } from "@nowind-ui/core/signals"
 let reader = null, depth = 0, flushing = false, epoch = 0;
 const queue = new Set();
@@ -15,10 +16,13 @@ const unsubscribe = (source, observer) => {
   if (source.subscribers.delete(observer) && !source.subscribers.size) source.disconnect?.();
 };
 const track = (source) => {
-  if (!reader || reader.stopped) return;
-  if (!reader.inputs.has(source) && reader.live) subscribe(source, reader);
-  reader.inputs.set(source, source.version);
+  if (!reader) return;
+  if (reader.stopped) return unsubscribe(source, reader);
   reader.volatile ||= source.volatile;
+  // The version of the first read counts: an effect that reads a signal, then sets it, has to run again.
+  if (reader.inputs.has(source)) return;
+  if (reader.live) subscribe(source, reader);
+  reader.inputs.set(source, source.version);
 };
 const invalidate = (source) => { for (const observer of [...source.subscribers]) observer.invalidate(); };
 const runAs = (observer, fn) => {
@@ -107,7 +111,7 @@ export function computed(fn) {
   return {
     get() {
       // Subscribed before it is worked out, so what it reads is watched from the first run.
-      if (reader && !reader.stopped && reader.live && !reader.inputs.has(node)) { subscribe(node, reader); reader.inputs.set(node, node.version); }
+      if (reader?.live && !reader.stopped) subscribe(node, reader);
       try { node.refresh(); } finally { track(node); }
       if (failed) throw error;
       return value;
@@ -115,38 +119,44 @@ export function computed(fn) {
   };
 }
 
-/** @param {() => void | (() => void)} fn @param {{ signal?: AbortSignal }} [options] */
+/** @param {Parameters<typeof import("./signals.js").effect>[0]} fn @param {Parameters<typeof import("./signals.js").effect>[1]} [options] */
 export function effect(fn, { signal: owner } = {}) {
+  if (reader?.computing) throw new Error("A computed value can't start an effect. Fix: start it beside the computed value.");
+  if (owner?.aborted) return () => {};
+  const parent = reader?.inner && !reader.stopped ? reader : null;
   let cleanup;
+  // The inner effects stop first, then the cleanup runs; an error in one leaves none of the others running.
   const clean = () => {
-    const last = cleanup;
+    const last = cleanup, all = [...task.inner], errors = [];
     cleanup = undefined;
-    if (typeof last === "function") runAs(null, last);
+    if (typeof last === "function") all.push(() => runAs(null, last));
+    for (const end of all) try { end(); } catch (error) { errors.push(error); }
+    if (errors.length) throw errors[0];
   };
   const task = {
-    inputs: new Map(), live: true, stopped: false, ran: false, volatile: false,
+    inputs: new Map(), inner: new Set(), live: true, stopped: false, ran: false, volatile: false,
     invalidate() { if (!task.stopped) queue.add(task); },
     run() {
       clean();
       if (task.stopped) return;
       task.ran = true;
-      const next = reread(task, fn);
-      cleanup = next;
-      if (task.stopped) clean();
+      try { cleanup = reread(task, fn); }
+      finally { if (task.stopped) clean(); }
     },
     stop() {
       if (task.stopped) return;
       task.stopped = true;
       owner?.removeEventListener("abort", task.stop);
+      parent?.inner.delete(task.stop);
       queue.delete(task);
       for (const source of task.inputs.keys()) unsubscribe(source, task);
       clean();
     },
   };
-  if (owner?.aborted) return task.stop;
   owner?.addEventListener("abort", task.stop, { once: true });
-  queue.add(task);
-  try { flush(); } catch (error) { task.stop(); throw error; }
+  parent?.inner.add(task.stop);
+  // Runs here and now, in a batch or another effect too, so its error is its maker's. What it set waits, as in a batch.
+  try { batch(() => { task.run(); }); } catch (error) { task.stop(); throw error; }
   return task.stop;
 }
 

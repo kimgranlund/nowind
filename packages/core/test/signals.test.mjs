@@ -84,7 +84,29 @@ test("one effect's error doesn't stop another, and two come together", () => {
 });
 test("an effect that throws first time is stopped", () => { let runs = 0; const a = signal(0); assert.throws(() => effect(() => { runs++; a.get(); throw new Error("no"); }), /no/); a.set(1); assert.equal(runs, 1); });
 
-// Another library's value: a store with listeners, as an external one or a TC39 watcher behind a subscribe has.
+test("an effect runs first where it is made, in a batch or another effect too", () => {
+  const log = [], a = signal(0); batch(() => { a.set(1); effect(() => { log.push(a.get()); }); log.push("after"); a.set(2); }); same(log, [1, "after", 2]);
+  const order = []; effect(() => { effect(() => { order.push("inner"); }); order.push("outer"); }); same(order, ["inner", "outer"]);
+});
+test("a first run that throws in a batch stops that effect alone", () => {
+  let runs = 0; const a = signal(0), [seen] = watch(() => a.get());
+  batch(() => { a.set(1); assert.throws(() => effect(() => { runs++; a.get(); throw new Error("no"); }), /no/); }); a.set(2); assert.equal(runs, 1); same(seen, [0, 1, 2]);
+});
+test("another effect's error doesn't stop one made in the same batch", () => {
+  const a = signal(0); effect(() => { if (a.get() === 1) throw new Error("other"); }); let seen; assert.throws(() => batch(() => { a.set(1); [seen] = watch(() => a.get()); }), /other/); a.set(2); same(seen, [1, 2]);
+});
+test("an effect that reads, sets and reads again runs again", () => { const a = signal(0), log = []; effect(() => { const n = a.get(); if (n < 3) a.set(n + 1); log.push([n, a.get()]); }); same(log, [[0, 1], [1, 2], [2, 3], [3, 3]]); });
+test("an inner effect stops when its outer one runs again or stops, before the outer cleanup", () => {
+  const log = [], a = signal(0), b = signal(0);
+  const stop = effect(() => { const n = a.get(); effect(() => { log.push(`${n}:${b.get()}`); return () => log.push(`-${n}`); }); return () => log.push("outer"); });
+  a.set(1); b.set(1); stop(); b.set(2); same(log, ["0:0", "-0", "outer", "1:0", "-1", "1:1", "-1", "outer"]);
+});
+test("a computed value can't start an effect", () => { assert.throws(() => computed(() => effect(() => {})).get(), /can't start/); });
+test("an effect stopped while a computed value it reads is worked out lets go of it", () => {
+  const s = store(1), a = adapt(s), ac = new AbortController(), c = computed(() => { ac.abort(); return a.get(); }); effect(() => { c.get(); }, { signal: ac.signal }); assert.equal(s.on.size, 0);
+});
+
+// Another library's value: a store with listeners.
 const store = (value) => { const on = new Set(); return { on, get: () => value, set(v) { value = v; for (const f of [...on]) f(); }, subscribe(f) { on.add(f); return () => on.delete(f); } }; };
 test("an adapted value is watched only while an effect reads it", () => {
   const s = store(1), twice = computed(() => adapted.get() * 2), adapted = adapt(s); assert.equal(twice.get(), 2); assert.equal(s.on.size, 0); s.set(2); assert.equal(twice.get(), 4);
