@@ -88,9 +88,14 @@ window.addEventListener('resize',position)
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&pop){
     e.preventDefault()
-    const opener=pop.contains(document.activeElement)&&pop.parentNode.querySelector('.more')
+    // From a cancel control too: left there, the focus would keep a paused move waiting.
+    const opener=(pop.contains(document.activeElement)||document.activeElement.matches(cancels))&&pop.parentNode.querySelector('.more')
     hide();opener?.focus?.()
   }
+},true)
+// A held key presses once: its repeats would press whatever button the focus has gone to.
+document.addEventListener('keydown',e=>{
+  if(e.repeat&&e.key==='Enter'&&e.target.closest('button'))e.preventDefault()
 },true)
 document.addEventListener('pointerdown',e=>{
   if(pop&&!pop.parentNode.contains(e.target)&&!e.target.closest('#sort,#undo,#run,'+cancels))hide()
@@ -150,8 +155,8 @@ hydrate($('#tickets'),{
 // the pause holds while one is pressed, until its click has had time to arrive, or has the focus.
 const cancels='#stop,.nearby button'
 let heldUntil=0
-document.addEventListener('pointerdown',e=>{if(e.target.closest(cancels))heldUntil=Infinity},true)
-for(const type of ['pointerup','pointercancel'])document.addEventListener(type,()=>{if(heldUntil===Infinity)heldUntil=performance.now()+400},true)
+document.addEventListener('pointerdown',e=>{if(e.button===0&&e.target.closest(cancels))heldUntil=Infinity},true)
+for(const type of ['pointerup','pointercancel','contextmenu'])document.addEventListener(type,()=>{if(heldUntil===Infinity)heldUntil=performance.now()+400},true)
 const cancelling=()=>performance.now()<heldUntil || document.activeElement.matches(cancels)
 const form=$('#request')
 function guide(){

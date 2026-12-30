@@ -50,6 +50,17 @@ class Queue:
     def revision(self): return int(self.page.inner_text('#count').rsplit(' ', 1)[1])
     def key(self, *keys): [self.page.keyboard.press(k) for k in keys]
     # WebKit's Tab stops at fields only, as Safari's does; with Option it stops at every control.
+    def hold_enter(self, selector):
+        """Enter on a control, held past the repeat delay, as the keyboard sends it."""
+        self.page.focus(selector)
+        self.page.keyboard.down('Enter')
+        self.page.wait_for_timeout(500)
+        for _ in range(6):
+            self.page.keyboard.down('Enter')
+            self.page.wait_for_timeout(40)
+        self.page.keyboard.up('Enter')
+        self.settle()
+
     def tab(self): self.key('Alt+Tab' if self.page.context.browser.browser_type.name == 'webkit' else 'Tab')
     def tab_back(self): self.key('Alt+Shift+Tab' if self.page.context.browser.browser_type.name == 'webkit' else 'Shift+Tab')
     def run(self): self.page.click('#run')
@@ -128,6 +139,10 @@ def refuse_what_went_stale(browser, fallback):
     q.page.click('#stop')
     q.settle()
     assert 'Stopped' in q.said() and q.order() == QUEUED and q.revision() == 1
+    # Held down, Enter stops once: its repeats don't press the button the focus goes to.
+    q.run()
+    q.hold_enter('#stop')
+    assert 'Stopped' in q.said() and q.order() == QUEUED and q.revision() == 1, q.said()
     cut = lambda route: route.fulfill(status=200, content_type='application/x-ndjson', body='{"seq":1,"type":"route","route":"queue → local"}\n{"seq":2,"type":"plan","id":"NW-104","base":1,"action":"promote"}\n{"seq":3,"ty')
     q.page.route('**/api/plan', cut)
     q.run()
@@ -151,7 +166,7 @@ def pause_rows_that_would_cross(browser, fallback):
     }""")
     # The title saved meanwhile is in a row that keeps the two apart: any row above for the first, NW-104 itself for the second.
     for arrange, saved in [(focus_leaves, 'NW-102'), (details_leave, 'NW-104')]:
-        for ending in ['release', 'save', 'panel cancel', 'inline cancel', 'keyboard cancel']:
+        for ending in ['release', 'release from the inline cancel', 'release from the panel cancel', 'save', 'panel cancel', 'inline cancel', 'keyboard cancel', 'held key']:
             q = Queue(browser, fallback)
             q.watch()
             q.run()
@@ -167,6 +182,18 @@ def pause_rows_that_would_cross(browser, fallback):
                 q.key('Escape')
                 q.settle()
                 assert q.order() == MOVED and q.revision() == 1 and 'moved from' in q.said()
+            elif ending.startswith('release from'):
+                # Escape ends the wait wherever the focus is, a cancel control included, and the focus stays on the page.
+                q.page.focus('.nearby button' if 'inline' in ending else '#stop')
+                q.page.wait_for_timeout(300)
+                assert 'paused' in q.said() and q.revision() == 0, q.said()
+                q.key('Escape')
+                q.settle()
+                assert q.order() == MOVED and q.revision() == 1 and 'moved from' in q.said(), q.said()
+                assert q.page.evaluate('document.activeElement.matches("#tickets .more")')
+            elif ending == 'held key':
+                q.hold_enter('#stop')
+                assert q.order() == QUEUED and q.revision() == 0 and 'Stopped' in q.said() and q.page.is_disabled('#undo'), q.said()
             elif ending == 'keyboard cancel':
                 # On from the row above to the notice in NW-104, or back to it from NW-104's title.
                 step = q.tab if arrange is focus_leaves else q.tab_back
