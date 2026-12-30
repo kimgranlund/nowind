@@ -7,27 +7,27 @@
   "a2ui": {
     "name": "ContextMenu"
   },
-  "description": "An area whose right-click (or Shift+F10 when focused) opens a menu at the pointer: the same items as an action menu, each with its shortcut. An item can be a check, one of a few choices, or open a submenu.",
+  "description": "Open commands for a particular area with a right-click or, when the area has focus, Shift+F10 or the Menu key.",
   "props": {
     "id": {
       "type": "id",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "description": "A unique menu ID. The area’s data-context-menu and any button’s popovertarget must match it. A2UI supplies the ID.",
       "required": true,
       "a2ui": "omit"
     },
     "label": {
       "type": "string",
-      "description": "What the area is (Design canvas), its name.",
+      "description": "The area’s accessible name, such as Design canvas.",
       "required": true
     },
     "hint": {
       "type": "string",
-      "description": "What the area says (Right-click here).",
+      "description": "Visible instructions for opening the menu.",
       "required": true
     },
     "menuLabel": {
       "type": "string",
-      "description": "The menu's name (Canvas actions).",
+      "description": "The menu’s accessible name, such as Canvas actions.",
       "required": true
     },
     "options": {
@@ -46,7 +46,7 @@
         },
         "shortcut": {
           "type": "string",
-          "description": "Its keyboard shortcut (⌘C)."
+          "description": "A shortcut to display beside the command. Your app handles the keystroke."
         },
         "tone": {
           "type": "enum",
@@ -338,17 +338,18 @@
     }
   },
   "events": {
-    "press": "click"
+    "press": "click",
+    "change": "change"
   },
   "a11y": {
     "role": "menu",
-    "name": "The area by its label; the menu by menuLabel.",
-    "keyboard": "Shift+F10 or the menu key opens it on the focused area; Up and Down move, Home and End go to the first and last, a letter to the next that starts with it; Right opens a submenu and Left closes it; Enter runs an action, Space checks one and leaves the menu open; Escape or Tab closes it. Focus returns to the area, and Tab goes on from there."
+    "name": "Use label for the area and menuLabel for its commands. Give each visible button a name that identifies its target.",
+    "keyboard": "Tab to the area and press Shift+F10 or the Menu key to focus the first item. Up and Down move between items. Home and End jump to the first and last. Type a letter to find the next match. In left-to-right layouts, Right opens a submenu and Left closes it. Space toggles a checkbox and keeps the menu open. Enter selects an item and closes the menu. Escape closes one level at a time and returns focus to the opener. Tab closes the menu and moves on."
   },
   "alternatives": [
     {
       "use": "action-menu",
-      "when": "the actions belong to one item and need a visible button"
+      "when": "a visible button alone should open the commands"
     }
   ],
   "examples": [
@@ -357,7 +358,7 @@
       "props": {
         "id": "cx-ctx",
         "label": "Design canvas, right-click for actions",
-        "hint": "Right-click here, or focus it and press Shift+F10.",
+        "hint": "Right-click the canvas or press Shift+F10.",
         "menuLabel": "Canvas actions",
         "options": [
           {
@@ -390,7 +391,7 @@
       "props": {
         "id": "cx-layer",
         "label": "Layer, right-click for actions",
-        "hint": "Right-click here for a layer's actions.",
+        "hint": "Right-click the layer or press Shift+F10.",
         "menuLabel": "Layer actions",
         "options": [
           {

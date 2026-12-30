@@ -141,7 +141,8 @@
   },
   "c-context-menu.html": {
     "description": "Open a context menu with a right-click or press Shift+F10 when the area has focus.",
-    "exampleNote": "The Actions button opens the same menu without a right-click. Connect each command to the selected item in your app."
+    "intro": "Use a context menu when the commands depend on where someone right-clicks. A canvas offers Paste, while a layer offers Arrange. Use an action menu when a button alone opens the commands.",
+    "exampleNote": "Right-click and release, or focus the area and press Shift+F10. The button opens the same menu. Your app supplies the commands and shortcuts."
   },
   "c-date-range.html": {
     "description": "Group two date fields under one heading and label the start and end dates separately.",
@@ -195,8 +196,8 @@
     "intro": "Wrap each key in <code>&lt;kbd&gt;</code> so readers can pick out a shortcut in the middle of a sentence."
   },
   "c-link.html": {
-    "description": "Compare an underlined link in a sentence with an accent link that stands on its own.",
-    "intro": "Underline links in running text. A link that stands alone can use the accent color to draw attention."
+    "description": "Compare inline and standalone links, choose an accent or quiet tone and see how a link opens in a new tab.",
+    "intro": "A link takes you to a destination. Underline the words in a sentence so readers can find them by more than color alone. On its own line, a link can end with an arrow."
   },
   "c-list.html": {
     "description": "Arrange list items in a row or column with optional lines between them."
@@ -326,9 +327,8 @@
     "description": "Combine an input with a leading icon, a prefix, a suffix or an action inside the same field."
   },
   "c-text-trigger.html": {
-    "description": "Open a control from a plain text label that lines up with the text around it.",
-    "intro": "Use a text label when a menu needs to sit inside a line of text. The caret signals that the label opens a list.",
-    "exampleNote": "The trigger opens a menu. Connect the choices to your file list to change its sort order."
+    "description": "Open a popover from a plain text button. Try a leading icon, a detail after the label and the disabled state.",
+    "intro": "A text trigger opens a popover without moving you away from the page. Its label lines up with surrounding text and the caret shows when the panel is open."
   },
   "c-textarea.html": {
     "description": "Set a multiline field’s height with rows and connect its character limit hint with aria-describedby.",
@@ -347,7 +347,7 @@
     "description": "Show which tool an agent used, what it acted on and how to inspect the input and result."
   },
   "c-toolbar.html": {
-    "description": "Group buttons and toggles in a toolbar and use the arrow keys to move between them."
+    "description": "Group commands and independent toggles in a toolbar. Move between tools with the arrow keys and use one Tab stop for the row."
   },
   "c-tooltip.html": {
     "description": "Show a short hint when the pointer hovers over a control or the keyboard focus reaches it.",

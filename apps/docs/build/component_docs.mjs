@@ -295,9 +295,22 @@ export function otp(fid, label, { value = "", invalid = false, script = true } =
 function contextMenuExample(id) {
   const html = drawn("context-menu", id).replace('class="w-fit p-inset', 'class="anchor-bottom w-fit p-inset');  // under the button, when that opens it
   const target = html.match(/data-context-menu="([^"]+)"/)[1];
+  return contextFrame(target, id === "canvas" ? "Canvas actions" : "Layer actions", html);
+}
+
+export function contextFrame(target, label, html) {
   return `<div class="flex flex-col items-start gap-3">
-  <button type="button" popovertarget="${target}" aria-haspopup="menu" class="${BTN_SECONDARY}"><span>Actions</span></button>
+  <button type="button" popovertarget="${target}" aria-haspopup="menu" class="${BTN_SECONDARY}"><span>${label}</span></button>
   <div class="w-full">${html}</div>
+</div>`;
+}
+
+export function detailsFrame(html) {
+  return `<div class="group inline-block">
+  ${html}
+  <div id="doc-file-details" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
+    <p class="p-3 text-base">Report.pdf · 12 KB</p>
+  </div>
 </div>`;
 }
 
@@ -475,30 +488,29 @@ ${CONTROLS_SCRIPT}`},
     },
     {
         "slug": "text-trigger", "since": "0.27.0", "name": "Text trigger", "icon": "ph-caret-circle-down", "group": "Actions",
-        "summary": "A label that opens something, with no box. It has no fill, border or side padding, so its text lines up with the text above and below; <code>h-8</code> keeps the tap target, and the caret says it opens.",
-        "html": `<div class="flex flex-col items-start">
-  <div class="group inline-block">
-    <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" type="button" popovertarget="doc-text-trigger" aria-haspopup="listbox"><span class="font-medium">Last edited</span><i class="icon ph ph-caret-down transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></button>
-    <div id="doc-text-trigger" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
-      <div class="flex flex-col gap-inset" role="listbox" aria-label="Sort by">
-        <a href="#" class="flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="true"><span class="grow">Last edited</span></a>
-        <a href="#" class="flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="false"><span class="grow">Name</span></a>
-      </div>
-    </div>
-  </div>
-  <p class="text-base fg-neutral-11">Twelve files, newest first.</p>
-</div>`,
+        "summary": "Open a popover from a label that lines up with nearby text. The caret turns while the popover is open.",
+        "html": detailsFrame(drawnWith("text-trigger", { label: "File details", controls: "doc-file-details" })),
         "examples": [
             {"id": "parts", "label": "Icon, detail and disabled",
-             "summary": "An icon may lead, and a lighter word may follow the label. Disabled, it keeps its place and doesn't answer hover.",
+             "summary": "Open each label to see which caret turns. The funnel identifies the filters and the detail shows the current model setting. The disabled trigger stays in place and skips keyboard focus.",
              "html": `<div class="flex flex-wrap items-center gap-8">
-  <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" type="button" aria-haspopup="dialog"><i class="icon ph ph-funnel" aria-hidden="true"></i><span class="font-medium">Filters</span><i class="icon ph ph-caret-down transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></button>
-  <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" type="button" aria-haspopup="listbox"><span class="font-medium">Balanced model</span><span>High</span><i class="icon ph ph-caret-down transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></button>
-  <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" type="button" aria-haspopup="listbox" disabled><span class="font-medium">Balanced model</span><i class="icon ph ph-caret-down transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></button>
+  <div class="group inline-block">
+    ${drawnWith("text-trigger", { label: "Filters", icon: "funnel", controls: "doc-filters" })}
+    <div id="doc-filters" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
+      <p class="p-3 text-base">PDF files edited today</p>
+    </div>
+  </div>
+  <div class="group inline-block">
+    ${drawnWith("text-trigger", { label: "Balanced model", detail: "High", controls: "doc-model" })}
+    <div id="doc-model" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
+      <p class="p-3 text-base">High reasoning effort</p>
+    </div>
+  </div>
+  ${drawn("text-trigger", "disabled")}
 </div>`},
         ],
-        "use": ["A trigger that should start on the text's edge: a page's place in a bar, a sort under a heading, a model beside a key.", "Put it and its popover in one <code>group</code>, so the caret turns while it is open."],
-        "avoid": ["An action such as Save; use a button, which has a box to press.", "Two side by side with little space; with no boxes, only the gap tells them apart."],
+        "use": ["Keep the label flush with nearby text. <code>px-0</code> removes side padding and <code>h-8</code> keeps the full button height.", "Match <code>popovertarget</code> to the panel ID. Put each button and its popover in a separate <code>group</code> so only its caret turns."],
+        "avoid": ["Use Button for an immediate command such as Save. Use Link to take someone to a file or page.", "Leave space between adjacent triggers so each label reads as a separate control."],
     },
     {
         "slug": "segmented", "since": "0.6.0", "name": "Segmented control", "icon": "ph-squares-four", "group": "Actions",
@@ -1733,15 +1745,18 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "context-menu", "since": "0.21.0", "name": "Context menu", "icon": "ph-cursor-click", "group": "Actions",
-        "summary": "The menu a right-click opens, at the pointer: the same items as an action menu, each with its shortcut. The area is focusable, so Shift+F10 or the menu key opens it too, at the area's centre.",
+        "summary": "Open commands for a canvas or layer with a right-click, Shift+F10 or the Menu key.",
         "html": contextMenuExample("canvas") + "\n" + CONTROLS_SCRIPT,
         "examples": [
-            {"id": "layer", "label": "Checks and a submenu",
-             "summary": "The items an action menu takes: settings with a check, and a submenu that opens beside its item.",
-             "html": contextMenuExample("layer")},
+            {"id": "layer", "label": "Canvas and layer menus",
+             "summary": "Give each menu a unique ID. Match it in the area’s data-context-menu and the button’s popovertarget. Open the layer menu and press Space to toggle Visible. Press Escape, then open the canvas menu to find Cut and Copy.",
+             "html": `<div class="space-y-4">
+${contextMenuExample("canvas")}
+${contextMenuExample("layer")}
+</div>`},
         ],
-        "use": ["Every item a context menu holds must also be reachable another way (a toolbar, an action menu, a shortcut): people don't know to right-click.", "Shortcuts at the end of each row, in the mono face."],
-        "avoid": ["Replacing the browser's own menu on text people may want to copy or look up."],
+        "use": ["Right-click and release to open the menu near the pointer. With the area focused, Shift+F10 or the Menu key opens it near the centre. Escape returns focus to the area.", "Offer a visible button for touch and for people who don’t know to right-click. Both the button and the area open the same menu.", "Connect commands and shortcuts to your app. The examples update checkmarks and open submenus, but they don’t edit a canvas or register shortcuts."],
+        "avoid": ["Replacing the browser’s menu on text people may want to copy or look up.", "Hiding a frequent command such as Save. Keep it visible in a toolbar."],
     },
     {
         "slug": "navigation-menu", "since": "1.7.0", "name": "Navigation menu", "icon": "ph-compass", "group": "Navigation",
@@ -1857,14 +1872,14 @@ ${CALENDAR_DAYS}
     },
     {
         "slug": "link", "since": "0.21.0", "name": "Link", "icon": "ph-link", "group": "Actions",
-        "summary": "Goes somewhere: another page, a place on this one, a file. Inline in running text it is underlined; standing alone it is a medium-weight line in the accent with an arrow, and one that leaves the site says so.",
-        "html": `<div class="flex flex-col gap-4 max-w-text">
-  <p class="text-base">Read the <a href="#" class="underline fg-accent-1-11 hover:fg-neutral-12">migration guide</a> before you upgrade.</p>
-  <a href="#" class="inline-flex items-center gap-0.5 w-fit no-underline text-base font-medium fg-accent-1-11 hover:fg-neutral-12"><span>All components</span><i class="icon ph-bold ph-arrow-right"></i></a>
-  <a href="https://github.com/kimgranlund/nowind" target="_blank" rel="noopener" class="inline-flex items-center gap-0.5 w-fit no-underline text-base font-medium fg-accent-1-11 hover:fg-neutral-12"><span>Nowind on GitHub</span><i class="icon ph-bold ph-arrow-up-right"></i></a>
+        "summary": "Take readers to a page, a section or a file. Underline a link in a sentence or add an arrow to a link on its own line.",
+        "html": `<div class="flex flex-col items-start gap-4 max-w-text">
+  <p class="text-base">Read the ${drawn("link", "inline")} to build your first grid.</p>
+  ${drawn("link", "standalone")}
+  ${drawn("link", "external")}
 </div>`,
-        "use": ["Name where it goes (the migration guide), never what to do with it (click here).", "Underline a link inside text, so it doesn't rely on colour alone.", "Mark a link that leaves the site with the up-right arrow, and open it in a new tab only when the user would lose work otherwise."],
-        "avoid": ["A link that does something on this page instead of going somewhere; use a button."],
+        "use": ["Name the destination so the link makes sense outside its sentence. Keep the underline in running text.", "Use the quiet tone for supporting links, such as a list in a footer.", "For a new tab, set <code>external</code> to add <code>target=\"_blank\"</code> and <code>rel=\"noopener\"</code>. Choose <code>arrow-up-right</code> separately for a standalone link that leaves the site."],
+        "avoid": ["Use Button for an immediate command such as Save. Use Text trigger for a label that opens a popover here."],
     },
     {
         "slug": "button-group", "since": "0.20.0", "name": "Button group", "icon": "ph-rows-plus-bottom", "group": "Actions",
@@ -2233,10 +2248,17 @@ ${_SPLIT_FILES}
 COMPONENTS.push(...[
     {
         "slug": "toolbar", "since": "0.34.0", "name": "Toolbar", "icon": "ph-toolbox", "group": "Actions",
-        "summary": "A row of tools in one box, built like the segmented control (<code>h-8 rounded-sm border-2 border-transparent</code>, <code>h-full rounded-inner</code> items that touch): buttons that act, toggles that stay pressed, and dividers between groups. Left and Right move between the tools, Home and End to the first and last.",
+        "summary": "Keep related commands and independent toggles together in one row. Use the arrow keys to move between tools.",
         "html": drawn("toolbar", "format") + "\n" + CONTROLS_SCRIPT,
-        "use": ["Name it for what its tools work on (Text formatting).", "Give an icon-only tool its name as <code>aria-label</code>, and a toggle <code>aria-pressed</code>.", "Group related tools between dividers."],
-        "avoid": ["A toolbar for one choice among a few; use a segmented control.", "Hiding a tool someone needs often behind an icon nobody recognises; give it its label."],
+        "examples": [
+            {"id": "disabled", "label": "Skip a disabled tool",
+             "summary": "In this utility example, move from Undo to Grid with the Right arrow. The native <code>disabled</code> attribute keeps Redo visible and skips it during keyboard navigation. Add it to the button in HTML. Toolbar has no disabled item prop.",
+             "html": drawnWith("toolbar", { label: "Drawing tools", items: [
+                 { label: "Undo" }, { label: "Redo" }, { label: "", kind: "divider" }, { label: "Grid", kind: "toggle" },
+             ] }).replace('data-value="Redo"', 'data-value="Redo" disabled')},
+        ],
+        "use": ["Name the toolbar for its task, such as Text formatting. Give each icon button an accessible name and show text for unfamiliar commands.", "Separate groups with a divider. Keep each toggle’s name stable as <code>aria-pressed</code> changes. Bold and Italic can both be on.", "Use the example’s roving <code>tabindex</code> setup for one Tab stop. Tab leaves the toolbar and Shift+Tab returns to the last tool you focused. Connect the commands and formatting changes to your app."],
+        "avoid": ["For a few commands with separate Tab stops, such as Undo and Redo, use a Button group.", "For one choice at a time, such as Day, Week or Month, use a Segmented control."],
     },
     {
         "slug": "rating", "since": "0.34.0", "name": "Rating", "icon": "ph-star", "group": "Forms",

@@ -8,6 +8,24 @@ export function variants(c) {
     const component = c.a2ui.name;
     return { key, html: c.id === "segmented" ? renderTree([{ id: "action", component, ...values }], { [component]: c }) : render(c, values) };
   }
+  if (c.id === "text-trigger") return [{
+    title: "What the label tells you",
+    note: "A caret marks the choice. Add an icon to identify a tool or a detail to show the current setting.",
+    items: [fromExample("place", "Label"), fromExample("icon", "Icon"), fromExample("model", "Detail"), fromExample("disabled", "Disabled")],
+  }];
+  if (c.id === "link") return [{
+    title: "In a sentence or on its own",
+    note: "Underline the words in a sentence. An arrow can point to the next page or signal a new tab.",
+    items: [fromExample("inline", "Inline"), fromExample("standalone", "Standalone"), fromExample("external", "New tab")],
+  }];
+  if (c.id === "toolbar") {
+    const { items } = c.examples.find(e => e.id === "format").props;
+    return [{
+      title: "Which tools belong together",
+      note: "Bold, Italic and Underline can each stay on. Link and Insert run once. Dividers separate those commands from the toggles.",
+      items: [fromExample("format", "Toggles", { items: items.filter(item => item.kind === "toggle") }), fromExample("format", "With commands")],
+    }];
+  }
   if (c.id === "button-group") return [{
     title: "Two commands or three",
     note: "Undo and Redo have a shared edge. Add a third button and only the two outside ends keep the larger corners.",
@@ -26,7 +44,7 @@ export function variants(c) {
     note: "The highlight moves from Day to Week. Only one button in the group has aria-pressed set to true.",
     items: ["Day", "Week"].map(value => fromExample("range", value, { value })),
   }];
-  if (c.id === "action-menu") {
+  if (c.id === "action-menu" || c.id === "context-menu") {
     // Display the open panel from the contract. The source retains its trigger and native popover.
     const panel = structuredClone(c.root.children.find(part => part.part === "popover"));
     panel.attrs = {};
@@ -35,6 +53,11 @@ export function variants(c) {
       const instance = { ...props, id: "sample-" + id };
       return { key: props.label, html: render(c, instance), illustration: render({ ...c, root: panel }, instance) };
     });
+    if (c.id === "context-menu") return [{
+      title: "Commands for the target",
+      note: "The canvas offers clipboard commands. A layer has visibility and lock settings, plus a submenu for stacking order.",
+      items,
+    }];
     return [{ id: "view", title: "Commands, checks and submenus",
       note: "Rename runs once. Show grid can be on or off. Small rows and Large rows are a pair, so only one can be checked. Export opens a submenu of file formats.",
       items }];
