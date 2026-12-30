@@ -14,6 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PAGE_KINDS, kindOf } from "./chooser.mjs";
 import { PACKAGES } from "./packages.mjs";
 import { loadContracts, loadPatterns, expandBlock } from "../checks/contracts.mjs";
 import { names as iconNames } from "../../packages/components/lib/icons.mjs";
@@ -152,16 +153,6 @@ const indexText = compact(index, "items");
 for (const p of ["packages/catalogs/dist/components.index.json", "packages/a2ui/dist/manifests/components.index.json"]) write(p, indexText);
 
 // ---- The chooser (#12): jobs to parts, by kind of page ----
-const PAGE_KINDS = {
-  form: { groups: ["Forms", "Actions", "Account"], what: "Ask for input and act on it: fields, choices, buttons, sign-in and settings." },
-  navigation: { groups: ["Navigation", "Overlays", "Disclosure"], what: "Move between places and reveal more: menus, tabs, dialogs, drawers." },
-  status: { groups: ["Status", "Feedback"], what: "Tell people what happened or is happening: alerts, toasts, progress, empty states." },
-  report: { groups: ["Data display", "Data", "Media"], what: "Show data and records: tables, charts, stats, lists, media." },
-  layout: { groups: ["Layout", "Content", "Marketing", "Application"], what: "Lay out a page and its sections: rows, columns, cards, heroes, app shells." },
-  agent: { groups: ["Agent"], what: "Work with an AI agent: messages, composers, tool calls, sources, approvals." },
-  glance: { groups: ["Everyday", "Shopping and travel", "Deciding"], what: "Glanceable cards in three sizes: weather, clocks, metrics." },
-};
-const kindOf = (group) => Object.keys(PAGE_KINDS).find((k) => PAGE_KINDS[k].groups.includes(group)) || "layout";
 const chooser = {
   description: `Nowind ${VERSION}: which part for which job, by kind of page. Each job is a part's own one-line purpose; when says when to pick it, and instead the parts to pick in its place and when (a contract's alternatives). Written from the contracts and the components manifest.`,
   version: VERSION,

@@ -1,1 +1,1 @@
-- **Checkbox and switch appear under Forms in the agent index.** The index links to the shared form controls page, and the chooser explains when to use a checkbox or a switch.
+- **Checkbox now links to Form controls in the agent index.** The chooser lists it under Forms with the shared page’s guidance. The index also identifies the controls script used by the indeterminate checkbox example.

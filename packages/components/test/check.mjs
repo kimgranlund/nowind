@@ -7,12 +7,17 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { repo, CHECKERS, collect, isMain, main } from "../../../tooling/checks/breaks.mjs";
+import { repo, CHECKERS as SHARED, collect, unitErrors, isMain, main } from "../../../tooling/checks/breaks.mjs";
 import { checkContracts, loadContracts, usedIcons } from "../../../tooling/checks/contracts.mjs";
 import { inlineIcons } from "../lib/icons.mjs";
+import { kindOf } from "../../../tooling/build/chooser.mjs";
+
+const TESTS = "packages/components/test/chooser.test.mjs";
+const CHECKERS = [...SHARED, TESTS, "tooling/build/chooser.mjs"];
 
 export function check(root, { until } = {}) {
   const errors = collect(until);
+  errors.push(...unitErrors(root, TESTS, until));
   // 9. Component contracts (packages/components/components/*.json) pass their schema and themselves, render lint-clean in every
   // combination, and match the docs examples (tooling/checks/contracts.mjs).
   if (existsSync(join(root, "packages", "components", "components"))) { try { checkContracts(root, { parts: ["contracts"], errors }); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
@@ -22,10 +27,6 @@ export function check(root, { until } = {}) {
     const docs = read("components.manifest.json").components;
     const items = read("components.index.json").items.filter((x) => x.kind === "component");
     const pages = read("chooser.json").pages;
-    const route = {
-      Actions: "form", Forms: "form", Navigation: "navigation", Overlays: "navigation", Disclosure: "navigation",
-      Status: "status", Feedback: "status", "Data display": "report", Media: "report", Agent: "agent",
-    };
     for (const { contract } of loadContracts(root)) {
       const { id, docs: slug = id } = contract;
       const item = items.find((x) => x.id === id);
@@ -35,7 +36,7 @@ export function check(root, { until } = {}) {
         continue;
       }
       const group = entry?.group || "Layout";
-      const job = pages[route[group] || "layout"]?.jobs.find((j) => j.kind === "component" && j.use === id);
+      const job = pages[kindOf(group)]?.jobs.find((j) => j.kind === "component" && j.use === id);
       const summary = entry?.summary || contract.description || "";
       const purpose = (summary.match(/^.*?[.!?](?=\s|$)/)?.[0] || summary).trim();
       const avoid = entry?.avoid?.[0] || contract.donts?.[0]?.label || null;
@@ -121,6 +122,13 @@ export const BREAKS = [
     delete index.items.find((x) => x.kind === "component" && x.id === "checkbox").docs;
     return JSON.stringify(index);
   }, "components.index.json: checkbox does not match its docs entry"],
+  ["checkbox moved to the wrong chooser page", "packages/catalogs/dist/chooser.json", (s) => {
+    const chooser = JSON.parse(s);
+    const jobs = chooser.pages.form.jobs;
+    const i = jobs.findIndex((j) => j.kind === "component" && j.use === "checkbox");
+    chooser.pages.layout.jobs.push(...jobs.splice(i, 1));
+    return JSON.stringify(chooser);
+  }, "chooser.json: checkbox does not match its docs entry"],
   ["checkbox missing its chooser guidance", "packages/catalogs/dist/chooser.json", (s) => {
     const chooser = JSON.parse(s);
     chooser.pages.form.jobs.find((j) => j.kind === "component" && j.use === "checkbox").when = null;
