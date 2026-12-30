@@ -9,6 +9,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { repo, CHECKERS, collect, isMain, main } from "../../../tooling/checks/breaks.mjs";
 import { checkContracts, usedIcons } from "../../../tooling/checks/contracts.mjs";
+import { render } from "../lib/render.mjs";
 import { inlineIcons } from "../lib/icons.mjs";
 
 export function check(root, { until } = {}) {
@@ -16,6 +17,18 @@ export function check(root, { until } = {}) {
   // 9. Component contracts (packages/components/components/*.json) pass their schema and themselves, render lint-clean in every
   // combination, and match the docs examples (tooling/checks/contracts.mjs).
   if (existsSync(join(root, "packages", "components", "components"))) { try { checkContracts(root, { parts: ["contracts"], errors }); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
+  // A leading cell covers only the start border. Pulling both sides in also steals a pixel from the label.
+  {
+    const file = "packages/components/components/button-group.json";
+    try {
+      const group = JSON.parse(readFileSync(join(root, file), "utf8"));
+      const html = render(group, { label: "Zoom", buttons: [
+        { label: "Zoom in", icon: "plus" }, { label: "Zoom out", icon: "minus", iconOnly: true },
+      ] });
+      const margins = [...html.matchAll(/<i class="([^"]+)"/g)].map(([, cls]) => cls.split(" ").filter((c) => c.startsWith("-m")).join(" "));
+      if (margins.join(",") !== "-ms-px,-m-px") errors.push(`${file}: incorrect group icon margins. Fix: use -ms-px before a label and -m-px only on a square key.`);
+    } catch (e) { errors.push(`${file}: could not draw the zoom buttons (${e.message.split("\n")[0]}).`); }
+  }
   // The inline icons (packages/components/icons/phosphor.json, from tooling/build/icons.mjs): an SVG for every icon the
   // contracts and trees can draw, and inlineIcons swapping a font icon for its SVG while keeping its size classes.
   {
@@ -82,6 +95,7 @@ export const BREAKS = [
   ["two results with one id", "packages/components/components/command-palette.json", (s) => s.replace("{?item.kind!=heading:{id}-option-{index}:}", "{?item.kind!=heading:{id}-option:}"), "is used twice"],
   ["tag read from free text", "packages/components/components/card.json", (s) => s.replace('"h{level}"', '"h{kicker}"'), "element reads kicker, which isn't an enum prop"],
   ["link address typed as a plain string", "packages/components/components/link.json", (s) => s.replace('"href": {\n      "type": "url"', '"href": {\n      "type": "string"'), "make href a url"],
+  ["group icon pulls its label into the cell", "packages/components/components/button-group.json", (s) => s.replace("{?item.iconOnly:-m-px:-ms-px}", "-m-px"), "incorrect group icon margins"],
 ];
 
 export { CHECKERS };

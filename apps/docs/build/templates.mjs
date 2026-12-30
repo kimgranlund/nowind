@@ -7,6 +7,11 @@ import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { brandMark, headerActions } from "./home.mjs";
+import { componentRecord } from "./component-record.mjs";
+import { article, markdown, variants } from "./component-reference.mjs";
+import { geometry, geometryScript } from "./component-geometry.mjs";
+import { picker } from "./component-picker.mjs";
+import { navigation } from "./component-nav.mjs";
 import { COMPONENTS, CONTROLS_SCRIPT } from "./component_docs.mjs";
 import { PATTERNS } from "./pattern_docs.mjs";
 import { BLOCKS } from "./block_docs.mjs";
@@ -346,11 +351,11 @@ export function callout(kind, body_html) {
 export function code(filename, lang, src) {
   // A copied example runs outside this repository. The preview keeps the local development build.
   if (lang === "HTML") src = src.replaceAll('from "../../packages/a2ui/src/a2ui.js"', 'from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@__VERSION__/dist/js/a2ui.bundle.js"');
-  return `<figure data-doc-code class="flex flex-col min-w-0 rounded-md border border-neutral-3 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-3">
-              <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">${E(filename)}</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">${lang}</span>
+  return `<figure data-doc-code class="flex flex-col min-w-0 rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden">
+            <figcaption class="flex items-center justify-between gap-2 ps-4 pe-1 py-1 border-b border-neutral-3">
+              <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">${E(filename)}</span><span class="inline-flex items-center h-8 pe-3 text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">${lang}</span>
             </figcaption>
-            <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>${E(strip(src, "\n"))}</code></pre>
+            <pre class="px-4 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>${E(strip(src, "\n"))}</code></pre>
           </figure>`;
 }
 
@@ -415,7 +420,7 @@ ${lis}
 }
 
 // packs: links to opt-in pack stylesheets, written after the core, as a page that uses them must.
-export function doc_page(current, title, article_html, { head_extra = "", packs = "" } = {}) {
+export function doc_page(current, title, article_html, { head_extra = "", packs = "", record = null } = {}) {
   // Every generated page shares the site header, twelve-column grid, previous and next links and footer.
   const path = "docs/" + current;
   // Reviewed search copy is independent of the article and navigation labels.
@@ -434,14 +439,24 @@ export function doc_page(current, title, article_html, { head_extra = "", packs 
   const mainId = article_html.includes(' id="content"') ? "docs-content" : "content";
   const scroll = current === "classes.html" || current === "roles.html" ? " scroll-auto" : "";
   for (const link of iconLinks(article_html, extraWeights)) packs += link + "\n";
-  return format(HEAD, { scroll, title: E(meta?.title ?? title), description: E(desc), head_extra: HEAD_EXTRA + head_extra, packs }) + top(path) + `<div class="px-6 lg:px-10 xl:px-12">
-<main id="${mainId}" class="tier-product mx-auto max-w-7xl" data-reading>
+  const layout = record ? navigation(record, COMPONENTS, mainId) : '<div class="px-6 lg:px-10 xl:px-12">';
+  const width = record ? "min-w-0 xl:col-span-10" : "mx-auto max-w-7xl";
+  let scripts = "";
+  if (record) {
+    head_extra += `<link rel="alternate" type="text/markdown" href="${record.file}.md">
+<link rel="describedby" type="text/markdown" href="../../llms.txt">
+<link rel="stylesheet" href="../shared/component-nav.css">\n`;
+    scripts = '<script src="../shared/component-nav.js" defer></script>';
+    if (record.script) scripts += `<script type="module">${record.script}</script><script>${geometryScript}</script>`;
+  }
+  return format(HEAD, { scroll, title: E(meta?.title ?? title), description: E(desc), head_extra: HEAD_EXTRA + head_extra, packs }) + top(path) + layout + `
+<main id="${mainId}" class="tier-product ${width}" data-reading>
   <div class="grid grid-cols-12 gap-x-3">
         ${article_html}
         ${prev_next(path)}  </div>
 </main>
-</div>
-${bottom(path)}</body>
+</div>${record ? "</div>" : ""}
+${bottom(path)}${scripts}</body>
 </html>
 `;
 }
@@ -704,21 +719,21 @@ export function changelog() {
 }
 
 // Each topic links to its own sections. The site menu still moves between pages.
-function readingHead(kicker, title, intro, sections, parent = null) {
+function readingHead(kicker, title, intro, sections, parent = null, actions = null) {
   const trail = parent ? `<a class="fg-neutral-11 hover:fg-accent-1-11 no-underline" href="${parent[0]}">${parent[1]}</a> / ${kicker}` : kicker;
   const links = sections.map(([id, label]) => `<a href="#${id}" class="inline-flex items-center py-2 fg-neutral-11 hover:fg-accent-1-11 no-underline transition-colors">${label}</a>`);
   return `<header class="col-span-12 flex flex-col gap-2 pt-8 pb-5">
           <span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">${trail}</span>
           <h1 class="text-4xl font-extrabold font-display tracking-tight text-balance break-words">${title}</h1>
           <p class="text-lg fg-neutral-11 max-w-text break-words">${intro}</p>
-          <nav aria-label="On this page" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-mono">
+          ${actions ?? `<nav aria-label="On this page" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-mono">
             <span class="inline-flex items-center gap-1"><i aria-hidden="true" class="icon ph ph-arrow-down fg-accent-1-11"></i>On this page</span>
             ${links.slice(0, 8).join("\n            ")}
             ${links.length > 8 ? `<details class="group w-full">
               <summary class="inline-flex items-center gap-1 py-2 cursor-pointer hover:fg-accent-1-11"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${links.length - 8} more</summary>
               <div class="flex flex-wrap gap-x-5 gap-y-2">${links.slice(8).join("\n")}</div>
             </details>` : ""}
-          </nav>
+          </nav>`}
         </header>`;
 }
 
@@ -1206,7 +1221,7 @@ function _snip(slug, ex = null) {
 export function ground(html_) {
   const panel = [...html_.matchAll(/<([a-z]+)([^>]*?)\sclass="([^"]*)"([^>]*)>/g)].some(([, tag, before, cls, after]) =>
     tag !== "dialog" && !/\spopover\b/.test(`${before} ${after}`) && (/(?:^|\s)card(?:\s|$)/.test(cls) || /(?:^|\s)rounded-(?:md|lg|xl)(?:\s|$)/.test(cls) && /(?:^|\s)bg-neutral-[01](?:\s|$)/.test(cls)));
-  return panel ? "tier-product p-6 rounded-md border border-neutral-5" : "tier-product p-6 rounded-md border border-neutral-3 bg-neutral-1";
+  return panel ? "tier-product p-4 rounded-sm border border-neutral-5" : "tier-product p-4 rounded-sm border border-neutral-3 bg-neutral-1";
 }
 
 // A rendered example and its code. role_demo marks a demo built on role classes (materials), which the examples
@@ -1532,7 +1547,7 @@ const _SELECT = "select-base h-8 ps-4 pe-0 rounded-sm border border-transparent 
 const _BUTTON = "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer";
 const _ZONES = "<option>Europe/Helsinki</option><option>Europe/London</option><option>America/New_York</option>";
 export const LAYOUT_DEMOS = {
-    "stacked": `<div class="flex flex-col gap-6 max-w-form">
+    "stacked": `<div class="flex flex-col gap-4 max-w-form">
   <div class="flex flex-col gap-2">
     <label for="lay-name" class="text-sm font-semibold">Full name</label>
     <div class="${_FIELD}"><input id="lay-name" class="${_INPUT}" autocomplete="name" aria-describedby="lay-name-help"></div>
@@ -1543,20 +1558,20 @@ export const LAYOUT_DEMOS = {
     <select id="lay-zone" class="${_SELECT} w-full">${_ZONES}</select>
   </div>
 </div>`,
-    "beside": `<div class="flex flex-col gap-6 max-w-form">
-  <div class="grid grid-cols-1 sm:grid-cols-3 sm:items-baseline gap-x-6 gap-y-2">
+    "beside": `<div class="flex flex-col gap-4 max-w-form">
+  <div class="grid grid-cols-1 sm:grid-cols-3 sm:items-baseline gap-x-4 gap-y-2">
     <label for="lay-name-2" class="text-sm font-semibold">Full name</label>
     <div class="flex flex-col gap-2 sm:col-span-2">
       <div class="${_FIELD}"><input id="lay-name-2" class="${_INPUT}" autocomplete="name" aria-describedby="lay-name-2-help"></div>
       <span id="lay-name-2-help" class="text-sm fg-neutral-11">Shown on your profile.</span>
     </div>
   </div>
-  <div class="grid grid-cols-1 sm:grid-cols-3 sm:items-baseline gap-x-6 gap-y-2">
+  <div class="grid grid-cols-1 sm:grid-cols-3 sm:items-baseline gap-x-4 gap-y-2">
     <label for="lay-zone-2" class="text-sm font-semibold">Time zone</label>
     <select id="lay-zone-2" class="${_SELECT} w-full sm:col-span-2">${_ZONES}</select>
   </div>
 </div>`,
-    "inline": `<div class="flex flex-col gap-6">
+    "inline": `<div class="flex flex-col gap-4">
   <div class="flex flex-col gap-3">
     <label class="inline-flex items-center gap-3 w-fit text-base cursor-pointer"><input type="checkbox" checked> Product updates</label>
     <label class="inline-flex items-center gap-3 w-fit text-base cursor-pointer"><input type="checkbox"> Weekly summary</label>
@@ -1566,12 +1581,12 @@ export const LAYOUT_DEMOS = {
     <select id="lay-sort" class="${_SELECT} w-fit"><option>Newest</option><option>Oldest</option><option>Name</option></select>
   </div>
 </div>`,
-    "row": `<div class="flex flex-wrap items-center gap-4">
+    "row": `<div class="flex flex-wrap items-center gap-3">
   <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input class="${_INPUT}" type="search" aria-label="Search projects" placeholder="Search projects"></div>
   <select class="${_SELECT} w-fit" aria-label="Status"><option>Any status</option><option>Active</option><option>Archived</option></select>
   <button type="button" class="${_BUTTON}"><span>Export</span></button>
 </div>`,
-    "columns": `<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-6 max-w-form">
+    "columns": `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-form">
   <div class="flex flex-col gap-2 min-w-0">
     <label for="lay-code" class="text-sm font-semibold">Postcode</label>
     <div class="${_FIELD}"><input id="lay-code" class="${_INPUT}" autocomplete="postal-code"></div>
@@ -1597,7 +1612,7 @@ export function control_layouts_page() {
   const art = [
         readingHead("Docs", "Control layouts", "Start with the label above its field. Compare other arrangements when the form needs to fit a single row or a narrow settings panel.",
           [["stacked","Above"], ["beside","Beside"], ["inline","Inline"], ["settings","Settings"], ["row","Row"], ["columns","Columns"], ["choose","Choosing a layout"]]),
-        section("stacked", "Label above", p(`The default. The label, the control and its help text read down one edge, long labels and translations fit, and nothing changes on a phone. <code>gap-2</code> holds a field together and <code>gap-6</code> separates it from the next. More in ${link("c-text-field.html", "Text field")}.`), ...live("stacked.html", LAYOUT_DEMOS["stacked"])),
+        section("stacked", "Label above", p(`The default. The label, the control and its help text read down one edge, long labels and translations fit, and nothing changes on a phone. <code>gap-2</code> holds a field together and <code>gap-4</code> separates it from the next. More in ${link("c-text-field.html", "Text field")}.`), ...live("stacked.html", LAYOUT_DEMOS["stacked"])),
         section("beside", "Label beside", p("The same two fields, with the labels in a column of their own from 640px up. It takes less height, but short labels leave a gap to cross and long ones wrap. <code>sm:items-baseline</code> lines each label up with the text in its control, even with help text underneath. Below 640px the label moves back above."), ...live("beside.html", LAYOUT_DEMOS["beside"])),
         section("inline", "Inline", p(`The label and the control share one line. A checkbox, radio or switch goes inside its <code>label</code>, so the text is part of the target. A short select in a bar takes its label before it. More in ${link("c-form-controls.html", "Checkbox, radio and switch")} and ${link("c-choice-group.html", "Choice group")}.`), ...live("inline.html", LAYOUT_DEMOS["inline"])),
         section("settings", "Text and control at opposite ends", p(`Each row says what a setting does at the start and holds its control at the end, with a rule between rows. On a phone the row stacks. The text is not a <code>label</code> here, so name each control with <code>aria-label</code>. More in ${link("p-settings-section.html", "Settings section")}.`), ...live("settings.html", settings)),
@@ -1671,35 +1686,61 @@ function classesIn(html) {
   return new Set(findall(/class="([^"]*)"/g, html).flatMap(value => split(value)));
 }
 
+let referenceData;
+export function component_record(c) {
+  // Classes and tokens are built before Docs. Distribution manifests and the agent index come later.
+  referenceData ??= {
+    declarations: new Map(read_classes().flatMap(([, rows]) => rows)),
+    tokens: new Map(_m("packages/core/generated/tokens.registry.json").tokens.map(t => [t.token, t])),
+  };
+  return componentRecord(c, contract_extras(c.slug), {
+    version: VERSION, metadata: pageMetadata, controls: CONTROLS_SCRIPT, tokens: referenceData.tokens,
+    picker, geometry, variants,
+    catalog: (entry, samples, classes) => {
+      const plain = t => unescape(t.replace(/<[^>]+>/g, ""));
+      return {
+        slug: entry.slug, name: entry.name, group: entry.group, page: `site/docs/c-${entry.slug}.html`,
+        summary: plain(entry.summary), use: entry.use.map(plain), avoid: entry.avoid.map(plain),
+        examples: ["example", ...(entry.examples ?? []).map(x => x.id)],
+        classes: classes.map(x => x.name), ...entry_extras(entry, samples),
+      };
+    },
+    related: slug => ({ name: ALT_NAME(slug), url: ALT_PAGE(slug) }),
+    setup: source => [coreLink, ...iconLinks(source)].join("\n"),
+    classes: html => classes_of(html).flatMap(name => {
+      const base = name.split(":").at(-1);
+      if (!referenceData.declarations.has(base)) return [];
+      return [{ name, url: class_page_of(base) + "#" + class_id(base), declaration: referenceData.declarations.get(base) }];
+    }),
+  });
+}
+
+function referencePage(record) {
+  const body = article(record, { heading: readingHead, section, code, ground, requirements });
+  return doc_page(record.file + ".html", record.name, body, { record });
+}
+
 export function component_page(c, prefix = "c") {
+  if (prefix === "c") return referencePage(component_record(c));
   const name = `${prefix}-${c.slug}.html`;
   const built = c.components?.length ? c.components : (c.patterns ?? []);
-  const cx = prefix === "c" ? contract_extras(c.slug) : { alternatives: [], donts: [] };
   const extras = (c["examples"] ?? []);
   const all_html = c["html"] + extras.map((x) => x["html"]).join("");
   const chips = classes_of(all_html).map((k) => `<a href="${class_page_of(k.split(":").at(-1))}#${class_id(k.split(":").at(-1))}" class="inline-flex items-center w-fit h-6 px-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm font-mono tabular-nums whitespace-nowrap transition-colors">${E(k)}</a>`).join(" ");
-  const button = name === "c-button.html";
   const sections = [
     ["example", "Example"],
-    ...extras.map(({ id, label }) => [id, button && id === "accent" ? "Accent color" : E(label)]),
+    ...extras.map(({ id, label }) => [id, E(label)]),
     ["usage", "Usage"],
-    ...(cx.alternatives.length ? [["instead", "Alternatives"]] : []),
-    ...(cx.donts.length ? [["donts", "Common mistakes"]] : []),
     ...(built.length ? [["built-from", "Built from"]] : []),
     ["classes", "Classes"],
   ];
   function example(sid, label, html_, summary = null) {
-    if (button && sid === "accent") {
-      label = "Accent color";
-      summary = 'Use <code>bg-accent-1-9</code> with <code>fg-accent-1-contrast</code> for an action that follows your theme. See <a href="colour.html">Color</a> for the palette. In a component, set <code>tone</code> to <code>accent</code>.';
-    }
     // One module initializes the whole preview. Each menu must also work when copied alone.
     const standalone = sid !== "example" && ["context-menu", "action-menu"].includes(c.slug)
       ? html_ + "\n" + CONTROLS_SCRIPT : html_;
     // Horizontal scrolling also clips vertical overflow. Leave room for the floating label.
     const frame = html_.includes('role="tooltip"') ? "pb-10" : "overflow-x-auto";
     return section(sid, label, ...(summary ? [p(summary)] : []),
-          ...(button && sid === "example" ? [p('These buttons show styles only. Export and Delete use Phosphor icons.')] : []),
           ...requirements(standalone, sid === "example"), `<div data-example class="${ground(html_)} ${frame}">
 ${html_}
           </div>`, code((sid !== "example" ? `${c["slug"]}-${sid}.html` : `${c["slug"]}.html`), "HTML", standalone));
@@ -1718,11 +1759,6 @@ ${use}
 ${avoid}
             </ul></div>
           </div>`),
-        ...(cx["alternatives"].length ? [section("instead", "Alternatives", `<ul role="list" class="flex flex-col gap-3 max-w-text">` + cx["alternatives"].map((a) => `<li class="flex flex-col gap-1"><a href="${ALT_PAGE(a["use"])}" class="inline-flex items-center gap-0.5 w-fit text-base font-medium no-underline fg-accent-1-11 hover:fg-neutral-12 transition-colors"><span>${ALT_NAME(a["use"])}</span><i class="icon ph-bold ph-arrow-right p-0.5"></i></a><span class="text-sm fg-neutral-11">When ${E(a["when"])}.${(a["why"] ? " " + E(a["why"]) : "")}</span></li>`).join("") + "</ul>")] : []),
-        ...(cx["donts"].length ? [section("donts", "Common mistakes", cx["donts"].map((d) => `<div data-dont class="flex flex-col gap-3">
-            <div class="tier-product p-6 rounded-md border border-dashed border-danger-6 bg-neutral-2">${d["html"]}</div>
-            <div class="flex items-first-line gap-1 text-base"><i class="icon ph-bold ph-x-circle fg-danger-11"></i><div class="flex flex-col gap-1"><span class="text-base font-medium">${E(d["label"])}</span><span class="text-sm fg-neutral-11">${E(d["why"])}${(d["instead"] ? ` Use <a href="${ALT_PAGE(d["instead"])}">${ALT_NAME(d["instead"])}</a> instead.` : "")}</span></div></div>
-          </div>`).join("\n"))] : []),
         ...(built.length ? [section("built-from", "Built from", `<div class="flex flex-wrap gap-2">` + (c["components"] ?? []).flatMap((s) => COMPONENTS.filter((cc) => cc["slug"] === s).map((cc) => `<a href="c-${s}.html" class="inline-flex items-center w-fit max-w-full min-h-6 ps-0 pe-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm transition-colors"><i class="icon ph ${cc["icon"]} fg-accent-1-11 shrink-0 size-6 p-1.5 -ms-px"></i><span>${cc["name"]}</span></a>`)).join(" ") + (c["patterns"] ?? []).flatMap((s) => PATTERNS.filter((pp) => pp["slug"] === s).map((pp) => `<a href="p-${s}.html" class="inline-flex items-center w-fit max-w-full min-h-6 ps-0 pe-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm transition-colors"><i class="icon ph ${pp["icon"]} fg-accent-1-11 shrink-0 size-6 p-1.5 -ms-px"></i><span>${pp["name"]}</span></a>`)).join(" ") + "</div>")] : []),
         section("classes", "Classes", p("Select a class to see its CSS declaration."), `<div class="flex flex-wrap gap-3.5">${chips}</div>`),
     ].join("\n        ");
@@ -1731,8 +1767,7 @@ ${avoid}
 
 // What a registry entry records beyond its prose: the release it shipped in, whether its examples carry a script,
 // and the recipes whose whole recipe one of its elements already uses.
-export function entry_extras(x) {
-  const all_html = x["html"] + (x["examples"] ?? []).map((e) => e["html"]).join("");
+export function entry_extras(x, all_html = x["html"] + (x["examples"] ?? []).map((e) => e["html"]).join("")) {
   const stacks = findall(/class="([^"]*)"/g, all_html).map((c) => new Set(split(c)));
   const recipes = Object.fromEntries(_m("packages/core/generated/nowind.recipes.manifest.json")["classes"].map((c) => [c["class"], new Set(split(c["recipe"]))]));
   return {"since": x["since"], "scripted": all_html.includes("<script"),
@@ -1793,7 +1828,13 @@ export function main() {
   const files = {"guide.html": guide(), "reference.html": reference(), "changelog.html": changelog(),
              "docs-home.html": docs_home(), "index.html": index(), "components-index.html": components_index(), "patterns-index.html": patterns_index(), "blocks-index.html": blocks_index(), "widgets-index.html": widgets_index(), "classes.html": classes_page(), "roles.html": classes_page(true),
              "colour.html": colour_page(), "type-space.html": type_space_page(), "control-layouts.html": control_layouts_page(), "states.html": states_page(), "materials.html": materials_page(), "recipes.html": recipes_page(), "resets.html": resets_page()};
-  Object.assign(files, Object.fromEntries(COMPONENTS.map((c) => [`c-${c["slug"]}.html`, component_page(c)])));
+  const catalog = new Map();
+  for (const c of COMPONENTS) {
+    const record = component_record(c);
+    catalog.set(c.slug, record.catalog);
+    files[record.file + ".html"] = referencePage(record);
+    writeFileSync(join(OUT, record.file + ".md"), markdown(record));
+  }
   Object.assign(files, Object.fromEntries(PATTERNS.map((x) => [`p-${x["slug"]}.html`, component_page(x, "p")])));
   Object.assign(files, Object.fromEntries(BLOCKS.map((x) => [`b-${x["slug"]}.html`, component_page(x, "b")])));
   Object.assign(files, Object.fromEntries(WIDGETS.map((x) => [`w-${x["slug"]}.html`, component_page(x, "w")])));
@@ -1847,12 +1888,7 @@ export function main() {
   // The component manifest: each component's contract as data, from the same source as its pages.
   const comp = {"file": "site/docs/c-*.html", "generated": "apps/docs/build/templates.mjs from apps/docs/build/component_docs.mjs",
             "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and recipe lists the recipes (nowind.recipes.css) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.",
-            "components": BY_GROUP.map((c) => ({"slug": c["slug"], "name": c["name"], "group": c["group"], "page": `site/docs/c-${c["slug"]}.html`,
-                            "summary": unescape(c["summary"].replace(/<[^>]+>/g, "")),
-                            "use": c["use"].map((t) => unescape(t.replace(/<[^>]+>/g, ""))),
-                            "avoid": c["avoid"].map((t) => unescape(t.replace(/<[^>]+>/g, ""))),
-                            "examples": [...["example"], ...(c["examples"] ?? []).map((x) => x["id"])],
-                            "classes": classes_of(c["html"] + (c["examples"] ?? []).map((x) => x["html"]).join("")), ...entry_extras(c)})),
+            "components": BY_GROUP.map(c => catalog.get(c.slug)),
             "patterns": PATTERNS.map((x) => ({"slug": x["slug"], "name": x["name"], "group": x["group"], "page": `site/docs/p-${x["slug"]}.html`,
                           "summary": unescape(x["summary"].replace(/<[^>]+>/g, "")),
                           "components": x["components"],
