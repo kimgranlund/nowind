@@ -29,7 +29,8 @@ Add a “Send invite” button to this page. Use a solid fill from the first acc
       {
         id: "choose", title: "Choose a component",
         blocks: [
-          `Suppose the button needs a second action. Use <a href="${catalog}chooser.json">chooser.json</a> to compare options. For two equally important actions, use a <a href="c-button-group.html">Button group</a>. For one default action with alternatives behind a menu, use a <a href="c-split-button.html">Split button</a>.`,
+          `Open <a href="${catalog}chooser.json">chooser.json</a> to compare components by task.`,
+          'Use a <a href="c-button-group.html">Button group</a> for two equally important actions. Use a <a href="c-split-button.html">Split button</a> for a default action with alternatives in a menu.',
           `Find the chosen ID in <a href="${catalog}components.index.json">components.index.json</a>. Read its contract before setting properties. Keep the names and data types from the contract. When the example has children, include those records as well.`,
           'For plain HTML, copy Utility from the component page. For structured messages, follow <a href="a2ui.html">A2UI</a> and use the catalog for the same version as the runtime.',
         ],
