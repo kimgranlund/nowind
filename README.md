@@ -787,7 +787,28 @@ node tooling/build/utilities.mjs
 node tooling/build/bundle.mjs
 ```
 
-The scripts need Node 18 or later and have one development dependency, TypeScript, which checks the shipped scripts' types. People who use Nowind never run them. No built file is committed: `npm run build` builds every package's `dist/` and the docs site, so a clone runs `npm ci`, then that, before anything else. [AGENTS.md](AGENTS.md) has the rules for every task and, in [its route table](AGENTS.md#routes), routes each task to the folder contract (a folder's `CONTEXT.md` with its rules, and the `INDEX.md` beside it that lists its files); `tooling/checks/check.mjs` enforces them. `npm test` runs every check and its self-test; `npm test -w <package>` runs one package's own checks (its `test/check.mjs`).
+The scripts need Node 18 or later and have one development dependency, TypeScript, which checks the shipped scripts' types. People who use Nowind never run them. No built file is committed: `npm run build` builds every package's `dist/` and the docs site, so a clone runs `npm ci`, then that, before anything else. `npm run dev` then serves the site on port 8765. [AGENTS.md](AGENTS.md) has the rules for every task and, in [its route table](AGENTS.md#routes), routes each task to the folder contract (a folder's `CONTEXT.md` with its rules, and the `INDEX.md` beside it that lists its files); `tooling/checks/check.mjs` enforces them. `npm test` runs every check and its self-test; `npm test -w <package>` runs one package's own checks (its `test/check.mjs`).
+
+## Signals
+
+Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 3 KB compressed, with types, and it imports nothing.
+
+```js
+import { signal, computed, effect, batch } from "@nowind-ui/core/signals";
+
+const tickets = signal([{ id: "NW-101", open: true }, { id: "NW-102", open: false }]);
+const open = computed(() => tickets.get().filter((ticket) => ticket.open));
+
+const stop = effect(() => { document.title = `${open.get().length} open`; });
+
+tickets.set(tickets.get().map((ticket) => ({ ...ticket, open: true }))); // the title says 2 open
+stop();
+```
+
+- **Set a new value, don't change the old one.** A signal compares with `Object.is`, so changing an array in place tells nobody.
+- **An effect runs at once,** then after each change to what it read. What it returns, when that is a function, cleans up before the next run and at the end. `effect(fn, { signal })` stops with an `AbortSignal`.
+- **`batch(fn)` groups sets,** so each effect runs once, when `fn` is done. It isn't a transaction: a set before an error stays.
+- **`adapt({ get, subscribe })` reads another library's value** as a signal, and listens to it only while an effect needs it.
 
 ## Stability
 

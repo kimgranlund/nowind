@@ -6,8 +6,12 @@
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
 import { readFileSync, readdirSync, existsSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { repo, walk, CHECKERS, collect, deprecating, isMain, main } from "../../../tooling/checks/breaks.mjs";
+import { repo, walk, CHECKERS as SHARED, collect, deprecating, unitErrors, isMain, main } from "../../../tooling/checks/breaks.mjs";
 import { deprecationErrors } from "../../../tooling/checks/names.mjs";
+
+const TESTS = "packages/core/test/signals.test.mjs";
+// The Signals tests are this suite's alone.
+export const CHECKERS = [...SHARED, TESTS];
 
 const DATA_PROPS = new Set(["--x", "--y", "--y0", "--w", "--h", "--lo", "--span", "--shape", "--anchor"]);
 
@@ -467,6 +471,9 @@ export function check(root, { until } = {}) {
     if (every === roles) errors.push("packages/core/src/theme/theme.colors.css: the role block isn't declared on .palette, so a seed set on a region doesn't reach its roles. Fix: add .palette to its selector.");
     if (geometry !== roles) errors.push(`packages/core/src/theme/theme.colors.css: the role block is declared on ${roles || ":root alone"}, but the scopes are ${geometry}. Fix: declare it on the same selectors, so a palette set on a scope reaches its roles.`);
   }
+
+  // 5. Signals do what their unit tests say.
+  errors.push(...unitErrors(root, TESTS, until));
   return errors;
 }
 
@@ -536,9 +543,11 @@ export const BREAKS = [
   ["token registry missing a lock token", "packages/core/generated/tokens.registry.json", (s) => s.replace(/\n    \{"token":"--spacing",[^\n]*/, ""), "tokens.registry.json: lacks --spacing"],
   ["brand example setting an internal token", "packages/core/examples/brand.css", (s) => s.replace("--radius-units: 3;", "--radius-units: 3;\n  --q-slope: 2;"), "sets --q-slope, which is not an input"],
   ["a page colour that loses its hue in Chromium 159", "packages/core/src/theme/theme.colors.css", (s) => s.replace("oklab(from var(--paper-seed) calc(l * 0.766) calc(a * 0.6) calc(b * 0.6))", "oklch(from var(--paper-seed) calc(l * 0.766) calc(c * 0.6) h)"), "keeps a hue in oklch(from"],
+  ["a second read that hides an effect's own set", "packages/core/src/signals.js", (s) => s.replace("if (reader.inputs.has(source)) return;\n", "if (reader.inputs.has(source)) reader.inputs.delete(source);\n"), "an effect that reads, sets and reads again runs again"],
+  ["an effect run with nothing new to read", "packages/core/src/signals.js", (s) => s.replace("if (task.ran && !changed(task)) continue;", ""), "an effect whose computed value comes out the same doesn't run"],
+  ["an adapted value watched for ever", "packages/core/src/signals.js", (s) => s.replace("off = undefined; stop?.();", "off = undefined;"), "an adapted value is watched only while an effect reads it"],
 ];
 
-export { CHECKERS };
 export const SUITE = { name: "core", file: join(repo, "packages/core/test/check.mjs"), check, BREAKS, CHECKERS };
 
 if (isMain(import.meta.url)) await main(SUITE);
