@@ -151,7 +151,8 @@ const BEHAVIOUR_SETUP = `(() => {
   probe.style.transitionTimingFunction = "var(--motion-easing)"; eases.add(getComputedStyle(probe).transitionTimingFunction);
   probe.remove();
   const where = (e) => { const s = e.closest("section[id], header, footer, [data-example]"); const tag = s ? (s.id ? "#" + s.id : s.tagName.toLowerCase()) : "?"; return tag + " " + e.tagName.toLowerCase() + "." + [...e.classList].slice(0, 5).join(".") + " “" + (e.textContent.trim() || e.getAttribute("aria-label") || e.value || "").replace(/\\s+/g, " ").slice(0, 24) + "”"; };
-  const ON = (e) => !!e.closest('[aria-sort=ascending], [aria-sort=descending]') || e.matches('[aria-pressed=true], [aria-selected=true], [aria-checked=true], [aria-expanded=true], [open], :checked') || (e.matches("[aria-current]") && e.getAttribute("aria-current") !== "false");
+  // A partially selected parent is active even with checked=false. Compare its fill with an unchecked peer.
+  const ON = (e) => e.matches("input[type=checkbox]:indeterminate") || !!e.closest('[aria-sort=ascending], [aria-sort=descending]') || e.matches('[aria-pressed=true], [aria-selected=true], [aria-checked=true], [aria-expanded=true], [open], :checked') || (e.matches("[aria-current]") && e.getAttribute("aria-current") !== "false");
   const info = els.map((e) => {
     const c = getComputedStyle(e), r = e.getBoundingClientRect();
     const inText = e.tagName === "A" && [...e.parentElement.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());

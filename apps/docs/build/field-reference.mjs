@@ -118,7 +118,7 @@ export function fieldReference(c, entry, env) {
       `<li class="grid grid-cols-1 md:grid-cols-12 gap-x-4 gap-y-1 border-b border-neutral-5 pb-3">
         <span class="md:col-span-4 font-semibold">${esc(title)}</span>
         <p class="md:col-span-6 fg-neutral-11 max-w-text">${esc(note)}</p>
-        <a data-try="${i}" data-picker-only hidden href="#example" class="md:col-span-2 text-sm underline fg-accent-1-11 w-fit">Try it<span class="sr-only"> · ${esc(title)}</span></a>
+        <a data-try="${i}" data-picker-only hidden href="#example" class="md:col-span-2 text-sm underline fg-accent-1-11 hover:fg-neutral-12 w-fit">Try it<span class="sr-only"> · ${esc(title)}</span></a>
       </li>`).join("")}</ul>`,
     markdown: cases.map((item, i) => ["### " + item.title, item.note, i ? snippets(item) : "[See the starting example](#example)."].join("\n\n")).join("\n\n"),
   };
