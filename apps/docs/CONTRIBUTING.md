@@ -1,6 +1,12 @@
 # apps/docs: how to add a page or a playground project
 
-Contents: [Adding a component page](#adding-a-component-page) · [Adding a playground project](#adding-a-playground-project)
+Contents: [Adding a task guide](#adding-a-task-guide) · [Adding a component page](#adding-a-component-page) · [Adding a playground project](#adding-a-playground-project)
+
+## Adding a task guide
+
+When a new capability ships, extend the guide for that task or add a guide in the appropriate `guide-*.mjs` module. Give it a unique `slug`, a `title`, a plain-text `description`, a Phosphor `icon` and `sections`. Each section has a stable `id`, a `title` that people can search for and `blocks` of paragraph HTML or copyable examples with `file`, `lang` and `source`. Use `__VERSION__` for package pins. Label examples that need a source checkout explicitly.
+
+Register the slug once in `docsGroups` in `apps/docs/build/templates.mjs`. A new module also needs an import, inclusion in `guides` and a folder index entry. Build the site, run the examples against the versions shown and check the guide from the Docs overview, menu and search. Run `node --test tooling/build/surfaces.test.mjs` and the staged link check before publishing.
 
 ## Adding a component page
 

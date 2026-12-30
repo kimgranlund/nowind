@@ -6,6 +6,11 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileS
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { installGuides } from "./guide-install.mjs";
+import { themeGuides } from "./guide-theme.mjs";
+import { agentGuides } from "./guide-agents.mjs";
+import { runtimeGuides } from "./guide-runtime.mjs";
+
 import { brandMark, headerActions } from "./home.mjs";
 import { componentRecord } from "./component-record.mjs";
 import { article, markdown, variants } from "./component-reference.mjs";
@@ -70,11 +75,24 @@ export const E = escape;
 // Every page of the site by section, docs and hand-written alike. Paths are relative to site/ (the URL; on disk, site_file).
 export const GROUP_ORDER = [...new Set(COMPONENTS.map((c) => c["group"]))];
 export const BY_GROUP = sorted(COMPONENTS, (c) => GROUP_ORDER.indexOf(c["group"]));
+const guides = [...installGuides, ...themeGuides, ...agentGuides, ...runtimeGuides];
+const guideBySlug = new Map(guides.map(guide => [guide.slug, guide]));
+const docsGroups = [
+  ["Start here", ["docs-home", "packages", "guide", "cli", "playground", "changelog"]],
+  ["Design a page", ["themes", "palette-seeds", "colour", "type-space", "control-layouts", "states", "materials"]],
+  ["Build with agents", ["agents", "a2ui", "surface-tools"]],
+  ["Reference", ["reference", "resets", "recipes", "index"]],
+];
+const labels = {
+  "docs-home": "Overview", guide: "Page layout", colour: "Color", "type-space": "Type and space",
+  "control-layouts": "Control layouts", states: "States and variants", materials: "Materials",
+  reference: "Grid and shell", resets: "Resets", recipes: "Recipes", changelog: "Changelog", index: "Templates",
+};
+function docsLink(slug) {
+  return ["docs/" + slug + ".html", guideBySlug.get(slug)?.title ?? labels[slug]];
+}
 export const SECTIONS = [
-    ["Docs", [["docs/docs-home.html", "Overview"], ["docs/guide.html", "Guide"], ["docs/colour.html", "Color"],
-              ["docs/type-space.html", "Type and space"], ["docs/control-layouts.html", "Control layouts"], ["docs/states.html", "States and variants"],
-              ["docs/materials.html", "Materials"], ["docs/reference.html", "Reference"], ["docs/resets.html", "Resets"], ["docs/recipes.html", "Recipes"],
-              ["docs/changelog.html", "Changelog"], ["docs/index.html", "Templates"]]],
+    ["Docs", docsGroups.flatMap(([, slugs]) => slugs.map(docsLink))],
     ["Components", [...[["docs/components-index.html", "All components"], ["components.html", "Showcase"]], ...BY_GROUP.map((c) => [`docs/c-${c["slug"]}.html`, c["name"]])]],
     ["Patterns", [...[["docs/patterns-index.html", "All patterns"]], ...PATTERNS.map((x) => [`docs/p-${x["slug"]}.html`, x["name"]])]],
     ["Blocks", [...[...[...[["docs/blocks-index.html", "All blocks"]], ...BLOCKS.map((x) => [`docs/b-${x["slug"]}.html`, x["name"]])], ...[["docs/widgets-index.html", "All widgets"]]], ...WIDGETS.map((x) => [`docs/w-${x["slug"]}.html`, x["name"]])]],
@@ -97,6 +115,11 @@ export const TITLES = {"docs/colour.html": "Color", "docs/type-space.html": "Typ
           "docs/changelog.html": "Changelog", "docs/index.html": "About these templates", "docs/components-index.html": "Components",
           "components.html": "Showcase", "specimen.html": "Specimen", "utilities.html": "Utilities demo",
           "docs/classes.html": "Classes", "docs/roles.html": "Role classes"};
+for (const guide of guides) {
+  const file = guide.slug + ".html";
+  TITLES["docs/" + file] = guide.title;
+  pageMetadata[file] = { description: guide.description };
+}
 Object.assign(TITLES, Object.fromEntries(COMPONENTS.map((c) => [`docs/c-${c["slug"]}.html`, c["name"]])));
 Object.assign(TITLES, Object.fromEntries(PATTERNS.map((x) => [`docs/p-${x["slug"]}.html`, x["name"]])));
 TITLES["docs/patterns-index.html"] = "Patterns";
@@ -207,12 +230,13 @@ export function site_map(path) {
   }
   function groups(name, pages) {
     let lead, widget;
+    if (name === "Docs") return docsGroups.map(([name, slugs]) => [name, slugs.map(docsLink)]);
     if (name === "Components") {
       lead = pages.filter((x) => !x[0].startsWith("docs/c-"));
       return [...[["Overview", lead]], ...GROUP_ORDER.map((g) => [g, BY_GROUP.filter((c) => c["group"] === g).map((c) => [`docs/c-${c["slug"]}.html`, c["name"]])])];
     }
     if (name === "Blocks") {
-      widget = (x) => x[0].startsWith("docs/w-");
+      widget = (x) => x[0] === "docs/widgets-index.html" || x[0].startsWith("docs/w-");
       return [["Page sections", pages.filter((x) => !widget(x))], ["Widgets", pages.filter((x) => widget(x))]];
     }
     return [["", pages]];
@@ -753,12 +777,26 @@ function comparison(filename, items, { frame = false } = {}) {
           code(filename, "HTML", items.map(([, markup]) => markup).join("\n"))];
 }
 
+function featurePage({ slug, title, description, sections }) {
+  const links = sections.map(({ id, title }) => [id, title]);
+  const parts = sections.map(({ id, title, blocks }) => section(id, title, ...blocks.map(block =>
+    typeof block === "string" ? p(block) : code(block.file, block.lang, block.source))));
+  return doc_page(slug + ".html", title, [
+    readingHead("Guides", title, description, links, ["docs-home.html", "Docs"]),
+    ...parts,
+  ].join("\n"));
+}
+
 export function docs_home() {
+  const features = guides.map(({ slug, title, icon, description }) =>
+    directoryCard(slug + ".html", icon, title, description)).join("\n");
   const entries = [
+        ["widgets-index.html", "ph-squares-four", "Widgets", "Compare a widget at three sizes."],
+        ["roles.html", "ph-text-t", "Role classes", "Find the classes that apply a type or color role."],
         ["resets.html", "ph-magic-wand", "Resets and defaults", "See what plain HTML looks like and change one button."],
         ["colour.html", "ph-swatches", "Color", "Pick a fill and the text color that goes with it."],
         ["components-index.html", "ph-squares-four", "Components", "Find a button, field, table or dialog."],
-        ["classes.html", "ph-list-bullets", "Classes", "Look up a utility and the CSS it applies."],
+        ["classes.html", "ph-list-bullets", "Utilities", "Look up a utility and the CSS it applies."],
         ["patterns-index.html", "ph-stack", "Patterns", "Put components together in a sign-in form or filter."],
         ["blocks-index.html", "ph-layout", "Blocks", "Start with a header, a dashboard or a whole page."],
         ["guide.html", "ph-book-open", "Page layout", "Build a page like this one on a 12-column grid."],
@@ -775,13 +813,16 @@ export function docs_home() {
               <dt class="text-base fg-neutral-11">${l}</dt><dd class="text-xl font-bold font-display tracking-tight tabular-nums">${n}</dd>
             </div>`).join("\n");
   const art = [
-        readingHead("Nowind · __VERSION__", "Documentation", "Link one stylesheet. The same classes work in HTML you write, a template renders or an agent generates.", [["start", "Get started"], ["sections", "Browse Docs"], ["inside", "What’s included"]]),
+        readingHead("Nowind · __VERSION__", "Documentation", "Link one stylesheet. The same classes work in HTML you write, a template renders or an agent generates.", [["start", "Get started"], ["guides", "Guides"], ["sections", "Browse Docs"], ["inside", "What’s included"]]),
         section("start", "Get started",
           p("Paste this link into the <code>&lt;head&gt;</code> of your page. It pins Nowind to version __VERSION__."),
           code("index.html", "HTML", coreLink),
           optionalLink("Optional fonts", "fonts.html", `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.fonts.css">`),
           p('Copy a <a href="c-button.html">button example</a> into the body. Open the page in your browser. No build step required.'),
           p('For generated UI, give your agent <a href="../../packages/nowind-ui/agents.json">agents.json</a>. It points to the available classes and theme tokens.')),
+        section("guides", "Guides", `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+${features}
+          </div>`),
         section("sections", "Browse Docs", `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
 ${cards}
           </div>`),
@@ -1157,7 +1198,7 @@ export function colour_page() {
           p('A primary button uses a neutral fill. For a button in your brand color, pair the accent fill with its matching text color.'),
           ...comparison("solid.html", COLOR_BUTTONS),
           p('Step 9 is the solid fill in each accent palette. The circle marks it below. See <a href="c-button.html#accent">accent buttons</a> for the full example.')),
-        section("palettes", "Palettes", p(`${Object.keys(cm["palettes"]).length} palettes. Use steps 1–2 for backgrounds, 3–5 for fills, 6–8 for borders, 9–10 for solid colors and 11–12 for text. Each palette also has 12 alpha steps for transparency.`), p('To use your own color, set one seed: <code>--accent-1-seed: teal</code> on <code>:root</code> recolors the whole palette. For part of a page, give its container the class <code>palette</code> and set the seed there.'), ...ramps),
+        section("palettes", "Palettes", p(`${Object.keys(cm["palettes"]).length} palettes. Use steps 1–2 for backgrounds, 3–5 for fills, 6–8 for borders, 9–10 for solid colors and 11–12 for text. Each palette also has 12 alpha steps for transparency.`), p('For the installed stylesheet, start with <a href="themes.html">theme overrides</a>. This site previews <a href="palette-seeds.html">palette seeds</a> from the repository. Set <code>--accent-1-seed: teal</code> on <code>:root</code> or scope it to a <code>palette</code> region.'), ...ramps),
         section("roles", "Roles", p("A role gives a step a name. Reassign the role and every element using it changes. Elements that use a step directly keep their color."), table(["Neutral", "Per palette", "Step", "Use"], rows)),
         section("classes", "Class names", p(_plain(nm["categories"]["colors"]))),
         section("modes", "Light and dark", p("Open Display settings to try both modes. Each color uses <code>light-dark()</code>, so one class covers both. To set a mode for part of a page, give its container <code>light</code> or <code>dark</code>. You can also set <code>data-color-mode</code> on the container.")),
@@ -1830,6 +1871,7 @@ export function main() {
   const files = {"guide.html": guide(), "reference.html": reference(), "changelog.html": changelog(),
              "docs-home.html": docs_home(), "index.html": index(), "components-index.html": components_index(), "patterns-index.html": patterns_index(), "blocks-index.html": blocks_index(), "widgets-index.html": widgets_index(), "classes.html": classes_page(), "roles.html": classes_page(true),
              "colour.html": colour_page(), "type-space.html": type_space_page(), "control-layouts.html": control_layouts_page(), "states.html": states_page(), "materials.html": materials_page(), "recipes.html": recipes_page(), "resets.html": resets_page()};
+  for (const guide of guides) files[guide.slug + ".html"] = featurePage(guide);
   const catalog = new Map();
   for (const c of COMPONENTS) {
     const record = component_record(c);

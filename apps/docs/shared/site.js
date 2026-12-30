@@ -1,11 +1,19 @@
 // Site search: ⌘K or Ctrl+K (or "/") opens a command palette over every page, block heading, component and class.
 // The index, search.json beside this script, is written by apps/docs/build/templates.mjs and loaded on first open. Results come
-// in groups (pages, components, sections, classes), one line each; Tab cycles the filter, ↑↓ move, Enter opens.
+// in groups by kind, one line each; Tab cycles the filter, ↑↓ move, Enter opens.
 (() => {
   const here = new URL(".", document.currentScript.src);
   const base = new URL("..", here);  // result urls are relative to site/
-  const GROUPS = [["Page", "Pages"], ["Component", "Components"], ["Pattern", "Patterns"], ["Block", "Blocks"], ["Section", "Sections"], ["Class", "Classes"]];
-  const FILTERS = [["", "All"], ...GROUPS.map(([k, n]) => [k, n])];
+  const groupsByKind = new Map([
+    ["Page", { name: "Pages", boost: 8 }],
+    ["Component", { name: "Components", boost: 6 }],
+    ["Pattern", { name: "Patterns", boost: 6 }],
+    ["Block", { name: "Blocks", boost: 6 }],
+    ["Widget", { name: "Widgets", boost: 6 }],
+    ["Section", { name: "Sections", boost: 4 }],
+    ["Class", { name: "Classes", boost: 0 }],
+  ]);
+  const FILTERS = [["", "All"], ...Array.from(groupsByKind, ([kind, group]) => [kind, group.name])];
   const KEY = "inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border text-sm font-mono tabular-nums";
   let rows = null, hits = [], active = 0, filter = "";
 
@@ -46,7 +54,7 @@
     if (t === q || t === "." + q) s += 100;
     else if (t.startsWith(q) || t.startsWith("." + q)) s += 50;
     else if (t.includes(q)) s += 20;
-    s += { Page: 8, Component: 6, Pattern: 6, Block: 6, Section: 4, Class: 0 }[r[2]];
+    s += groupsByKind.get(r[2])?.boost ?? 0;
     return s - t.length / 100;
   }
 
@@ -70,7 +78,7 @@
     } else {
       const words = q.split(/\s+/);
       const found = !q ? pool.slice(0, 60) : pool.map((r) => [score(r, q, words), r]).filter(([sc]) => sc > 0).sort((a, b) => b[0] - a[0]).slice(0, 60).map(([, r]) => r);
-      groups = [...new Set(found.map((r) => r[2]))].map((k) => [GROUPS.find(([g]) => g === k)[1], found.filter((r) => r[2] === k), (r) => r[2] === "Component" || r[2] === "Pattern" || r[2] === "Block" ? "" : r[3]]);
+      groups = [...new Set(found.map((r) => r[2]))].map((k) => [groupsByKind.get(k)?.name ?? k, found.filter((r) => r[2] === k), (r) => ["Component", "Pattern", "Block", "Widget"].includes(k) ? "" : r[3]]);
     }
     hits = groups.flatMap(([, rs]) => rs);
     active = 0;

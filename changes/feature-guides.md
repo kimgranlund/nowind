@@ -1,0 +1,2 @@
+- **Find Utilities and Packages on the homepage.** The Docs overview and site map now lead to eight guides covering installation, CLI tools, themes, palette seeds, coding agents, A2UI, surface tools and the Playground.
+- **Find widgets in search.** Search by name or filter the results to Widgets.
