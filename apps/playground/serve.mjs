@@ -4,7 +4,7 @@
 // It also mounts the playground gateway (apps/playground/playground-gateway.mjs) at /api/playground/{project}/*.
 // Every other URL resolves through the mount table (apps/mounts.mjs), so the site keeps its published URLs (/site/…)
 // and a URL outside the mounts is a 404.
-// Usage: node apps/playground/serve.mjs [port]   (default 8765)
+// Usage: npm run dev, or node apps/playground/serve.mjs [port]   (default 8765; npm run dev -- 9000 for another)
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
