@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { gallery, lab, palettesOnly, preview } from "./theme-preview.mjs";
+import { css, gallery, lab, palettesOnly, preview } from "./theme-preview.mjs";
 
 const { example } = JSON.parse(readFileSync(new URL("home.json", import.meta.url), "utf8"));
 const steps = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -7,6 +7,8 @@ const crimson = [...steps, ...steps.map(n => "a" + n)]
   .map(step => `  --accent-1-${step}: var(--colors-crimson-${step});`).join("\n");
 
 const crimsonTokens = Object.fromEntries([...steps, ...steps.map(n => "a" + n)].map(step => [`--accent-1-${step}`, `var(--colors-crimson-${step})`]));
+
+const brand = { "--accent-1-seed": "oklch(0.634 0.213 1)" }, partner = { "--accent-1-seed": "oklch(0.463 0.081 188)" }, pair = { "--accent-1-seed": "light-dark(oklch(0.508 0.187 7), oklch(0.709 0.163 0))" };
 
 const page = href => `<!doctype html>
 <html lang="en">
@@ -23,28 +25,27 @@ ${example.html}
 export const themeGuides = [
   {
     slug: "themes", title: "Themes", icon: "ph-paint-brush",
-    description: "Change a button’s color, resize controls and give one region its own theme with CSS variables in Nowind 1.11.1.",
+    description: "Set your brand color, resize the controls and give one region its own theme with CSS variables.",
     sections: [
       {
-        id: "accent", title: "Change one fill", blocks: [
-          'Save these files together. Load your <code>theme.css</code> after the <a href="packages.html">core stylesheet</a>, outside any layer. In 1.11.1, the theme itself is unlayered.',
+        id: "accent", title: "Set the brand color", blocks: [
+          'Save these files together. Load your <code>theme.css</code> after the <a href="packages.html">core stylesheet</a>, outside any layer.',
           { file: "index.html", lang: "HTML", source: page("https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css") },
-          { file: "theme.css", lang: "CSS", source: `:root {
-  --accent-1-9: var(--colors-crimson-9);
-}` },
-          preview({ "--accent-1-9": "var(--colors-crimson-9)" }),
-          'Open <code>index.html</code>. The Send invite button turns crimson. Disable the declaration in your browser’s developer tools to see the original orange. Every <code>bg-accent-1-9</code> reads that step. Links and pale fills still use their own steps.',
+          { file: "theme.css", lang: "CSS", source: css(brand) },
+          preview(brand, { palettes: [["accent-1", "Accent 1, steps 1 to 12"], ["accent-1", "Accent 1, transparent steps a1 to a12", true]] }),
+          'One seed makes all 12 steps, their transparent counterparts and the label color, so links, pale fills and borders follow the button. <a href="palette-seeds.html">Palette seeds</a> has a color picker, six example themes and the seeds for grays and status colors.',
+          'Seeds are newer than 1.11.1, where this rule has no effect. Use the <a href="palette-seeds.html#build">build from main</a>, or <a href="#palette">set every step</a>.',
         ],
       },
       {
-        id: "palette", title: "Replace the whole accent", blocks: [
-          'Replace the first rule with this one to change all 12 colors, their 12 transparent counterparts and the label on a solid fill. For a light family like amber, use <code>--accent-1-contrast-black</code> for the label.',
+        id: "palette", title: "Set every step", blocks: [
+          'Use this in 1.11.1, or to keep the exact steps of a color library. It sets all 12 colors, their 12 transparent counterparts and the label on a solid fill. For a light family like amber, use <code>--accent-1-contrast-black</code> for the label.',
           { file: "theme.css", lang: "CSS", source: `:root {
 ${crimson}
   --accent-1-contrast: var(--accent-1-contrast-white);
 }` },
           preview({ ...crimsonTokens, "--accent-1-contrast": "var(--accent-1-contrast-white)" }, { palettes: [["accent-1", "Accent 1, steps 1 to 12"], ["accent-1", "Accent 1, transparent steps a1 to a12", true]] }),
-          'See <a href="colour.html">Color</a> to choose a step for each use. The <a href="palette-seeds.html">palette seeds</a> on <code>main</code> require a different build. Setting a seed in 1.11.1 has no effect. See <a href="palette-seeds.html#themes">six example themes</a> made from seeds.',
+          'See <a href="colour.html">Color</a> to choose a step for each use.',
         ],
       },
       {
@@ -63,27 +64,27 @@ ${crimson}
       },
       {
         id: "scope", title: "Theme one region", blocks: [
-          'Paste this block after the first button. Change the selector on the crimson rule from <code>:root</code> to <code>#partner</code>. Keep the sizing rule on the root.',
-          { file: "index.html", lang: "HTML", source: `<div id="partner" class="scope">
+          'Paste this block after the first button, and give the region its own seed.',
+          { file: "index.html", lang: "HTML", source: `<div id="partner" class="palette scope">
 ${example.html}
 </div>` },
-          { html: `<div data-theme-preview class="flex flex-wrap items-center gap-3 p-4 rounded-md bg-neutral-1">
+          { file: "theme.css", lang: "CSS", source: css(partner, "#partner") },
+          { html: `<div data-theme-preview class="palette flex flex-wrap items-center gap-3 p-4 rounded-md bg-neutral-1" style="--accent-1-seed: ${brand["--accent-1-seed"]}">
 ${example.html}
-<div class="scope" style="${Object.entries({ ...crimsonTokens, "--accent-1-contrast": "var(--accent-1-contrast-white)" }).map(([k, v]) => `${k}: ${v}`).join("; ")}">
+<div class="palette scope" style="--accent-1-seed: ${partner["--accent-1-seed"]}">
 ${example.html}
 </div>
           </div>` },
-          'The first button returns to orange. The second turns crimson. Direct step utilities inherit the override. The <code>scope</code> class recalculates color roles and element defaults there too. A scope sizes controls from its own font size. Set <code>--font-control</code> and <code>--bg-page</code> locally if those need to change.',
+          'The first button keeps the page’s color. The <code>palette</code> class recalculates the steps in the region, and <code>scope</code> does the same for sizes and element defaults. A scope sizes controls from its own font size. Set <code>--font-control</code> and <code>--bg-page</code> locally if those need to change.',
+          'In 1.11.1, use <code>scope</code> alone and set every step on <code>#partner</code>.',
         ],
       },
       {
         id: "modes", title: "Check light and dark", blocks: [
           'Nowind follows the system setting. Add <code>data-color-mode="dark"</code> to <code>&lt;html&gt;</code> or just the partner region. Switch to <code>light</code> to compare, then remove the attribute to follow the system again.',
-          'Library steps already handle both modes. To supply your own pair, append this rule. The first value applies in light mode and the second in dark mode.',
-          { file: "theme.css", lang: "CSS", source: `#partner {
-  --accent-1-9: light-dark(#b51d54, #d83272);
-}` },
-          preview({ "--accent-1-9": "light-dark(#b51d54, #d83272)" }),
+          'One seed works in both modes. To choose a color for each, give the seed a pair. The first value applies in light mode and the second in dark mode.',
+          { file: "theme.css", lang: "CSS", source: css(pair) },
+          preview(pair, { palettes: [["accent-1", "Accent 1, steps 1 to 12"]] }),
         ],
       },
       {
@@ -133,11 +134,11 @@ ${example.html}
         id: "paper", title: "Set paper and ink", blocks: [
           'Paper supplies neutral step 1 and ink supplies step 12. They shape the intermediate grays and the colors mixed with them. Give each a light and dark value. You can pair accent colors the same way.',
           { file: "theme.css", lang: "CSS", source: `:root {
-  --paper-seed: light-dark(#fffaf0, #1a1712);
-  --ink-seed: light-dark(#282119, #fff4df);
-  --accent-1-seed: light-dark(#006761, #67d9ca);
+  --paper-seed: light-dark(oklch(0.986 0.014 85), oklch(0.206 0.011 81));
+  --ink-seed: light-dark(oklch(0.253 0.018 71), oklch(0.97 0.03 84));
+  --accent-1-seed: light-dark(oklch(0.463 0.081 188), oklch(0.815 0.107 184));
 }` },
-          preview({ "--paper-seed": "light-dark(#fffaf0, #1a1712)", "--ink-seed": "light-dark(#282119, #fff4df)", "--accent-1-seed": "light-dark(#006761, #67d9ca)" }, { palettes: [["neutral", "Neutral, from paper to ink"], ["accent-1", "Accent 1, steps 1 to 12"]] }),
+          preview({ "--paper-seed": "light-dark(oklch(0.986 0.014 85), oklch(0.206 0.011 81))", "--ink-seed": "light-dark(oklch(0.253 0.018 71), oklch(0.97 0.03 84))", "--accent-1-seed": "light-dark(oklch(0.463 0.081 188), oklch(0.815 0.107 184))" }, { palettes: [["neutral", "Neutral, from paper to ink"], ["accent-1", "Accent 1, steps 1 to 12"]] }),
           'Append the rule and switch <code>data-color-mode</code> on <code>&lt;html&gt;</code> between <code>light</code> and <code>dark</code>. Check the page background, button fill and label in each mode.',
         ],
       },

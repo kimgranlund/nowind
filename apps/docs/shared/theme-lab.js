@@ -24,6 +24,14 @@
     canvas.fillRect(0, 0, 1, 1);
     return "#" + [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3).map((n) => n.toString(16).padStart(2, "0")).join("");
   };
+  // The other way: a well only gives #rrggbb, and the CSS is written in oklch.
+  const oklch = (value) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, z = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+    const chroma = Number(Math.hypot(a, z).toFixed(3)), hue = chroma ? Math.round((Math.atan2(z, a) * 180) / Math.PI + 360) % 360 : 0;
+    return `oklch(${Number((0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s).toFixed(3))} ${chroma} ${hue})`;
+  };
   const fill = () => {
     for (const input of inputs) {
       const [name, mode] = input.dataset.themeInput.split("-");
@@ -39,7 +47,7 @@
   });
   for (const input of inputs) input.addEventListener("input", () => {
     const [name] = input.dataset.themeInput.split("-");
-    const [light, dark] = ["light", "dark"].map((mode) => inputs.find((i) => i.dataset.themeInput === `${name}-${mode}`).value);
+    const [light, dark] = ["light", "dark"].map((mode) => inputs.find((i) => i.dataset.themeInput === `${name}-${mode}`).value).map(oklch);
     tokens[`--${name === "accent" ? "accent-1" : name}-seed`] = light === dark ? light : `light-dark(${light}, ${dark})`;
     press(null);
     show();

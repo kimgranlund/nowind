@@ -39,15 +39,15 @@ export const palettesOnly = (tokens, palettes) => preview(tokens, { palettes, ui
 export const THEMES = [
   { id: "default", name: "Nowind", note: "The default: an orange accent on warm gray.", tokens: {} },
   { id: "harbor", name: "Harbor", note: "Teal on cream, with a lighter teal in dark mode.", tokens: {
-    "--accent-1-seed": "light-dark(#006761, #67d9ca)", "--paper-seed": "light-dark(#fffaf0, #1a1712)", "--ink-seed": "light-dark(#282119, #fff4df)" } },
+    "--accent-1-seed": "light-dark(oklch(0.463 0.081 188), oklch(0.815 0.107 184))", "--paper-seed": "light-dark(oklch(0.986 0.014 85), oklch(0.206 0.011 81))", "--ink-seed": "light-dark(oklch(0.253 0.018 71), oklch(0.97 0.03 84))" } },
   { id: "press", name: "Press", note: "Crimson on white, with square corners.", tokens: {
-    "--accent-1-seed": "#c4122f", "--paper-seed": "light-dark(#ffffff, #141414)", "--ink-seed": "light-dark(#111111, #f5f5f5)", "--radius-units": "0" } },
+    "--accent-1-seed": "oklch(0.524 0.203 22)", "--paper-seed": "light-dark(oklch(1 0 0), oklch(0.191 0 0))", "--ink-seed": "light-dark(oklch(0.178 0 0), oklch(0.97 0 0))", "--radius-units": "0" } },
   { id: "fern", name: "Fern", note: "Green on a pale green page, with tighter corners.", tokens: {
-    "--accent-1-seed": "light-dark(#2f7d32, #7ccf7f)", "--paper-seed": "light-dark(#f4faf2, #121a13)", "--ink-seed": "light-dark(#17251a, #e6f3e7)", "--radius-units": "2" } },
+    "--accent-1-seed": "light-dark(oklch(0.524 0.134 144), oklch(0.782 0.138 145))", "--paper-seed": "light-dark(oklch(0.978 0.012 138), oklch(0.207 0.018 148))", "--ink-seed": "light-dark(oklch(0.248 0.028 151), oklch(0.951 0.021 148))", "--radius-units": "2" } },
   { id: "iris", name: "Iris", note: "Violet on cool gray, with larger corners.", tokens: {
-    "--accent-1-seed": "light-dark(#5b3fd6, #a99bff)", "--paper-seed": "light-dark(#f7f7fc, #14141c)", "--ink-seed": "light-dark(#1b1a2b, #ecebfa)", "--radius-units": "6" } },
+    "--accent-1-seed": "light-dark(oklch(0.496 0.217 284), oklch(0.742 0.142 289))", "--paper-seed": "light-dark(oklch(0.978 0.007 286), oklch(0.195 0.016 285))", "--ink-seed": "light-dark(oklch(0.228 0.033 286), oklch(0.945 0.02 289))", "--radius-units": "6" } },
   { id: "sunday", name: "Sunday", note: "Bright yellow. Nowind picks a dark label by itself.", tokens: {
-    "--accent-1-seed": "#ffc53d", "--paper-seed": "light-dark(#fdfcf8, #191813)", "--ink-seed": "light-dark(#23201a, #f6f2e4)" } },
+    "--accent-1-seed": "oklch(0.854 0.157 84)", "--paper-seed": "light-dark(oklch(0.991 0.005 95), oklch(0.208 0.01 98))", "--ink-seed": "light-dark(oklch(0.245 0.012 85), oklch(0.96 0.019 94))" } },
 ];
 
 // The colors a reader can set. Without its script the panel stays hidden and the page still shows every theme.
