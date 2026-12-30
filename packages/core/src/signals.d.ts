@@ -14,7 +14,8 @@ export declare function computed<T>(fn: () => T): ReadonlySignal<T>;
  * another stops when that one runs again or stops, runs after it when both are due, and never runs once that one has stopped.
  * When the first run throws, this effect is stopped and the error is yours; so is the error of another effect it sets off,
  * unless a batch or an effect is around it. Later errors, a cleanup's too, reach whoever set the signal, after every other
- * effect has run. Two or more come as an AggregateError.
+ * effect has run. Two or more come as an AggregateError. An effect that keeps changing what it reads is stopped with an
+ * error after 100 runs.
  */
 export declare function effect(fn: () => void | (() => void), options?: { signal?: AbortSignal }): Stop;
 /** Effects wait until fn is done, so several sets run each effect once. It is no transaction: a set before an error stays.
@@ -23,7 +24,8 @@ export declare function batch<T>(fn: () => T extends PromiseLike<unknown> ? neve
 /**
  * Another library's value as a signal: get reads it, and subscribe calls back on a change and returns how to stop. It is
  * subscribed only while an effect watches it, and read again at each read when none does. Effects run inside changed, or
- * once the read is done when it is called during one, so call it when get may be read: a TC39 watcher's notify may not read,
- * so there call it from queueMicrotask. An error that has no caller to reach, such as one from stopping, goes to console.error.
+ * later when it is called during a read, a batch or an effect, so call it when get may be read: a TC39 watcher's notify may
+ * not read, so there call it from queueMicrotask. When subscribe throws, the reader gets the error, and the next read tries
+ * again. An error that has no caller to reach, such as one from stopping, goes to console.error.
  */
 export declare function adapt<T>(source: { get(): T; subscribe(changed: () => void): () => void }): ReadonlySignal<T>;

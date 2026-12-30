@@ -548,6 +548,8 @@ export const BREAKS = [
   ["an adapted value watched for ever", "packages/core/src/signals.js", (s) => s.replace("try { stop?.(); } catch (error) { report(error); }", ""), "an adapted value is watched only while an effect reads it"],
   ["a short cut past an adapted value read later", "packages/core/src/signals.js", (s) => s.replace("    volatile ||= source.volatile;\n", "    volatile ||= observer.volatile;\n"), "a computed value sees an adapted one that was read later"],
   ["an inner effect run before the outer one that stops it", "packages/core/src/signals.js", (s) => s.replace("if (queue.has(outer)) next = outer;", ""), "an outer effect runs before the ones inside it"],
+  ["an inner effect run while its outer one stops", "packages/core/src/signals.js", (s) => s.replace("batch(clean);", "clean();").replace("if (over(task)) { queue.delete(task); break; }", ""), "no inner effect runs once its outer one is stopping"],
+  ["an old subscribe error kept above a computed value", "packages/core/src/signals.js", (s) => s.replace("  reader.loose ||= source.loose;\n", ""), "a source that couldn't be subscribed to is tried again from any height"],
 ];
 
 export const SUITE = { name: "core", file: join(repo, "packages/core/test/check.mjs"), check, BREAKS, CHECKERS };

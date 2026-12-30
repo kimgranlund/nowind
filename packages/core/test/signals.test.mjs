@@ -181,3 +181,22 @@ test("a source that throws as it is let go doesn't keep the others", () => {
   const s = store(1), bad = adapt({ get: () => 1, subscribe: () => () => { throw new Error("off"); } }), good = adapt(s), log = [], stop = effect(() => { bad.get(); good.get(); return () => { log.push("clean"); }; });
   same(reported(stop), ["off"]); same(log, ["clean"]); assert.equal(s.on.size, 0);
 });
+
+// An effect holding others: one cleans up by setting what the next, and one inside that, read.
+const family = (options) => {
+  const user = signal("Ann"), log = [], stop = effect(() => { effect(() => () => { user.set(null); }); effect(() => { log.push(user.get().length); effect(() => { log.push(user.get()); }); }); }, options); return { log, stop, user };
+};
+test("no inner effect runs once its outer one is stopping, however it is stopped", () => {
+  const plain = family(); plain.stop(); same(plain.log, [3, "Ann"]); const ac = new AbortController(), aborted = family({ signal: ac.signal }); ac.abort(); same(aborted.log, [3, "Ann"]);
+  const user = signal("Ann"), log = []; assert.throws(() => effect(() => { effect(() => () => { user.set(null); }); effect(() => { log.push(user.get().length); }); throw new Error("no"); }), /no/); same(log, [3]);
+});
+test("one abort stops every effect it is given to before any runs again", () => {
+  const ac = new AbortController(), { signal: owner } = ac, user = signal("Ann"), log = []; effect(() => () => { user.set(null); }, { signal: owner });
+  effect(() => { log.push(user.get()?.length); effect(() => { log.push(user.get()); }); }, { signal: owner }); const [other] = watch(() => user.get()); ac.abort(); same(log, [3, "Ann"]); same(other, ["Ann", null]);
+});
+test("a source that couldn't be subscribed to is tried again from any height", () => {
+  let broken = true, looks = 0; const s = store(1), a = adapt({ get() { looks++; return s.get(); }, subscribe(f) { if (broken) throw new Error("no sub"); return s.subscribe(f); } }); let top = a;
+  for (let i = 0; i < 16; i++) { const p = top, l = computed(() => p.get()), r = computed(() => p.get()); top = computed(() => Math.max(l.get(), r.get())); }
+  const go = signal(0), [seen] = watch(() => { go.get(); try { return top.get(); } catch (e) { return e.message; } }); same(seen, ["no sub"]); assert.throws(() => top.get(), /no sub/);
+  broken = false; looks = 0; assert.equal(top.get(), 1); assert.ok(looks < 5); assert.equal(s.on.size, 1); go.set(1); s.set(2); same(seen, ["no sub", 1, 2]);
+});

@@ -37,7 +37,8 @@ const unsubscribe = (source, observer) => {
   if (source.subscribers.delete(observer) && !source.subscribers.size) source.disconnect?.();
 };
 const invalidate = (source) => { for (const observer of [...source.subscribers]) observer.invalidate(); };
-// A source that couldn't be subscribed to counts as changed, so the observer looks again each time (loose).
+// A source that couldn't be subscribed to counts as changed, so the observer, and each one above it, looks again at every
+// read from outside (loose).
 const loosen = (observer, source) => { observer.inputs.set(source, -1); observer.loose = true; };
 // Before a read: subscribed first, so a change from then on is told.
 const watch = (source) => {
@@ -49,6 +50,7 @@ const track = (source) => {
   if (reader.stopped || !reader.live) unsubscribe(source, reader);
   if (reader.stopped) return;
   reader.volatile ||= source.volatile;
+  reader.loose ||= source.loose;
   // The version of the first read counts: an effect that reads a signal, then sets it, has to run again.
   if (reader.inputs.has(source)) return;
   reader.inputs.set(source, source.version);
@@ -65,15 +67,23 @@ const reread = (observer, fn) => {
 // Whether anything it read has changed. A source that can't say (it throws) counts as changed, so the reader runs and meets
 // the error itself.
 const changed = (observer) => pull(() => {
-  let volatile = false;
+  let volatile = false, loose = false;
   for (const [source, version] of observer.inputs) {
     try { source.refresh?.(); } catch { return true; }
     if (source.version !== version) return true;
     volatile ||= source.volatile;
+    loose ||= source.loose;
   }
   observer.volatile = volatile;
+  observer.loose = loose;
   return false;
 });
+
+// Whether it, or an effect it is in, has stopped or is about to: its signal is aborted, and its turn to hear so is still to come.
+const over = (task) => {
+  for (let outer = task; outer; outer = outer.parent) if (outer.stopped || outer.owner?.aborted) return true;
+  return false;
+};
 
 function flush() {
   if (depth || flushing || pulls) return;
@@ -92,6 +102,7 @@ function flush() {
     for (const task of queue) {
       // An outer effect goes before the ones inside it, since its run may stop them.
       while (queue.has(task)) {
+        if (over(task)) { queue.delete(task); break; }
         let next = task;
         for (let outer = task.parent; outer; outer = outer.parent) if (queue.has(outer)) next = outer;
         settle(next);
@@ -103,7 +114,7 @@ function flush() {
 }
 
 export function signal(value) {
-  const source = { subscribers: new Set(), version: 0, volatile: false };
+  const source = { subscribers: new Set(), version: 0, volatile: false, loose: false };
   return {
     get() { watch(source); track(source); return value; },
     set(next) {
@@ -133,7 +144,8 @@ export function computed(fn) {
     // when it leads to an adapted value (volatile), which tells nobody.
     refresh() {
       if (node.computing) throw new Error("A computed value reads itself. Fix: take the circle out of its reads.");
-      if (ran && !node.loose && (node.live ? !dirty : seen === epoch && (!node.volatile || seenPass === pass))) return;
+      const looked = seen === epoch && seenPass === pass;
+      if (ran && (node.live ? !dirty && (!node.loose || looked) : seen === epoch && (!(node.volatile || node.loose) || looked))) return;
       const at = epoch;
       node.computing = true;
       dirty = false; // A change that comes during the work makes it dirty again.
@@ -164,7 +176,7 @@ export function computed(fn) {
 export function effect(fn, { signal: owner } = {}) {
   if (reader?.computing) throw new Error("A computed value can't start an effect. Fix: start it beside the computed value.");
   // One made for an aborted signal, or inside an effect that has stopped, never runs.
-  if (owner?.aborted || reader?.stopped) return () => {};
+  if (owner?.aborted || over(reader)) return () => {};
   const parent = reader;
   let cleanup;
   // The inner effects stop first, then the cleanup runs.
@@ -174,7 +186,7 @@ export function effect(fn, { signal: owner } = {}) {
     all([...task.inner, () => { if (typeof last === "function") runAs(null, last); }]);
   };
   const task = {
-    parent, inputs: new Map(), inner: new Set(), live: true, stopped: false, ran: false, volatile: false, loose: false,
+    parent, owner, inputs: new Map(), inner: new Set(), live: true, stopped: false, ran: false, volatile: false, loose: false,
     invalidate() { if (!task.stopped) queue.add(task); },
     run() {
       all([
@@ -190,7 +202,7 @@ export function effect(fn, { signal: owner } = {}) {
       parent?.inner.delete(task.stop);
       queue.delete(task);
       for (const source of task.inputs.keys()) unsubscribe(source, task);
-      clean();
+      batch(clean); // What a cleanup sets waits until every inner effect has stopped too.
     },
   };
   owner?.addEventListener("abort", task.stop, { once: true });
@@ -223,7 +235,7 @@ export function batch(fn) {
 export function adapt(outside) {
   let value, off, turn = 0, seen = -1, seenPass = -1;
   const source = {
-    subscribers: new Set(), version: 0, volatile: true,
+    subscribers: new Set(), version: 0, volatile: true, loose: false,
     refresh() {
       if (seen === epoch && seenPass === pass) return;
       const at = epoch;
