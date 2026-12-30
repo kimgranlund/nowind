@@ -9,11 +9,14 @@ on:
 permissions:
   contents: read
   pull-requests: read
+  statuses: write
 
 jobs:
-  # The required check lane (.github/rulesets/main.json): reads the PR's live state, not the event's copy, so an edit or
-  # a label after the event still counts, and decides with tooling/checks/lane.mjs (AGENTS.md, Lanes and merging).
-  lane:
+  # Posts the required status lane (.github/rulesets/main.json) on the PR's head: pending while the PR waits for its
+  # review, so waiting never shows as a failed run. The job isn't named lane, or its own green would read as the gate's.
+  # It reads the PR's live state, not the event's copy, so an edit or a label after the event still counts, and decides
+  # with tooling/checks/lane.mjs (AGENTS.md, Lanes and merging).
+  decide:
     concurrency:
       group: lane-${{ github.event.pull_request.number }}
       cancel-in-progress: true
@@ -22,7 +25,21 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       PR: ${{ github.event.pull_request.number }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
+      # First, so a run that stops after this step leaves the PR blocked. Until it has posted, an older success on the
+      # same head still counts: 6 to 21 s as measured, longer when no runner starts or the post, tried four times, fails.
+      # The owner accepts that gap (AGENTS.md, Lanes and merging).
+      - name: Block the merge until this run decides
+        env:
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          for wait in 2 5 10 0; do
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD" -f context=lane -f state=pending -f description="reading the PR" -f target_url="$RUN" > /dev/null && exit 0
+            sleep $wait
+          done
+          exit 1
+
       - uses: actions/checkout@v5
 
       - name: Read the PR as it is now
@@ -38,9 +55,13 @@ jobs:
           done
 
       - name: Decide
-        # lane.mjs writes decided=true whatever it decides; no line means it decided nothing, which is a failure, not a pass.
+        # lane.mjs writes state= whatever it decides; no line means it decided nothing, which is a failure, not a pass. The
+        # status goes on the head lane.mjs read. The run fails only when the PR has something to fix.
         run: |
           status=0
           node tooling/checks/lane.mjs "$RUNNER_TEMP/pr.json" "$RUNNER_TEMP/files.txt" || status=$?
-          grep -q '^decided=' "$GITHUB_OUTPUT" || { echo "::error::tooling/checks/lane.mjs decided nothing"; exit 1; }
+          state=$(sed -n 's/^state=//p' "$GITHUB_OUTPUT")
+          description=$(sed -n 's/^description=//p' "$GITHUB_OUTPUT")
+          test -n "$state" || { echo "::error::tooling/checks/lane.mjs decided nothing"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$(jq -r .head.sha "$RUNNER_TEMP/pr.json")" -f context=lane -f state="$state" -f description="$description" -f target_url="$RUN" > /dev/null
           exit $status
