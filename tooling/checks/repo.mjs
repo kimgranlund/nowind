@@ -571,7 +571,7 @@ export const BREAKS = [
   ["calendar selection missing", "apps/docs/docs/c-calendar.html", (s) => s.replace('aria-pressed="true" aria-label="5 March 2027"', 'aria-pressed="false" aria-label="5 March 2027"'), "calendar identifies the static days"],
   ["month in place of the events widget", "apps/docs/docs/w-calendar.html", (s) => s.replace("doc-calendar-medium-root-title", "doc-calendar-large-root-title"), "calendar sizes match the date, events and month"],
   ["dashboard promising a working search", "apps/docs/docs/b-dashboard.html", (s) => s.replace("See how the dashboard groups", "Search the records and see"), "dashboard describes invoice controls"],
-  ["stale docs description", "apps/docs/docs/c-slider.html", (s) => s.replace("Place the value beside", "Watch the value change beside"), "reviewed docs metadata reaches the page head"],
+  ["stale docs description", "apps/docs/docs/c-slider.html", (s) => s.replace('<meta name="description" content="', '<meta name="description" content="Stale. '), "reviewed docs metadata reaches the page head"],
   ["old docs browser title", "apps/docs/docs/c-color-picker.html", (s) => s.replace("<title>Color picker", "<title>Colour picker"), "reviewed docs metadata reaches the page head"],
   ["stale provider separator", "apps/docs/docs/p-sign-in.html", (s) => s.replace("grow border-t border-neutral-5", "grow border-t border-neutral-2"), "sign-in separators match the rendered Divider"],
   ["obsolete playground heading", "apps/playground/studio/index.html", (s) => s.replace('<h1 class="sr-only">NOWIND Studio', '<h1 class="sr-only">Design studio'), "the two public playground links name their destinations"],
