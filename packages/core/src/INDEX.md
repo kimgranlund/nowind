@@ -11,7 +11,6 @@ What each file in `packages/core/src/` is, and whether it is edited by hand. The
 | `packages/core/src/fonts/` | Paper Mono's variable file and its licence, which Google Fonts doesn't serve; `tooling/build/bundle.mjs` copies them to `packages/core/dist/fonts/` | no: a new version replaces both |
 | `packages/core/src/fonts.css` | The web fonts: the Google Fonts import, the Inter Field face and the Paper Mono faces, kept out of the theme so the bundle makes no external request; copied to `packages/core/dist/nowind.fonts.css` | yes |
 | `packages/core/src/theme/theme.colors.css` | Colour usage roles for every palette, Radix companions, shadows | yes |
-| `packages/core/src/theme/colors-semantic/*.css` | One file per palette: steps, alpha steps, contrast | yes |
 | `packages/core/src/theme/theme.geometry.css` | `--F` geometry, radius, container, breakpoints. At the root `--F` is `var(--text-base)`, so geometry is fluid; `.scope` sets `--F: 1em` | yes |
 | `packages/core/src/theme/theme.type-roles.css` | Type roles (`--heading-md`, `--heading-md--line-height`, …) | yes |
 | `packages/core/src/theme/tokens.lock.json` | The released token interface, append-only: every input and public token the manifests' `interface` blocks have marked, and `deprecated` (`{token, since, use, removeIn}`), the only way one leaves. `node tooling/checks/check.mjs --lock-tokens` adds what is newly marked and never removes a name; `tooling/build/runtime.mjs` ships it in `packages/core/dist/manifests/` | yes: only `deprecated` by hand |

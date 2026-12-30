@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Generates packages/core/generated/nowind.css: Prewind-style utility classes over the Nowind theme tokens.
 // Usage: node tooling/build/utilities.mjs
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { loadContracts } from "../checks/contracts.mjs";
 import { partClasses, withDefaults } from "../../packages/components/lib/render.mjs";
@@ -12,8 +12,10 @@ const read = (p) => readFileSync(join(root, p), "utf8");
 const props = (css) => [...css.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((m) => m[1]);
 
 // ---- Tokens, read from the theme so the classes follow it ----
-const semanticDir = "packages/core/src/theme/colors-semantic";
-const paletteProps = readdirSync(join(root, semanticDir)).filter((f) => f.endsWith(".css")).flatMap((f) => props(read(`${semanticDir}/${f}`)));
+const paletteProps = [...new Set(props(read("packages/core/generated/theme/theme.palettes.css")))].filter((p) => !p.endsWith("-seed"));
+// By palette name, so of two colour classes on one element the same one wins in every release.
+const family = (p) => p.replace(/-(?:a?\d+|contrast.*)$/, "");
+paletteProps.sort((a, b) => (family(a) < family(b) ? -1 : family(a) > family(b) ? 1 : 0));
 const colorProps = props(read("packages/core/src/theme/theme.colors.css"));
 const COLORS = [...paletteProps, ...colorProps]
   .filter((p) => !/-contrast-(white|black)$/.test(p) && !/^--shadow/.test(p))
@@ -1507,6 +1509,7 @@ const CLASS_NOTES = {
 // The scope classes the theme and the element defaults define, not a utility: listed first, since a page sets them on a region.
 const SCOPES = [
   ["scope", "--F: 1em", "Every length and text token inside recomputes from this element's own font size: scope text-sm makes a small region, scope text-lg a large one."],
+  ["palette", "--{palette}-1 to -12, -a1 to -a12, -contrast", "A region with colours of its own: every palette is mixed again from the seeds set on it (--accent-1-seed, --paper-seed), and the colour roles follow."],
   ["light", "color-scheme: light", "Light mode for this region, whatever the page's mode. data-color-mode=\"light\" is the same."],
   ["dark", "color-scheme: dark", "Dark mode for this region, whatever the page's mode. data-color-mode=\"dark\" is the same."],
   ["prose", "@scope (.prose)", "For content you don't write element by element (Markdown, a CMS's body): the blocks inside take the element defaults. data-prose is the same."],

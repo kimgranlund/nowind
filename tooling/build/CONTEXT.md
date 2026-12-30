@@ -34,6 +34,7 @@ For generated agent files, run `node tooling/checks/repo.mjs` after the build. I
 
 ```bash
 node tooling/build/alpha.mjs                 # trims a library copied into packages/core/generated/theme/colors-raw/; changes nothing after that
+node tooling/build/palettes.mjs              # only if a palette's family, label or shares changed
 node tooling/build/utopia.mjs                # only if the type or space scale changed
 node tooling/build/shadows.mjs               # only if the shadow constants or levels changed
 node tooling/build/motion.mjs                # only if the springs or curves changed

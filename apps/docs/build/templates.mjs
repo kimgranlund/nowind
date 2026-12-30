@@ -1128,17 +1128,19 @@ function _plain(t) {
 }
 
 export function colour_page() {
-  let sw, light, neutral, accent;
+  let sw, label, light, neutral, accent;
   const cm = _m("packages/core/src/theme/theme.colors.manifest.json");
+  const registry = _m("packages/core/generated/tokens.registry.json").tokens;
   const nm = _m("packages/core/generated/nowind.manifest.json");
   const ramps = [];
   for (const [name, pal] of Object.entries(cm["palettes"])) {
     sw = range(1, 13).map((n) => `<span class="block aspect-square ${(n === 9 ? "rounded-full" : "rounded-sm")} bg-${name}-${n}" title="--${name}-${n}"></span>`).join("");
-    light = (pal["contrast"].includes("contrast-white") && !pal["contrast"].includes("light-dark"));
+    label = registry.find((t) => t.token === `--${name}-contrast`);
+    light = [label.value, label.dark ?? label.value].map((hex) => (parseInt(hex.slice(1, 3), 16) > 127 ? "light" : "dark"));
     ramps.push(`<div class="flex flex-col gap-1">
             <div class="flex flex-wrap items-baseline justify-between gap-3"><span class="text-base font-semibold"><code>${name}</code> · ${E(pal["family"])}</span><span class="text-sm fg-neutral-11">${E(pal["use"])}</span></div>
-            <div class="grid grid-cols-12 gap-1 p-inset rounded-md border border-transparent bg-neutral-0" aria-hidden="true">${sw}</div>
-            <span class="text-sm fg-neutral-11">Text on step 9: ${(light ? "light in both modes" : "light, then dark")} (<code>fg-${name}-contrast</code>)</span>
+            <div class="grid grid-cols-12 gap-1 p-inset rounded-md border border-transparent bg-neutral-0" aria-hidden="true" data-swatches>${sw}</div>
+            <span class="text-sm fg-neutral-11">Text on step 9: ${light[0] === light[1] ? `${light[0]} in both modes` : light.join(", then ")} (<code>fg-${name}-contrast</code>)</span>
           </div>`);
   }
   const rows = [];
@@ -1155,7 +1157,7 @@ export function colour_page() {
           p('A primary button uses a neutral fill. For a button in your brand color, pair the accent fill with its matching text color.'),
           ...comparison("solid.html", COLOR_BUTTONS),
           p('Step 9 is the solid fill in each accent palette. The circle marks it below. See <a href="c-button.html#accent">accent buttons</a> for the full example.')),
-        section("palettes", "Palettes", p(`${Object.keys(cm["palettes"]).length} palettes. Use steps 1–2 for backgrounds, 3–5 for fills, 6–8 for borders, 9–10 for solid colors and 11–12 for text. Each palette also has 12 alpha steps for transparency.`), ...ramps),
+        section("palettes", "Palettes", p(`${Object.keys(cm["palettes"]).length} palettes. Use steps 1–2 for backgrounds, 3–5 for fills, 6–8 for borders, 9–10 for solid colors and 11–12 for text. Each palette also has 12 alpha steps for transparency.`), p('To use your own color, set one seed: <code>--accent-1-seed: teal</code> on <code>:root</code> recolors the whole palette. For part of a page, give its container the class <code>palette</code> and set the seed there.'), ...ramps),
         section("roles", "Roles", p("A role gives a step a name. Reassign the role and every element using it changes. Elements that use a step directly keep their color."), table(["Neutral", "Per palette", "Step", "Use"], rows)),
         section("classes", "Class names", p(_plain(nm["categories"]["colors"]))),
         section("modes", "Light and dark", p("Open Display settings to try both modes. Each color uses <code>light-dark()</code>, so one class covers both. To set a mode for part of a page, give its container <code>light</code> or <code>dark</code>. You can also set <code>data-color-mode</code> on the container.")),

@@ -82,7 +82,7 @@ export function sourceFiles(root) {
 // The generators, in order (tooling/build/CONTEXT.md, After a change), each run from root's own copy with root as the
 // working directory.
 export const STEPS = [
-  ...["alpha", "utopia", "shadows", "motion", "materials", "utilities", "bundle", "recipes", "a2ui", "tokens"].map((n) => [`tooling/build/${n}.mjs`, process.execPath]),
+  ...["alpha", "palettes", "utopia", "shadows", "motion", "materials", "utilities", "bundle", "recipes", "a2ui", "tokens"].map((n) => [`tooling/build/${n}.mjs`, process.execPath]),
   ["apps/docs/build/templates.mjs", process.execPath],
   ["tooling/build/runtime.mjs", process.execPath],
   ["tooling/build/agents.mjs", process.execPath],

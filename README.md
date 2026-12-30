@@ -12,7 +12,7 @@ Nowind is directly derived from four systems, and brings its own math to tie the
 
 - **[Prewind](https://github.com/codepilotsf/prewind)**: the no-build utility library Nowind grew from. Its shape (one CSS file, a reset layer before global styles before the utilities, t-shirt sizes, a theme file of CSS variables, global first) is Nowind's shape.
 - **[Tailwind CSS](https://tailwindcss.com)**: the class vocabulary and the runtime tag system: `property-value` names, v4 names where they differ (`rounded-xs`, `shadow-xs`, `h-dvh`), `hover:`, state and breakpoint variants, `group-*`, `@container` queries.
-- **[Radix Colors](https://www.radix-ui.com/colors)**: 12-step scales with alpha steps, regenerated in HCT, mapped to roles by contrast, light and dark through `light-dark()`.
+- **[Radix Colors](https://www.radix-ui.com/colors)**: 12-step scales with alpha steps, regenerated in HCT, as the colour library and the default seeds, mapped to roles by contrast, light and dark through `light-dark()`.
 - **[Utopia](https://utopia.fyi)**: fluid type and space scales that grow with the viewport between two sizes, with no media queries.
 - **Nowind's own scaling**: one input, `--F` (the body size), drives every length after Affine UI's geometry: control heights (2n at base size n: 32px at 16), insets, gutters, icon boxes and a radius scale that nests concentrically. The fluid scale follows the root font size too, and three tiers (product, content, brand) re-run the whole system at a larger rhythm for a region.
 
@@ -206,7 +206,7 @@ Every file above is plain text on GitHub: read it from `https://raw.githubuserco
 
 ### Colors
 
-After Radix, each palette is twelve steps plus twelve alpha steps, regenerated in HCT so the steps are even in perceived lightness, and each step switches for dark mode by itself through `light-dark()`. There is no `dark:` variant.
+After Radix, each palette is twelve steps plus twelve alpha steps. All of them are mixed from one colour, the palette's seed, so [one line](#customise) changes a palette, and each step switches for dark mode by itself. There is no `dark:` variant.
 
 Palettes: `neutral` (sand, a warm grey), `accent-1` (orange, for focus, links, live states and the `accent` tone; main buttons and chosen items are `neutral-12`), `accent-2` (violet), `accent-3` (plum), `accent-4` (crimson), `danger`, `warning`, `success`, `info`.
 
@@ -662,13 +662,25 @@ Both live in `dist/js/nowind.plugins.mjs` with only Node's own modules and the p
 
 Most changes are a token or two, set in `:root` in a stylesheet of your own. To change only part of the page, set them on a region that is a scope (`scope`, or a `tier-*` class): the colour roles (`bg-solid-accent-1`, `fg-accent-1`, …) and the element defaults (a submit button, a checked box) are worked out again on every scope, so a palette step changed there reaches them. `--font-control` and `--bg-page` aren't: a value set in `:root` holds everywhere, so a region with a mono face or greys of its own sets them as well. On a region that is not a scope, only the raw steps (`bg-neutral-12`) change. A `scope` also sizes its lengths from its own font size (`--F: 1em`), the same as the root's unless the region changes its text size.
 
+**Your colours.** One seed makes a palette, in light and dark:
+
 ```css
-.partner { --accent-1-9: var(--colors-crimson-9); --accent-1-10: var(--colors-crimson-10); /* … */ }
+:root { --accent-1-seed: teal; }
+```
+
+The seeds are `--accent-1-seed` to `--accent-4-seed`, `--danger-seed`, `--warning-seed`, `--success-seed` and `--info-seed`, plus `--paper-seed` for the page and `--ink-seed` for the text, which every grey is mixed from. The seed is step 9, the solid; the other steps, the alpha steps and the text on the solid follow (warning's stays light). Give the paper and the ink a value for each mode, such as `--paper-seed: light-dark(#fffaf0, #1a1712)`. A near-black accent almost disappears on a dark page, and a near-white one on a light page.
+
+For one region, add the class `palette` and set the seeds there. Everything around it stays as it was:
+
+```css
+.partner { --accent-1-seed: crimson; }
 ```
 
 ```html
-<section class="partner scope">…</section>
+<section class="partner palette">…</section>
 ```
+
+A step you set yourself, such as `--accent-1-9: #1f6feb`, wins over its seed on that element, and the steps you leave follow the seed. Remove it and the seed counts again. A `palette` region works its steps out again, so a step set on `:root` stops at its edge: set it on the region too.
 
 At the root:
 
@@ -705,7 +717,8 @@ That order settles two values on the same element. A child takes its parent's va
 | Element defaults | any token in [`nowind.defaults.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@1.11.1/dist/manifests/nowind.defaults.manifest.json) |
 | Hover and press strength | `--state-hover`, `--state-active`, `--state-selected` |
 | Motion | `--motion-duration`, `--motion-easing` |
-| Another brand colour | point `--accent-1-1` … `--accent-1-12` and `--accent-1-a1` … `--accent-1-a12` at another family's steps, such as `var(--colors-violet-9)`, and set `--accent-1-contrast` to `var(--accent-1-contrast-black)` for a light family (amber, yellow); the bundle carries orange, sand, blue, violet, plum, crimson, slate, red, amber, green and indigo |
+| Another brand colour | `--accent-1-seed`, any CSS colour |
+| The colour library's exact steps | point `--accent-1-1` … `--accent-1-12` and `--accent-1-a1` … `--accent-1-a12` at another family's steps, such as `var(--colors-violet-9)`; the text on step 9 follows it, dark on a light family (amber, yellow). The bundle carries orange, sand, blue, violet, plum, crimson, slate, red, amber, green and indigo |
 | Brand-coloured main buttons | main buttons are the inverse surface: set `--button-primary-bg: var(--accent-1-9)` and `--button-primary-fg: var(--accent-1-contrast)` for the plain `<button type="submit">`, and write `btn-accent`, `data-tone="accent"` or `bg-accent-1-9 fg-accent-1-contrast` in place of `bg-neutral-12 fg-neutral-1` |
 | Pill buttons | `rounded-full` on a button. For every control at once, `--corner-shape: round; --corner-factor: 1; --radius-units: 4`, which rounds every other corner too |
 | The look before 1.8.0 | for the exact look, stay on 1.7.1. As a starting point for its colours, corners and faces, point `--neutral-1` … `--neutral-12` at `--colors-slate-*` and `--accent-1-*` at `--colors-blue-*` as above (each with its alpha steps), and set `--neutral-0: light-dark(oklch(0.992 0.002 278), var(--colors-slate-2)); --bg-page: var(--neutral-1); --corner-shape: round; --corner-factor: 1; --radius-units: 4; --font-control: var(--font-body); --font-field: "Inter Field", var(--font-body)`. Hovers, main buttons, marks and the classes in your markup keep the new look |
@@ -714,7 +727,7 @@ That order settles two values on the same element. A child takes its parent's va
 
 Every token is one of three kinds, marked under `interface` in each manifest (`dist/manifests/`):
 
-- **Inputs** you may set: the palette steps (`--accent-1-1` … `--accent-1-12`, `--accent-1-a1` … `a12`, `--accent-1-contrast`, and the same for every palette), `--F`, `--fluid`, `--radius-units`, `--corner-shape`, `--corner-factor`, `--border-width`, the fonts (`--font-body`, `--font-heading`, `--font-display`, `--font-mono`, `--font-control`, `--font-field`), `--neutral-0`, `--bg-page`, `--state-*`, `--motion-duration`, `--motion-easing` and every element-default token (`--button-*`, `--field-*`, …).
+- **Inputs** you may set: the seeds (`--accent-1-seed` … `--info-seed`, `--paper-seed`, `--ink-seed`), the palette steps (`--accent-1-1` … `--accent-1-12`, `--accent-1-a1` … `a12`, `--accent-1-contrast`, and the same for every palette), `--F`, `--fluid`, `--radius-units`, `--corner-shape`, `--corner-factor`, `--border-width`, the fonts (`--font-body`, `--font-heading`, `--font-display`, `--font-mono`, `--font-control`, `--font-field`), `--neutral-0`, `--bg-page`, `--state-*`, `--motion-duration`, `--motion-easing` and every element-default token (`--button-*`, `--field-*`, …).
 - **Public** tokens you may read with `var()`: the colour roles, each palette's `-contrast-white` and `-contrast-black`, the `--colors-{family}-{step}` library, the type, space, radius, shadow and motion scales, the type roles, the container levels and the breakpoints.
 - **Internal**: everything else (`--q`, every `*-factor` knob but `--corner-factor` and every `*-units` knob but `--radius-units`, the paint and glass tokens). They may change in any release.
 
@@ -724,14 +737,14 @@ A brand is a short file that sets inputs only, linked after the stylesheet ([`pa
 
 ```css
 :root {
-  --accent-1-1: var(--colors-crimson-1);   /* … through --accent-1-12, and --accent-1-a1 … a12 */
+  --accent-1-seed: crimson;
   --font-body: "Söhne", "Inter", system-ui, sans-serif;
   --radius-units: 3;
   --button-radius: 9999px;
 }
 ```
 
-Set the same inputs on a `scope` or `tier-*` region to brand only that region. For more than inputs reach (your own palettes, type scale or geometry), change the theme itself: see [Changing the theme](#changing-the-theme).
+Set the same inputs on a region with the classes `palette` and `scope` to brand only that region. For more than inputs reach (your own palettes, type scale or geometry), change the theme itself: see [Changing the theme](#changing-the-theme).
 
 ### In design tools
 
@@ -755,7 +768,7 @@ The file goes one way: change a token in your CSS (an input) and it reaches ever
 
 ## Changing the theme
 
-**Colors.** Each palette is one file in `packages/core/src/theme/colors-semantic/`. Switch a palette's family by changing its import, and set its contrast token from the family's `solidLabel`. [packages/core/src/CONTRIBUTING.md](packages/core/src/CONTRIBUTING.md) has the steps for adding a palette.
+**Colors.** `tooling/build/palettes.mjs` writes the palettes. Each takes its default seed from a family of the colour library, named under `palettes` in `packages/core/src/theme/theme.colors.manifest.json`. [packages/core/src/CONTRIBUTING.md](packages/core/src/CONTRIBUTING.md) has the steps for adding a palette.
 
 **Type and space.** Regenerate the fluid base with your own viewport range and base sizes (the step fractions are Tailwind's, in `tooling/build/utopia.mjs`):
 
@@ -792,7 +805,7 @@ From 1.0.0, Nowind follows semantic versioning, and what it promises is names.
 
 ## Browser support
 
-Nowind uses `light-dark()`, `@layer`, `@property`, `@container`, `clamp()` and `:where()`, which every current browser supports. Some features are progressive and fall back cleanly: CSS typed arithmetic (the root-scaled fluid term), anchor positioning, invoker commands (`commandfor`, which opens a dialog without script; where it isn't supported, call `dialog.showModal()` from the button's click handler), the customizable `select`, `field-sizing`, `interpolate-size`, `corner-shape` (where a browser lacks it, corners are small and round) and the glass lens (Chromium only).
+Nowind uses `light-dark()`, `color-mix()`, relative colours (`oklch(from …)`, `oklab(from …)`), `@layer`, `@property`, `@container`, `clamp()` and `:where()`, which every current browser supports. Some features are progressive and fall back cleanly: CSS typed arithmetic (the root-scaled fluid term), anchor positioning, invoker commands (`commandfor`, which opens a dialog without script; where it isn't supported, call `dialog.showModal()` from the button's click handler), the customizable `select`, `field-sizing`, `interpolate-size`, `corner-shape` (where a browser lacks it, corners are small and round) and the glass lens (Chromium only).
 
 ## Credits
 

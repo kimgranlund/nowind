@@ -1,21 +1,22 @@
 @import "../../generated/theme/colors-raw/blue.css";
 @import "../../generated/theme/colors-raw/slate.css";
 @import "../../generated/theme/colors-raw/globals.css";
-@import "./colors-semantic/accent-1.css";
-@import "./colors-semantic/accent-2.css";
-@import "./colors-semantic/accent-3.css";
-@import "./colors-semantic/accent-4.css";
-@import "./colors-semantic/neutral.css";
-@import "./colors-semantic/danger.css";
-@import "./colors-semantic/warning.css";
-@import "./colors-semantic/success.css";
-@import "./colors-semantic/info.css";
+@import "../../generated/theme/colors-raw/orange.css";
+@import "../../generated/theme/colors-raw/violet.css";
+@import "../../generated/theme/colors-raw/plum.css";
+@import "../../generated/theme/colors-raw/crimson.css";
+@import "../../generated/theme/colors-raw/sand.css";
+@import "../../generated/theme/colors-raw/red.css";
+@import "../../generated/theme/colors-raw/amber.css";
+@import "../../generated/theme/colors-raw/green.css";
+@import "../../generated/theme/colors-raw/indigo.css";
+@import "../../generated/theme/theme.palettes.css";
 
 :root {
-  --bg-page: light-dark(var(--neutral-3), oklch(0.178 0.003 106));
+  --bg-page: light-dark(var(--neutral-3), oklab(from var(--paper-seed) calc(l * 0.766) calc(a * 0.6) calc(b * 0.6)));
 }
 
-:root, .scope, .tier-product, .tier-content, .tier-brand {
+:root, .palette, .scope, .tier-product, .tier-content, .tier-brand {
   --neutral-surface: var(--neutral-a2);
 
   --neutral-indicator: var(--neutral-9);

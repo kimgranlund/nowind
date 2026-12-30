@@ -5,7 +5,8 @@
 //
 // Values are resolved at the default base: a 16px root, --fluid 0, the product tier, no scope. A small evaluator
 // reads the theme CSS (packages/core/src/theme.css and what it imports), keeps the :root declarations, substitutes var() (with its
-// fallback), picks a light-dark() branch, and evaluates calc(), min(), max() and clamp() in px (rem and em at 16px).
+// fallback), picks a light-dark() branch, evaluates calc(), min(), max() and clamp() in px (rem and em at 16px), and mixes
+// the palettes: color-mix(in oklab), oklch(from …) and oklab(from …).
 // The element defaults' tokens, which no CSS declares, resolve their fallback from packages/core/generated/nowind.defaults.manifest.json.
 // A token that reads a library colour (--colors-{family}-...) takes the family's own DTCG colour from packages/core/generated/theme/colors-raw/*.dtcg.json;
 // any other colour is converted to sRGB in the same shape. Every token resolves in light and dark; one whose value
@@ -234,8 +235,41 @@ function color(n, who) {
 }
 const isColor = (n) => n && (n.t === "color" || n.t === "hash" || (n.t === "ident" && ["transparent", "white", "black"].includes(n.v)) || (n.t === "fn" && ["rgb", "rgba", "oklch", "color"].includes(n.name)));
 
+const linear = (x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+function oklab([r, g, b]) {
+  [r, g, b] = [r, g, b].map(linear);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+const polar = ([L, a, b]) => [L, Math.hypot(a, b), ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360];
+// A colour the theme writes as a function of others, resolved: one argument that may itself be such a function.
+const colorOf = (nodes, who) => {
+  const [n, ...more] = trim(compute(nodes, who)), c = n && !more.length && color(n, who);
+  if (!c) throw new Error(`${who}: can't read the colour ${serialize(nodes)}`);
+  return c;
+};
+// color-mix(in oklab, a N%, b), weighted by alpha as CSS does: the one form tooling/build/palettes.mjs writes.
+function mixed(n, who) {
+  const [space, first, second] = split(n.args), a = trim(first), share = a.at(-1);
+  if (serialize(space) !== "in oklab" || share?.u !== "%") throw new Error(`${who}: can't read ${serialize([n])}: only color-mix(in oklab, <colour> N%, <colour>)`);
+  const x = colorOf(a.slice(0, -1), who), y = colorOf(second, who), p = share.v / 100, alpha = x.alpha * p + y.alpha * (1 - p);
+  const lx = oklab(x.components), ly = oklab(y.components);
+  return srgb(alpha ? oklch(...polar(lx.map((c, i) => (c * x.alpha * p + ly[i] * y.alpha * (1 - p)) / alpha))) : [0, 0, 0], alpha);
+}
+// oklch(from <colour> l c h / alpha) or oklab(from <colour> l a b / alpha), each channel a number, a name or a calculation over the names.
+function relative(n, who) {
+  const [, from, ...rest] = trim(n.args), c = colorOf([from], who), lab = oklab(c.components), [l, ch, h] = polar(lab), rect = n.name === "oklab";
+  const names = rect ? { l, a: lab[1], b: lab[2], alpha: c.alpha } : { l, c: ch, h, alpha: c.alpha };
+  const fill = (nodes) => nodes.map((x) => (x.t === "ident" && x.v in names ? { t: "num", v: names[x.v], u: "" } : x.t === "fn" ? { ...x, args: fill(x.args) } : x));
+  const filled = fill(rest).filter((x) => !(x.t === "delim" && x.v === "/")).map((x) => quantity(x, who).v);
+  if (filled.length < 3) throw new Error(`${who}: can't read ${serialize([n])}`);
+  return srgb(oklch(...(rect ? polar(filled.slice(0, 3)) : filled)), filled[3] ?? c.alpha);
+}
+
 // Math functions evaluated into numbers, anywhere in a value.
-const compute = (nodes, who) => nodes.map((n) => (n.t === "fn" && MATH.has(n.name) ? { t: "num", ...math(n, who) } : n.t === "fn" ? { ...n, args: compute(n.args, who) } : n));
+const compute = (nodes, who) => nodes.map((n) => (n.t === "fn" && n.name === "color-mix" ? { t: "color", value: mixed(n, who) }
+  : n.t === "fn" && ["oklch", "oklab"].includes(n.name) && trim(n.args)[0]?.v === "from" ? { t: "color", value: relative(n, who) }
+  : n.t === "fn" && MATH.has(n.name) ? { t: "num", ...math(n, who) } : n.t === "fn" ? { ...n, args: compute(n.args, who) } : n));
 
 const px = (q, who) => {
   if (q.u === "px" || (q.u === "" && q.v === 0)) return { value: round(q.v), unit: "px" };
@@ -328,7 +362,8 @@ function describer() {
     if ((m = /^(--[\w-]+?)--([\w-]+)$/.exec(token)) && roles.has(m[1])) return `The ${m[2].replace(/-/g, " ")} of the ${m[1].slice(2)} type role (${roles.get(m[1]).replace(/\.$/, "")}).`;
     if ((m = new RegExp(`^--(${palettes.join("|")})-(a?)(\\d+)$`).exec(token))) {
       const p = colors.palettes[m[1]];
-      return `${p.use}. ${m[2] ? "Alpha step" : "Step"} ${m[3]} of ${p.family}.`;
+      const from = m[1] === "neutral" ? "--paper-seed and --ink-seed" : `--${m[1]}-seed`;
+      return `${p.use}. ${m[2] ? "Alpha step" : "Step"} ${m[3]}, ${m[1] !== "neutral" && m[3] === "9" && !m[2] ? "which is" : "mixed from"} ${from}.`;
     }
     if ((m = /^--colors-([a-z]+)-(a?)(\d+)$/.exec(token))) return `The colour library's ${m[1]}, ${m[2] ? "alpha step" : "step"} ${m[3]}.`;
     const hit = patterns.find(([re]) => re.test(token));

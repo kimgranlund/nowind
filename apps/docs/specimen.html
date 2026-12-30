@@ -293,7 +293,7 @@ function colorCards(container, entries, fgFor) {
 function build() {
   const files = collect();
   const get = (re) => Object.entries(files).filter(([f]) => re.test(f)).flatMap(([, m]) => [...m]);
-  const colorSemantic = get(/colors-semantic\//);
+  const colorSemantic = get(/theme\.palettes\.css$/);
   const colors = get(/theme\.colors\.css$/);
   const geometry = get(/theme\.geometry\.css$/);
   const space = get(/theme\.space\.css$/);
@@ -306,12 +306,12 @@ function build() {
   const STATUSES = PALETTES.filter((p) => !p.startsWith("accent") && p !== "neutral");
 
   // Palettes
-  let s = section("palettes", "colors-semantic", "Palettes", `${PALETTES.join(", ")}: steps 1–12 and their transparent a1–a12 versions over a checkerboard.`);
+  let s = section("palettes", "theme.palettes.css", "Palettes", `${PALETTES.join(", ")}: steps 1–12 and their transparent a1–a12 versions over a checkerboard.`);
   for (const p of PALETTES) {
     s.append(el("h3", {}, p));
     ramp(s, p, false);
     ramp(s, p, true);
-    colorCards(s, colorSemantic.filter(([n]) => n.startsWith(`--${p}-contrast`)), () => "");
+    colorCards(s, colorSemantic.filter(([n]) => n.startsWith(`--${p}-contrast`) || n === `--${p}-seed` || (p === "neutral" && /^--(paper|ink)-seed$/.test(n))), () => "");
   }
 
   // Usage roles
