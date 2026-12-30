@@ -326,11 +326,11 @@ export const COMPONENTS = [
              "summary": 'Use utilities to change the width, icon placement and corners. Fit keeps the first six buttons together at their natural widths. Fill puts each in a grid cell and adds <code>w-full</code>. With <code>justify-between</code>, the extra space goes between the words and the icon. Save stays centered. As in a <a href="c-text-field.html#slots">text field</a>, each icon sits in a square at the edge. Send uses <code>p-2</code> for a smaller icon. Try File details to open a preview. The other actions are visual examples.',
              "html": `<div class="@container flex flex-col gap-4">
   <div class="flex flex-col gap-3">
-    <div id="doc-button-width" class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Button width">
+    <div data-button-width class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Button width">
       <button type="button" value="fit" aria-pressed="true" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>Fit</span></button>
       <button type="button" value="fill" aria-pressed="false" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>Fill</span></button>
     </div>
-    <div id="doc-button-examples" class="flex flex-wrap gap-3 grid-cols-1 @xl:grid-cols-3">
+    <div data-button-examples class="flex flex-wrap gap-3 grid-cols-1 @xl:grid-cols-3">
       <div>
         <button type="button" class="inline-flex items-center justify-between h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer">
           <i class="icon ph ph-eye size-8 p-1.5 -ms-px" aria-hidden="true"></i>
@@ -409,9 +409,18 @@ export const COMPONENTS = [
     </div>
   </div>
 </div>
-<script type="module">
-  const widths = document.querySelectorAll("#doc-button-width button");
-  const examples = document.getElementById("doc-button-examples");
+<script>
+{
+  const gallery = document.currentScript.previousElementSibling;
+  const widths = gallery.querySelectorAll("[data-button-width] button");
+  const examples = gallery.querySelector("[data-button-examples]");
+  const details = gallery.querySelector("[popover]");
+  if (document.getElementById(details.id) !== details) {
+    let n = 2;
+    while (document.getElementById(details.id + "-" + n)) n++;
+    details.id += "-" + n;
+    gallery.querySelector("[popovertarget]").setAttribute("popovertarget", details.id);
+  }
   for (const width of widths) {
     width.addEventListener("click", () => {
       for (const choice of widths) choice.setAttribute("aria-pressed", String(choice === width));
@@ -421,6 +430,7 @@ export const COMPONENTS = [
       for (const button of examples.querySelectorAll("button")) button.classList.toggle("w-full", fill);
     });
   }
+}
 </script>`},
             {"id": "accent", "label": "In the brand colour",
              "summary": "<code>tone: accent</code> (the recipe <code>btn-accent</code>) is the main action in the accent's solid, in place of the charcoal primary. Use it where the page has one thing to do, such as signing up; one per view, like the primary.",

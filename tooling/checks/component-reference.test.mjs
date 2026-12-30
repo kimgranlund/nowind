@@ -68,6 +68,9 @@ test("the button pair shares live sections and retains distinct semantics", () =
   assert.match(showcase.source, /popovertarget="doc-file-details"/);
   assert.equal(showcase.source.split('id="doc-file-details"').length, 2);
   assert.ok(markdown(one).includes("doc-file-details"));
+  assert.match(showcase.source, /document\.currentScript\.previousElementSibling/);
+  assert.doesNotMatch(showcase.source, /document\.querySelectorAll/);
+  assert.match(showcase.source, /setAttribute\("popovertarget", details\.id\)/);
 });
 
 test("action examples keep their anchors, setup and code when the live picker is unavailable", () => {
