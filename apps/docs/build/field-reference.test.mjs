@@ -11,7 +11,8 @@ const pages = new Map(fields.map(entry => [entry.slug, component_record(entry)])
 const sections = entry => Object.fromEntries(pages.get(entry.slug).sections.map(s => [s.id, s]));
 
 test("component families offer a measured example for every case", () => {
-  assert.equal(fields.length, 74);
+  const expected = COMPONENTS.filter(c => c.group !== "Actions" && c.slug !== "action-menu");
+  assert.deepEqual(fields.map(c => c.slug), expected.map(c => c.slug));
   for (const entry of fields) {
     const { example, variants, geometry, tokens } = sections(entry);
     const cases = entry.field.cases;

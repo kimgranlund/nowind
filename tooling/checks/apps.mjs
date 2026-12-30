@@ -106,11 +106,15 @@ export function check(root, { until } = {}) {
 
   // 6. Examples (component snippets, showcase blocks) use regular classes only; apps/docs/build/templates.mjs --lint lists any role class.
   try {
-    execFileSync(process.execPath, [join(root, "apps", "docs", "build", "templates.mjs"), "--lint"], { cwd: root, encoding: "utf8" });
+    execFileSync(process.execPath, [join(root, "apps", "docs", "build", "templates.mjs"), "--lint"], { cwd: root, encoding: "utf8", stdio: "pipe" });
   } catch (e) {
     const lines = String(e.stdout || "").split("\n").filter(Boolean);
     if (lines.length) errors.push(...lines);
-    else errors.push(`apps/docs/build/templates.mjs --lint failed: ${String(e.stderr || e.message).trim().split("\n").pop()}`);
+    else {
+      const report = String(e.stderr || e.message).trim().split("\n");
+      const reason = report.find(line => /^\w*Error: /.test(line)) ?? report.at(-1);
+      errors.push(`apps/docs/build/templates.mjs --lint failed: ${reason}`);
+    }
   }
 
   // 6b. The page lint (templates.mjs --lint-file) passes a page written with recipes, expanding them to
@@ -413,6 +417,8 @@ export const BREAKS = [
   ["local approval sent as an A2UI example", "apps/docs/build/field-reference.mjs", (s) => s.replace("item.a2ui !== false && ", ""), "Agent examples work without a controls import and keep local actions out of A2UI"],
   ["local media path copied outside Docs", "apps/docs/build/field-reference.mjs", (s) => s.replace("https://nowind.nonoun.io/site/shared/media/", "/site/shared/media/"), "media snippets point to published files in every copy format"],
   ["keyboard row dropped", "apps/docs/build/component-record.mjs", (s) => s.replace("entries(c.a11y).map", 'entries(c.a11y).filter(([key]) => key !== "keyboard").map'), "keyboard guidance covers static content as well as native and added controls"],
+  ["component without an example module", "apps/docs/build/examples-status.mjs", (s) => s.replace('entry.slug === "badge"', 'entry.slug === "missing-badge"'), "Missing component examples for badge."],
+  ["component with too few cases", "apps/docs/build/component_docs.mjs", (s) => s.replace("if (spec) break;", 'if (spec && entry.slug === "badge") spec.cases = spec.cases.slice(0, 2); if (spec) break;'), "Missing component examples for badge."],
 ];
 
 // The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.

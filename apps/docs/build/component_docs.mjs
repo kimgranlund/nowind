@@ -2015,12 +2015,15 @@ loadDrawings();
 for (const entry of COMPONENTS) {
   if (entry.group === "Actions" || entry.slug === "action-menu") continue;
   const c = byPage.get(entry.slug);
+  let spec;
   for (const group of groups) {
-    const spec = group(c, entry, { BTN, BTN_PRIMARY, BTN_SECONDARY, FIELD, drawnWith, composer });
-    if (!spec) continue;
-    entry.field = spec;
-    for (const item of spec.cases) item.markup = item.html ?? render(c, item.props);
-    entry.html ??= spec.cases[0].markup;
-    break;
+    spec = group(c, entry, { BTN, BTN_PRIMARY, BTN_SECONDARY, FIELD, drawnWith, composer });
+    if (spec) break;
   }
+  if (!Array.isArray(spec?.cases) || spec.cases.length < 3) {
+    throw new Error(`Missing component examples for ${entry.slug}. Supply at least three cases in apps/docs/build/examples-*.mjs.`);
+  }
+  entry.field = spec;
+  for (const item of spec.cases) item.markup = item.html ?? render(c, item.props);
+  entry.html ??= spec.cases[0].markup;
 }
