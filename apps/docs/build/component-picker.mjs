@@ -326,7 +326,8 @@ export function pickerFrame({ name, menus, src, button, help, head, setupNote, m
     </figure></div>
   </details>
   <div data-picker-only hidden class="grid ${caseNote ? "grid-cols-1 max-w-form w-full" : "grid-cols-4"} gap-3">${menus.map(select).join("")}</div>${caseNote ? `
-  <p data-case-note class="fg-neutral-11 max-w-text">${esc(caseNote)}</p>` : ""}
+  <noscript><p class="fg-neutral-11 max-w-text">This preview shows the starting state. Enable JavaScript to switch examples and try the scripted behavior.</p></noscript>
+  <p data-picker-only hidden data-case-note class="fg-neutral-11 max-w-text">${esc(caseNote)}</p>` : ""}
   <div data-example id="live" class="${ground}">${markup}</div>
   <p id="needs" class="text-sm fg-neutral-11 max-w-text wrap-anywhere">${note}</p>
   <p role="status" id="preview-result" hidden class="text-sm fg-neutral-11"></p>

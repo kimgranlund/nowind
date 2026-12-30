@@ -1,6 +1,6 @@
 // Each case supplies the starting markup for the picker, the clipboard and Markdown.
 // Never serialize the visitor's edits, especially passwords, filenames and verification codes.
-import { esc, render } from "../../../packages/components/lib/render.mjs";
+import { esc } from "../../../packages/components/lib/render.mjs";
 import { pickerFrame } from "./component-picker.mjs";
 import { fieldGeometry, measureField } from "./field-geometry.mjs";
 const json = value => JSON.stringify(value).replaceAll("<", "\\u003c");
@@ -8,9 +8,8 @@ const fence = (lang, text) => ["```" + lang, text, "```"].join("\n");
 const formats = { utilities: ["Utility", "html"], props: ["Props", "js"], a2ui: ["A2UI", "json"] };
 
 function example(c, spec, item) {
-  const { title, note, props } = item;
+  const { title, note, props, markup } = item;
   if (!!props === !!item.html) throw Error(c.id + " needs one source for " + title);
-  const markup = props ? render(c, props) : item.html;
   const enhance = item.enhance ?? spec.enhance;
   const utilities = enhance ? `<div>
 ${markup}

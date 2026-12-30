@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { esc } from "../../../packages/components/lib/render.mjs";
 import { COMPONENTS, drawnWith } from "./component_docs.mjs";
 import { component_record } from "./templates.mjs";
 
@@ -29,6 +30,8 @@ test("Forms and Overlays offer a measured example for every case", () => {
       assert.ok(utilities[i].includes(markup), entry.slug);
       if (!i) assert.ok(example.html.includes(markup), entry.slug);
     }
+    const initialCode = example.html.match(/<pre id="code"[^>]*><code>(.*?)<\/code><\/pre>/s);
+    assert.equal(initialCode?.[1], esc(utilities[0]), entry.slug + " starting code");
     const file = readFileSync("apps/docs/docs/c-" + entry.slug + ".md", "utf8");
     for (const code of utilities) assert.ok(file.includes(code), entry.slug);
   }

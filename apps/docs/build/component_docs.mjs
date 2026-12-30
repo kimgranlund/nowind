@@ -2056,8 +2056,8 @@ for (const entry of COMPONENTS) {
     const spec = group(c, entry, { BTN, BTN_PRIMARY, BTN_SECONDARY, FIELD, drawnWith });
     if (!spec) continue;
     entry.field = spec;
-    const first = spec.cases[0];
-    entry.html ??= first.html ?? render(c, first.props);
+    for (const item of spec.cases) item.markup = item.html ?? render(c, item.props);
+    entry.html ??= spec.cases[0].markup;
     break;
   }
 }

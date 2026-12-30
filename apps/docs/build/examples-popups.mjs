@@ -143,7 +143,7 @@ export function popups(c, entry) {
   if (entry.slug === "tooltip") {
     const next = render(c, { id: "doc-next", label: "Next month", icon: "caret-right" });
     const previous = render(c, { id: "doc-prev", label: "Previous month", icon: "caret-left" }).replace("<button ", '<button data-step="back" ');
-    const month = '<output class="text-base font-medium">January 2026</output>';
+    const month = '<output class="font-medium">January 2026</output>';
     const row = content => `<div class="flex flex-wrap items-center gap-3 pb-10">${content}</div>`;
     return {
       cases: [

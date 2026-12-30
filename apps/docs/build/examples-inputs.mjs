@@ -153,7 +153,8 @@ export function inputs(c, entry) {
         {
           title: "Start with an empty field",
           note: "Paste a phrase and press Enter to keep it as one tag. The example uses a template for the first chip.",
-          html: render(c, { id: "doc-place", label: "Places", tags: [], placeholder: "New York" }) + "\n<template>" + template + "</template>",
+          html: render(c, { id: "doc-place", label: "Places", tags: [], placeholder: "New York" })
+            .replace("<input ", `<template>${template}</template><input `),
         },
         {
           title: "Remove a label",
