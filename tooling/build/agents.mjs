@@ -148,7 +148,7 @@ const index = {
     schema: cdn("catalogs", "dist/nowind.catalog.json"), surface: cdn("catalogs", "dist/nowind.catalog.json"), docs: SITE,
   },
   load: { css: cdn("nowind-ui", "dist/nowind.min.css"), "packs.roles": cdn("nowind-ui", "dist/nowind.roles.min.css"), "packs.recipes": cdn("nowind-ui", "dist/nowind.recipes.min.css"), lens: cdn("nowind-ui", "dist/js/nowind.lens.js"), a2ui: cdn("a2ui", "dist/js/a2ui.bundle.js") },
-  requires: { all: ["cdn.jsdelivr.net"], icons: `Use Phosphor's web font from cdn.jsdelivr.net. For inline SVG with npm, import icons from ${iconImports.icons.npm} and inlineIcons from ${iconImports.inlineIcons.npm}. Call inlineIcons(html, icons).` },
+  requires: { all: ["cdn.jsdelivr.net"], icons: `Use Phosphor's web font from cdn.jsdelivr.net. For inline SVG, import the named exports icons and inlineIcons. With npm use ${iconImports.icons.npm} and ${iconImports.inlineIcons.npm} respectively. For browser URLs see imports in agents.json. Call inlineIcons(html, icons).` },
   counts: Object.fromEntries(["component", "pattern", "block", "widget"].map((k) => [k, items.filter((x) => x.kind === k).length])),
   items,
 };
@@ -370,7 +370,8 @@ ${loadModel}
 - For regular Phosphor icons, add ${PHOSPHOR}/regular/style.css
 - For inline SVG, use the named exports in \`agents.json\` under \`imports\`. In a browser, use \`import { icons } from "${iconImports.icons.url}"\` and \`import { inlineIcons } from "${iconImports.inlineIcons.url}"\`.
 - With npm, use \`import { icons } from "${iconImports.icons.npm}"\` and \`import { inlineIcons } from "${iconImports.inlineIcons.npm}"\`.
-- In either case, call \`inlineIcons(html, icons)\`. The returned HTML contains an SVG for each recognized icon, such as \`<i class="icon ph ph-check"></i>\`.
+- In either case, call \`inlineIcons(html, icons)\`. For example, the helper inserts an SVG inside \`<i class="icon ph ph-check"></i>\` in the returned HTML.
+- Use the full URL in \`load.icons.inline\`. If an older file has no \`imports\` field, remove the trailing \` (inlineIcons)\` from that URL.
 - A2UI surfaces: \`import { loadCatalog, Surface } from "${cdn("a2ui", "dist/js/a2ui.bundle.js")}"\`. To let a browser agent read and change a surface through WebMCP: \`import { bridge } from "${cdn("a2ui", "dist/js/bridge.js")}"\` and \`bridge(surface)\`.
 - Edit a surface file with one-line commands, checked against the catalog, all or nothing: \`npx -p @nowind-ui/a2ui@${VERSION} nowind-surface surface.json 'add Button #send in #root label="Send"' --plan\` (\`@nowind-ui/a2ui\`; \`import { Session } from "${cdn("a2ui", "dist/js/kernel.js")}"\` in a page).
 - Hosts: cdn.jsdelivr.net; fonts.googleapis.com and fonts.gstatic.com for the fonts (link nowind.fonts.local.css to avoid them).
