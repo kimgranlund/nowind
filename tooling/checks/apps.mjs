@@ -410,7 +410,7 @@ export const BREAKS = [
 ];
 
 // The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.
-const OWN = [...CHECKERS, "tooling/checks/component-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
+const OWN = [...CHECKERS, "tooling/checks/component-reference.test.mjs", "apps/docs/build/component-actions.test.mjs", "apps/docs/build/field-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS: OWN };
 

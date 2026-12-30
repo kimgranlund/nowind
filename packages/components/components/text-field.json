@@ -11,7 +11,7 @@
     },
     "action": "enter"
   },
-  "description": "A labelled field: the label, a box (the control) around a bare input with an optional leading icon, and help or an error under it.",
+  "description": "A labeled, single-line input with an optional leading icon and a hint or error below the field.",
   "props": {
     "id": {
       "type": "id",
@@ -36,11 +36,11 @@
         "number"
       ],
       "default": "text",
-      "description": "The input type."
+      "description": "The native input type. It sets the browser’s editing and validation behavior."
     },
     "icon": {
       "type": "icon",
-      "description": "A Phosphor icon that says what kind of value it takes."
+      "description": "A decorative Phosphor icon at the start of the field. Keep the visible label."
     },
     "iconSize": {
       "type": "enum",
@@ -50,7 +50,7 @@
         "small"
       ],
       "default": "medium",
-      "description": "The icon's glyph, a step above the label (large), beside it (medium, the default) or at the label's size (small). It is the same size at every control size: the cell follows the control and its padding takes up the difference (p-1, p-1.5, p-2 at md; a step less at sm, a step more at lg)."
+      "description": "Changes the glyph inside a square as tall as the field. The same glyph size works across all three field heights."
     },
     "placeholder": {
       "type": "string",
@@ -63,20 +63,20 @@
     "autocomplete": {
       "type": "string",
       "pattern": "^[a-z0-9 -]+$",
-      "description": "What the browser or a password manager may fill in, as HTML's autocomplete names it: email, name, username, tel, organization, postal-code. Set it on any field about the person."
+      "description": "An HTML autofill hint such as email, name, username, tel, organization or postal-code."
     },
     "help": {
       "type": "string",
-      "description": "A supporting line under the field."
+      "description": "A hint linked to the input by aria-describedby."
     },
     "error": {
       "type": "string",
-      "description": "An error under the field; sets aria-invalid and replaces the help."
+      "description": "Replaces the hint with an error and sets aria-invalid. The app supplies the message and clears it after correction."
     },
     "numeric": {
       "type": "boolean",
       "default": false,
-      "description": "Tabular figures, for a value read or compared as a number (an amount, a phone number, a code)."
+      "description": "Uses tabular figures to line up digits. The input type still determines which values are valid."
     },
     "size": {
       "type": "enum",
@@ -86,7 +86,7 @@
         "lg"
       ],
       "default": "md",
-      "description": "The control ladder, one spacing unit a step (28, 32, 36px at a 16px base): md beside other controls, sm in a compact form, lg in a hero or sign-up form. sm and lg are md scaled by their height."
+      "description": "At a 16 px base, sm, md and lg are 28, 32 and 36 px tall. Use md beside other standard controls."
     },
     "inheritSize": {
       "type": "boolean",
@@ -96,18 +96,18 @@
     "grow": {
       "type": "boolean",
       "default": false,
-      "description": "Take the free width of the Row it sits in (a search field in a filter row), never narrower than 48 spacing units (12 times the base size), so its placeholder shows whole."
+      "description": "Uses available space in a row and keeps a minimum width of 48 spacing units."
     },
     "lead": {
       "type": "boolean",
       "default": false,
-      "description": "The box starts with a nested control (a select or a chip), so its start pads at the icon padding.",
+      "description": "Reserves start padding for a nested control when there is no leading icon. Supply the control separately.",
       "a2ui": "omit"
     },
     "trail": {
       "type": "boolean",
       "default": false,
-      "description": "The box ends with a nested control (a clear key or a select), so its end pads at the icon padding.",
+      "description": "Reserves end padding for a nested control when there is no error icon. Supply the control separately.",
       "a2ui": "omit"
     }
   },
@@ -329,10 +329,10 @@
       "trigger": ":hover on the box (a stronger border)"
     },
     "focus": {
-      "trigger": ":focus-within on the box (the accent border)"
+      "trigger": "The field border changes when focus moves inside the box."
     },
     "invalid": {
-      "trigger": "aria-invalid on the input (has-invalid: on the box)",
+      "trigger": "The input has aria-invalid set to true or the browser marks it as user-invalid.",
       "prop": "error"
     }
   },
@@ -341,14 +341,22 @@
     "submit": "keydown"
   },
   "a11y": {
-    "role": "textbox",
-    "name": "The label, by for and id.",
-    "keyboard": "Typing edits; Tab moves on; Enter sends the field's action, when it has one."
+    "role": "A native input. Its role depends on the type, such as a textbox for text or a spinbutton for numbers.",
+    "name": "The label points to the input’s ID. The hint or error provides its accessible description.",
+    "keyboard": "Tab moves to the input. Type to edit and use the arrow keys to move the caret in text. In A2UI, Enter can run a configured action."
   },
   "alternatives": [
     {
+      "use": "textarea",
+      "when": "the answer needs more than one line"
+    },
+    {
       "use": "password-field",
-      "when": "it is a password, so people can check what they typed"
+      "when": "people need to reveal a password to check it"
+    },
+    {
+      "use": "number-field",
+      "when": "people can adjust a number with step buttons"
     }
   ],
   "examples": [
@@ -479,7 +487,7 @@
       "id": "placeholder-label",
       "label": "A placeholder as the only label",
       "html": "<div class=\"flex items-center gap-1 h-8 px-4 rounded-sm border border-neutral-5 bg-neutral-1 text-base\"><input class=\"grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12\" type=\"email\" placeholder=\"Email\"></div>",
-      "why": "The placeholder goes as soon as people type, so they lose what the field asks for, and screen readers may not read it as a name. Keep a visible label; use the placeholder for an example.",
+      "why": "The placeholder disappears as soon as someone types. Keep the label visible and use the placeholder for an example.",
       "rule": "labelled-field"
     },
     {

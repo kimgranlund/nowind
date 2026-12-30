@@ -11,33 +11,33 @@
       "value": "day"
     }
   },
-  "description": "A month of days to pick one from, with the month's name between previous and next keys; the chosen day is pressed.",
+  "description": "A month of buttons for choosing one date. Weeks start on Monday.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
       "a2ui": "omit",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+      "description": "A component identifier. The A2UI runtime supplies it."
     },
     "month": {
       "type": "string",
       "required": true,
       "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
-      "description": "The month shown, as YYYY-MM (2026-06), never a name."
+      "description": "The month to display, such as 2027-03 for March 2027."
     },
     "value": {
       "type": "string",
-      "description": "The chosen day, as YYYY-MM-DD, bound."
+      "description": "The selected date in YYYY-MM-DD format. A day appears pressed only in its own month."
     },
     "title": {
       "type": "string",
       "a2ui": "omit",
-      "description": "The month's name, written from month when it isn't given."
+      "description": "An optional heading for the month. The renderer supplies the English month and year by default."
     },
     "days": {
       "type": "options",
       "a2ui": "omit",
-      "description": "The month's day numbers, blanks first for the week's start, written from month when they aren't given."
+      "description": "Optional day numbers as strings, with empty strings before the first day to align it with its weekday. Omit this list to calculate it from the month."
     }
   },
   "derive": {
@@ -186,7 +186,7 @@
       "trigger": "aria-pressed on the chosen day"
     },
     "current": {
-      "trigger": "aria-current=date on today"
+      "trigger": "Your app can set aria-current=\"date\" on today's button."
     }
   },
   "events": {
@@ -194,13 +194,17 @@
   },
   "a11y": {
     "role": "group of buttons",
-    "name": "The month; each day by its date.",
-    "keyboard": "Tab reaches the days; Enter or Space picks one."
+    "name": "The month and year name the group. Each button has a full date or a direction for changing months.",
+    "keyboard": "Tab reaches the buttons. Enter or Space activates the focused button."
   },
   "alternatives": [
     {
       "use": "date-time-field",
       "when": "people know the date and would rather type it"
+    },
+    {
+      "use": "date-range",
+      "when": "people need both a start date and an end date"
     }
   ],
   "examples": [
@@ -209,14 +213,7 @@
       "props": {
         "id": "cx-cal",
         "month": "2027-03",
-        "title": "March 2027",
-        "days": [
-          "",
-          "",
-          "1",
-          "2",
-          "3"
-        ]
+        "value": "2027-03-05"
       }
     }
   ]

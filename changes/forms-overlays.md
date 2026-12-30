@@ -1,0 +1,2 @@
+- **Try forms and overlays in Docs.** Switch between examples on 24 pages, measure the control and copy its starting code. The Calendar example distinguishes today from the selected date. The Drawer guide explains when to use a dialog or menu instead.
+- **Keyboard focus is visible on choice chips and file upload controls.** Decorative icons in Menu and Drawer stay out of accessible names.

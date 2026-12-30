@@ -10,22 +10,22 @@
       "value": "value"
     }
   },
-  "description": "A labelled date, time or date-and-time input with the browser's own picker.",
+  "description": "A labeled native input for a date, a time or a local date and time.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
       "a2ui": "omit",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+      "description": "Links the label to the input. The A2UI runtime supplies it."
     },
     "label": {
       "type": "string",
       "required": true,
-      "description": "What the date is for."
+      "description": "The visible name of the field."
     },
     "value": {
       "type": "string",
-      "description": "The value, ISO 8601 (2027-03-01, 09:30, 2027-03-01T09:30)."
+      "description": "Use a date like 2027-03-01, a time like 09:30 or a local date and time like 2027-03-01T09:30."
     },
     "kind": {
       "type": "enum",
@@ -35,15 +35,15 @@
         "datetime-local"
       ],
       "default": "date",
-      "description": "What it takes."
+      "description": "The native input type. Its picker and display format depend on the browser and device."
     },
     "min": {
       "type": "string",
-      "description": "The earliest value."
+      "description": "The earliest allowed value, inclusive. Match the format of the input type."
     },
     "max": {
       "type": "string",
-      "description": "The latest value."
+      "description": "The latest allowed value, inclusive. Match the format of the input type."
     }
   },
   "root": {
@@ -79,16 +79,16 @@
       "trigger": ":focus-visible"
     },
     "invalid": {
-      "trigger": ":invalid (out of min or max)"
+      "trigger": "The input matches :invalid when a value falls outside its limits or fails another native validity check."
     }
   },
   "events": {
     "change": "change"
   },
   "a11y": {
-    "role": "textbox with a picker",
-    "name": "The label, by for and id.",
-    "keyboard": "Typing edits each part; the picker opens from its button."
+    "role": "Native date, time or local date and time input",
+    "name": "The label points to the input by ID.",
+    "keyboard": "Tab to the field. The browser controls how you edit each part and open its picker."
   },
   "examples": [
     {
@@ -98,6 +98,16 @@
         "label": "Date",
         "value": "2027-03-01"
       }
+    }
+  ],
+  "alternatives": [
+    {
+      "use": "calendar",
+      "when": "the weekday matters and people need to compare dates in the same month"
+    },
+    {
+      "use": "date-range",
+      "when": "people choose a start date and an end date"
     }
   ]
 }

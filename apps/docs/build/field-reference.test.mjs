@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { COMPONENTS, drawnWith } from "./component_docs.mjs";
+import { component_record } from "./templates.mjs";
+
+const fields = COMPONENTS.filter(c => c.field);
+const catalog = JSON.parse(readFileSync("packages/catalogs/dist/a2ui.catalog.json", "utf8")).components;
+const pages = new Map(fields.map(entry => [entry.slug, component_record(entry)]));
+const sections = entry => Object.fromEntries(pages.get(entry.slug).sections.map(s => [s.id, s]));
+
+test("Forms and Overlays offer a measured example for every case", () => {
+  assert.equal(fields.length, 24);
+  for (const entry of fields) {
+    const { example, variants, geometry, tokens } = sections(entry);
+    const cases = entry.field.cases;
+    const source = example.markdown + "\n" + variants.markdown;
+    const utilities = [...source.matchAll(/### Utility\n\n```html\n(.*?)\n```/gs)].map(m => m[1]);
+    assert.equal(utilities.length, cases.length, entry.slug);
+    assert.equal(new Set(cases.map(c => c.title)).size, cases.length, entry.slug);
+    assert.ok(example.html.includes("data-case-note"), entry.slug);
+    assert.ok(geometry.html.includes("data-field-geometry"), entry.slug);
+    assert.ok(tokens.rows.length >= 3, entry.slug);
+    for (const [i, item] of cases.entries()) {
+      assert.ok(variants.html.includes('data-try="' + i + '"'), entry.slug);
+      assert.ok(item.note && source.includes(item.note), entry.slug);
+      assert.ok(item.measure ?? entry.field.measure, entry.slug);
+      const markup = item.html ?? drawnWith(pages.get(entry.slug).contractId, item.props);
+      assert.ok(utilities[i].includes(markup), entry.slug);
+      if (!i) assert.ok(example.html.includes(markup), entry.slug);
+    }
+    const file = readFileSync("apps/docs/docs/c-" + entry.slug + ".md", "utf8");
+    for (const code of utilities) assert.ok(file.includes(code), entry.slug);
+  }
+});
+
+test("copied A2UI entries use required catalog properties and omit HTML slots", () => {
+  for (const entry of fields) {
+    const { example, variants } = sections(entry);
+    const md = example.markdown + "\n" + variants.markdown;
+    if (entry.slug === "text-field") assert.match(md, /### A2UI/);
+    for (const [, json] of md.matchAll(/### A2UI\n\n```json\n(.*?)\n```/gs)) {
+      const payload = JSON.parse(json);
+      const schema = catalog[payload.component];
+      assert.ok(schema, entry.slug);
+      for (const name of schema.required) assert.ok(Object.hasOwn(payload, name), entry.slug + "." + name);
+      for (const name of Object.keys(payload)) assert.ok(Object.hasOwn(schema.properties, name), entry.slug + "." + name);
+      assert.doesNotMatch(json, /<(button|div|input|span|a)\b/);
+    }
+  }
+});
+
+test("the shared form page separates checkbox, switch and radio examples", () => {
+  const { example, variants } = sections(fields.find(c => c.slug === "form-controls"));
+  assert.match(example.markdown, /type="checkbox"/);
+  assert.doesNotMatch(example.markdown, /role="switch"/);
+  assert.match(variants.markdown, /type="checkbox" role="switch"/);
+  assert.match(variants.markdown, /type="radio" name="doc-period"/);
+});

@@ -7,13 +7,13 @@
   "a2ui": {
     "name": "Modal"
   },
-  "description": "A modal <dialog> opened by its own button (invoker commands, no script): a title, its content and a Close button.",
+  "description": "A centered native modal dialog for one focused task. Its button opens it, and the page remains unavailable until it closes.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
       "a2ui": "omit",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+      "description": "A unique ID that connects the button to its panel. The A2UI runtime supplies it."
     },
     "label": {
       "type": "string",
@@ -38,16 +38,16 @@
     "children": {
       "type": "children",
       "required": true,
-      "description": "What it holds: text, a form, a list. Its actions go in actions, so they share the footer with Cancel."
+      "description": "Content such as text, a form or a list. Put footer buttons in actions."
     },
     "actions": {
       "type": "children",
-      "description": "The dialog's actions (the Button that does the thing), drawn in its footer after a Cancel that closes it. Without them the footer holds one Close."
+      "description": "Buttons after Cancel in the footer. Omit actions for a single Close button. Your app handles any custom action."
     },
     "alert": {
       "type": "boolean",
       "default": false,
-      "description": "It interrupts to confirm something that can't be undone (role alertdialog): screen readers read what it holds as it opens. Put Cancel first and name the action in its button."
+      "description": "Use alertdialog for an urgent decision. The title names the alert and the content describes it. Keep the message short and put Cancel first."
     }
   },
   "root": {
@@ -152,12 +152,12 @@
   "a11y": {
     "role": "dialog, or alertdialog with alert",
     "name": "Its title (aria-labelledby).",
-    "keyboard": "Escape closes it; focus moves in when it opens and back when it closes."
+    "keyboard": "Enter or Space on the trigger opens the modal. Tab moves between its controls. Escape or the close button dismisses it and returns focus to the trigger."
   },
   "alternatives": [
     {
       "use": "drawer",
-      "when": "it holds filters or settings that work on the page behind it"
+      "when": "a group of settings can sit along the edge while the rest of the page is unavailable"
     },
     {
       "use": "popover-card",
@@ -205,7 +205,7 @@
     },
     {
       "id": "settings-in-modal",
-      "label": "Filters in a modal dialog",
+      "label": "Several filters in a centered confirmation",
       "props": {
         "id": "cx-dont-filters",
         "label": "Filters",
@@ -214,7 +214,7 @@
           "<p class=\"text-base fg-neutral-11\">Status, owner and date.</p>"
         ]
       },
-      "why": "Filters work on the page behind them, which a modal hides. A drawer keeps the page in view.",
+      "why": "A centered dialog suits a single decision. Group related filters in a drawer if the page can wait. Both are modal, so keep filters inline when people need to interact with the results.",
       "instead": "drawer"
     }
   ]

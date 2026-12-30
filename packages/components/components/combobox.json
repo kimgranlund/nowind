@@ -10,13 +10,13 @@
       "value": "value"
     }
   },
-  "description": "A text field that suggests from a list as you type (a datalist); any text is still allowed.",
+  "description": "A text input with native datalist suggestions. People can type a value that is missing from the list.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
       "a2ui": "omit",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+      "description": "The input ID. The datalist adds the suffix -list. A2UI derives the ID."
     },
     "label": {
       "type": "string",
@@ -30,7 +30,7 @@
     },
     "value": {
       "type": "string",
-      "description": "The text."
+      "description": "The starting text, which can be any string."
     },
     "placeholder": {
       "type": "string",
@@ -91,13 +91,17 @@
   },
   "a11y": {
     "role": "combobox",
-    "name": "The label, by for and id.",
-    "keyboard": "Typing filters; arrow keys move through the suggestions."
+    "name": "The label’s for attribute matches the input’s id. The list attribute points to its datalist.",
+    "keyboard": "Tab to the field and type. When suggestions appear, try the arrow keys to move and Enter to accept. The browser controls the popup and keyboard shortcuts."
   },
   "alternatives": [
     {
       "use": "select",
       "when": "only the listed values are allowed"
+    },
+    {
+      "use": "text-field",
+      "when": "there are no useful suggestions or the field needs a persistent hint or error message"
     }
   ],
   "examples": [

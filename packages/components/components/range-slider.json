@@ -11,21 +11,21 @@
       "high": "value"
     }
   },
-  "description": "A slider with two handles, for the lowest and the highest of a range (a price, a year): two native range inputs over one track. A few lines of script keep the handles from crossing and the fill between them.",
+  "description": "Two native range inputs share a track. The controls() helper keeps the handles in order and updates the fill and both values.",
   "props": {
     "label": {
       "type": "string",
       "required": true,
-      "description": "What the range is of (Price)."
+      "description": "The quantity that both handles adjust, such as Price."
     },
     "low": {
       "type": "number",
-      "description": "The range's start.",
+      "description": "The lower limit, at or below the upper limit.",
       "required": true
     },
     "high": {
       "type": "number",
-      "description": "The range's end.",
+      "description": "The upper limit, at or above the lower limit.",
       "required": true
     },
     "min": {
@@ -40,11 +40,11 @@
     },
     "step": {
       "type": "number",
-      "description": "The step between values."
+      "description": "The distance between settings on both inputs. The browser uses 1 if omitted."
     },
     "unit": {
       "type": "string",
-      "description": "What stands before each printed value (€)."
+      "description": "A prefix for each displayed value, such as €."
     }
   },
   "derive": {
@@ -151,8 +151,8 @@
   },
   "a11y": {
     "role": "group with two sliders",
-    "name": "The group by its label; the handles Lowest and Highest.",
-    "keyboard": "Tab moves between the handles; arrow keys step; Home and End go as far as the other handle."
+    "name": "The group takes the label. The handles are named Lowest and Highest.",
+    "keyboard": "Tab moves between handles. Arrow keys move one step. Home and End move to the nearest allowed limit in that direction."
   },
   "alternatives": [
     {

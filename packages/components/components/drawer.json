@@ -7,11 +7,11 @@
   "a2ui": {
     "name": "Drawer"
   },
-  "description": "A modal <dialog> against the end edge, opened by its own button (invoker commands): a title with a close key, and what it holds.",
+  "description": "A native modal dialog at the end edge for related filters or settings. The panel can cover the page and blocks interaction with it until closed.",
   "props": {
     "id": {
       "type": "id",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "description": "A unique ID that connects the button to its panel. The A2UI runtime supplies it.",
       "required": true,
       "a2ui": "omit"
     },
@@ -31,7 +31,7 @@
     },
     "children": {
       "type": "children",
-      "description": "What it holds: fields, then a Row of actions.",
+      "description": "The contents of the panel, including any fields and actions.",
       "required": true
     }
   },
@@ -54,7 +54,10 @@
             "part": "icon",
             "element": "i",
             "class": "icon ph ph-{icon} size-8 p-1.5 -ms-px",
-            "when": "icon"
+            "when": "icon",
+            "attrs": {
+              "aria-hidden": "true"
+            }
           },
           {
             "part": "label",
@@ -105,7 +108,10 @@
                       {
                         "part": "close-icon",
                         "element": "i",
-                        "class": "icon ph ph-x size-8 p-1.5 -m-px"
+                        "class": "icon ph ph-x size-8 p-1.5 -m-px",
+                        "attrs": {
+                          "aria-hidden": "true"
+                        }
                       }
                     ]
                   }
@@ -132,12 +138,20 @@
   "a11y": {
     "role": "dialog",
     "name": "Its title (aria-labelledby).",
-    "keyboard": "Escape closes it; focus moves in when it opens and back when it closes."
+    "keyboard": "Enter or Space on the trigger opens the modal. Tab moves between its controls. Escape or the close button dismisses it and returns focus to the trigger."
   },
   "alternatives": [
     {
       "use": "dialog",
-      "when": "it asks one question that the reader must answer"
+      "when": "one decision needs a short, centered confirmation"
+    },
+    {
+      "use": "menu",
+      "when": "people need to choose one value while the page stays available"
+    },
+    {
+      "use": "split",
+      "when": "people need to interact with both panes side by side"
     }
   ],
   "examples": [

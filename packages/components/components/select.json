@@ -10,7 +10,7 @@
       "value": "value"
     }
   },
-  "description": "A labelled choice from a list: a customizable select (appearance: base-select) at the control height, with the chosen option shown in its button.",
+  "description": "A labeled native select for one choice from a fixed list. Browsers that support customizable selects also apply the theme to the picker.",
   "props": {
     "id": {
       "type": "id",
@@ -36,7 +36,7 @@
         "lg"
       ],
       "default": "md",
-      "description": "The control ladder (28, 32, 36px at a 16px base), as Button and Text field. The caret is an icon cell as tall as the select, its glyph the text's size at every size."
+      "description": "The small, medium and large controls are 28, 32 and 36 pixels high at a 16-pixel base. The caret keeps the same glyph size."
     },
     "disabled": {
       "type": "boolean",
@@ -45,7 +45,7 @@
     },
     "value": {
       "type": "string",
-      "description": "The chosen option."
+      "description": "Use the text of an option. The rendered HTML selects the first match. An unmatched value assigned by script can clear the selection."
     }
   },
   "derive": {
@@ -129,8 +129,8 @@
   },
   "a11y": {
     "role": "combobox",
-    "name": "The label, by for and id.",
-    "keyboard": "Space or Enter opens; arrows move; Enter chooses; Escape closes."
+    "name": "The label’s for attribute matches the select’s id.",
+    "keyboard": "Tab to the select. Try Space to open it, the arrow keys to move, Enter to choose and Escape to close. Native picker shortcuts vary by platform."
   },
   "examples": [
     {
@@ -202,8 +202,8 @@
           "Yearly"
         ]
       },
-      "why": "Two choices hide behind a click that a segmented control or two radios would show at once.",
-      "instead": "segmented"
+      "why": "Both billing periods fit on screen. A pair of radio buttons makes them easier to compare.",
+      "instead": "choice-group"
     }
   ],
   "recipes": [
@@ -235,6 +235,16 @@
       "of": "select",
       "replaces": "size.md",
       "use": "A select at the large size: write it with select (select select-lg)."
+    }
+  ],
+  "alternatives": [
+    {
+      "use": "choice-group",
+      "when": "people need to compare a few options side by side or choose several"
+    },
+    {
+      "use": "combobox",
+      "when": "people can enter their own answer as well as choose a suggestion"
     }
   ]
 }

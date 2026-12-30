@@ -10,13 +10,13 @@
       "value": "value"
     }
   },
-  "description": "A labelled field for a few lines of text, with an optional supporting line.",
+  "description": "A labeled multiline field for plain text, with an optional hint.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
       "a2ui": "omit",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+      "description": "Connects the visible label to the field. A2UI supplies this ID."
     },
     "label": {
       "type": "string",
@@ -25,7 +25,7 @@
     },
     "value": {
       "type": "string",
-      "description": "The text."
+      "description": "The editable text, including line breaks."
     },
     "placeholder": {
       "type": "string",
@@ -33,12 +33,12 @@
     },
     "help": {
       "type": "string",
-      "description": "A supporting line under it."
+      "description": "A persistent hint below the field, linked with aria-describedby."
     },
     "rows": {
       "type": "number",
       "default": 4,
-      "description": "How many lines it shows."
+      "description": "The initial height in lines when content sizing is unavailable or turned off. By default, Nowind lets the field grow with its text."
     }
   },
   "root": {
@@ -91,9 +91,9 @@
     "change": "input"
   },
   "a11y": {
-    "role": "textbox (multi-line)",
-    "name": "The label, by for and id.",
-    "keyboard": "Typing edits; Enter starts a new line."
+    "role": "multiline textbox",
+    "name": "The visible label names the field. The optional hint provides its accessible description.",
+    "keyboard": "Enter inserts a line break. Tab moves to the next control."
   },
   "alternatives": [
     {
@@ -102,7 +102,7 @@
     },
     {
       "use": "rich-text",
-      "when": "people need headings, lists or links"
+      "when": "you are displaying formatted content with headings, lists or links"
     }
   ],
   "donts": [

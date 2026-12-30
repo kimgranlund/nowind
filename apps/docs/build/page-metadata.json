@@ -88,7 +88,7 @@
   "c-calendar.html": {
     "description": "See how a calendar marks today with aria-current and the selected day with aria-pressed.",
     "title": "Choose a date",
-    "intro": "See how a calendar marks today with <code>aria-current</code> and the selected day with <code>aria-pressed</code>."
+    "intro": "Use a calendar when the weekday matters. A customer picking a delivery date can compare Fridays without opening a separate picker."
   },
   "c-callout.html": {
     "description": "Set a note apart from the surrounding text with a title, a tinted background and a line along one edge.",
@@ -109,8 +109,8 @@
     "intro": "Give each conversation a title and a short preview. A “Working” label shows which thread still has a reply in progress."
   },
   "c-choice-group.html": {
-    "description": "Compare radio buttons, checkboxes, chips and rows for questions with one or several possible answers.",
-    "intro": "Use radio buttons when only one answer is allowed. Use checkboxes when people can choose several answers."
+    "description": "Compare radio and checkbox groups with one legend. Try selecting answers in lists, chips, cards and joined rows.",
+    "intro": "Use the legend to ask one question. Each answer gets its own label. Choose radio buttons for one answer or checkboxes for several, then pick a layout based on how much detail each answer needs."
   },
   "c-citation.html": {
     "description": "Link a numbered citation directly to its source and repeat the number in the source list."
@@ -122,17 +122,16 @@
   },
   "c-color-picker.html": {
     "title": "Color picker",
-    "description": "Arrange a native color picker, named presets and labeled hue and lightness sliders in one panel.",
-    "exampleNote": "The color picker and sliders work independently. Update the swatches, slider positions and hex value from one color setting."
+    "description": "Use the browser’s color picker to set an accent, edit fill and outline colors independently or restore a default.",
+    "intro": "A swatch opens the device’s color picker. The label says what the color changes, and the hex value lets people compare exact shades."
   },
   "c-combobox.html": {
-    "description": "Offer suggestions as someone types by pairing a text field with a native datalist.",
-    "intro": "Pair a text field with a <code>&lt;datalist&gt;</code> when suggestions are helpful but people can still enter their own answer."
+    "description": "Pair a text input with a native datalist to suggest answers, allow free text and keep repeated fields independent.",
+    "intro": "A combobox offers shortcuts for common answers while accepting any text. The browser decides how to filter and show a datalist. Keep the question clear even when suggestions are unavailable."
   },
   "c-command-palette.html": {
-    "description": "Lay out a command palette with search, filters and grouped results. Mark the selected command with an Enter key.",
-    "intro": "Put the search field above the commands. Group related actions under headings so readers can scan the list before typing.",
-    "exampleNote": "Typing leaves the list unchanged. Add filtering, keyboard navigation and a handler for each command."
+    "description": "Try a command palette with grouped results, filters and a keyboard selection. Test an empty search and return focus after closing.",
+    "intro": "A command palette gives frequent users a shortcut to destinations across your app. This example searches trip files and people in place. Its script handles filtering, previews and dismissal. The panel leaves the rest of the page available."
   },
   "c-composer.html": {
     "description": "Let a message field grow as the writer types. Keep attachments and context controls within reach.",
@@ -145,40 +144,40 @@
     "exampleNote": "Right-click and release, or focus the area and press Shift+F10. The button opens the same menu. Your app supplies the commands and shortcuts."
   },
   "c-date-range.html": {
-    "description": "Group two date fields under one heading and label the start and end dates separately.",
-    "intro": "Give each end of a date range its own label. For a hotel stay, “Check in” and “Check out” tell guests which dates to enter."
+    "description": "Group a pair of dates under one legend and keep each field’s limits in sync when either date changes.",
+    "intro": "Name the period once in the legend. Give each date a label that fits the task, such as Departure and Return for a round trip."
   },
   "c-date-time-field.html": {
-    "description": "Use the browser’s picker for a date, a time or both in one labeled field."
+    "description": "Choose a date, time or local date and time input. Set inclusive limits and see how the browser flags a value outside them.",
+    "intro": "Ask for only the detail you need. An invoice needs a due date, a daily pickup needs a time and a tour needs both."
   },
   "c-description-list.html": {
     "description": "Match each term with its value. Stack them on a phone and align them side by side on wider screens.",
     "intro": "Use a description list to pair each label with its value. Here a subscriber can check their plan, seat count and renewal date."
   },
   "c-dialog.html": {
-    "description": "Open a native modal dialog with an HTML command and dim the page behind it.",
-    "intro": "Ask for a decision in a dialog when the rest of the page needs to wait. Here, deleting a project would remove it for everyone.",
-    "exampleNote": "Both Cancel and Delete close the dialog. Deleting a project requires a separate action in your app."
+    "description": "Open a native modal dialog for a focused task. Try Close, a required field and an alert with Cancel as the first action.",
+    "intro": "A dialog puts one task in the center of the screen and blocks the page until the dialog closes. Give it a title that says what will happen, especially when the decision is hard to reverse."
   },
   "c-divider.html": {
     "description": "Separate groups with a horizontal rule or divide items in a row with a vertical line.",
     "intro": "Separate groups with a horizontal rule. In a single row, use a vertical line between unrelated actions."
   },
   "c-drawer.html": {
-    "description": "Open filters or settings in a panel along the edge of the current page.",
-    "intro": "Keep filters in a panel at the edge of the page so the results stay in view."
+    "description": "Open a native modal drawer for filters or settings. Compare applying changes, keeping edits and dismissing the panel with Escape.",
+    "intro": "A drawer is a modal dialog at the edge of the screen. On a wide screen, some results may stay visible. On a phone, the panel can cover them. People must close the drawer before they can use the page again."
   },
   "c-empty-state.html": {
     "description": "Explain what belongs in an empty view and give people a way to add the first item."
   },
   "c-file-upload.html": {
-    "description": "Make the entire drop zone a target for opening the file picker.",
-    "exampleNote": "The file picker lets you select images. Check the size limit and file type in your upload handler."
+    "description": "Open the native file picker from a labeled area, suggest file types and show the selected names before uploading.",
+    "intro": "Click anywhere inside the dashed border to choose files. These examples show the names on this device and never send the files."
   },
   "c-form-controls.html": {
     "title": "Checkboxes, radio buttons and switches",
-    "description": "Compare native checkboxes and radio buttons. See how role=\"switch\" identifies a checkbox as a switch.",
-    "intro": "Use a checkbox for an independent choice and radio buttons for one choice from a set. Add <code>role=&quot;switch&quot;</code> to a checkbox for an on/off setting."
+    "description": "Try native checkboxes, switches and radio buttons. See how to label a group and keep a mixed Select all checkbox in sync.",
+    "intro": "A checkbox records a choice for a form. A switch changes a setting right away. Radio buttons let someone choose one option from a set. The Checkbox component provides the first two controls. The radio example uses native HTML."
   },
   "c-icon-button.html": {
     "description": "Size a square icon button to line up with the text buttons beside it.",
@@ -210,9 +209,8 @@
     "description": "Place a photo or video above the title and byline in a narrow card. On wider cards the media sits beside the text."
   },
   "c-menu.html": {
-    "description": "Open a native popover menu below its button without writing a script.",
-    "intro": "Use <code>popovertarget</code> to connect the Sort button to its menu. The browser handles opening and closing it.",
-    "exampleNote": "The menu opens and closes. Replace the placeholder links with actions that sort the results."
+    "description": "Use a popover listbox for a single choice such as sort order. Try keyboard selection, dismissal and two independent menus.",
+    "intro": "A popover menu keeps one option selected, such as the sort order for a list. The browser opens and dismisses the popover. The example script moves focus, marks the choice and shows it on the button."
   },
   "c-menubar.html": {
     "description": "Group app commands in a row of menus and move between them with the arrow keys."
@@ -228,36 +226,36 @@
     "description": "Open panels of related links from the main navigation using native popovers."
   },
   "c-number-field.html": {
-    "description": "Place a decrease button and an increase button on either side of a number input.",
-    "intro": "Let people enter an exact number or adjust it one step at a time. The example sets a minimum of 1 seat and a maximum of 50.",
-    "exampleNote": "The number field accepts keyboard input. Connect the minus and plus buttons to the field’s stepDown() and stepUp() methods."
+    "description": "Build a number field with named step buttons, minimum and maximum values, and feedback for invalid quantities.",
+    "intro": "Step buttons stop at the limits you set. Typing lets people enter a value outside those limits and correct it while the field shows an error border."
   },
   "c-otp.html": {
-    "description": "Split six digits into two groups of three and fill the cells from a pasted or autofilled code.",
-    "intro": "Paste six digits into the first cell to fill the code. The script distributes the digits across two groups of three."
+    "description": "Enter, paste or correct a six-digit verification code and keep the other digits in place when an entry needs correction.",
+    "intro": "Give the group a name that tells people which code to enter. Each cell has a number so people can find and correct a single digit."
   },
   "c-pagination.html": {
     "description": "Arrange links to pages of results and mark the current page with aria-current.",
     "intro": "Link to each page of results and mark the current one with <code>aria-current=&quot;page&quot;</code>."
   },
   "c-password-field.html": {
-    "description": "Add a button to show or hide a password as someone types."
+    "description": "Try keyboard controls for revealing and hiding a password, compare autocomplete settings and correct a password length error.",
+    "intro": "A password field hides what you type until you choose Show password. Try the examples with sample text. These previews do not submit a form."
   },
   "c-popover-card.html": {
-    "description": "Preview a person or item in a small card anchored to its name.",
-    "intro": "Select Ada Lovelace’s name to see her profile without leaving the sentence. The card stays anchored to her name."
+    "description": "Open a profile from an inline button. Compare a press with an optional hover preview and try two cards together.",
+    "intro": "A popover card gives readers context without sending them away from a sentence. The name is a button. The browser handles opening and dismissal, and supporting browsers position the card next to the name."
   },
   "c-progress.html": {
     "description": "Compare native progress and meter elements with a custom track and fill.",
     "intro": "Use progress for work underway, such as a file upload. Use a meter for a measurement, such as disk space used."
   },
   "c-range-slider.html": {
-    "description": "Set lower and upper limits with two handles on the same track.",
-    "intro": "Set a price range with two handles. Move either handle to see how the minimum and maximum stay in order."
+    "description": "Build a two-handle range slider for prices, years or other numeric limits. Show both values and keep the handles in order.",
+    "intro": "The two handles can meet at a single value. The A2UI controls() helper stops them from crossing and updates both numbers and the fill."
   },
   "c-rating.html": {
-    "description": "Let people choose a star rating and give each score a name, from Poor to Excellent.",
-    "intro": "Give each score a name so people can tell what a star means. Try changing the rating and watch the count update."
+    "description": "Build a star rating with named scores, an optional count and an explicit starting value for an unrated item.",
+    "intro": "A rating fills every star through the selected score. Only the chosen button reports itself as pressed. Choosing it again keeps the same score."
   },
   "c-response-actions.html": {
     "description": "Put copy, feedback, retry and version controls under a generated answer.",
@@ -271,15 +269,15 @@
     "intro": "Use a segmented control when one choice changes the current view. For example, a calendar can show a day, a week or a month."
   },
   "c-select.html": {
-    "description": "Style a native select, group related options and show an ellipsis when the selected value is too long."
+    "description": "Use a native select for a fixed list. Try a saved choice, a long option, a disabled field and grouped options.",
+    "intro": "A select keeps a long list in one field and shows the current choice when closed. The browser handles selection and keyboard navigation. Browsers with customizable select support also apply the theme to the popup."
   },
   "c-sidebar-nav.html": {
     "description": "Pair icons and labels in a vertical list of links and highlight the current page."
   },
   "c-slider.html": {
-    "description": "Place the value beside a slider’s label or mark the minimum and maximum at either end of the track.",
-    "intro": "Put a value beside the label when the exact setting matters. To show the available range, label the two ends of the track.",
-    "exampleNote": "The handle moves, but the volume label stays at 60%. Update the label on each input event."
+    "description": "Build a labeled range input with a live value, fixed steps, negative values or a disabled state.",
+    "intro": "A slider lets people try nearby settings without typing. Choose a minimum, a maximum and a step that match the adjustments people can make."
   },
   "c-sortable-table.html": {
     "description": "Make column headings into sort buttons and use aria-sort to expose the current order.",
@@ -316,23 +314,23 @@
     "exampleNote": "The first example shows the tab row alone. Add a panel for each tab, keyboard navigation and a handler that updates aria-selected."
   },
   "c-tag-input.html": {
-    "description": "Place tags and their remove buttons inside a field, followed by an input for the next tag.",
-    "intro": "Keep existing tags and the text field together. Give each remove button a name that identifies its tag.",
-    "exampleNote": "You can type in the field. Add handlers to turn an entry into a tag and to remove a tag when its button is pressed."
+    "description": "Turn typed or pasted text into removable tags with Enter and remove the last tag with Backspace in an empty field.",
+    "intro": "Keep the tags next to the input so people can review the list as they type. Each remove button includes its tag in its accessible name."
   },
   "c-tag.html": {
     "description": "Compare neutral, tinted, solid and draft tags, with an optional remove button."
   },
   "c-text-field.html": {
-    "description": "Combine an input with a leading icon, a prefix, a suffix or an action inside the same field."
+    "description": "Try a labeled text field with and without icons, correct an email error and compare read-only and disabled inputs.",
+    "intro": "A text field asks for one short answer. The label names the input, and the line below it can explain how to answer or what to fix."
   },
   "c-text-trigger.html": {
     "description": "Open a popover from a plain text button. Try a leading icon, a detail after the label and the disabled state.",
     "intro": "A text trigger opens a popover without moving you away from the page. Its label lines up with surrounding text and the caret shows when the panel is open."
   },
   "c-textarea.html": {
-    "description": "Set a multiline field’s height with rows and connect its character limit hint with aria-describedby.",
-    "intro": "Set the height of a multiline field with <code>rows</code>. The hint below the field shows the character limit."
+    "description": "Show a persistent hint, let people edit a draft and choose how a multiline field grows as they type.",
+    "intro": "Press Enter to start a new line and Tab to leave the field. Where the browser supports content sizing, the field grows as you type."
   },
   "c-timeline.html": {
     "description": "List events from newest to oldest with a marker, title and timestamp for each one.",
@@ -350,8 +348,8 @@
     "description": "Group commands and independent toggles in a toolbar. Move between tools with the arrow keys and use one Tab stop for the row."
   },
   "c-tooltip.html": {
-    "description": "Show a short hint when the pointer hovers over a control or the keyboard focus reaches it.",
-    "intro": "Hover over the icon or move keyboard focus to it. The hint explains the action without taking up space in the row."
+    "description": "Label an icon button with a tooltip. Try paired buttons, keyboard focus and an end-aligned hint.",
+    "intro": "A tooltip can help someone check what an unfamiliar icon does before pressing it. The button has its own accessible name. The hint repeats that name and never takes focus."
   },
   "c-trace.html": {
     "description": "Show the status of each step an agent takes, with elapsed time and expandable details when available."

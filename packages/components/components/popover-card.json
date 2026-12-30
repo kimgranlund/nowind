@@ -7,17 +7,17 @@
   "a2ui": {
     "name": "PopoverCard"
   },
-  "description": "A name in running text that opens a card about the person or thing (popovertarget, anchor-bottom): initials, name, a line under it and a sentence.",
+  "description": "An inline button that opens a profile with initials, a name and optional details. The browser handles the popover.",
   "props": {
     "id": {
       "type": "id",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "description": "A unique ID for the linked parts. A2UI supplies it automatically.",
       "required": true,
       "a2ui": "omit"
     },
     "name": {
       "type": "string",
-      "description": "The name, the trigger and the card's title.",
+      "description": "The button label and the name shown in the card.",
       "required": true
     },
     "initials": {
@@ -27,7 +27,7 @@
     },
     "meta": {
       "type": "string",
-      "description": "A line under the name: a role, a place."
+      "description": "A short line under the name, such as a role or location."
     },
     "text": {
       "type": "string",
@@ -36,7 +36,7 @@
     "hover": {
       "type": "boolean",
       "default": false,
-      "description": "Also opens after a moment's hover or keyboard focus (interestfor), as a hover card. Where a browser lacks it, a press still opens it."
+      "description": "Add interestfor to preview the card on hover or keyboard focus where supported. A press still uses popovertarget."
     }
   },
   "root": {
@@ -116,8 +116,8 @@
   "events": {},
   "a11y": {
     "role": "button and popover",
-    "name": "The name.",
-    "keyboard": "Enter opens it, or focus with hover; Escape closes it."
+    "name": "The visible name labels the button and appears again inside the card.",
+    "keyboard": "Enter or Space toggles the card. Escape dismisses it. With hover enabled, browsers that support interestfor can also preview it on keyboard focus."
   },
   "alternatives": [
     {

@@ -10,11 +10,11 @@
       "value": "selected"
     }
   },
-  "description": "A button that opens a list of options in a popover against it (popovertarget, anchor-bottom); the chosen option is selected.",
+  "description": "A button that opens a popover listbox for one choice, such as sort order. The selected option keeps its value until someone chooses another.",
   "props": {
     "id": {
       "type": "id",
-      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "description": "A unique ID that connects the button to its panel. The A2UI runtime supplies it.",
       "required": true,
       "a2ui": "omit"
     },
@@ -29,7 +29,7 @@
     },
     "options": {
       "type": "items",
-      "description": "The options.",
+      "description": "Options with distinct labels. Each label is also the value for that option.",
       "required": true,
       "fields": {
         "label": {
@@ -45,7 +45,7 @@
     },
     "value": {
       "type": "string",
-      "description": "The chosen option, bound."
+      "description": "The label of the selected option. Omit it to start with no selection."
     }
   },
   "root": {
@@ -66,7 +66,10 @@
             "part": "icon",
             "element": "i",
             "class": "icon ph ph-{icon} size-8 p-1.5 -ms-px -me-1",
-            "when": "icon"
+            "when": "icon",
+            "attrs": {
+              "aria-hidden": "true"
+            }
           },
           {
             "part": "label",
@@ -117,7 +120,10 @@
                     "part": "icon",
                     "element": "i",
                     "class": "icon ph ph-{item.icon} size-8 p-1.5 -ms-px",
-                    "when": "item.icon"
+                    "when": "item.icon",
+                    "attrs": {
+                      "aria-hidden": "true"
+                    }
                   },
                   {
                     "part": "option-label",
@@ -135,7 +141,7 @@
   },
   "states": {
     "open": {
-      "trigger": ":popover-open on the list"
+      "trigger": ":popover-open on the popover that contains the listbox"
     },
     "selected": {
       "trigger": "aria-selected on the chosen option"
@@ -149,8 +155,8 @@
   },
   "a11y": {
     "role": "button and listbox",
-    "name": "Its label.",
-    "keyboard": "Enter opens it; Escape closes it; Tab moves through the options."
+    "name": "The label names the button and the listbox. Each option has its own label.",
+    "keyboard": "Enter or Space opens the popover. Tab reaches the options and Escape closes it. Selecting an option requires a click handler, supplied by the A2UI runtime or your own script."
   },
   "alternatives": [
     {
@@ -159,7 +165,11 @@
     },
     {
       "use": "action-menu",
-      "when": "the options are actions, not a choice"
+      "when": "each item runs a command such as Rename or Delete"
+    },
+    {
+      "use": "drawer",
+      "when": "several settings belong together and the page can wait while people adjust them"
     }
   ],
   "examples": [

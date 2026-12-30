@@ -12,7 +12,7 @@
       "indeterminate": "indeterminate"
     }
   },
-  "description": "A labelled on/off choice: a checkbox beside its label, or a switch at the end of a row. The reset draws both; the label wraps the input, so it needs no id.",
+  "description": "A checkbox for an independent choice or a switch for an immediate setting. The label wraps the input so the whole row is clickable.",
   "props": {
     "label": {
       "type": "string",
@@ -26,12 +26,12 @@
         "switch"
       ],
       "default": "checkbox",
-      "description": "checkbox for a choice in a list or a form; switch for a setting that applies at once."
+      "description": "Use checkbox for a choice in a form and switch for a setting that applies immediately."
     },
     "checked": {
       "type": "boolean",
       "default": false,
-      "description": "On."
+      "description": "Selects the checkbox or turns the switch on."
     },
     "disabled": {
       "type": "boolean",
@@ -46,7 +46,7 @@
     "indeterminate": {
       "type": "boolean",
       "default": false,
-      "description": "Neither on nor off: some of the choices under it are on (a Select all). Only a checkbox shows it, and the first press clears it. HTML has no attribute for it, so a page sets the input's indeterminate property by script; in a surface the A2UI runtime does it."
+      "description": "Shows a dash when only some items are selected. This applies to checkboxes only. In HTML, set the input’s indeterminate property in JavaScript. An A2UI surface sets it for you. Activating the checkbox clears the dash."
     }
   },
   "root": {
@@ -116,9 +116,9 @@
     "change": "change"
   },
   "a11y": {
-    "role": "checkbox, or switch",
-    "name": "The wrapping label.",
-    "keyboard": "Space toggles."
+    "role": "checkbox or switch",
+    "name": "The wrapping label names the input, even when the text is visually hidden.",
+    "keyboard": "Tab focuses the input. Space toggles it and clears any mixed state."
   },
   "examples": [
     {
@@ -172,6 +172,12 @@
         }
       ],
       "why": "A switch says it applies at once. In a form that applies on Save, use a checkbox, so nothing looks done before it is."
+    }
+  ],
+  "alternatives": [
+    {
+      "use": "choice-group",
+      "when": "several options answer one question or only one of them can be selected"
     }
   ]
 }
