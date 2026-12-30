@@ -125,7 +125,7 @@ Nowind is seven packages on npm at one shared version, built from the folders un
 | Package | What it holds |
 |---|---|
 | `nowind-ui` | The easy install: the CSS, the fonts, the manifests and the tools, every path above |
-| `@nowind-ui/core` | The CSS, the fonts, the manifests, the DTCG tokens and VS Code's class data: `nowind-ui`'s exports but the tools |
+| `@nowind-ui/core` | The CSS, the fonts, the manifests, the DTCG tokens and VS Code's class data: `nowind-ui`'s exports but the tools, and [Signals](#signals) at `/signals` |
 | `@nowind-ui/tools` | The purge (`nowind-purge`), the lint (`nowind-lint`), one command for both with a lookup (`nowind`) and the Vite and PostCSS plugins |
 | `@nowind-ui/components` | The component contracts and their schema, with the render, chart-geometry and schema modules |
 | `@nowind-ui/patterns` | The pattern, block and widget trees and their schemas |
@@ -787,7 +787,28 @@ node tooling/build/utilities.mjs
 node tooling/build/bundle.mjs
 ```
 
-The scripts need Node 18 or later and have one development dependency, TypeScript, which checks the shipped scripts' types. People who use Nowind never run them. No built file is committed: `npm run build` builds every package's `dist/` and the docs site, so a clone runs `npm ci`, then that, before anything else. [AGENTS.md](AGENTS.md) has the rules for every task and, in [its route table](AGENTS.md#routes), routes each task to the folder contract (a folder's `CONTEXT.md` with its rules, and the `INDEX.md` beside it that lists its files); `tooling/checks/check.mjs` enforces them. `npm test` runs every check and its self-test; `npm test -w <package>` runs one package's own checks (its `test/check.mjs`).
+The scripts need Node 18 or later and have one development dependency, TypeScript, which checks the shipped scripts' types. People who use Nowind never run them. No built file is committed: `npm run build` builds every package's `dist/` and the docs site, so a clone runs `npm ci`, then that, before anything else. `npm run dev` then serves the site on port 8765. [AGENTS.md](AGENTS.md) has the rules for every task and, in [its route table](AGENTS.md#routes), routes each task to the folder contract (a folder's `CONTEXT.md` with its rules, and the `INDEX.md` beside it that lists its files); `tooling/checks/check.mjs` enforces them. `npm test` runs every check and its self-test; `npm test -w <package>` runs one package's own checks (its `test/check.mjs`).
+
+## Signals
+
+Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 4 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
+
+```js
+import { signal, computed, effect, batch } from "@nowind-ui/core/signals";
+
+const tickets = signal([{ id: "NW-101", open: true }, { id: "NW-102", open: false }]);
+const open = computed(() => tickets.get().filter((ticket) => ticket.open));
+
+const stop = effect(() => { document.title = `${open.get().length} open`; });
+
+tickets.set(tickets.get().map((ticket) => ({ ...ticket, open: true }))); // the title says 2 open
+stop();
+```
+
+- **Set a new value, don't change the old one.** A signal compares with `Object.is`, so changing an array in place tells nobody.
+- **An effect runs at once,** then after each change to what it read. What it returns, when that is a function, cleans up before the next run and at the end. `effect(fn, { signal })` stops with an `AbortSignal`.
+- **`batch(fn)` groups sets,** so each effect runs once, when `fn` is done. It isn't a transaction: a set before an error stays.
+- **`adapt({ get, subscribe })` reads another library's value** as a signal, and listens to it only while an effect needs it. Its value then stands until the library says it changed, so `subscribe` has to call back on each change.
 
 ## Stability
 
@@ -798,10 +819,10 @@ From 1.0.0, Nowind follows semantic versioning, and what it promises is names.
 | **Stable** | `nowind-ui`, `@nowind-ui/core`, `@nowind-ui/tools` | It adds names and changes looks. It removes or renames nothing |
 | **Experimental** | `@nowind-ui/a2ui`, `@nowind-ui/catalogs`, `@nowind-ui/components`, `@nowind-ui/patterns` | Anything, breaking changes too. The changelog says what broke; pin an exact version |
 
-- **The names that hold.** Every class, each variant it takes (`hover:bg-neutral-4`, `md:flex-row`) and the file that ships it; the attributes `data-color-mode`, `data-tone` and `data-prose`, and the `nowind.styles` layer; every input and public [token](#the-token-interface); every package's export paths, commands and files in `dist` (the font files aside), so a CDN link keeps working; and the functions and flags of the tools.
+- **The names that hold.** Every class, each variant it takes (`hover:bg-neutral-4`, `md:flex-row`) and the file that ships it; the attributes `data-color-mode`, `data-tone` and `data-prose`, and the `nowind.styles` layer; every input and public [token](#the-token-interface); every package's export paths, commands and files in `dist` (the font files aside), so a CDN link keeps working; the functions and flags of the tools; and the functions of [Signals](#signals).
 - **Looks may change.** A length, a colour or a shadow behind a name may move in a minor release, with a line in the [changelog](CHANGELOG.md). Pin a version, or keep a screenshot test, where a pixel matters.
 - **Not promised:** internal tokens, the other layers and the selectors inside the CSS, what a manifest holds beyond the names above, and which problems the lint reports.
-- **A name leaves in two steps.** It is deprecated first, with what to use instead, and still ships until the next major release. [`names.lock.json`](packages/core/src/names.lock.json) and [`tokens.lock.json`](packages/core/src/theme/tokens.lock.json) hold the names, and the checks fail a change that drops one early. The values of `data-tone`, the tools' functions and flags, and what an export path points to, are held by review.
+- **A name leaves in two steps.** It is deprecated first, with what to use instead, and still ships until the next major release. [`names.lock.json`](packages/core/src/names.lock.json) and [`tokens.lock.json`](packages/core/src/theme/tokens.lock.json) hold the names, and the checks fail a change that drops one early. The values of `data-tone`, the tools' functions and flags, the functions of Signals, and what an export path points to, are held by review.
 
 ## Browser support
 

@@ -38,7 +38,7 @@ export interface SurfaceOptions {
   onError?: (errors: string[]) => void;
   onData?: (data: Record<string, unknown>) => void;
   /** Inline SVG for the font icons, for pages where the icon font can't load: the icons export of
-   * @nowind-ui/components/dist/icons/index.js, or (name, weight) => SVG markup. */
+   * @nowind-ui/components/icons/index.js, or (name, weight) => SVG markup. */
   icons?: IconLookup | null;
 }
 

@@ -6,8 +6,12 @@
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
 import { readFileSync, readdirSync, existsSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { repo, walk, CHECKERS, collect, deprecating, isMain, main } from "../../../tooling/checks/breaks.mjs";
+import { repo, walk, CHECKERS as SHARED, collect, deprecating, unitErrors, isMain, main } from "../../../tooling/checks/breaks.mjs";
 import { deprecationErrors } from "../../../tooling/checks/names.mjs";
+
+const TESTS = "packages/core/test/signals.test.mjs";
+// The Signals tests are this suite's alone.
+export const CHECKERS = [...SHARED, TESTS];
 
 const DATA_PROPS = new Set(["--x", "--y", "--y0", "--w", "--h", "--lo", "--span", "--shape", "--anchor"]);
 
@@ -467,6 +471,9 @@ export function check(root, { until } = {}) {
     if (every === roles) errors.push("packages/core/src/theme/theme.colors.css: the role block isn't declared on .palette, so a seed set on a region doesn't reach its roles. Fix: add .palette to its selector.");
     if (geometry !== roles) errors.push(`packages/core/src/theme/theme.colors.css: the role block is declared on ${roles || ":root alone"}, but the scopes are ${geometry}. Fix: declare it on the same selectors, so a palette set on a scope reaches its roles.`);
   }
+
+  // 5. Signals do what their unit tests say.
+  errors.push(...unitErrors(root, TESTS, until));
   return errors;
 }
 
@@ -536,9 +543,18 @@ export const BREAKS = [
   ["token registry missing a lock token", "packages/core/generated/tokens.registry.json", (s) => s.replace(/\n    \{"token":"--spacing",[^\n]*/, ""), "tokens.registry.json: lacks --spacing"],
   ["brand example setting an internal token", "packages/core/examples/brand.css", (s) => s.replace("--radius-units: 3;", "--radius-units: 3;\n  --q-slope: 2;"), "sets --q-slope, which is not an input"],
   ["a page colour that loses its hue in Chromium 159", "packages/core/src/theme/theme.colors.css", (s) => s.replace("oklab(from var(--paper-seed) calc(l * 0.766) calc(a * 0.6) calc(b * 0.6))", "oklch(from var(--paper-seed) calc(l * 0.766) calc(c * 0.6) h)"), "keeps a hue in oklch(from"],
+  ["a second read that hides an effect's own set", "packages/core/src/signals.js", (s) => s.replace("if (reader.inputs.has(source)) return;\n", "if (reader.inputs.has(source)) reader.inputs.delete(source);\n"), "an effect that reads, sets and reads again runs again"],
+  ["an effect run with nothing new to read", "packages/core/src/signals.js", (s) => s.replace("if (task.ran && !changed(task)) return;", ""), "an effect whose computed value comes out the same doesn't run"],
+  ["an adapted value watched for ever", "packages/core/src/signals.js", (s) => s.replace("try { stop?.(); } catch (caught) { report(caught); }", ""), "an adapted value is watched only while an effect reads it"],
+  ["a short cut past an adapted value read later", "packages/core/src/signals.js", (s) => s.replace("    volatile ||= source.volatile;\n", "    volatile ||= observer.volatile;\n"), "a computed value sees an adapted one that was read later"],
+  ["an inner effect run before the outer one that stops it", "packages/core/src/signals.js", (s) => s.replace("if (queue.has(outer)) next = outer;", ""), "an outer effect runs before the ones inside it"],
+  ["an inner effect run while its outer one stops", "packages/core/src/signals.js", (s) => s.replace("if (over(task)) { queue.delete(task); break; }", "").replace("batch(clean);", "clean();"), "no inner effect runs once its outer one is stopping"],
+  ["an old subscribe error kept above a computed value", "packages/core/src/signals.js", (s) => s.replace("  reader.waiting ||= source.waiting;\n", ""), "a source that couldn't be subscribed to is tried again from any height"],
+  ["an effect that waits for a source and isn't told", "packages/core/src/signals.js", (s) => s.replace("if (waited && !source.waiting) invalidate(source);", ""), "whoever connects to a source tells every effect that waited for it"],
+  ["cleanups that let others run in the middle of a stop", "packages/core/src/signals.js", (s) => s.replace("batch(clean);", "clean();"), "what cleanups set reaches others once"],
+  ["a failed first run that runs again", "packages/core/src/signals.js", (s) => s.replace("try { task.run(); } catch (error) { quit(); throw error; }", "task.run();"), "an effect that sets a signal and throws in its first run"],
 ];
 
-export { CHECKERS };
 export const SUITE = { name: "core", file: join(repo, "packages/core/test/check.mjs"), check, BREAKS, CHECKERS };
 
 if (isMain(import.meta.url)) await main(SUITE);

@@ -30,6 +30,10 @@ const VERSION = json("packages/core/package.json").version;
 const NAMES = Object.fromEntries(PACKAGES.map((p) => [p.dir, p.name]));
 export const cdn = (dir, path = "") => `https://cdn.jsdelivr.net/npm/${NAMES[dir]}@${VERSION}/${path}`;
 const SITE = "https://nowind.nonoun.io/";
+const iconImports = {
+  icons: { npm: "@nowind-ui/components/icons/index.js", url: cdn("components", "dist/icons/index.js") },
+  inlineIcons: { npm: "@nowind-ui/a2ui", url: cdn("a2ui", "dist/js/a2ui.bundle.js") },
+};
 const PHOSPHOR = "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src";
 
 
@@ -144,7 +148,7 @@ const index = {
     schema: cdn("catalogs", "dist/nowind.catalog.json"), surface: cdn("catalogs", "dist/nowind.catalog.json"), docs: SITE,
   },
   load: { css: cdn("nowind-ui", "dist/nowind.min.css"), "packs.roles": cdn("nowind-ui", "dist/nowind.roles.min.css"), "packs.recipes": cdn("nowind-ui", "dist/nowind.recipes.min.css"), lens: cdn("nowind-ui", "dist/js/nowind.lens.js"), a2ui: cdn("a2ui", "dist/js/a2ui.bundle.js") },
-  requires: { all: ["cdn.jsdelivr.net"], icons: "Phosphor's web font from cdn.jsdelivr.net, or inline SVG: @nowind-ui/components/dist/icons/index.js with inlineIcons" },
+  requires: { all: ["cdn.jsdelivr.net"], icons: `Use Phosphor's web font from cdn.jsdelivr.net. For inline SVG, import the named exports icons and inlineIcons. With npm use ${iconImports.icons.npm} and ${iconImports.inlineIcons.npm} respectively. For browser URLs see imports in agents.json. Call inlineIcons(html, icons).` },
   counts: Object.fromEntries(["component", "pattern", "block", "widget"].map((k) => [k, items.filter((x) => x.kind === k).length])),
   items,
 };
@@ -325,13 +329,14 @@ const agents = (dir) => ({
     fontsLocal: cdn("nowind-ui", "dist/nowind.fonts.local.css"),
     css: cdn("nowind-ui", "dist/nowind.min.css"),
     packs: Object.fromEntries(["roles", "recipes"].map((p) => [p, cdn("nowind-ui", `dist/nowind.${p}.min.css`)])),
-    icons: { font: `${PHOSPHOR}/regular/style.css`, bold: `${PHOSPHOR}/bold/style.css`, fill: `${PHOSPHOR}/fill/style.css`, svg: cdn("components", "dist/icons/index.js"), inline: cdn("a2ui", "dist/js/a2ui.bundle.js") + " (inlineIcons)" },
+    icons: { font: `${PHOSPHOR}/regular/style.css`, bold: `${PHOSPHOR}/bold/style.css`, fill: `${PHOSPHOR}/fill/style.css`, svg: iconImports.icons.url, inline: iconImports.inlineIcons.url },
     lens: cdn("nowind-ui", "dist/js/nowind.lens.js"),
     a2ui: cdn("a2ui", "dist/js/a2ui.bundle.js"),
     webmcp: cdn("a2ui", "dist/js/bridge.js"),
     kernel: cdn("a2ui", "dist/js/kernel.js"),
     model: loadModel,
   },
+  imports: iconImports,
   requires: [
     { host: "cdn.jsdelivr.net", for: "the stylesheets, Phosphor's icon font and the modules" },
     { host: "fonts.googleapis.com", for: "nowind.fonts.css; link nowind.fonts.local.css instead to avoid it" },
@@ -363,7 +368,10 @@ ${loadModel}
 - For role classes, add ${cdn("nowind-ui", "dist/nowind.roles.min.css")}
 - For recipe classes, add ${cdn("nowind-ui", "dist/nowind.recipes.min.css")}
 - For regular Phosphor icons, add ${PHOSPHOR}/regular/style.css
-- Icons are \`<i class="icon ph ph-{name}"></i>\` (Phosphor). Where fonts or fetch are blocked, draw them as inline SVG: \`import { icons } from "${cdn("components", "dist/icons/index.js")}"\` and \`inlineIcons(html, icons)\` from the A2UI bundle.
+- For inline SVG, use the named exports in \`agents.json\` under \`imports\`. In a browser, use \`import { icons } from "${iconImports.icons.url}"\` and \`import { inlineIcons } from "${iconImports.inlineIcons.url}"\`.
+- With npm, use \`import { icons } from "${iconImports.icons.npm}"\` and \`import { inlineIcons } from "${iconImports.inlineIcons.npm}"\`.
+- In either case, call \`inlineIcons(html, icons)\`. For example, the helper inserts an SVG inside \`<i class="icon ph ph-check"></i>\` in the returned HTML.
+- Use the full URL in \`load.icons.inline\`. If an older file has no \`imports\` field, remove the trailing \` (inlineIcons)\` from that URL.
 - A2UI surfaces: \`import { loadCatalog, Surface } from "${cdn("a2ui", "dist/js/a2ui.bundle.js")}"\`. To let a browser agent read and change a surface through WebMCP: \`import { bridge } from "${cdn("a2ui", "dist/js/bridge.js")}"\` and \`bridge(surface)\`.
 - Edit a surface file with one-line commands, checked against the catalog, all or nothing: \`npx -p @nowind-ui/a2ui@${VERSION} nowind-surface surface.json 'add Button #send in #root label="Send"' --plan\` (\`@nowind-ui/a2ui\`; \`import { Session } from "${cdn("a2ui", "dist/js/kernel.js")}"\` in a page).
 - Hosts: cdn.jsdelivr.net; fonts.googleapis.com and fonts.gstatic.com for the fonts (link nowind.fonts.local.css to avoid them).

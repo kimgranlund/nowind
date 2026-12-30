@@ -1,0 +1,108 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { loadContracts, loadPatterns } from "../../../tooling/checks/contracts.mjs";
+import { childIds } from "../../../packages/components/lib/render.mjs";
+import { compositionTree } from "./composition-tree.mjs";
+import { composition_record, ITEMS } from "./templates.mjs";
+import { markdown } from "./component-reference.mjs";
+
+const read = file => readFileSync(file, "utf8");
+const docs = name => read("apps/docs/docs/" + name);
+const load = name => JSON.parse(read("packages/catalogs/dist/" + name + ".json"));
+const families = { p: "pattern" };
+const entries = ITEMS.filter(([, prefix]) => families[prefix]);
+const contracts = Object.fromEntries(loadContracts().map(({ contract }) => [contract.id, contract]));
+const patterns = loadPatterns();
+
+test("approved introductions and example notes reach both reference formats", () => {
+  const metadata = JSON.parse(read("apps/docs/build/page-metadata.json"));
+  for (const [entry, prefix] of entries) {
+    const file = prefix + "-" + entry.slug;
+    const { intro, exampleNote } = metadata[file + ".html"] ?? {};
+    const html = docs(file + ".html").split("<main ")[1];
+    const md = docs(file + ".md");
+    if (intro) {
+      assert.ok(html.split('<section id="example"')[0].includes(intro), file);
+      assert.ok(md.split("## Example")[0].includes(intro), file);
+    }
+    const note = entry.exampleNote ?? exampleNote;
+    if (note) {
+      assert.ok(html.split('<section id="example"')[1].split('<section id="adapt"')[0].includes(note), file);
+      assert.ok(md.split("## Example")[1].split("### Complete page")[0].includes(note), file);
+    }
+  }
+});
+
+test("composition pages share sections, copy and links with Markdown", () => {
+  const search = new Set(JSON.parse(read("apps/docs/shared/search.json")).map(row => row[1]));
+  assert.equal(entries.length, 31);
+  for (const [c, prefix] of entries) {
+    const r = composition_record(c, prefix);
+    const html = docs(r.file + ".html"), md = docs(r.file + ".md");
+    const ids = r.sections.map(s => s.id);
+    assert.deepEqual([...html.matchAll(/<section id="([^"]+)" class="col-span-12 grid /g)].map(m => m[1]), ids, r.file);
+    assert.deepEqual([...md.matchAll(/^<a id="([^"]+)"><\/a>\n## /gm)].map(m => m[1]), ids, r.file);
+    assert.equal(md, markdown(r), r.file);
+    assert.ok(html.includes('rel="alternate" type="text/markdown" href="' + r.file + '.md"'), r.file);
+    for (const end of ["", ...ids.map(id => "#" + id)]) assert.ok(search.has("docs/" + r.file + ".html" + end), r.file + end);
+    for (const slug of c.components) {
+      const url = "c-" + slug + ".html#example";
+      assert.ok(html.includes('href="' + url + '"') && md.includes("](" + url + ")"), url);
+      assert.ok(docs(url.split("#")[0]).includes('<section id="example"'), url);
+    }
+    const copies = [...md.matchAll(/```html\n([\s\S]*?)\n```/g)].map(m => m[1]);
+    assert.match(copies[0], /^<!doctype html>[\s\S]*nowind\.min\.css[\s\S]*<body>[\s\S]*<\/body>\n<\/html>$/);
+    assert.doesNotMatch(md, /__VERSION__|\.\.\/\.\.\/packages\//);
+    const names = copies.flatMap(source => [...source.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
+    if (names.length) assert.equal(copies.length, 2, r.file);
+    assert.equal(new Set(names).size, names.length, r.file);
+  }
+});
+
+test("composition paths and dependencies match the catalog and agent index", () => {
+  const catalog = load("nowind.catalog"), index = load("components.index"), manifest = load("components.manifest");
+  const byId = (kind, id) => index.items.find(item => item.kind === kind && item.id === id);
+  for (const [c, prefix] of entries) {
+    const kind = families[prefix], folder = kind + "s", id = c.slug;
+    const entry = byId(kind, id), built = catalog[folder][id];
+    const item = manifest[folder].find(p => p.slug === id);
+    assert.equal(entry.contract, folder + "/" + id + ".json");
+    assert.equal(entry.surface, "#/" + folder + "/" + id);
+    assert.equal(entry.docs, "site/docs/" + prefix + "-" + id + ".html");
+    assert.equal(entry.docs, item.page);
+    assert.deepEqual(entry.uses, item.components);
+    const { tree, data, parts } = compositionTree(patterns[id], { contracts });
+    assert.deepEqual(data, built.data);
+    assert.deepEqual(tree.map(({ component, ...node }) => ({ ...node, component: contracts[component].a2ui.name })), built.components, id);
+    const ids = [];
+    function walk(node) {
+      ids.push(node.id);
+      for (const ref of childIds(node)) walk(tree.find(n => n.id === ref));
+    }
+    walk(tree.find(n => n.id === "root"));
+    assert.deepEqual(parts.map(part => part.id), ids, id);
+    const md = docs(prefix + "-" + id + ".md");
+    for (const part of parts) {
+      const agent = byId("component", part.component);
+      assert.equal(agent.docs, part.slug ? "site/docs/c-" + part.slug + ".html" : undefined);
+      assert.ok(md.includes("`" + part.path.join(" / ") + "`"), id);
+      if (part.slug) assert.ok(md.includes("](c-" + part.slug + ".html#example)"), id);
+      for (const [key, value] of Object.entries(part.defaults)) {
+        assert.deepEqual(catalog.components[agent.a2ui].properties[key].default, value);
+      }
+    }
+  }
+});
+
+test("table cells retain slot identity and distinguish overrides from defaults", () => {
+  const { parts } = compositionTree(patterns["bulk-actions"], { contracts });
+  const pick = parts.find(p => p.id === "pick-2");
+  assert.deepEqual(pick.path, ["root", "folders", "pick-2"]);
+  assert.equal(pick.slot, "rows[1][0].child");
+  assert.equal(pick.slug, "form-controls");
+  assert.equal(pick.overrides.checked, true);
+  assert.equal(parts.find(p => p.id === "pick-3").overrides.checked, undefined);
+  const { dependencies } = compositionTree(patterns["sign-in"], { contracts });
+  assert.equal(dependencies.find(d => d.component === "button").count, 6);
+});

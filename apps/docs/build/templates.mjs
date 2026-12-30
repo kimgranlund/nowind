@@ -12,12 +12,13 @@ import { agentGuides } from "./guide-agents.mjs";
 import { runtimeGuides } from "./guide-runtime.mjs";
 
 import { brandMark, headerActions } from "./home.mjs";
+import { compositionRecord } from "./composition-reference.mjs";
 import { componentRecord } from "./component-record.mjs";
 import { article, markdown, variants } from "./component-reference.mjs";
 import { geometry, geometryScript } from "./component-geometry.mjs";
 import { picker } from "./component-picker.mjs";
 import { navigation } from "./component-nav.mjs";
-import { COMPONENTS, CONTROLS_SCRIPT } from "./component_docs.mjs";
+import { COMPONENTS, CONTROLS_SCRIPT, drawn } from "./component_docs.mjs";
 import { PATTERNS } from "./pattern_docs.mjs";
 import { BLOCKS } from "./block_docs.mjs";
 import { WIDGETS } from "./widget_docs.mjs";
@@ -372,9 +373,13 @@ export function callout(kind, body_html) {
           </aside>`;
 }
 
+// A copied example runs outside this repository. The preview keeps the local development build.
+function external(src) {
+  return src.replaceAll('from "../../packages/a2ui/src/a2ui.js"', 'from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@__VERSION__/dist/js/a2ui.bundle.js"');
+}
+
 export function code(filename, lang, src) {
-  // A copied example runs outside this repository. The preview keeps the local development build.
-  if (lang === "HTML") src = src.replaceAll('from "../../packages/a2ui/src/a2ui.js"', 'from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@__VERSION__/dist/js/a2ui.bundle.js"');
+  if (lang === "HTML") src = external(src);
   return `<figure data-doc-code class="flex flex-col min-w-0 rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden">
             <figcaption class="flex items-center justify-between gap-2 ps-4 pe-1 py-1 border-b border-neutral-3">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">${E(filename)}</span><span class="inline-flex items-center h-8 pe-3 text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">${lang}</span>
@@ -463,7 +468,7 @@ export function doc_page(current, title, article_html, { head_extra = "", packs 
   const mainId = article_html.includes(' id="content"') ? "docs-content" : "content";
   const scroll = current === "classes.html" || current === "roles.html" ? " scroll-auto" : "";
   for (const link of iconLinks(article_html, extraWeights)) packs += link + "\n";
-  const layout = record ? navigation(record, COMPONENTS, mainId) : '<div class="px-6 lg:px-10 xl:px-12">';
+  const layout = record ? navigation(record, record.prefix === "p" ? PATTERNS : COMPONENTS, mainId) : '<div class="px-6 lg:px-10 xl:px-12">';
   const width = record ? "min-w-0 xl:col-span-10" : "mx-auto max-w-7xl";
   let scripts = "";
   if (record) {
@@ -1758,6 +1763,23 @@ export function component_record(c) {
   });
 }
 
+export function composition_record(c) {
+  const file = "p-" + c.slug + ".html";
+  const metadata = pageMetadata[file];
+  const treeHTML = drawn(c.slug);
+  return compositionRecord(c, {
+    intro: metadata?.intro ?? readerSummary(file, c), exampleNote: c.exampleNote ?? metadata?.exampleNote,
+    drawn: Boolean(treeHTML && c.html.startsWith(treeHTML)),
+    version: VERSION, directory: directories.p, requirements, ground, code, external,
+    setup: html => [coreLink, ...iconLinks(html)].join("\n"),
+    related: slug => ({ name: ALT_NAME(slug), url: ALT_PAGE(slug) + "#example" }),
+    classes: html => classes_of(html).map(name => {
+      const base = name.split(":").at(-1);
+      return { name, url: class_page_of(base) + "#" + class_id(base) };
+    }),
+  });
+}
+
 function referencePage(record) {
   const body = article(record, { heading: readingHead, section, code, ground, requirements });
   return doc_page(record.file + ".html", record.name, body, { record });
@@ -1765,6 +1787,7 @@ function referencePage(record) {
 
 export function component_page(c, prefix = "c") {
   if (prefix === "c") return referencePage(component_record(c));
+  if (prefix === "p") return referencePage(composition_record(c));
   const name = `${prefix}-${c.slug}.html`;
   const built = c.components?.length ? c.components : (c.patterns ?? []);
   const extras = (c["examples"] ?? []);
@@ -1879,7 +1902,11 @@ export function main() {
     files[record.file + ".html"] = referencePage(record);
     writeFileSync(join(OUT, record.file + ".md"), markdown(record));
   }
-  Object.assign(files, Object.fromEntries(PATTERNS.map((x) => [`p-${x["slug"]}.html`, component_page(x, "p")])));
+  for (const pattern of PATTERNS) {
+    const record = composition_record(pattern);
+    files[record.file + ".html"] = referencePage(record);
+    writeFileSync(join(OUT, record.file + ".md"), markdown(record));
+  }
   Object.assign(files, Object.fromEntries(BLOCKS.map((x) => [`b-${x["slug"]}.html`, component_page(x, "b")])));
   Object.assign(files, Object.fromEntries(WIDGETS.map((x) => [`w-${x["slug"]}.html`, component_page(x, "w")])));
   for (let [name, text] of Object.entries(files)) {

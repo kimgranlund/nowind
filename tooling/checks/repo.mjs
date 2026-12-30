@@ -199,13 +199,40 @@ export function check(root, { twice = false, until } = {}) {
           a.load.a2ui !== `https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@${a.version}/dist/js/a2ui.bundle.js` || !a.load.model?.includes("Roles and recipes are optional packs") ||
           !a.load.model.includes("separate A2UI runtime") || !llms.includes(a.load.model) || /every class exists|holds every class|core includes recipes/i.test(a.description + llms))
         errors.push(`${file}: distinguish core utilities, optional packs and the separate runtime.`);
+      // Check whole strings. A prose link scan stops at the space before a stray export name.
+      for (const [symbol, key, npm, url] of [
+        ["icons", "svg", "@nowind-ui/components/icons/index.js", `https://cdn.jsdelivr.net/npm/@nowind-ui/components@${a.version}/dist/icons/index.js`],
+        ["inlineIcons", "inline", "@nowind-ui/a2ui", `https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@${a.version}/dist/js/a2ui.bundle.js`],
+      ]) {
+        if (a.load?.icons?.[key] !== url || a.imports?.[symbol]?.url !== url || a.imports?.[symbol]?.npm !== npm)
+          errors.push(`${file}: invalid ${symbol} import. Use the full URL and the exported npm specifier in tooling/build/agents.mjs.`);
+        for (const source of [npm, url]) if (!llms.includes(`import { ${symbol} } from "${source}"`))
+          errors.push(`packages/${dir}/llms.txt: missing ${symbol} import from ${source}.`);
+      }
       if (!a.lookup?.includes("bg-accent-1-9") || !a.lookup.includes("--accent-1-9") || !llms.includes(a.lookup)) errors.push(`${file}: missing class and token lookup example.`);
     }
+    // Import the built modules in the checkout being checked, including in isolated self-test copies.
+    const probe = spawnSync(process.execPath, ["--input-type=module", "-e", `
+      import { createRequire } from "node:module";
+      import { icons } from "./packages/components/dist/icons/index.js";
+      import { inlineIcons } from "./packages/a2ui/dist/js/a2ui.bundle.js";
+      for (const [dir, specifier, file] of [
+        ["components", "@nowind-ui/components/icons/index.js", "./dist/icons/index.js"],
+        ["a2ui", "@nowind-ui/a2ui", "./dist/js/a2ui.bundle.js"],
+      ]) {
+        const resolve = createRequire(new URL("./packages/" + dir + "/package.json", import.meta.url)).resolve;
+        if (resolve(specifier) !== resolve(file)) throw new Error("Wrong icon export for " + specifier);
+      }
+      if (!inlineIcons('<i class="icon ph ph-check"></i>', icons).includes("<svg")) process.exit(1);
+    `], { cwd: root, encoding: "utf8" });
+    if (probe.status !== 0) errors.push(`agent icon exports must render an inline SVG. ${probe.error || probe.stderr.slice(0, 400)}`);
     const file = "packages/catalogs/dist/components.index.json";
     if (existsSync(join(root, file))) {
       const text = readFileSync(join(root, file), "utf8"), budget = 96 * 1024;  // about 24k tokens
       if (Buffer.byteLength(text) > budget) errors.push(`${file}: ${Buffer.byteLength(text)} bytes, over its budget of ${budget}, so it no longer fits a prompt. Fix: shorten its records in tooling/build/agents.mjs.`);
       const index = JSON.parse(text);
+      if (!index.requires?.icons?.includes("@nowind-ui/components/icons/index.js") || !index.requires.icons.includes("@nowind-ui/a2ui"))
+        errors.push(`${file}: incorrect icon import guidance. Use the npm exports in tooling/build/agents.mjs.`);
       checkAgentExamples(index, JSON.parse(readFileSync(join(root, "packages/catalogs/dist/nowind.catalog.json"), "utf8")), errors);
       for (const x of index.items || []) {
         const dir = x.kind === "component" ? "components" : "patterns";
@@ -642,6 +669,12 @@ export const BREAKS = [
   ["allFiles counting junk in a built folder", "tooling/build/build.mjs", (s) => s.replace("if (isIgnored(junk, rel, isDir)) continue;", ""), "allFiles lists"],
   ["agent entry file with a bare npx", "packages/nowind-ui/llms.txt", (s) => s.replace(/npx -p nowind-ui@[0-9.]+ nowind-lint/, "npx nowind-lint"), "runs a command with a bare npx"],
   ["agent entry file with a bare npx nowind", "packages/core/agents.json", (s) => s.replace(/npx -p nowind-ui@[0-9.]+ nowind find/, "npx nowind find"), "runs a command with a bare npx"],
+  ["agent icon URL includes the export name", "packages/components/agents.json", (s) => s.replace(/("inline": "[^"]+bundle\.js)"/, '$1 (inlineIcons)"'), "invalid inlineIcons import"],
+  ["agent icon npm path is a CDN path", "packages/core/agents.json", (s) => s.replace('"@nowind-ui/components/icons/index.js"', '"@nowind-ui/components/dist/icons/index.js"'), "invalid icons import"],
+  ["agent icon helper missing from bundle", "packages/a2ui/dist/js/a2ui.bundle.js", (s) => s.replace("export { inlineIcons };", ""), "agent icon exports must render an inline SVG"],
+  ["agent instructions omit the helper import", "packages/tools/llms.txt", (s) => s.replace('import { inlineIcons } from "@nowind-ui/a2ui"', "missing"), "missing inlineIcons import"],
+  ["agent index names an unexported icon path", agentIndex, (s) => s.replace("@nowind-ui/components/icons/index.js", "@nowind-ui/components/dist/icons/index.js"), "incorrect icon import guidance"],
+  ["agent icon npm export removed", "packages/components/package.json", (s) => s.replace('"./icons/*"', '"./missing/*"'), "agent icon exports must render an inline SVG"],
   ["agent entry file missing", "packages/tools/agents.json", () => null, "packages/tools/agents.json: missing"],
   ["agent index linking a file no package ships", "packages/catalogs/dist/components.index.json", (s) => s.replace('"schema": "https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@', '"schema": "https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.0.0/dist/nowind.catalogue.json", "x": "'), "links dist/nowind.catalogue.json on the CDN"],
   ["chooser missing a part", "packages/catalogs/dist/chooser.json", (s) => s.replace(/,\s*\{\s*"job": "[^"]*",\s*"use": "button",[\s\S]*?\n {8}\}/, ""), "no job picks the component button"],

@@ -234,6 +234,7 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
     } catch (e) { errors.push(`apps/docs/build/templates.mjs: read_releases couldn't run (${e.code === "ETIMEDOUT" ? "stopped after 20 seconds: a pattern that tries every reading of a bold that never closes" : (e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
   }
   errors.push(...unitErrors(root, "tooling/checks/component-reference.test.mjs", until));
+  errors.push(...unitErrors(root, "apps/docs/build/composition-reference.test.mjs", until));
   // 10b. The chat feed's Markdown (apps/playground/agent-chat/markdown.js) draws each element as its unit tests say.
   errors.push(...unitErrors(root, "tooling/checks/markdown.test.mjs", until));
   // 10c. The playground gateway (apps/playground/playground-gateway.mjs) ends each chat answer as its unit tests say.
@@ -419,10 +420,14 @@ export const BREAKS = [
   ["keyboard row dropped", "apps/docs/build/component-record.mjs", (s) => s.replace("entries(c.a11y).map", 'entries(c.a11y).filter(([key]) => key !== "keyboard").map'), "keyboard guidance covers static content as well as native and added controls"],
   ["component without an example module", "apps/docs/build/examples-status.mjs", (s) => s.replace('entry.slug === "badge"', 'entry.slug === "missing-badge"'), "Missing component examples for badge."],
   ["component with too few cases", "apps/docs/build/component_docs.mjs", (s) => s.replace("if (spec) break;", 'if (spec && entry.slug === "badge") spec.cases = spec.cases.slice(0, 2); if (spec) break;'), "Missing component examples for badge."],
+  ["pattern Markdown loses the editing task", "apps/docs/docs/p-sign-in.md", s => s.replace("## Try a change", "### Try a change"), "composition pages share sections, copy and links with Markdown"],
+  ["pattern table drops a nested slot", "apps/docs/build/composition-tree.mjs", s => s.replace('slot + ".child"', 'slot + ".wrong"'), "table cells retain slot identity and distinguish overrides from defaults"],
+  ["pattern loses its approved introduction", "apps/docs/docs/p-pricing.html", s => s.replace("Use the same billing unit", "Use the wrong billing unit"), "approved introductions and example notes reach both reference formats"],
+  ["catalog dependency points to the wrong page", "apps/docs/build/composition-tree.mjs", s => s.replace('contract.docs ?? component', 'contract.docs ?? "missing"'), "composition paths and dependencies match the catalog and agent index"],
 ];
 
 // The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.
-const OWN = [...CHECKERS, "tooling/checks/component-reference.test.mjs", "apps/docs/build/component-actions.test.mjs", "apps/docs/build/field-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
+const OWN = [...CHECKERS, "apps/docs/build/composition-reference.test.mjs", "tooling/checks/component-reference.test.mjs", "apps/docs/build/component-actions.test.mjs", "apps/docs/build/field-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS: OWN };
 
