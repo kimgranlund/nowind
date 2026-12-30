@@ -356,12 +356,13 @@ export function check(root, { until } = {}) {
     if (m[2].trim() !== "layer(nowind.theme)") errors.push(`packages/core/src/theme.css: imports ${m[1]} outside nowind.theme, so its tokens beat a pack and an app's own. Fix: @import "${m[1]}" layer(nowind.theme);`);
   }
   for (const file of walk(join(root, "packages/core/dist")).filter((p) => p.endsWith(".css"))) {
-    let depth = 0, at = "";
+    // The blocks around each declaration: one of them has to be a layer, whatever @media or @supports it also sits in.
+    const open = [];
     const css = readFileSync(file, "utf8").replace(/"(?:\\.|[^"\\])*"/g, '""');
     for (const m of css.matchAll(/([^{};]*)([{};])/g)) {
-      if (m[2] === "{") { if (!depth) at = m[1].trim(); depth++; continue; }
-      if (depth && !at.startsWith("@") && /^\s*--[\w-]+\s*:/.test(m[1])) { errors.push(`${rel(file)}: sets ${m[1].trim().split(":")[0]} on ${at.slice(0, 60)} outside any layer. Fix: node tooling/build/bundle.mjs, which keeps the theme in nowind.theme.`); break; }
-      if (m[2] === "}") depth--;
+      if (m[2] === "{") { open.push(m[1].trim()); continue; }
+      if (open.length && !open.some((at) => /^@(?:layer|(?:-webkit-)?keyframes)\b/.test(at)) && /^\s*--[\w-]+\s*:/.test(m[1])) { errors.push(`${rel(file)}: sets ${m[1].trim().split(":")[0]} on ${open.at(-1).slice(0, 60)} outside any layer. Fix: node tooling/build/bundle.mjs, which keeps the theme in nowind.theme.`); break; }
+      if (m[2] === "}") open.pop();
     }
   }
 
@@ -491,6 +492,7 @@ export const BREAKS = [
   ["a reset that beats a page's colour mode", "packages/core/generated/reset.css", (s) => s.replace("html:not(.light, .dark, [data-color-mode])", "html"), "so data-color-mode no longer switches the page"],
   ["a theme group outside its layer", "packages/core/src/theme.css", (s) => s.replace('theme.motion.css" layer(nowind.theme)', 'theme.motion.css"'), "outside nowind.theme, so its tokens beat a pack"],
   ["a shipped token outside any layer", "packages/core/dist/nowind.theme.min.css", (s) => s + ":root{--F:17px}\n", "sets --F on :root outside any layer"],
+  ["a shipped token outside any layer, in a media query", "packages/core/dist/nowind.theme.min.css", (s) => s + "@media (min-width:1px){:root{--F:17px}}\n", "sets --F on :root outside any layer"],
   ["a library step split into its two modes", "packages/core/generated/theme/colors-raw/blue.css", (s) => s.replace(":root {", ":root {\n  --colors-blue-1-light: oklch(0.9 0 0);"), "declares --colors-blue-1-light, which nothing reads"],
   ["the library's tonal scale", "packages/core/generated/theme/colors-raw/blue.css", (s) => s.replace(":root {", ":root {\n  --palette-blue-050: oklch(0.9 0 0);"), "declares --palette-blue-050, which nothing reads"],
   ["token no manifest names", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],

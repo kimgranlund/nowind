@@ -660,7 +660,7 @@ Both live in `dist/js/nowind.plugins.mjs` with only Node's own modules and the p
 
 ## Customise
 
-Most changes are a token or two, set after the stylesheet in `:root`. To change only part of the page, set them on a region that is a scope (`scope`, or a `tier-*` class): the colour roles (`bg-solid-accent-1`, `fg-accent-1`, …) and the element defaults (a submit button, a checked box) are worked out again on every scope, so a palette step changed there reaches them. `--font-control` and `--bg-page` aren't: a value set in `:root` holds everywhere, so a region with a mono face or greys of its own sets them as well. On a region that is not a scope, only the raw steps (`bg-neutral-12`) change. A `scope` also sizes its lengths from its own font size (`--F: 1em`), the same as the root's unless the region changes its text size.
+Most changes are a token or two, set in `:root` in a stylesheet of your own. To change only part of the page, set them on a region that is a scope (`scope`, or a `tier-*` class): the colour roles (`bg-solid-accent-1`, `fg-accent-1`, …) and the element defaults (a submit button, a checked box) are worked out again on every scope, so a palette step changed there reaches them. `--font-control` and `--bg-page` aren't: a value set in `:root` holds everywhere, so a region with a mono face or greys of its own sets them as well. On a region that is not a scope, only the raw steps (`bg-neutral-12`) change. A `scope` also sizes its lengths from its own font size (`--F: 1em`), the same as the root's unless the region changes its text size.
 
 ```css
 .partner { --accent-1-9: var(--colors-crimson-9); --accent-1-10: var(--colors-crimson-10); /* … */ }
@@ -684,7 +684,9 @@ At the root:
 }
 ```
 
-**Who wins.** Nowind's own values sit in the `nowind.theme` layer, so a token you set outside any layer wins over them, wherever your stylesheet loads. On one element the order is: your unlayered value, your value in `@layer nowind.styles`, a palette pack (`@layer nowind.packs`), Nowind's value.
+**Who wins.** Nowind's own values sit in the `nowind.theme` layer, so a token you set outside any layer wins over them, wherever your stylesheet loads. On one element the order is: your unlayered value, your value in `@layer nowind.styles`, a palette pack (`@layer nowind.packs`), Nowind's value. A sheet that writes in a `nowind` layer loads after Nowind, since the first sheet to name a layer sets its place.
+
+A theme of your own in place of `nowind-ui/theme.css` sets `color-scheme` too, for `data-color-mode`, `.light` and `.dark` on the root: the reset leaves those to it.
 
 That order settles two values on the same element. A child takes its parent's value only when nothing sets one on the child itself, and then any value on the child wins, whatever its layer. To change one region, set the token on that region:
 

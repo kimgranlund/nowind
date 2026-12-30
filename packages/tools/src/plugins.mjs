@@ -36,8 +36,10 @@ const LAYER_ORDER = new RegExp(/^\uFEFF?\s*(?:\/\*[\s\S]*?\*\/\s*|@charset\s[^;]
 export const isNowind = (css) => LAYER_ORDER.test(css);
 export const fromNowind = (file) => /[\\/]node_modules[\\/](nowind-ui|@nowind-ui[\\/]core)[\\/][^?#]*\.css$/.test(file || "");
 const declaresTheme = (css) => /(?:^|[{;\s])--F\s*:/.test(css);
-// A sheet whose tokens may be pruned: it opens with the layer order and declares the theme (--F) itself.
-const selfContained = (css) => isNowind(css) && declaresTheme(css);
+// A sheet whose tokens may be pruned: it opens with the layer order, declares the theme (--F) itself, and holds the rules
+// that read it (the defaults or the utilities). The theme part alone opens with the order too, and every other part reads it.
+const holdsRules = (css) => /@layer\s+(?:nowind\.)?(?:defaults|utilities)[\w.-]*\s*\{/.test(css);
+const selfContained = (css) => isNowind(css) && declaresTheme(css) && holdsRules(css);
 // Vite loads a CSS id with ?raw, ?url or ?worker as a JavaScript module, so a plugin's transform sees JavaScript; a
 // plain id, or one marked ?direct, ?used or ?inline, is still CSS there (?inline becomes a string later, in vite:css-post).
 const cssQuery = (id) => { const q = String(id).match(/\?([^#]*)/)?.[1]; return !q || q.split("&").every((k) => /^(?:direct|used|inline|t=\d+|v=[\w.-]+|lang\.css)$/.test(k)); };
@@ -242,6 +244,8 @@ function selfTest() {
   ok(nowindPostcss.postcss === true && nowindPostcss().postcssPlugin === "nowind-purge", "postcss: a plugin creator PostCSS accepts");
   ok(viaPostcss({ keep: "tier-*", tokens: true }, core, "/app/src/main.css") === tight, "postcss: a root that opens with Nowind's layer order purges as the command does with --keep and --tokens");
   ok(viaPostcss({}, core, "/app/node_modules/nowind-ui/dist/nowind.min.css") === plain, "postcss: an import from nowind-ui purges as the command does");
+  ok(viaPostcss({ tokens: true }, theme, "/app/node_modules/nowind-ui/dist/nowind.theme.min.css") === cli("nowind.theme.min.css"), "postcss: tokens leave the theme part's tokens alone, since other parts read them");
+  ok(viaPostcss({ tokens: true }, text("nowind.classless.min.css"), "/app/src/main.css").length < cli("nowind.classless.min.css").length, "postcss: tokens prune a sheet that holds the theme and the defaults");
   ok(viaPostcss({}, ".x{color:red}", "/app/src/app.css") === ".x{color:red}", "postcss: the app's own CSS is left alone");
   ok(helpers.result.messages.some((m) => m.type === "dependency" && m.file.endsWith("index.html")), "postcss: each content file is a dependency, so a watcher rebuilds on it");
   const env = process.env.NODE_ENV;
