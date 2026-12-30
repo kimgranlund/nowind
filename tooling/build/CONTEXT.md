@@ -33,7 +33,7 @@ For generated agent files, run `node tooling/checks/repo.mjs` after the build. I
 `npm run build` runs every generator below in order and is the one build: a fresh checkout has no built file until it runs. The built files are ignored and never committed. For a partial run, run the scripts in this order, as far down as the change reaches:
 
 ```bash
-node tooling/build/alpha.mjs                 # only after copying packages/core/generated/theme/colors-raw/ in
+node tooling/build/alpha.mjs                 # trims a library copied into packages/core/generated/theme/colors-raw/; changes nothing after that
 node tooling/build/utopia.mjs                # only if the type or space scale changed
 node tooling/build/shadows.mjs               # only if the shadow constants or levels changed
 node tooling/build/motion.mjs                # only if the springs or curves changed

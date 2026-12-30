@@ -366,6 +366,7 @@
     "copiedFrom": "radix-hct-colors/tokens/colors (Radix 12-step scales regenerated in HCT, sRGB)",
     "copiedTo": "colors-raw/",
     "alpha": "Nowind re-solves the library's alpha steps with tooling/build/alpha.mjs, Radix's method: the least alpha whose colour, composited over the backdrop, gives the solid step. Light is solved over white, as Radix does; dark over the dark panel, sand step 1. The library solves both over an achromatic grey (0.921 light, 0.116 dark), which left light a1-a4 of blue, violet, crimson, red and indigo opaque. Over the light page (--bg-page) and a panel (neutral-0, sand step 1), both darker than white, a light alpha step lands darker than its solid; only over white does it match. Steps 9-12 stay opaque where a solid's channel is 0 or 1, as in Radix. Rerun the script after copying the library in.",
+    "trim": "tooling/build/alpha.mjs also takes out of the .css files what nothing reads: the 19-step --palette-* scale, which stays in the .json files, and the -light and -dark halves of a step, whose values the step holds itself.",
     "note": "The library's own manifest.json is not copied; the one fact from it Nowind needs, each family's solidLabel, is recorded below.",
     "solidLabel": {
       "meaning": "The text colour on step 9 of each family, per mode: light = --{palette}-contrast-white, dark = --{palette}-contrast-black.",

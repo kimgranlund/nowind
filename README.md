@@ -95,7 +95,7 @@ Always include the theme, or your own replacement for it: every other part reads
 </article>
 ```
 
-Nowind declares its layers under one `nowind` layer: `nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities` (`nowind.defaults` styles bare elements; `nowind.recipes` holds the optional recipe classes, and stays empty unless you link them; the utilities sit in sublayers of `nowind.utilities`). Your own `reset` or `styles` layer, or Tailwind's, never merges with one of Nowind's. Put your own CSS in `@layer nowind.styles` and a utility class always wins over it:
+Nowind declares its layers under one `nowind` layer: `nowind.theme, nowind.packs, nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities` (`nowind.theme` holds the tokens; `nowind.packs` is for a palette pack that replaces some of them, and ships empty; `nowind.defaults` styles bare elements; `nowind.recipes` holds the optional recipe classes, and stays empty unless you link them; the utilities sit in sublayers of `nowind.utilities`). Your own `reset` or `styles` layer, or Tailwind's, never merges with one of Nowind's. Put your own CSS in `@layer nowind.styles` and a utility class always wins over it:
 
 ```css
 @layer nowind.styles {
@@ -144,11 +144,11 @@ The A2UI runtime, its catalogs, the component contracts and the patterns are exp
 
 **Beside CSS you already have.** CSS outside any layer beats every layer, so an existing stylesheet overrides Nowind's utilities wherever both set a property. Move your rules into `@layer nowind.styles`, so a utility class wins over them; a layer of your own with another name, declared after Nowind loads, comes after the whole `nowind` layer and beats its utilities too. A reset of your own repeats Nowind's: drop it, or link only the theme and utilities.
 
-**Beside Tailwind.** Don't load both on one page: the class names overlap (`p-4`, `h-8`, `rounded-sm`) but Nowind's lengths are fluid, and whichever stylesheet comes later wins. Move a page at a time, or keep Tailwind and read Nowind's tokens from `packages/core/src/theme.css` only.
+**Beside Tailwind.** Don't load both on one page: the class names overlap (`p-4`, `h-8`, `rounded-sm`) but Nowind's lengths are fluid, and whichever stylesheet comes later wins. Move a page at a time, or keep Tailwind and link Nowind's tokens (`dist/nowind.theme.min.css`) only. Both name `--text-*`, `--font-*` and `--shadow-*`: Nowind's tokens sit in a layer, so the layer the page declares last wins.
 
 ### The theme
 
-`packages/core/src/theme.css` holds the token layer: colors, type, space, geometry, radii, shadows, motion and materials, each a group of CSS variables in `packages/core/src/theme/` (written by hand) and `packages/core/generated/theme/` (written by the scripts). The bundle inlines it. To retune, override tokens in your own CSS on `:root`, after Nowind's (see [Customise](#customise)), or edit the theme files and rebuild (see [Changing the theme](#changing-the-theme)).
+`packages/core/src/theme.css` holds the token layer: colors, type, space, geometry, radii, shadows, motion and materials, each a group of CSS variables in `packages/core/src/theme/` (written by hand) and `packages/core/generated/theme/` (written by the scripts). The bundle inlines it. To retune, override tokens in your own CSS on `:root` (see [Customise](#customise)), or edit the theme files and rebuild (see [Changing the theme](#changing-the-theme)).
 
 Fonts load from their own file, `packages/core/src/fonts.css` (`dist/nowind.fonts.css`), not the theme: Inter (`--font-body`), Inter Tight (`--font-heading`, `--font-display`) from Google Fonts, and Paper Mono (`--font-mono`, and `--font-control` for buttons, fields' labels and other controls; `--font-field` is the same face with a caret as tall as the line) from the package's own `dist/fonts/`, each with a system fallback. For controls in the reading face, set `--font-control: var(--font-body)` and `--font-field: "Inter Field", var(--font-body)` (Inter with the same tall caret). Without it the theme makes no request to another host. `dist/nowind.fonts.local.css` is the self-hosted twin: Google's own files for latin and latin-ext, kept in `dist/fonts/` with their SIL Open Font Licences.
 
@@ -660,7 +660,7 @@ Both live in `dist/js/nowind.plugins.mjs` with only Node's own modules and the p
 
 ## Customise
 
-Most changes are a token or two, set after the stylesheet in `:root`. To change only part of the page, set them on a region that is a scope (`scope`, or a `tier-*` class): the colour roles (`bg-solid-accent-1`, `fg-accent-1`, …) and the element defaults (a submit button, a checked box) are worked out again on every scope, so a palette step changed there reaches them. `--font-control` and `--bg-page` aren't: a value set in `:root` holds everywhere, so a region with a mono face or greys of its own sets them as well. On a region that is not a scope, only the raw steps (`bg-neutral-12`) change. A `scope` also sizes its lengths from its own font size (`--F: 1em`), the same as the root's unless the region changes its text size.
+Most changes are a token or two, set in `:root` in a stylesheet of your own. To change only part of the page, set them on a region that is a scope (`scope`, or a `tier-*` class): the colour roles (`bg-solid-accent-1`, `fg-accent-1`, …) and the element defaults (a submit button, a checked box) are worked out again on every scope, so a palette step changed there reaches them. `--font-control` and `--bg-page` aren't: a value set in `:root` holds everywhere, so a region with a mono face or greys of its own sets them as well. On a region that is not a scope, only the raw steps (`bg-neutral-12`) change. A `scope` also sizes its lengths from its own font size (`--F: 1em`), the same as the root's unless the region changes its text size.
 
 ```css
 .partner { --accent-1-9: var(--colors-crimson-9); --accent-1-10: var(--colors-crimson-10); /* … */ }
@@ -682,6 +682,17 @@ At the root:
   --state-hover: 0.3;            /* how strongly hover tints (also --state-active, --state-selected) */
   --motion-duration: 120ms;      /* how fast states change */
 }
+```
+
+**Who wins.** Nowind's own values sit in the `nowind.theme` layer, so a token you set outside any layer wins over them, wherever your stylesheet loads. On one element the order is: your unlayered value, your value in `@layer nowind.styles`, a palette pack (`@layer nowind.packs`), Nowind's value. A sheet that writes in a `nowind` layer loads after Nowind, since the first sheet to name a layer sets its place.
+
+A theme of your own in place of `nowind-ui/theme.css` sets `color-scheme` too, for `data-color-mode`, `.light` and `.dark` on the root: the reset leaves those to it.
+
+That order settles two values on the same element. A child takes its parent's value only when nothing sets one on the child itself, and then any value on the child wins, whatever its layer. To change one region, set the token on that region:
+
+```css
+:root   { --accent-1-9: #1f6feb; }   /* the page */
+.partner { --accent-1-9: #c52916; }  /* this region and everything in it, whatever :root says */
 ```
 
 | You want | Set |
