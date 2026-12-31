@@ -155,6 +155,41 @@ test = """async (fallback) => {
   half.innerHTML = '<template data-nw-each="boom"><li><x-boom data-nw-value="n"></x-boom></li></template>'; hydrate(half, {lists: {boom}});
   let heard = ''; try { boom.set([{id: 'c', n: 4}, {id: 'b', n: 9}, {id: 'a', n: 5}]); } catch (error) { heard = error.message; } ok(heard + half.textContent === 'boom425', 'told ' + heard + half.textContent); half.remove();
   names.push('options from mount');
+
+  {
+  // What a group of testers found, each as they wrote it.
+  const put = (html, tag = 'ul') => { const el = document.body.appendChild(document.createElement(tag)); el.innerHTML = html; return el; }, nap = () => new Promise((done) => setTimeout(done, 30));
+  const abc = (...ids) => ids.map((id) => ({id, v: id})), T = (row, name = 'rows') => '<template data-nw-each="' + name + '">' + row + '</template>';
+  let box = put(T('<option data-nw-value="v" data-nw-text="v"></option>'), 'select'); hydrate(box, {lists: {rows: signal(abc('s', 'm', 'l'))}}); ok(box.value === 's', 'the first option, not ' + box.value); box.remove();
+  // The options and the value change together, or the page starts again.
+  box = put('<li data-nw-key="1"><select data-nw-value="city"><option>Rome<option selected>Milan</select></li>' + T('<li><select data-nw-value="city"></select></li>'));
+  const towns = signal([{id: 1, all: ['Rome', 'Milan'], city: 'Milan'}, {id: 2, all: ['Rome', 'Milan'], city: 'Milan'}]), cities = () => [...box.querySelectorAll('select')].map((el) => el.value).join();
+  const go = () => hydrate(box, {lists: {rows: towns}, mount: (row, item) => { effect(() => row.querySelector('select').replaceChildren(...item.get().all.map((c) => new Option(c, c)))); }});
+  let end = go(); ok(cities() === 'Milan,Milan', 'at first ' + cities()); end(); end = go(); ok(cities() === 'Milan,Milan', 'again ' + cities());
+  towns.set(towns.get().map((t) => ({...t, all: ['Paris', 'Lyon'], city: 'Lyon'}))); ok(cities() === 'Lyon,Lyon', 'together ' + cities()); box.remove();
+  // Text a person is writing on the page, half a number, an option's own text.
+  box = put('<li data-nw-key="a"><p contenteditable data-nw-text="v">old</p></li>' + T('<li><p contenteditable data-nw-text="v"></p></li>')); const p = box.querySelector('p'); p.focus(); p.textContent = 'typed';
+  hydrate(box, {lists: {rows: signal([{id: 'a', v: 'old'}])}}); ok(p.textContent === 'typed', 'written over ' + p.textContent); box.remove();
+  // A form as the row and as the list's parent.
+  box = put(T('<form><input name="remove"><input name="contains"></form>') + '<input name="children"><input name="append">', 'form'); const forms = signal(abc('a', 'b')); hydrate(box, {lists: {rows: forms}}); forms.set(abc('b')); const left = box.querySelectorAll('[name=remove]').length; ok(left === 1, 'forms ' + left); box.remove();
+  // A textarea keeps the focus and tells of its change, in a shadow root too.
+  customElements.define('x-note', class extends HTMLElement { constructor() { super(); this.attachShadow({mode: 'open'}).innerHTML = '<textarea></textarea>'; } });
+  for (const note of ['<x-note></x-note>', '<textarea></textarea>']) {
+    box = put(T('<li>' + note + '</li>')); const notes = signal(abc('a', 'b', 'c')); hydrate(box, {lists: {rows: notes}}); const host = box.querySelector('[data-nw-key=c]').firstChild, area = host.shadowRoot?.firstChild ?? host; let told = 0; area.addEventListener('change', () => told++);
+    area.focus(); document.execCommand('insertText', false, 'x'); notes.set(abc('c', 'a', 'b')); await nap(); ok((area.getRootNode().activeElement === area) && order(box) === 'cab', 'the textarea lost the focus'); area.blur(); ok(told === 1, 'change told ' + told); box.remove();
+  }
+  // The focus of a row that leaves with a list in it, from its own dialog, and one the server wrote.
+  box = put(T('<li><button>Row</button><ol></ol><dialog><button class="yes">Yes</button></dialog></li>')); const nest = signal(abc('a', 'b', 'c', 'd'));
+  hydrate(box, {lists: {rows: nest}, mount: (row) => each(row.querySelector('ol'), signal(abc('1')), () => { const li = document.createElement('li'); li.innerHTML = '<input>'; return li; })});
+  box.querySelector('[data-nw-key=b] input').focus(); nest.set(abc('a', 'c', 'd')); ok(box.querySelector('[data-nw-key=c]').contains(document.activeElement), 'from a list inside');
+  box.querySelector('[data-nw-key=c] dialog').showModal(); box.querySelector('[data-nw-key=c] .yes').focus(); nest.set(abc('a', 'd')); ok(box.querySelector('[data-nw-key=d]').contains(document.activeElement), 'from its own dialog'); box.remove();
+  const served = (id) => '<li data-nw-key="' + id + '"><input data-nw-value="v" value="' + id + '"></li>'; box = put(served('a') + served('x') + served('c') + T('<li><input data-nw-value="v"></li>')); box.querySelectorAll('input')[1].focus();
+  hydrate(box, {lists: {rows: signal(abc('a', 'c'))}}); ok(document.activeElement.value === 'c', 'to the next, not ' + document.activeElement.value); box.remove();
+  // One write for each row of a long list.
+  box = put(T('<li data-nw-text="sum"></li>')); const many = signal(Array.from({length: 150}, (_, id) => ({id, n: 1, sum: 0}))); hydrate(box, {lists: {rows: many}, mount: (row, item) => { effect(() => { const {id, n, sum} = item.get(); if (sum !== n) many.set(many.get().map((r) => (r.id === id ? {...r, sum: n} : r))); }); }});
+  many.set(many.get().map((r) => ({...r, n: 2}))); ok([...box.children].filter((li) => li.textContent === '2').length === 150, 'a long list'); box.remove();
+  }
+  names.push('testers');
   return names;
 }"""
 
@@ -171,4 +206,25 @@ with sync_playwright() as p:
             print(kind.name, browser.version, page.evaluate(test, fallback), warned, flush=True)
             assert not errors, errors
             page.close()
+
+        # Back and a reload: the browser fills the fields in by their place, and the rows have moved since. A field a person is in stays.
+        page = browser.new_page()
+        served = []
+        def write(*rows):
+            field = lambda v: f'<input data-nw-value="v" value="{v}">'
+            served[:] = ['<!doctype html><ul>' + ''.join(f'<li data-nw-key="{i}">{field(v)}</li>' for i, v in rows) + f'<template data-nw-each="rows"><li>{field("")}</li></template></ul><script type="module">import {{signal, hydrate}} from "/signals.js"; hydrate(document, {{lists: {{rows: signal([' + ','.join(f'{{id: "{i}", v: "{v}"}}' for i, v in rows) + '])}});</script>']
+        page.route('**/*', lambda r: r.fulfill(body=source, content_type='text/javascript') if r.request.url.endswith('.js') else r.fulfill(body='other' if r.request.url.endswith('other') else served[0], content_type='text/html', headers={'cache-control': 'no-store'}))
+        for how in ['reload', 'back']:
+            write(('a', 'A'), ('b', 'B'))
+            page.goto('http://localhost/')
+            page.locator('input').nth(1).fill('typed')
+            write(('n', 'N'), ('a', 'A'), ('b', 'B2'))
+            if how == 'back':
+                page.goto('http://localhost/other')
+            page.reload() if how == 'reload' else page.go_back()
+            page.wait_for_timeout(200)
+            shown = page.evaluate("[...document.querySelectorAll('input')].map((el) => el.value).join()")
+            assert shown == 'N,A,B2', f'{kind.name} {how}: {shown}'
+            print(kind.name, how, shown, flush=True)
+        page.close()
         browser.close()

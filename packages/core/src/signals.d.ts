@@ -16,7 +16,8 @@ export declare function computed<T>(fn: () => T): ReadonlySignal<T>;
  * When the first run throws, this effect is stopped and the error is yours; so is the error of another effect it sets off,
  * unless a batch or an effect is around it. Later errors, a cleanup's too, reach whoever set the signal, after every other
  * effect has run. With nobody to reach, as when an abort stops the effect, an error goes to console.error. Two or more come
- * as an AggregateError. An effect that keeps changing what it reads is stopped with an error after 100 runs.
+ * as an AggregateError. An effect that keeps changing what it reads is stopped with an error after 100 runs, or more when
+ * more effects are at work.
  */
 export declare function effect(fn: () => void | (() => void), options?: { signal?: AbortSignal }): Stop;
 /** Effects wait until fn is done, so several sets run each effect once. It is no transaction: a set before an error stays.
@@ -99,7 +100,8 @@ export interface EachOptions<T extends object = any> {
  * An element whose key stays is moved, never built again, and the fewest elements move. Where the browser has moveBefore, a
  * move keeps the focus, typed text, open details, popovers and dialogs, but not a selection of text on the page. Elsewhere the
  * rows that hold the focus, an open popover or a modal dialog stay put and the others move around them. Would two of those
- * have to cross, the old order stays until one is let go; their data comes at once.
+ * have to cross, the old order stays until one is let go; their data comes at once. A popover or a dialog inside a custom
+ * element's own shadow root isn't seen, so a move may close it, in Firefox with moveBefore too.
  * The focus of a row that leaves goes to the row after it, to the same control or else the first, then to the one
  * before, then to the list's first row, and to parent when none can take it.
  *
@@ -110,8 +112,8 @@ export interface EachOptions<T extends object = any> {
 export declare function each<T extends object>(parent: Element | ShadowRoot, list: ReadonlySignal<readonly T[]>, row: (item: ReadonlySignal<T>, gone: AbortSignal) => Element, options?: EachOptions<T>): Stop;
 
 /** The lists of a page by the names its templates use. */
-export type PageLists = Record<string, ReadonlySignal<readonly object[]>>;
-export interface HydrateOptions<L extends PageLists> {
+export type PageLists<L = Record<string, unknown>> = { [K in keyof L]: ReadonlySignal<readonly object[]> };
+export interface HydrateOptions<L extends PageLists<L>> {
   /** A signal for each name a data-nw-each asks for. A name that isn't here is refused. */
   lists: L;
   /** Runs once for each row, one that was on the page already or a new one: put its listeners and effects here. gone aborts
@@ -128,13 +130,18 @@ export interface HydrateOptions<L extends PageLists> {
  * its text, so 1 and "1" are the same row here.
  *
  * A row the server wrote carries data-nw-key with its ID and is taken over, not built again. Its fields are set from the
- * data, but not one a person has changed or is in; a form the browser filled in again counts as changed. One whose ID isn't
- * in the list, comes twice or that differs from the template is taken out, with a warning in the console. Other children
- * stay.
+ * data, but not one a person has changed or is in. After Back or a reload the data is shown, except in the field a person is
+ * in: the browser fills fields in again by their place, perhaps with another row's text. A row whose ID isn't in the list or
+ * comes twice, or whose element or bound fields aren't the template's, is taken out, with a warning in the console; that the
+ * rest of it is the same is up to the page. Other children stay. A field that a row's data doesn't have is shown as empty.
+ *
+ * What a person typed can't be told in an editable element with data-nw-text once they have left it, nor in a custom element
+ * without a defaultValue property: there the data is shown. A form's reset goes to what the server wrote, and to empty in a
+ * new row.
  *
  * data-nw-value sets an element's value property, to text, and to "" for null. A custom element's too: define yours before
  * this runs. An effect it starts by itself is its own to stop, when it leaves the page. A select whose options mount makes
- * gets its value after mount.
+ * gets its value after mount, now and as the row's data changes. Options that come later need it set again by the page.
  *
  * A bound value is written when its own field changes, over what is typed then: keep what isn't saved in a store's draft.
  *
@@ -148,4 +155,4 @@ export interface HydrateOptions<L extends PageLists> {
  * Calling it again takes up only templates that have come since. Stopping, by the function hydrate returns, the signal or the
  * effect it was called in, leaves the rows on the page.
  */
-export declare function hydrate<L extends PageLists>(root: Document | Element | ShadowRoot, options: HydrateOptions<L>): Stop;
+export declare function hydrate<L extends PageLists<L>>(root: Document | Element | ShadowRoot, options: HydrateOptions<L>): Stop;

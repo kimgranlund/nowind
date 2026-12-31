@@ -804,7 +804,7 @@ The scripts need Node 18 or later and have one development dependency, TypeScrip
 
 ## Signals
 
-Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 12 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
+Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 14 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
 
 ```js
 import { signal, computed, effect, batch } from "@nowind-ui/core/signals";
@@ -892,8 +892,11 @@ hydrate(document, {
 - **`hydrate` takes the page, an element or a shadow root.** Put a fragment on the page first.
 - **`data-nw-each` names the list and `data-nw-key` the field with the ID,** `id` unless you set it. On a row the server wrote, `data-nw-key` holds the ID itself.
 - **`data-nw-text`, `data-nw-value` and `data-nw-pressed`** name the field for an element's text, value and pressed state. They only name a field: there are no expressions, and data is never read as HTML. `data-nw-value` sets the `value` to text, of a custom element too when it is defined before `hydrate` runs. An effect such an element starts by itself is its own to stop.
-- **What a person typed before the script came stays,** and so does what the browser filled in again after a reload. After that a field is written when its own data changes, so keep unsaved text in a draft.
-- **A served row the list doesn't have,** or one that differs from the template, is taken out with a warning in the console.
+- **What a person typed before the script came stays.** After that a field is written when its own data changes.
+- **After Back or a reload the data is shown,** not what the browser filled in again: it fills fields in by their place, perhaps with another row's text.
+- **Keep unsaved text in a draft of the store,** and put the draft in the list, so the field and the draft stay the same: `computed(() => store.get().tickets.map((t) => ({ ...t, title: store.draft("tickets", t.id, "title").get() })))`. In `mount`, set the draft on `input`.
+- **A select whose options come from its row** gets them in `mount`, and its value after that.
+- **A served row the list doesn't have,** or one whose element or bound fields aren't the template's, is taken out with a warning in the console.
 - **A mistake in one template or list** throws before anything on the page changes. An error in `mount` while `hydrate` starts stops every list, and what was drawn until then stays. Later on it reaches your `set`, and the page stays as it was.
 
 ## Stability

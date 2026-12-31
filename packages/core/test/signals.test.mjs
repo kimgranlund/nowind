@@ -395,7 +395,7 @@ test("a draft set back to what a session holds is gone, told or not", () => {
 class Node {
   constructor(nodeType, doc, native) { Object.assign(this, { nodeType, doc, parentNode: null, kids: [], moves: 0, tagName: "LI", tabIndex: 0, on: {} }); if (native) this.moveBefore = (node, before) => this.put(node, before); }
   get ownerDocument() { return this.doc; } getRootNode() { return this.doc; }
-  get firstChild() { return this.kids[0] || null; } get nextSibling() { const k = this.parentNode.kids; return k[k.indexOf(this) + 1] || null; }
+  get firstChild() { return this.kids[0] || null; } get nextSibling() { const k = this.parentNode.kids; return k[k.indexOf(this) + 1] || null; } get previousElementSibling() { const k = this.parentNode.kids; return k[k.indexOf(this) - 1] || null; } removeChild(node) { node.remove(); }
   put(node, before) { const k = node.parentNode?.kids; if (k) k.splice(k.indexOf(node), 1); node.parentNode = this; this.kids.splice(before ? this.kids.indexOf(before) : this.kids.length, 0, node); node.moves++; }
   insertBefore(node, before) { node.remove(); this.put(node, before); } append(node) { this.insertBefore(node, null); }
   remove() { const p = this.parentNode; if (!p) return; p.kids.splice(p.kids.indexOf(this), 1); this.parentNode = null; if (this.doc.activeElement === this) { this.doc.activeElement = null; this.doc.lost = true; } }
@@ -428,7 +428,7 @@ test("each takes 1 and \"1\" for two rows, another key, a signal and the effect 
 });
 test("each doesn't watch what a row reads while it builds", () => { const other = signal(0), list = signal(R("a")), p = page(list, {}, () => other.get()); p.log.length = 0; other.set(1); same([p.built(), p.log], [1, []]); });
 test("each moves a row in use with moveBefore, so it keeps the focus", () => { const list = signal(R("abcd")), p = page(list, {}, () => {}, true), [a, , , d] = p.parent.kids; for (const el of [a, d]) { p.doc.activeElement = el; for (const next of ["dbca", "abcd", "cadb", "bdac"]) { list.set(R(next)); same([p.text(), p.doc.activeElement === el, p.doc.lost], [next, true, undefined]); } } });
-test("each gives the focus back when moveBefore takes it, as Firefox does from a textarea", () => { const list = signal(R("abc")), p = page(list, {}, () => {}, true), [a] = p.parent.kids; p.parent.moveBefore = (node, before) => { p.parent.put(node, before); p.doc.activeElement = null; }; a.focus(); list.set(R("cba")); same([p.text(), p.doc.activeElement === a], ["cba", true]); });
+test("each moves the other rows around a textarea in use, from which moveBefore takes the focus in Firefox", () => { for (const inside of [false, true]) { const list = signal(R("abc")), p = page(list, {}, () => {}, true), [a] = p.parent.kids, at = a.moves; if (inside) a.shadowRoot = { activeElement: { localName: "textarea" } }; else a.localName = "textarea"; a.focus(); list.set(R("bca")); same([p.text(), a.moves], ["bca", at]); } });
 test("two rows in use that would cross wait until one is let go", async () => {
   const list = signal(R("abc")), p = page(list), [a, , c] = p.parent.kids; p.doc.activeElement = a; c.matches = () => true;
   list.set([{ id: "c", t: "C" }, ...R("zba")]); same([p.text(), a.moves, c.moves, p.doc.activeElement === a], ["abCz", 1, 1, true]);
@@ -471,7 +471,7 @@ class El extends Node {
   get children() { return this.kids; } get firstElementChild() { return this.kids[0]; } get childElementCount() { return this.kids.length; }
   get textContent() { return this.text; } set textContent(text) { this.text = text; }
   hasAttribute(name) { return name in this.attrs; } getAttribute(name) { return this.attrs[name] ?? null; } setAttribute(name, value) { this.attrs[name] = String(value); } removeAttribute(name) { delete this.attrs[name]; }
-  contains(node) { return node === this || this.kids.some((kid) => kid.contains(node)); } matches(what) { return what === ":focus" && this.doc.activeElement === this; }
+  contains(node) { return node === this || this.kids.some((kid) => kid.contains(node)); } matches(what) { return what === ":focus-within" && this.contains(this.doc.activeElement); }
   querySelectorAll(what) { const [, tag, name] = /^(\w*)\[([\w-]+)\]$/.exec(what) || []; return name ? this.kids.flatMap((kid) => [...((!tag || kid.localName === tag) && kid.hasAttribute(name) ? [kid] : []), ...kid.querySelectorAll(what)]) : []; }
   querySelector(what) { return this.querySelectorAll(what)[0] || null; }
   cloneNode() { return new El(this.doc, this.localName, this.attrs, [this.text, ...this.kids.map((kid) => kid.cloneNode())]); }
@@ -554,7 +554,7 @@ test("hydrate takes a page, an element or a shadow root", () => {
   for (const right of [root(), root({ nodeType: 11, host: h("div") })]) { hydrate(right, { lists: { rows } }); assert.equal(right.kids.length, 2); }
 });
 test("hydrate writes an element that has options of its own", () => {
-  for (const options of [[{ value: "s" }, { value: "m" }], { min: 0 }]) { const { h, template } = markup(), make = (attrs) => h("li", attrs, h("x-n", { "data-nw-value": "size" })), served = make({ "data-nw-key": "a" }); Object.assign(served.kids[0], { options, value: "m" }); hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows: signal([{ id: "a", size: "l" }]) } }); assert.equal(served.kids[0].value, "l"); }
+  for (const options of [[{ value: "s" }, { value: "m" }], { min: 0 }]) { const { h, template } = markup(), make = (attrs) => h("li", attrs, h("x-n", { "data-nw-value": "size" })), served = make({ "data-nw-key": "a" }); Object.assign(served.kids[0], { options, value: "m", defaultValue: "m" }); hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows: signal([{ id: "a", size: "l" }]) } }); assert.equal(served.kids[0].value, "l"); }
 });
 test("hydrate writes a choice list nobody touched", () => {
   for (const [now, then] of [["s", "l"], ["m", "m"]]) { const { h, template } = markup(), make = (attrs) => h("li", attrs, h("select", { "data-nw-value": "size" })), served = make({ "data-nw-key": "a" }), [field] = served.kids; Object.assign(field, { options: [{ value: "" }, { value: "s" }, { value: "m" }, { value: "l" }], value: now, cloneNode: () => ({ value: "s" }) }); hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows: signal([{ id: "a", size: "l" }]) } }); assert.equal(field.value, then); }
@@ -575,6 +575,46 @@ test("a field a person set back to its first value is kept at the next start", (
 test("an element of the page's own is told each new value", () => {
   const { h, template } = markup(), told = [], make = (attrs) => h("li", attrs, h("x-n", { "data-nw-value": "n" })), served = make({ "data-nw-key": "a" }), rows = signal([{ id: "a", n: 1 }]);
   Object.defineProperty(served.kids[0], "value", { get: () => "", set: (value) => told.push(value) }); hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows } }); rows.set([{ id: "a", n: "" }]); same(told, ["1", ""]);
+});
+test("rows go in from the first on", () => { const { parent, stop } = page(signal(R("abc")), {}), seen = []; stop(); parent.insertBefore = function (node, before) { if (node.nodeType === 1) seen.push(node.text); this.put(node, before); }; each(parent, signal(R("abc")), (item) => { const el = new Node(1, parent.doc); el.text = item.get().id; return el; }); same(seen, ["a", "b", "c"]); });
+test("one write per row of a long list settles", () => {
+  const rows = signal(Array.from({ length: 150 }, (_, id) => ({ id, n: 0 }))), doc = { activeElement: null, createComment: () => new Node(8, doc) };
+  each(new Node(1, doc), rows, (item) => { effect(() => { const { id, n } = item.get(), all = rows.get(); if (!n) rows.set(all.map((r) => (r.id === id ? { ...r, n: 1 } : r))); }); return new Node(1, doc); }); rows.set(rows.get().map((r) => ({ ...r, n: 0 }))); assert.ok(rows.get().every((r) => r.n === 1));
+});
+test("a row and a list that are forms with a control named as a method", () => {
+  const doc = { activeElement: null, createComment: () => new Node(8, doc) }, parent = new Node(1, doc), rows = signal(R("ab")), put = Node.prototype.remove; parent.append = parent.children = {};
+  parent.removeChild = (node) => put.call(node); each(parent, rows, (item) => { const el = new Node(1, doc); el.contains = {}; el.text = item.get().id; return el; });
+  for (const el of parent.kids) if (el.nodeType === 1) el.remove = {};
+  rows.set(R("b")); same(parent.kids.filter((k) => k.nodeType === 1).map((k) => k.text), ["b"]);
+});
+test("after Back or a reload the data is shown, but not over the field a person is in", () => {
+  for (const [type, want] of [["navigate", "typed"], ["reload", "data"], ["back_forward", "data"]]) for (const inside of [false, true]) {
+    const { doc, h, template } = markup(), heard = {}, make = (attrs) => h("li", attrs, h("input", { "data-nw-value": "title", value: "data" })), served = make({ "data-nw-key": "a" }), [field] = served.kids, rows = signal([{ id: "a", title: "data" }]);
+    Object.assign(doc, { readyState: "interactive", addEventListener: (name, fn) => { heard[name] = fn; } }); Object.assign(doc.defaultView, { performance: { getEntriesByType: () => [{ type }] }, addEventListener: (name, fn) => { heard[name] = fn; } });
+    field.value = "typed"; if (inside) doc.activeElement = field; hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows } }); assert.equal(field.value, inside ? "typed" : want);
+    // Chromium fills it in after load.
+    if (type === "navigate" || inside) continue; field.value = "late"; heard.pageshow(); assert.equal(field.value, "data");
+  }
+});
+test("a list that runs keeps its rows as a new template comes before its own", () => {
+  const { h, row, template, shown } = markup(), mine = row("a"), ul = h("ul", {}, mine, template({ "data-nw-each": "rows" }, row())), lists = { rows: signal([{ id: "a", title: "A" }]), more: signal([{ id: "b", title: "B" }]) };
+  hydrate(ul, { lists }); ul.insertBefore(template({ "data-nw-each": "more" }, row()), ul.kids.at(-1)); hydrate(ul, { lists }); assert.equal(mine.parentNode, ul); assert.equal(shown(ul), "a:A:false b:B:false");
+});
+test("a row in a row is another list's", () => {
+  const { h, template } = markup(), make = (attrs, ...more) => h("li", attrs, h("input", { "data-nw-value": "v", value: "one" }), h("p", {}, ...more)), served = make({ "data-nw-key": "a" }, h("i", { "data-nw-key": "1", "data-nw-text": "t" }), template({ "data-nw-each": "none" }, h("i"))), ul = h("ul", {}, served, template({ "data-nw-each": "rows" }, make({})));
+  hydrate(ul, { lists: { rows: signal([{ id: "a", v: "two" }]) } }); assert.equal(ul.kids[0], served); assert.equal(served.kids[0].value, "two");
+});
+test("a template whose row is a list's template is refused", () => { const { h, template } = markup(); assert.throws(() => hydrate(h("ul", {}, template({ "data-nw-each": "a" }, template({ "data-nw-each": "b" }, h("li")))), { lists: { a: signal([{ id: 1 }]), b: signal([]) } }), /holds another list's/); });
+test("a field reads a class's getter, but not what every object has", () => {
+  class Person { id = "a"; get full() { return "Ann Lee"; } } const { h, template } = markup(), ul = h("ul", {}, template({ "data-nw-each": "rows" }, h("li", {}, h("b", { "data-nw-text": "full" }), h("b", { "data-nw-text": "constructor" }))));
+  hydrate(ul, { lists: { rows: signal([new Person()]) } }); same(ul.kids[0].kids.map((k) => k.text), ["Ann Lee", ""]);
+});
+test("a value an element threw at counts as told, and half a number as typed", () => {
+  const { h, template } = markup(), make = (attrs, name = "x-n") => h("li", attrs, h(name, { "data-nw-value": "n" })), told = [], served = make({ "data-nw-key": "a" }), rows = signal([{ id: "a", n: 1 }]);
+  Object.defineProperty(served.kids[0], "value", { get: () => "", set(v) { told.push(v); if (v === "9") throw Error("nine"); } }); hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows } });
+  assert.throws(() => rows.set([{ id: "a", n: 9 }]), /nine/); rows.set([{ id: "a", n: 9, x: 1 }]); rows.set([{ id: "a", n: 1 }]); same(told, ["1", "9", "1"]);
+  const half = make({ "data-nw-key": "a" }, "input"), [field] = half.kids, more = signal([{ id: "a", n: 7 }]); let text = "-"; Object.defineProperty(field, "value", { get: () => "", set(v) { text = v; } }); field.validity = { badInput: true };
+  hydrate(h("ul", {}, half, template({ "data-nw-each": "more" }, make({}, "input"))), { lists: { more } }); assert.equal(text, "-"); more.set([{ id: "a", n: null }]); assert.equal(text, "");
 });
 test("hydrate makes the custom elements of its root before it draws", () => {
   const { doc, h, row, template } = markup(), served = row("a"), ul = h("ul", {}, served, template({ "data-nw-each": "rows" }, row())), seen = []; doc.defaultView.customElements = { upgrade: (root) => seen.push(root === ul, served.kids[1].value) };
