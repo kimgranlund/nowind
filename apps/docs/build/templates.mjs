@@ -785,7 +785,7 @@ function comparison(filename, items, { frame = false } = {}) {
 function featurePage({ slug, title, description, sections }) {
   const links = sections.map(({ id, title }) => [id, title]);
   const parts = sections.map(({ id, title, blocks }) => section(id, title, ...blocks.map(block =>
-    typeof block === "string" ? p(block) : code(block.file, block.lang, block.source))));
+    typeof block === "string" ? p(block) : block.html ? block.html : code(block.file, block.lang, block.source))));
   return doc_page(slug + ".html", title, [
     readingHead("Guides", title, description, links, ["docs-home.html", "Docs"]),
     ...parts,

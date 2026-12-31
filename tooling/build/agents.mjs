@@ -157,7 +157,7 @@ const index = {
     schema: cdn("catalogs", "dist/nowind.catalog.json"), surface: cdn("catalogs", "dist/nowind.catalog.json"), docs: SITE,
   },
   load: { css: cdn("nowind-ui", "dist/nowind.min.css"), "packs.roles": cdn("nowind-ui", "dist/nowind.roles.min.css"), "packs.recipes": cdn("nowind-ui", "dist/nowind.recipes.min.css"), lens: cdn("nowind-ui", "dist/js/nowind.lens.js"), a2ui: cdn("a2ui", "dist/js/a2ui.bundle.js") },
-  requires: { all: ["cdn.jsdelivr.net"], icons: `Use Phosphor's web font from cdn.jsdelivr.net. For inline SVG, import the named exports icons and inlineIcons. With npm use ${iconImports.icons.npm} and ${iconImports.inlineIcons.npm} respectively. For browser URLs see imports in agents.json. Call inlineIcons(html, icons).` },
+  requires: { all: ["cdn.jsdelivr.net"], icons: `Use Phosphor's web font from cdn.jsdelivr.net. For inline SVG with npm, use import { icons } from "${iconImports.icons.npm}" and import { inlineIcons } from "${iconImports.inlineIcons.npm}". For browser URLs see imports in agents.json. Call inlineIcons(html, icons).` },
   counts: Object.fromEntries(["component", "pattern", "block", "widget"].map((k) => [k, items.filter((x) => x.kind === k).length])),
   items,
 };
@@ -182,8 +182,12 @@ for (const p of ["packages/catalogs/dist/chooser.json", "packages/a2ui/dist/mani
 
 // ---- The registries the contract packages ship (#6) ----
 writeJson("packages/components/dist/index.json", {
-  description: `@nowind-ui/components ${VERSION}: every component contract, the schemas, the modules, the types and the inline icons this package ships.`,
+  description: `@nowind-ui/components ${VERSION}: every component contract, the schemas, the modules, the types and the inline icons this package ships. Resolve pathFields against base relative to this index URL. For npm use npmOverrides[path] when listed. Otherwise join package and path with a slash.`,
   version: VERSION,
+  package: NAMES.components,
+  base: "../",
+  pathFields: ["components[].file", "schemas[]", "modules[]", "types", "icons"],
+  npmOverrides: { "dist/types.d.ts": NAMES.components + "/types.d.ts", "dist/icons/index.js": iconImports.icons.npm },
   components: Object.values(contracts).map((c) => ({ id: c.id, name: c.name, a2ui: c.a2ui?.name || null, file: `components/${c.id}.json` })),
   schemas: readdirSync(join(root, "packages/components/schema")).sort().map((n) => `schema/${n}`),
   modules: readdirSync(join(root, "packages/components/lib")).filter((n) => n.endsWith(".mjs")).sort().map((n) => `lib/${n}`),
@@ -205,8 +209,18 @@ function sourceEntries(dir, trees) {
   });
 }
 writeJson("packages/patterns/dist/index.json", {
-  description: `@nowind-ui/patterns ${VERSION}. Open file under the package root to edit a source tree. Resolve surface against catalog for runnable A2UI. dependencies lists component contract IDs after expansion, per size for widgets.`,
+  description: `@nowind-ui/patterns ${VERSION}. Resolve pathFields against base relative to this index URL. For npm join package and path with a slash. Load schemaDependencies by filename. Open file to edit a source tree. Resolve surface against catalog for runnable A2UI. Read dependencies for the expanded component IDs, per size for widgets.`,
   version: VERSION,
+  package: NAMES.patterns,
+  base: "../",
+  pathFields: ["patterns[].file", "blocks[].file", "widgets[].file", "schemas[]"],
+  schemaDependencies: {
+    "common.schema.json": {
+      package: NAMES.components, version: VERSION,
+      npm: NAMES.components + "/schema/common.schema.json",
+      url: cdn("components", "schema/common.schema.json"),
+    },
+  },
   catalog: index.roots.surface,
   patterns: sourceEntries("patterns", patterns),
   blocks: sourceEntries("blocks", blocks),
@@ -314,8 +328,8 @@ const registries = [
   ["components.index.json", cdn("catalogs", "dist/components.index.json"), "Choose by kind and id. For components use example and exampleChildren. For patterns, blocks and widgets open contract to edit or resolve surface against roots.surface to run. uses lists Docs slugs for further reading."],
   ["chooser.json", cdn("catalogs", "dist/chooser.json"), "Find a part by job. Match kind and use to the index. An alternative with kind docs is a reading link."],
   ["components.manifest.json", cdn("catalogs", "dist/components.manifest.json"), "The full records: use, avoid and the classes each example uses"],
-  ["contracts", cdn("components", "dist/index.json"), "Each component contract (props, parts, variants, states, a11y, don'ts with instead) as components/<id>.json"],
-  ["trees", cdn("patterns", "dist/index.json"), "Editable source trees with component contract IDs. Blocks may embed patterns. Read dependencies here for the expanded list of component IDs."],
+  ["contracts", cdn("components", "dist/index.json"), "Component contracts, schemas and modules. Resolve paths against the index base. For npm check npmOverrides first."],
+  ["trees", cdn("patterns", "dist/index.json"), "Editable source trees and expanded component IDs. Resolve files against the index base. Register common.schema.json from schemaDependencies before validation."],
   ["nowind.catalog.json", cdn("catalogs", "dist/nowind.catalog.json"), "Runnable A2UI surfaces and schemas. For Sign in use patterns[\"sign-in\"].components and its data. For widgets use sizes.<size>.components and the widget’s data."],
   ["types.d.ts", cdn("components", "dist/types.d.ts"), "TypeScript types: each contract's props and each A2UI node"],
   ["tokens.registry.json", cdn("nowind-ui", "dist/manifests/tokens.registry.json"), "Every token: purpose, derivation, whether it scales, avoid and instead, and the theme's switches"],
