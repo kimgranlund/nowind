@@ -28,13 +28,15 @@ export declare function batch<T>(fn: () => T extends PromiseLike<unknown> ? neve
  * the same one (by Object.is). While nobody watches, each read calls get. Effects run inside changed, or later when it is
  * called during a read, a batch or an effect, so call it when get may be read: a TC39 watcher's notify may not read, so there
  * call it from queueMicrotask. When subscribe throws, readers get the error; each later read tries again, and once one works
- * every effect that waited is told.
+ * every effect that waited is told. An effect is stopped, with an error, when get calls back at every read.
  */
 export declare function adapt<T>(source: { get(): T; subscribe(changed: () => void): () => void }): ReadonlySignal<T>;
 
-/** The names of the lists in a state: its arrays of rows. */
-export type ListName<T> = { [K in keyof T]-?: NonNullable<T[K]> extends readonly object[] ? K : never }[keyof T];
+/** The names of the lists in a state: its arrays of rows. A list or a field has a text for a name, not a symbol. */
+export type ListName<T> = { [K in Exclude<keyof T, symbol>]-?: NonNullable<T[K]> extends readonly object[] ? K : never }[Exclude<keyof T, symbol>];
 export type Row<T, L extends keyof T> = NonNullable<T[L]> extends readonly (infer R)[] ? R : never;
+/** Some of the fields of a row. */
+export type Fields<R> = { [F in keyof R as Exclude<F, symbol>]?: R[F] };
 /** What tells a row from the others in its list. 1 and "1" are two IDs. */
 export type RowId = string | number;
 /** What a person typed and hasn't saved, apart from the state. Everyone who asks for the same row and field shares it. */
@@ -57,8 +59,8 @@ export interface Store<T> extends ReadonlySignal<T> {
   set(change: (now: T) => T): string[];
   /** Changes some fields of the one row with that ID, wherever a filtered or sorted view shows it. The row becomes a new
    * plain object. Returns the problems. */
-  update<L extends ListName<T>>(list: L, id: RowId, fields: Partial<Row<T, L>>): string[];
-  draft<L extends ListName<T>, F extends keyof Row<T, L>>(list: L, id: RowId, field: F): Draft<Row<T, L>[F]>;
+  update<L extends ListName<T>>(list: L, id: RowId, fields: Fields<Row<T, L>>): string[];
+  draft<L extends ListName<T>, F extends Exclude<keyof Row<T, L>, symbol>>(list: L, id: RowId, field: F): Draft<Row<T, L>[F]>;
 }
 export interface StoreRules<T> {
   /** What is wrong with a whole candidate, a sentence each, or an empty list. It only looks: it can't change the store. */
@@ -68,7 +70,7 @@ export interface StoreRules<T> {
 }
 /**
  * A session that keeps the state itself, its history too. commit takes a checked candidate, saves it at once and returns the
- * problems, if any. After a change get gives another object, not the same one changed in place. An effect sees a change once
+ * problems as a list, or nothing. After a change get gives another object, not the same one changed in place. An effect sees a change once
  * the session has called changed, for a commit too; a write builds on what get gives at that moment.
  */
 export interface StoreSession<T> { get(): T; subscribe(changed: () => void): () => void; commit(next: T, now: T): string[] | void }

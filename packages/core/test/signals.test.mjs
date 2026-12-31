@@ -345,16 +345,18 @@ test("drafts tell 1 from \"1\", and an ID is a text or a number", () => {
 test("a long list is held whole, and an error on the way holds nothing", () => {
   const rows = Array.from({ length: 300000 }, (_, i) => ({ id: i, n: 0 })), s = createStore({ value: { rows: [] } }); same(s.set(() => ({ rows })), []); assert.ok([0, 299999].every((i) => Object.isFrozen(s.get().rows[i])));
   let broken = true; const inner = { n: 0 }, odd = { inner, get now() { if (broken) throw new Error("no"); return 1; } }; assert.throws(() => s.set(() => ({ rows: [], odd })), /no/); assert.ok(!Object.isFrozen(odd)); broken = false; same(s.set(() => ({ rows: [], odd })), []); assert.ok(Object.isFrozen(inner));
+  let stuck = true; const deep = { n: 0 }, next = { rows: [], a: { deep }, z: new Proxy({}, { preventExtensions(on) { return !stuck && Reflect.preventExtensions(on); } }) }; for (const _ of [1, 2]) assert.throws(() => s.set(() => next), TypeError); assert.notEqual(s.get(), next); stuck = false; same(s.set(() => next), []); assert.ok(Object.isFrozen(deep));
+  const round = { rows: [], self: null }; round.self = round; same(s.set(() => round), []); assert.ok(Object.isFrozen(round));
 });
 test("a check that answers with anything but a list saves nothing", () => {
   for (const said of [undefined, true, 0, "no", {}, new Set(), Promise.resolve([])]) { let first = true; const s = createStore({ value: { n: 0 }, check: () => (first ? ((first = false), []) : said) }); assert.throws(() => s.set(() => ({ n: 1 })), /a list of problems/); assert.equal(s.get().n, 0); }
   assert.throws(() => createStore({ value: { n: 0 }, check: () => "no" }), /a list of problems/);
 });
 test("a store wants a value or a whole session, and a state is an object", () => {
-  for (const options of [{}, { value: 1 }, { value: null }, { get: () => ({}), subscribe: () => () => {} }]) assert.throws(() => createStore(options), /a value to hold, or a session/); const s = queue(); for (const next of [null, 1, "x"]) assert.throws(() => s.set(() => next), /whole next state/);
+  for (const options of [{}, { value: 1 }, { value: null }, { get: () => ({}), subscribe: () => () => {} }, { commit() {} }, { value: {}, commit() {} }, undefined]) assert.throws(() => createStore(options), /a value to hold, or a session/); const s = queue(); for (const next of [null, 1, "x"]) assert.throws(() => s.set(() => next), /whole next state/);
 });
-test("a commit may return nothing, a list or what it last did, but no promise", () => {
-  let doc = { n: 0 }, said; const s = createStore({ get: () => doc, subscribe: () => () => {}, commit(next) { doc = next; return said; } }); for (said of [undefined, 3, true, []]) same(s.set((now) => ({ n: now.n + 1 })), []); assert.equal(doc.n, 4); said = Promise.resolve(); assert.throws(() => s.set(() => ({ n: 9 })), /not a promise/);
+test("a commit returns a list or nothing", () => {
+  let doc = { n: 0 }, said; const s = createStore({ get: () => doc, subscribe: () => () => {}, commit(next) { doc = next; return said; } }); for (said of [undefined, []]) same(s.set((now) => ({ n: now.n + 1 })), []); assert.equal(doc.n, 2); said = ["no"]; s.set(() => ({ n: 3 })).push("mine"); same(said, ["no"]); for (said of [3, true, false, null, "no", {}, Promise.resolve()]) assert.throws(() => s.set(() => ({ n: 9 })), /a list of problems, or nothing/);
 });
 test("a listener of the session can't write through the store while it saves", () => { const kept = new Kept(TICKETS()), s = createStore(kept), refused = []; kept.subscribe(() => { try { s.update("tickets", "b", { title: "x" }); } catch (error) { refused.push(error.message); } }); same(s.update("tickets", "a", { title: "y" }), []); assert.equal(refused.length, 1); assert.match(refused[0], /worked out or saved/); assert.equal(kept.history.length, 1); });
 test("a saved draft and its state change together", () => {
@@ -364,4 +366,8 @@ test("a saved draft and its state change together", () => {
 test("what a check reads isn't watched, its list isn't handed out, and the same state isn't saved again", () => {
   const limit = signal(1), problems = ["no"]; let runs = 0, bad = false; const s = createStore({ value: { n: 0 }, check: () => { limit.get(); return bad ? problems : []; } }); effect(() => { runs++; s.set(() => ({ n: 1 })); }); limit.set(2); assert.equal(runs, 1);
   bad = true; s.set(() => ({ n: 2 })).push("mine"); same(problems, ["no"]); const kept = new Kept(TICKETS()), k = createStore(kept); same(k.set((now) => now), []); assert.equal(kept.history.length, 0);
+});
+test("a list and a field have a text for a name", () => {
+  const f = Symbol("a"), s = createStore({ value: { rows: [{ id: 1, 5: "five", [f]: "A" }], [f]: [] } }), before = s.get(); for (const write of [() => s.update("rows", 1, { [f]: "x" }), () => s.update(f, 1, {}), () => s.draft("rows", 1, f), () => s.draft(f, 1, "t")]) assert.throws(write, /not a symbol/);
+  for (const fields of [null, undefined, "t"]) assert.throws(() => s.update("rows", 1, fields), /the fields to change/); assert.equal(s.get(), before); s.draft("rows", 1, 5).set("typed"); assert.equal(s.draft("rows", 1, "5").get(), "typed");
 });

@@ -292,21 +292,22 @@ const hold = (value) => {
     found.add(next);
     for (const inner of Object.values(next)) open.push(inner); // Not spread into one call: a long list has too many.
   }
-  // Only once all of it is found, so an error on the way leaves nothing half held.
-  for (const one of found) held.add(Object.freeze(one));
+  // Marked only once all of it is found and frozen, so after an error on the way the next try starts again.
+  for (const one of found) Object.freeze(one);
+  for (const one of found) held.add(one);
   return value;
 };
 
 /** @param {any} options */
-export function createStore(options) {
-  const { key = "id" } = options, outside = typeof options.commit === "function";
+export function createStore(options = {}) {
+  const { key = "id" } = options, parts = [options.get, options.subscribe, options.commit].filter((part) => typeof part === "function").length, outside = parts === 3;
   const check = (next, now) => {
     const problems = options.check ? runAs(null, () => options.check(next, now)) : [];
     if (!Array.isArray(problems)) throw new TypeError("check returns a list of problems at once, an empty one when there are none.");
     return problems;
   };
   if (!outside) {
-    if (typeof options.value !== "object" || !options.value) throw new TypeError("A store takes a value to hold, or a session with get, subscribe and commit.");
+    if (parts || typeof options.value !== "object" || !options.value) throw new TypeError("A store takes a value to hold, or a session with get, subscribe and commit.");
     const problems = check(hold(options.value), undefined);
     if (problems.length) throw new Error(`The store's first value isn't valid: ${problems.join("; ")}`);
   }
@@ -325,6 +326,8 @@ export function createStore(options) {
     if (changing) throw new Error("A store can't change while a change to it is worked out or saved. Fix: return the whole next state from the one function, or write once it is saved.");
   };
   const named = (id) => { if (typeof id !== "string" && typeof id !== "number") throw new TypeError(`A row's ${key} is a text or a number, not ${id === null ? "null" : typeof id}.`); };
+  // A symbol has no place in a draft's name, and a store doesn't freeze what it names.
+  const texts = (...names) => { if (names.some((name) => typeof name === "symbol")) throw new TypeError("A store's lists and fields have a text for a name, not a symbol."); };
   const write = (before, change) => {
     let next, problems;
     changing = true;
@@ -342,14 +345,16 @@ export function createStore(options) {
       changing = true;
       let said;
       try { said = runAs(null, () => options.commit(next, before)); } finally { changing = false; }
-      if (typeof said?.then === "function") throw new TypeError("commit saves at once and returns the problems, not a promise.");
-      return Array.isArray(said) ? [...said] : [];
+      if (said !== undefined && !Array.isArray(said)) throw new TypeError("commit saves at once and returns a list of problems, or nothing.");
+      return [...(said || [])];
     });
   };
   const set = (change) => { refuse(); return write(now(), change); };
   const update = (list, id, fields) => {
     refuse();
     named(id);
+    if (typeof fields !== "object" || !fields) throw new TypeError("update takes the fields to change, by their names.");
+    texts(list, ...Reflect.ownKeys(fields));
     const from = now(), old = row(from, list, id);
     if (!rows(from, list)) return [`There is no list ${String(list)}.`];
     if (!old) return [`${String(list)} has ${rows(from, list).some((r) => r?.[key] === id) ? "more than one row" : "no row"} with the ${key} ${String(id)}.`];
@@ -359,7 +364,8 @@ export function createStore(options) {
   };
   const draft = (list, id, field) => {
     named(id);
-    const name = JSON.stringify([list, typeof id, String(id), field]);
+    texts(list, field);
+    const name = JSON.stringify([String(list), typeof id, String(id), String(field)]);
     const saved = () => { const r = row(state.get(), list, id); return r && Object.hasOwn(r, field) ? r[field] : undefined; };
     const text = computed(() => { const all = drafts.get(); return all.has(name) ? all.get(name) : saved(); });
     const keep = (edit) => { const all = new Map(runAs(null, drafts.get)); edit(all); drafts.set(all); };
