@@ -84,9 +84,9 @@ export interface StoreSession<T> { get(): T; subscribe(changed: () => void): () 
 export declare function createStore<T extends object>(options: StoreRules<T> & StoreSession<T>): Store<T>;
 export declare function createStore<T extends object>(options: StoreRules<T> & { value: T }): Store<T>;
 
-export interface EachOptions {
+export interface EachOptions<T extends object = any> {
   /** The field that tells a row from the others, "id" unless set: a text or a number, one of its own for each row. */
-  key?: string;
+  key?: keyof T & string;
   /** Aborting it stops the list, as calling what each returns does. */
   signal?: AbortSignal;
 }
@@ -96,13 +96,15 @@ export interface EachOptions {
  * effects of a row that changed run. Those effects stop when the row leaves the list, and gone, an AbortSignal, aborts then.
  * What row reads while it builds isn't watched.
  *
- * An element whose key stays is moved, never built again, and the fewest elements move. Where the browser has moveBefore they
- * keep all their state. Elsewhere the rows that hold the focus, an open popover or a modal dialog stay put and the others
- * move around them. Would two of those have to cross, the old order stays until one is let go; their data comes at once.
- * The focus of a row that leaves goes to the row after it, to the same control or else the first, then to the one before, and
- * to parent when neither can take it.
+ * An element whose key stays is moved, never built again, and the fewest elements move. Where the browser has moveBefore, a
+ * move keeps the focus, typed text, open details, popovers and dialogs, but not a selection of text on the page. Elsewhere the
+ * rows that hold the focus, an open popover or a modal dialog stay put and the others move around them. Would two of those
+ * have to cross, the old order stays until one is let go; their data comes at once.
+ * The focus of a row that leaves goes to the row after it, to the same control or else the first, then to the one
+ * before, then to the list's first row, and to parent when none can take it.
  *
  * A list with a missing or a repeated key, or a row that can't be built, throws and leaves the page as it was. The next list
- * is drawn again. Stopping, by the function each returns, the signal or the effect it was made in, takes its rows out.
+ * is drawn again. Stopping, by the function each returns, the signal or the effect it was made in, takes its rows out,
+ * also in the middle of an update.
  */
-export declare function each<T extends object>(parent: Element | ShadowRoot, list: ReadonlySignal<readonly T[]>, row: (item: ReadonlySignal<T>, gone: AbortSignal) => Element, options?: EachOptions): Stop;
+export declare function each<T extends object>(parent: Element | ShadowRoot, list: ReadonlySignal<readonly T[]>, row: (item: ReadonlySignal<T>, gone: AbortSignal) => Element, options?: EachOptions<T>): Stop;
