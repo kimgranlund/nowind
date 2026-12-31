@@ -556,6 +556,13 @@ test("hydrate takes a page, an element or a shadow root", () => {
 test("hydrate writes an element that has options of its own", () => {
   for (const options of [{ min: 0 }, [{ value: "s" }, { value: "m" }]]) { const { h, template } = markup(), make = (attrs) => h("li", attrs, h("x-n", { "data-nw-value": "size" })), served = make({ "data-nw-key": "a" }); Object.assign(served.kids[0], { options, value: "m" }); hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows: signal([{ id: "a", size: "l" }]) } }); assert.equal(served.kids[0].value, "l"); }
 });
+test("hydrate writes a choice list nobody touched", () => {
+  for (const [now, then] of [["s", "l"], ["m", "m"]]) { const { h, template } = markup(), make = (attrs) => h("li", attrs, h("select", { "data-nw-value": "size" })), served = make({ "data-nw-key": "a" }), [field] = served.kids; Object.assign(field, { options: [{ value: "" }, { value: "s" }, { value: "m" }, { value: "l" }], value: now, cloneNode: () => ({ value: "s" }) }); hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows: signal([{ id: "a", size: "l" }]) } }); assert.equal(field.value, then); }
+});
+test("hydrate makes the custom elements of its root before it draws", () => {
+  const { doc, h, row, template } = markup(), served = row("a"), ul = h("ul", {}, served, template({ "data-nw-each": "rows" }, row())), seen = []; doc.defaultView.customElements = { upgrade: (root) => seen.push(root === ul, served.kids[1].value) };
+  hydrate(ul, { lists: { rows: signal([{ id: "a", title: "A" }]) } }); same([...seen, served.kids[1].value], [true, "", "A"]);
+});
 test("hydrate writes an input whose default the browser wrote otherwise", () => {
   for (const [now, then] of [["#ff0000", "#00ff00"], ["#0000ff", "#0000ff"]]) { const { h, template } = markup(), make = (attrs) => h("li", attrs, h("input", { "data-nw-value": "tint", value: "#FF0000" })), served = make({ "data-nw-key": "a" }), [field] = served.kids; field.value = now; hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows: signal([{ id: "a", tint: "#00ff00" }]) } }); assert.equal(field.value, then); }
 });

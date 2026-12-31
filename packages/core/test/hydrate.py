@@ -128,6 +128,20 @@ test = """async (fallback) => {
   const place = document.body.appendChild(document.createElement('ul')); place.append(loose); const [tint, size] = place.querySelectorAll('input');
   hydrate(place, {lists: {looks}}); ok(tint.value + size.value === '#00ff000.7', 'defaults ' + tint.value + size.value); place.remove();
   names.push('a fragment, defaults');
+
+  // A choice list nobody touched follows the data however the browser chose its start, and one a person set stays. A custom
+  // element in a part that isn't on the page yet is made one first.
+  const O = (...all) => all.map((v) => '<option' + (v[1] || '') + ' value="' + v[0] + '">' + v[0] + '</option>').join(''), plain = O(['s'], ['m'], ['l']);
+  for (const [attrs, options] of [['', plain], ['', O(['', ' disabled'], ['s'], ['m'], ['l'])], ['', O(['', ' disabled selected'], ['m', ' selected'], ['l'])], ['', '<optgroup disabled>' + O(['s']) + '</optgroup>' + O(['m'], ['l'])], [' size="3"', plain], [' multiple', plain]]) for (const touched of [false, true]) {
+    const pick = document.body.appendChild(document.createElement('ul')), S = '<select data-nw-value="v"' + attrs + '>' + options + '</select>';
+    pick.innerHTML = '<li data-nw-key="a">' + S + '</li><template data-nw-each="picks"><li>' + S + '</li></template>'; const field = pick.querySelector('select'); if (touched) field.value = 'm';
+    const same = touched && field.cloneNode(true).value === 'm'; hydrate(pick, {lists: {picks: signal([{id: 'a', v: 'l'}])}}); ok(field.value === (touched && !same ? 'm' : 'l'), 'choice ' + attrs + options + touched + field.value); pick.remove();
+  }
+  customElements.define('x-late', class extends HTMLElement { set value(n) { this.textContent = 'set:' + n; } get value() { return ''; } });
+  const held = document.createElement('template'); held.innerHTML = '<li data-nw-key="a"><x-late data-nw-value="n"></x-late></li><template data-nw-each="late"><li><x-late data-nw-value="n"></x-late></li></template>';
+  const off = document.createElement('ul'), rows6 = signal([{id: 'a', n: 1}, {id: 'b', n: 2}]); off.append(held.content.cloneNode(true)); hydrate(off, {lists: {late: rows6}}); document.body.append(off); rows6.set([{id: 'a', n: 5}, {id: 'b', n: 6}]);
+  ok(off.textContent === 'set:5set:6', 'made one first ' + off.textContent); off.remove();
+  names.push('choice lists, off the page');
   return names;
 }"""
 

@@ -579,15 +579,15 @@ const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text 
 export const each = (parent, list, row, options) => keyed(parent, list, row, { key: options?.key, signal: options?.signal });
 
 const EACH = "data-nw-each", KEY = "data-nw-key";
-// Whether a person changed a field: since a list last wrote it, or since the page came. A choice list starts on the option
-// marked selected, else on its first, and an input on what the browser makes of its attributes (a color is written small, a
-// range has a middle). An element without a default can't tell.
+// Whether a person changed a field: since a list last wrote it, or since the page came. What it came with is what the browser
+// makes of the same element anew: a copy of a choice list (one of an input keeps what is typed), a new input with the same
+// attributes (a color is written small, a range has a middle). An element without a default can't tell.
 const written = new WeakMap();
 const start = (el) => {
-  if (el.localName === "select") return ([...el.options].find((option) => option.defaultSelected) || el.options[0])?.value;
-  if (el.localName !== "input") return el.defaultValue;
+  if (el.localName === "select") return el.cloneNode(true).value;
+  if (el.localName !== "input") return el.localName === "textarea" ? el.defaultValue.replace(/\r\n?/g, "\n") : el.defaultValue;
   const plain = el.ownerDocument.createElement("input"); // The type comes last: it reads the others.
-  for (const name of ["min", "max", "step", "value", "type"]) if (el.hasAttribute(name)) plain.setAttribute(name, el.getAttribute(name));
+  for (const name of ["min", "max", "step", "multiple", "alpha", "colorspace", "value", "type"]) if (el.hasAttribute(name)) plain.setAttribute(name, el.getAttribute(name));
   return plain.value;
 };
 const typedIn = (el) => {
@@ -661,6 +661,8 @@ export function hydrate(root, options) {
     runAs(null, () => { for (const el of out) { if (active && el.contains(active)) passFocus(el, active, kept.filter((other) => !out.includes(other)), parent); el.remove(); } });
     if (out.length) console.warn(`${name}: ${out.length} of the page's rows didn't match the list or its template and were taken out.`);
   };
+  // In a part that isn't on the page yet a custom element may wait to be made one: a value set before that would hide its own.
+  runAs(null, () => (root.ownerDocument ?? root).defaultView.customElements?.upgrade(root));
   // One effect holds the lists, so they stop, and can be started again, together: by this function's answer, the signal or
   // the effect it is called in.
   return effect(() => {
