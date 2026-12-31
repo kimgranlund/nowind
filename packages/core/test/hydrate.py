@@ -96,6 +96,15 @@ test = """async (fallback) => {
   open.set([{id: 2, title: 'New'}, {id: 1, title: 'One!'}]); closed.set([]); ok(both.textContent === 'NewOne!', 'two lists ' + both.textContent);
   halt2(); open.set([]); ok(both.textContent === 'NewOne!', 'stopped with its effect'); hydrate(both, {lists: {open, closed}}); ok(both.textContent === '', 'and started again');
   names.push('two in one parent');
+
+  // Code of the page that hears a stale row go, or the focus move on, and reads a signal doesn't start the lists again.
+  const theme = signal('light'), once = document.body.appendChild(document.createElement('ul')); let mounts = 0;
+  customElements.define('x-old', class extends HTMLElement { disconnectedCallback() { theme.get(); } });
+  once.innerHTML = '<li data-nw-key="old"><x-old></x-old><input data-nw-value="title"></li><li data-nw-key="a"><input data-nw-value="title"></li><template data-nw-each="rows"><li><input data-nw-value="title"></li></template>';
+  once.querySelector('input').focus(); const hear = () => theme.get(); document.addEventListener('focusin', hear);
+  hydrate(once, {lists: {rows: signal([{id: 'a', title: 'A'}])}, mount: () => mounts++}); theme.set('dark'); document.removeEventListener('focusin', hear);
+  ok(mounts === 1 && order(once) === 'a' && once.contains(document.activeElement), 'mounted once, not ' + mounts); once.remove();
+  names.push('once');
   return names;
 }"""
 

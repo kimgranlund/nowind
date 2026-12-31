@@ -601,6 +601,12 @@ export const BREAKS = [
   ["a list that can't take the focus left with a tabindex", "packages/core/src/signals.js", (s) => s.replace("{ once: true }); else bare();", "{ once: true });"), "a list that can't take the focus stays bare"],
   ["a list refused twice", "packages/core/src/signals.js", (s) => s.replace("    waiting = null;\n    watcher?.disconnect();\n", ""), "a list refused while an order waits is refused once"],
   ["a list on no element", "packages/core/src/signals.js", (s) => s.replace("if (!parent?.ownerDocument) throw", "if (false) throw"), "each and hydrate say what they take"],
+  ["what is read as a stale row goes starts the lists again", "packages/core/src/signals.js", (s) => s.replace("runAs(null, () => { for (const el of out)", "(0, ((f) => f()))(() => { for (const el of out)"), "hydrate isn't started again by what is read as a stale row goes"],
+  ["a stop in the first draw that takes rows out", "packages/core/src/signals.js", (s) => s.replace("    if (over(reader)) return;\n", ""), "hydrate stopped or failed at its start leaves the rest and starts again"],
+  ["templates that stay taken after an error in mount", "packages/core/src/signals.js", (s) => s.replace("catch (error) { free(); throw error; }", "catch (error) { throw error; }"), "hydrate stopped or failed at its start leaves the rest and starts again"],
+  ["a control without a default taken for typed", "packages/core/src/signals.js", (s) => s.replace('"defaultValue" in el ? el.defaultValue : el.value', "el.defaultValue"), "hydrate writes a control that has no default"],
+  ["a look at the lists that is watched", "packages/core/src/signals.js", (s) => s.replace("identify(runAs(null, () => lists[name].get()), key, true)", "identify(lists[name].get(), key, true)"), "hydrate in an effect isn't run again by its lists"],
+  ["an ID that changes its kind builds the row again", "packages/core/src/signals.js", (s) => s.replace("text: true, keep: true", "text: !!template.nope, keep: true"), "hydrate counts an ID by its text in an update too"],
   ["a template at work for two lists", "packages/core/src/signals.js", (s) => s.replace("filter((template) => !following.has(template))", "filter(() => true)"), "hydrate again takes up only what is new"],
   ["a draft that compares with what a session last told", "packages/core/src/signals.js", (s) => s.replace("Object.is(value, kept())", "Object.is(value, runAs(null, saved))"), "a draft set back to what a session holds is gone"],
 ];

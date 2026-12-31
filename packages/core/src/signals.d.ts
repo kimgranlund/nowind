@@ -134,7 +134,8 @@ export interface HydrateOptions<L extends PageLists> {
  *
  * A bound value is written when its own field changes, over what is typed then: keep what isn't saved in a store's draft.
  * Every template, list and ID is looked at before the first row is drawn, so a mistake in one changes nothing. An error in
- * mount stops all of them, with what was drawn until then on the page. Calling it again takes up only templates that have
+ * mount while hydrate starts stops all of them, with what was drawn until then on the page; later it reaches whoever set the
+ * list, the page stays as it was and the next list is drawn. Calling it again takes up only templates that have
  * come since. Stopping, by the function hydrate returns, the signal or the effect it was called in, leaves the rows on the
  * page.
  */

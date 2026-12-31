@@ -546,7 +546,7 @@ const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text 
       if (el.parentNode === parent) el.remove();
     }
     if (halted()) return leave();
-    // Firefox takes the focus from a textarea that moveBefore moves.
+    // Firefox takes the focus from a textarea that moveBefore moves, with no blur. Given back, it does fire focus.
     if (active && order.some((el) => el.contains(active)) && [null, parent.ownerDocument.body].includes(root().activeElement)) active.focus({ preventScroll: true });
     if (waiting) watcher?.observe(parent, { childList: true, subtree: true });
     if (errors.length) all(errors.map((error) => () => { throw error; }));
@@ -641,7 +641,8 @@ export function hydrate(root, options) {
     // The list says what is there. A served row it doesn't have, or one built from another template, goes for good.
     const out = [...stale, ...served.values()], active = parent.getRootNode().activeElement;
     served.clear();
-    for (const el of out) { if (active && el.contains(active)) passFocus(el, active, kept.filter((other) => !out.includes(other)), parent); el.remove(); }
+    // An author's code that hears a row go isn't watched, or what it reads would start all the lists again.
+    runAs(null, () => { for (const el of out) { if (active && el.contains(active)) passFocus(el, active, kept.filter((other) => !out.includes(other)), parent); el.remove(); } });
     if (out.length) console.warn(`${name}: ${out.length} of the page's rows didn't match the list or its template and were taken out.`);
   };
   // One effect holds the lists, so they stop, and can be started again, together: by this function's answer, the signal or

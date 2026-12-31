@@ -532,4 +532,20 @@ test("a list refused while an order waits is refused once", async () => {
 test("each and hydrate say what they take", () => {
   const p = page(signal(R("a"))), { h } = markup(); for (const [fn, why] of [[() => each(null, signal([]), () => p.parent), /takes the element its rows go in/], [() => each(p.parent, signal([]), null), /takes a function that builds a row/], [() => hydrate(null, { lists: {} }), /takes the part of the page/], [() => hydrate(h("ul"), null), /lists by name/], [() => hydrate(h("ul"), { lists: {}, mount: "x" }), /mount is a function/]]) assert.throws(fn, why);
 });
+test("hydrate isn't started again by what is read as a stale row goes", () => {
+  const { h, row, template } = markup(), theme = signal("light"), rows = signal([{ id: "a" }]), old = row("old"), ul = h("ul", {}, old, template({ "data-nw-each": "rows" }, row())); let mounted = 0;
+  old.remove = function () { theme.get(); Node.prototype.remove.call(this); }; quiet(() => hydrate(ul, { lists: { rows }, mount: () => { mounted++; } })); theme.set("dark"); assert.equal(mounted, 1);
+});
+test("hydrate stopped or failed at its start leaves the rest and starts again", () => {
+  for (const how of ["stop", "error"]) {
+    const { h, row, template } = markup(), rows = signal([{ id: "a" }, { id: "b" }, { id: "c" }]), life = new AbortController(), ul = h("ul", {}, row("a"), row("b"), row("c"), row("old"), template({ "data-nw-each": "rows" }, row())), kids = [...ul.kids];
+    const start = () => hydrate(ul, { lists: { rows }, signal: life.signal, mount: (el, item) => { if (item.get().id === "b") { if (how === "stop") life.abort(); else throw new Error("no mount"); } } });
+    if (how === "stop") start(); else assert.throws(start, /no mount/); same([how, ul.kids.length, ul.kids.every((kid, i) => kid === kids[i])], [how, 5, true]);
+    let mounted = 0; same(quiet(() => hydrate(ul, { lists: { rows }, mount: () => { mounted++; } })).length, 1); same([mounted, ul.kids.length], [3, 4]);
+  }
+});
+test("a mount that throws in an update reaches the setter, and the page stays", () => { const { h, row, template } = markup(), rows = signal([{ id: "a" }]), ul = h("ul", {}, template({ "data-nw-each": "rows" }, row())); hydrate(ul, { lists: { rows }, mount: (el, item) => { if (item.get().id === "bad") throw new Error("no mount"); } }); const kids = [...ul.kids]; assert.throws(() => rows.set([{ id: "bad" }]), /no mount/); same(ul.kids, kids); rows.set([{ id: "a" }, { id: "b" }]); assert.equal(ul.kids.length, 3); });
+test("hydrate writes a control that has no default", () => { const { h, template } = markup(), meter = (attrs) => { const el = h("li", attrs, h("meter", { "data-nw-value": "level" })); el.kids[0].value = "0.2"; return el; }, ul = h("ul", {}, meter({ "data-nw-key": "a" }), template({ "data-nw-each": "rows" }, meter({}))); hydrate(ul, { lists: { rows: signal([{ id: "a", level: 0.7 }]) } }); assert.equal(ul.kids[0].kids[0].value, "0.7"); });
+test("hydrate in an effect isn't run again by its lists", () => { const { h, row, template } = markup(), rows = signal([{ id: "a" }]), ul = h("ul", {}, template({ "data-nw-each": "rows" }, row())); let runs = 0; effect(() => { runs++; hydrate(ul, { lists: { rows } }); }); rows.set([{ id: "b" }]); assert.equal(runs, 1); });
+test("hydrate counts an ID by its text in an update too", () => { const { h, row, template } = markup(), rows = signal([{ id: 1 }]), ul = h("ul", {}, template({ "data-nw-each": "rows" }, row())); hydrate(ul, { lists: { rows } }); const [el] = ul.kids; rows.set([{ id: "1" }]); assert.equal(ul.kids[0], el); });
 test("hydrate again takes up only what is new", () => { const { h, row, template } = markup(), rows = signal([{ id: "a" }]), root = h("div", {}, h("ul", {}, template({ "data-nw-each": "rows" }, row()))); let mounted = 0; const start = () => hydrate(root, { lists: { rows }, mount: () => { mounted++; } }), first = start(); start(); assert.equal(mounted, 1); root.append(h("ul", {}, template({ "data-nw-each": "rows" }, row()))); start(); assert.equal(mounted, 2); first(); start(); assert.equal(mounted, 3); });
