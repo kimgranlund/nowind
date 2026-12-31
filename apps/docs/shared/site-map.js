@@ -29,12 +29,16 @@
   // The group being read, so a change of view keeps it at the top. The list has columns, where several groups cross that
   // line: there it is the one that starts nearest to it.
   const line = () => one("[data-map-bar]").getBoundingClientRect().bottom;
-  let last = null;
+  let last = null, stood = 0;
   function at() {
     const y = line(), seen = last && !last.el.hidden && last.el.getBoundingClientRect(), open = groups.filter((g) => !g.el.hidden).map((g) => ({ g, box: g.el.getBoundingClientRect() }));
+    // The page hasn't been scrolled since a group was shown, so that is the one, also where the page is too short to bring
+    // it to the line, or a late font moved it.
+    if (seen && Math.abs(scrollY - stood) < 2) return last;
     // At the end of the page the last groups can't reach the line, so the one last shown counts while it is in view.
     if (seen && seen.bottom > y && seen.top < innerHeight && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) return last;
-    if (map.dataset.map === "tiles") return open.find(({ box }) => box.bottom > y + 8)?.g;
+    // A group with less of its tiles in view than a name takes has been read: the next one is on the page then.
+    if (map.dataset.map === "tiles") return (open.find(({ g }) => g.el.querySelector("ul").getBoundingClientRect().bottom > y + 40) || open.at(-1))?.g;
     const off = ({ g, box }) => Math.abs(box.top - y) - (g === last ? 8 : 0);
     return open.sort((a, b) => off(a) - off(b))[0]?.g;
   }
@@ -44,6 +48,7 @@
     last = g;
     g.el.toggleAttribute("data-map-chosen", chosen);
     g.el.scrollIntoView({ block: "start", behavior: "instant" });
+    stood = scrollY;
   }
   function look(view, keep = true) {
     const group = keep && (scrollY > 0 || last) && at();
@@ -112,7 +117,7 @@
   }
 
   for (const b of views) b.addEventListener("click", () => { look(b.dataset.mapView); kept.set("nowind-site-map", b.dataset.mapView); });
-  input.addEventListener("input", () => { search(); scrollTo({ top: 0, behavior: "instant" }); });
+  input.addEventListener("input", () => { search(); last?.el.removeAttribute("data-map-chosen"); last = null; scrollTo({ top: 0, behavior: "instant" }); });
   input.addEventListener("keydown", (e) => {
     if (e.isComposing || e.keyCode === 229) return;
     if (e.key === "Enter" && input.value.trim() && found.length) { e.preventDefault(); found[0].a.click(); }
@@ -128,9 +133,12 @@
     name.focus({ preventScroll: true });
   });
 
-  // Firefox leaves a tile that takes the focus where it is while some of it shows, also when the bars cover its top.
+  // Firefox leaves a tile that takes the focus where it is while some of it shows, also when the bars cover its top
+  // or its name is below the page.
   one("[data-map-groups]").addEventListener("focusin", ({ target }) => requestAnimationFrame(() => {
-    if (target.matches("[data-map-page]:focus-visible") && target.getBoundingClientRect().top < line()) target.scrollIntoView({ block: "start", behavior: "instant" });
+    if (!target.matches("[data-map-page]:focus-visible")) return;
+    const box = target.getBoundingClientRect(), over = box.top < line();
+    if (over || box.bottom > innerHeight) target.scrollIntoView({ block: over ? "start" : "end", behavior: "instant" });
   }));
 
   // On a phone the groups are a strip that scrolls sideways.
@@ -148,11 +156,12 @@
   const first = returned ? null : location.hash ? groups.find((g) => "#" + g.el.id === location.hash) : groups.find((g, i) => i && g.pages.includes(here));
   if (first) {
     show(first);
-    // WebKit runs this before the stylesheets apply, so the place is only known once the page has loaded. A person who has
-    // moved by then stays where they are.
+    // WebKit runs this before the stylesheets apply, so the place is only known once the page has loaded, and it doesn't hold
+    // the place when a font that comes later makes a name wrap. A person who has moved by then stays where they are.
     let moved = document.readyState === "complete";
     for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(type, () => { moved = true; }, { once: true, passive: true, capture: true });
-    addEventListener("load", () => { if (!moved) requestAnimationFrame(() => { measure(); show(first); }); }, { once: true });
+    const place = () => requestAnimationFrame(() => { if (!moved) { measure(); show(first); } });
+    addEventListener("load", () => { place(); requestAnimationFrame(() => document.fonts.ready.then(place)); }, { once: true });
   }
   if (matchMedia("(hover: hover)").matches && !returned) input.focus({ preventScroll: true });
 })();
