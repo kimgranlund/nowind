@@ -38,7 +38,7 @@ export const widgetGuidance = {
   },
   "product": {
     task: "Show the Fjord daypack while it’s out of stock.",
-    adapt: "In the large card, change “In stock” to “Sold out” and replace success with neutral in all three badge color classes. Add disabled to both Add to bag buttons.",
+    adapt: "In the large card, change “In stock” to “Sold out” and replace success with neutral in all three badge color classes. In the medium and large cards, add disabled to the Add to bag button.",
     result: "The large card shows a Sold out badge. The medium and large cards keep their buttons, but neither accepts a click. The small card still shows the price.",
     behavior: "Your app checks inventory and adds the selected product to the bag when it’s available.",
   },
@@ -77,7 +77,7 @@ export const widgetGuidance = {
   },
   "inbox": {
     task: "Show who sent a revised invoice and give readers a way to open their mail.",
-    adapt: "In the medium and large cards, change Ravi Bhatt’s subject from “June invoice attached” to “Revised June invoice”. Replace # in the “Open the inbox” link with your inbox URL.",
+    adapt: "In the medium and large cards, change Ravi Bhatt’s subject from “June invoice attached” to “Revised June invoice”. In the large card, replace # in the “Open the inbox” link with your inbox URL.",
     result: "The new subject appears under Ravi’s name in both lists. The large card links to the inbox below the four messages. The small card still shows 12 unread.",
     behavior: "The message rows are plain text. Your app loads recent mail and counts unread messages. The browser follows the link you supply.",
   },

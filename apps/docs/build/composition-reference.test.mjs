@@ -54,6 +54,11 @@ test("composition pages share sections, copy and links with Markdown", () => {
     }
     const copies = [...md.matchAll(/```html\n([\s\S]*?)\n```/g)].map(m => m[1]);
     assert.match(copies[0], /^<!doctype html>[\s\S]*nowind\.min\.css[\s\S]*<body>[\s\S]*<\/body>\n<\/html>$/);
+    if (prefix === "w") {
+      assert.ok(html.includes('<div data-example class="tier-product overflow-x-auto">'), r.file);
+      assert.doesNotMatch(md.replaceAll("../../packages/patterns/widgets/" + c.slug + ".json", "")
+        .replaceAll("../../packages/catalogs/dist/nowind.catalog.json", ""), /__VERSION__|\.\.\/\.\.\/packages\//);
+    } else assert.doesNotMatch(md, /__VERSION__|\.\.\/\.\.\/packages\//);
     assert.doesNotMatch(copies.join(""), /__VERSION__|\.\.\/\.\.\/packages\//);
     const names = copies.flatMap(source => [...source.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
     if (names.length) assert.equal(copies.length, 2, r.file);
