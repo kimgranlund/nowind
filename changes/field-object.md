@@ -1,1 +1,0 @@
-- **A2UI fields keep drawing when a binding holds an object.** The field ignores the object and other components still render. A live select can appear blank while static HTML shows the first option. A later valid update restores its value. An empty Rating now shows zero filled stars.

@@ -3,10 +3,11 @@ import { css, gallery, lab, palettesOnly, preview } from "./theme-preview.mjs";
 
 const { example } = JSON.parse(readFileSync(new URL("home.json", import.meta.url), "utf8"));
 const steps = Array.from({ length: 12 }, (_, i) => i + 1);
-const crimson = [...steps, ...steps.map(n => "a" + n)]
-  .map(step => `  --accent-1-${step}: var(--colors-crimson-${step});`).join("\n");
-
-const crimsonTokens = Object.fromEntries([...steps, ...steps.map(n => "a" + n)].map(step => [`--accent-1-${step}`, `var(--colors-crimson-${step})`]));
+// The released core needs the explicit steps. Color and Themes use the same recipe.
+export const crimsonTokens = {
+  ...Object.fromEntries([...steps, ...steps.map(n => "a" + n)].map(step => [`--accent-1-${step}`, `var(--colors-crimson-${step})`])),
+  "--accent-1-contrast": "var(--accent-1-contrast-white)",
+};
 
 const brand = { "--accent-1-seed": "oklch(0.634 0.213 1)" }, partner = { "--accent-1-seed": "oklch(0.463 0.081 188)" }, pair = { "--accent-1-seed": "light-dark(oklch(0.508 0.187 7), oklch(0.709 0.163 0))" };
 
@@ -29,7 +30,7 @@ export const themeGuides = [
     sections: [
       {
         id: "accent", title: "Set the brand color", blocks: [
-          'Seeds are newer than 1.11.1, where the color below has no effect. Use the <a href="palette-seeds.html#build">build from main</a>, or <a href="#palette">set every step</a>.',
+          'Seeds need Nowind 1.12.0 or later. On an earlier version, <a href="#palette">set every step</a>.',
           'Save these files together. Load your <code>theme.css</code> after the <a href="packages.html">core stylesheet</a>, outside any layer.',
           { file: "index.html", lang: "HTML", source: page("https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css") },
           { file: "theme.css", lang: "CSS", source: css(brand) },
@@ -39,12 +40,9 @@ export const themeGuides = [
       },
       {
         id: "palette", title: "Set every step", blocks: [
-          'Use this in 1.11.1, or to keep the exact steps of a color library. It sets all 12 colors, their 12 transparent counterparts and the label on a solid fill. For a light family like amber, use <code>--accent-1-contrast-black</code> for the label.',
-          { file: "theme.css", lang: "CSS", source: `:root {
-${crimson}
-  --accent-1-contrast: var(--accent-1-contrast-white);
-}` },
-          preview({ ...crimsonTokens, "--accent-1-contrast": "var(--accent-1-contrast-white)" }, { palettes: [["accent-1", "Accent 1, steps 1 to 12"], ["accent-1", "Accent 1, transparent steps a1 to a12", true]] }),
+          'Use this before 1.12.0, or to keep the exact steps of a color library. It sets all 12 colors, their 12 transparent counterparts and the label on a solid fill. For a light family like amber, use <code>--accent-1-contrast-black</code> for the label.',
+          { file: "theme.css", lang: "CSS", source: css(crimsonTokens) },
+          preview(crimsonTokens, { palettes: [["accent-1", "Accent 1, steps 1 to 12"], ["accent-1", "Accent 1, transparent steps a1 to a12", true]] }),
           'See <a href="colour.html">Color</a> to choose a step for each use.',
         ],
       },
@@ -77,13 +75,13 @@ ${example.html}
 </div>
           </div>` },
           'The first button keeps the page’s color. The <code>palette</code> class recalculates the steps in the region, and <code>scope</code> does the same for sizes and element defaults. A scope sizes controls from its own font size. Set <code>--font-control</code> and <code>--bg-page</code> locally if those need to change.',
-          'In 1.11.1, use <code>scope</code> alone and set every step on <code>#partner</code>.',
+          'Before 1.12.0, use <code>scope</code> alone and set every step on <code>#partner</code>.',
         ],
       },
       {
         id: "modes", title: "Check light and dark", blocks: [
           'Nowind follows the system setting. Add <code>data-color-mode="dark"</code> to <code>&lt;html&gt;</code> or just the partner region. Switch to <code>light</code> to compare, then remove the attribute to follow the system again.',
-          'One seed works in both modes. To choose a color for each, give the seed a pair. The first value applies in light mode and the second in dark mode. In 1.11.1, give each step a pair the same way.',
+          'One seed works in both modes. To choose a color for each, give the seed a pair. The first value applies in light mode and the second in dark mode. Before 1.12.0, give each step a pair the same way.',
           { file: "theme.css", lang: "CSS", source: css(pair) },
           preview(pair, { palettes: [["accent-1", "Accent 1, steps 1 to 12"]] }),
         ],
@@ -91,7 +89,7 @@ ${example.html}
       {
         id: "tokens", title: "Use tokens in design tools", blocks: [
           'Import <a href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.tokens.json">nowind.tokens.json</a> into a tool that reads DTCG 2025.10. The package export is <code>nowind-ui/tokens.json</code>. It records the default product tier with a 16px root, fluid sizing off and no local scope. Your CSS overrides stay in your stylesheet.',
-          'For example, <code>spacing.$value</code> is 4px. In 1.11.1, open <code>accent-1</code> → <code>3</code>. The light color is <code>$value.hex</code> (#ffccb5). The dark color is <code class="whitespace-normal wrap-anywhere">$extensions["dev.nowind"].modes.dark.hex</code> (#542814). If the dark entry is absent, reuse the light value.',
+          'For example, <code>spacing.$value</code> is 4px. Open <code>accent-1</code> → <code>3</code> in the file for your version. Read the light color from <code>$value.hex</code> and the dark color from <code class="whitespace-normal wrap-anywhere">$extensions["dev.nowind"].modes.dark.hex</code>. If the dark entry is absent, reuse the light value.',
           'In the same extension, <code>css</code> gives the property name and <code>interface</code> tells you how to use it. Set an <code>input</code> like <code>--accent-1-3</code>. Read a <code>public</code> value like <code>--spacing</code> with <code>var()</code>. See <a href="agents.html#lookup">Coding agents</a> to look up a token in the registry.',
         ],
       },
@@ -99,7 +97,7 @@ ${example.html}
   },
   {
     slug: "palette-seeds", title: "Palette seeds", icon: "ph-palette",
-    description: "Build a palette from one color with the CSS on main. The published 1.11.1 package uses individual steps.",
+    description: "Build a palette from one color. Set your accent, paper and ink, and Nowind mixes the steps for light and dark.",
     sections: [
       {
         id: "try", title: "Try your own theme", blocks: [
@@ -114,10 +112,10 @@ ${example.html}
         ],
       },
       {
-        id: "build", title: "Use the build from main", blocks: [
-          'For the npm or CDN files at 1.11.1, follow <a href="themes.html">Themes</a>. To try seeds, run <code>npm ci</code> and <code>npm run build</code> in a checkout of <a href="https://github.com/kimgranlund/nowind/tree/main">main</a>. Copy <code>packages/core/dist/nowind.min.css</code> beside your page.',
-          'Load the local file in place of the CDN link. Start with an empty <code>theme.css</code> so earlier overrides don’t hide the effect of the seed.',
-          { file: "index.html", lang: "HTML", source: page("nowind.min.css") },
+        id: "build", title: "Set up the page", blocks: [
+          'Seeds need Nowind 1.12.0 or later. Save this page and load your <code>theme.css</code> after the core stylesheet.',
+          'Start with an empty <code>theme.css</code> so earlier overrides don’t hide the effect of the seed.',
+          { file: "index.html", lang: "HTML", source: page("https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css") },
         ],
       },
       {

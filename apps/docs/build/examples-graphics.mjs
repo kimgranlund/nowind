@@ -147,7 +147,7 @@ export function graphics(c, entry, { drawnWith }) {
     cases: [
       {
         title: "Stylesheet link",
-        note: "Choose Copy code to copy the link as HTML. The Utility script confirms the copy or selects the code for manual copying.",
+        note: "Press Enter or Space on Copy code. The Utility script confirms the copy or selects the HTML for manual copying. Tab again to focus the code and scroll with the arrow keys.",
         props: c.examples[0].props,
       },
       {

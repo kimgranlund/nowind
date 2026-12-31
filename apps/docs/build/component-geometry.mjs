@@ -15,11 +15,14 @@ function sizesFor(contract) {
   const token = name => registry.tokens.find(t => t.token === name).value;
   const iconBox = parseFloat(token("--icon-box")) / parseFloat(token("--spacing"));
   if (contract.id === "link") {
+    const standalone = root.variants.kind.standalone;
+    const size = standalone.split(" ").find(name => name.startsWith("text-") && registry.tokens.some(t => t.token === "--" + name));
+    if (!size) throw Error("Missing standalone link type size in " + standalone);
     return {
-      intro: "An inline link inherits the surrounding text size. A standalone link uses the base size and leaves a gap before its optional arrow. Neither style sets a fixed height.",
+      intro: `An inline link inherits the surrounding text size. A standalone link uses ${size} and leaves a gap before its optional arrow. Neither style sets a fixed height.`,
       rows: [
-        ["Standalone text", 4],
-        ["Arrow gap", step(root.variants.kind.standalone, "gap")],
+        ["Standalone text", parseFloat(token("--" + size)) / parseFloat(token("--spacing"))],
+        ["Arrow gap", step(standalone, "gap")],
         ["Arrow cell", iconBox],
       ],
     };

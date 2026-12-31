@@ -1,3 +1,0 @@
-- **An old proposal can't overwrite a newer edit.** A `Session` in `@nowind-ui/a2ui/kernel` ties each proposal to the surface it was made on. After any newer edit, undo or redo, or on another surface, `accept` refuses it with `stale: true` and changes nothing; running its steps again makes a new one. Accepting one of two open proposals makes the other stale. `Session.revision` counts the changes.
-- **An edit that changes nothing keeps your Redo.** It answers `unchanged: true` and adds no history, in a `Session`, `nowind-surface` and its MCP server, which also leave the file alone. The design studio adds no version for a drawing that comes back the same.
-- **A redo that can't apply stays**, to try again, as an undo does.

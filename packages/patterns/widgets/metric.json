@@ -295,6 +295,15 @@
           "referenceLabel": "AVG"
         },
         {
+          "id": "series",
+          "component": "column",
+          "gap": "sm",
+          "children": [
+            "fig",
+            "bars"
+          ]
+        },
+        {
           "id": "root",
           "component": "widget",
           "size": "large",
@@ -303,8 +312,7 @@
           "icon": "person-simple-walk",
           "body": "bleed",
           "children": [
-            "fig",
-            "bars"
+            "series"
           ]
         }
       ]

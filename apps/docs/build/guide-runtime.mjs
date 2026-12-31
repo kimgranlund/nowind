@@ -113,13 +113,14 @@ node -p "require('./surface.json').components.map(c => c.id)"` },
       {
         id: "session", title: "Check a proposal before accepting it",
         blocks: [
-          'In a <a href="https://github.com/kimgranlund/nowind">checkout of main</a>, run <code>npm ci</code> and <code>npm run build</code>. Save the original <a href="#inspect">surface.json</a> and this script at the repository root. Version 1.11.1 lacks the <code>stale</code> and <code>unchanged</code> flags used here.',
+          'Install the runtime, then save the original <a href="#inspect">surface.json</a> and this script in the same folder. The <code>stale</code> and <code>unchanged</code> flags need 1.12.0 or later.',
+          { file: "Terminal", lang: "Shell", source: "npm install @nowind-ui/a2ui@__VERSION__" },
           { file: "session.mjs", lang: "JS", source: `import { readFileSync } from "node:fs";
-import { Session } from "./packages/a2ui/src/kernel.js";
+import { Session } from "@nowind-ui/a2ui/kernel";
 
 const read = path => JSON.parse(readFileSync(path, "utf8"));
 const session = new Session(read("surface.json"), {
-  catalog: read("packages/catalogs/dist/nowind.catalog.json"),
+  catalog: read(new URL(import.meta.resolve("@nowind-ui/a2ui/catalog.json"))),
   settings: { proposeAbove: 0 }
 });
 const draft = session.run('set #greet label="Welcome"', { caller: "agent" });
