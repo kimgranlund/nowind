@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { loadContracts, loadPatterns } from "../../../tooling/checks/contracts.mjs";
 import { childIds } from "../../../packages/components/lib/render.mjs";
+import { secondInstance } from "./composition-reference.mjs";
 import { compositionTree } from "./composition-tree.mjs";
 import { composition_record, ITEMS } from "./templates.mjs";
 import { markdown } from "./component-reference.mjs";
@@ -10,7 +11,7 @@ import { markdown } from "./component-reference.mjs";
 const read = file => readFileSync(file, "utf8");
 const docs = name => read("apps/docs/docs/" + name);
 const load = name => JSON.parse(read("packages/catalogs/dist/" + name + ".json"));
-const families = { p: "pattern" };
+const families = { p: "pattern", b: "block" };
 const entries = ITEMS.filter(([, prefix]) => families[prefix]);
 const contracts = Object.fromEntries(loadContracts().map(({ contract }) => [contract.id, contract]));
 const patterns = loadPatterns();
@@ -36,7 +37,7 @@ test("approved introductions and example notes reach both reference formats", ()
 
 test("composition pages share sections, copy and links with Markdown", () => {
   const search = new Set(JSON.parse(read("apps/docs/shared/search.json")).map(row => row[1]));
-  assert.equal(entries.length, 31);
+  assert.equal(entries.length, 40);
   for (const [c, prefix] of entries) {
     const r = composition_record(c, prefix);
     const html = docs(r.file + ".html"), md = docs(r.file + ".md");
@@ -72,7 +73,18 @@ test("composition paths and dependencies match the catalog and agent index", () 
     assert.equal(entry.docs, "site/docs/" + prefix + "-" + id + ".html");
     assert.equal(entry.docs, item.page);
     assert.deepEqual(entry.uses, item.components);
-    const { tree, data, parts } = compositionTree(patterns[id], { contracts });
+    for (const ext of ["html", "md"]) {
+      const page = docs(prefix + "-" + id + "." + ext);
+      assert.ok(page.includes(index.roots.contract[kind] + entry.contract), id);
+      assert.ok(page.includes(index.roots.surface), id);
+      assert.ok(page.includes(entry.surface), id);
+    }
+    const source = JSON.parse(read("packages/patterns/" + entry.contract));
+    const { tree, data, parts, embeds } = compositionTree(source, { contracts, patterns });
+    assert.deepEqual(embeds.map(e => e.pattern), c.patterns ?? []);
+    for (const embed of embeds) {
+      assert.ok(docs(prefix + "-" + id + ".md").includes("](p-" + embed.pattern + ".html#example)"));
+    }
     assert.deepEqual(data, built.data);
     assert.deepEqual(tree.map(({ component, ...node }) => ({ ...node, component: contracts[component].a2ui.name })), built.components, id);
     const ids = [];
@@ -105,4 +117,25 @@ test("table cells retain slot identity and distinguish overrides from defaults",
   assert.equal(parts.find(p => p.id === "pick-3").overrides.checked, undefined);
   const { dependencies } = compositionTree(patterns["sign-in"], { contracts });
   assert.equal(dependencies.find(d => d.component === "button").count, 6);
+});
+
+test("block embeds preserve overrides, omissions and local data", () => {
+  const block = slug => compositionTree(JSON.parse(read("packages/patterns/blocks/" + slug + ".json")), { contracts, patterns });
+  const dashboard = block("dashboard");
+  assert.deepEqual(dashboard.embeds[0].omitted.sort(), ["crumbs", "more", "share"]);
+  assert.equal(dashboard.parts.find(p => p.id === "header-title").props.text, "Overview");
+  const md = docs("b-dashboard.md");
+  assert.match(md, /Omitted · crumbs, share, more/);
+  assert.match(md, /title.text = "Overview"/);
+  const feature = block("feature-section").parts.find(p => p.id === "features");
+  assert.equal(feature.component, "grid");
+  assert.ok(!("align" in feature.props));
+  const signup = block("call-to-action");
+  assert.equal(signup.parts.find(p => p.id === "news-email").props.value.path, "/news/email");
+  assert.equal(signup.data.news.email, "");
+});
+
+test("second copies keep local references and radio groups separate", () => {
+  const source = '<section id="options"><label for="annual">Annual</label><input id="annual" type="radio" name="plan" aria-describedby="options external"><input name="email"><a href="#options">Plans</a><button popovertarget="options">Show</button></section>';
+  assert.equal(secondInstance(source), '<section id="second-options"><label for="second-annual">Annual</label><input id="second-annual" type="radio" name="second-plan" aria-describedby="second-options external"><input name="email"><a href="#second-options">Plans</a><button popovertarget="second-options">Show</button></section>');
 });

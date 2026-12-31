@@ -1,0 +1,1 @@
+- **Nine block guides show how to adapt a whole section.** Copy a complete page and see which parts each embedded pattern changes or leaves out. In the app shell, the Share action can wrap below the breadcrumb on narrow screens. The pricing section and pricing pattern use a tighter gap and fit as many cards per row as their container allows.

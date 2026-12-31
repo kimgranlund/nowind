@@ -9,3 +9,20 @@ export const PAGE_KINDS = {
   glance: { groups: ["Everyday", "Shopping and travel", "Deciding"], what: "Glanceable cards in three sizes: weather, clocks, metrics." },
 };
 export const kindOf = (group) => Object.keys(PAGE_KINDS).find((k) => PAGE_KINDS[k].groups.includes(group)) || "layout";
+
+// Source alternatives use the slug of a component or pattern page. A page can
+// exist without a contract. Never synthesize a protocol type from that slug.
+export function componentTarget(contracts, use) {
+  if (!Object.hasOwn(contracts, use)) return null;
+  const a2ui = contracts[use].a2ui?.name;
+  return { kind: "component", ...(a2ui ? { a2ui } : {}) };
+}
+
+export function chooserAlternative({ use, when }, contracts, patterns, docs) {
+  const component = componentTarget(contracts, use);
+  if (component) return { use, when, ...component };
+  if (Object.hasOwn(patterns, use)) return { use, when, kind: "pattern" };
+  const page = docs.get(`components:${use}`)?.page;
+  if (page) return { use, when, kind: "docs", docs: page };
+  throw new Error(`Unknown chooser alternative: ${use}. Check the contract ID or Docs slug.`);
+}

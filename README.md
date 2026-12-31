@@ -792,7 +792,7 @@ The scripts need Node 18 or later and have one development dependency, TypeScrip
 
 ## Signals
 
-Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 4 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
+Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 6 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
 
 ```js
 import { signal, computed, effect, batch } from "@nowind-ui/core/signals";
@@ -810,6 +810,28 @@ stop();
 - **An effect runs at once,** then after each change to what it read. What it returns, when that is a function, cleans up before the next run and at the end. `effect(fn, { signal })` stops with an `AbortSignal`.
 - **`batch(fn)` groups sets,** so each effect runs once, when `fn` is done. It isn't a transaction: a set before an error stays.
 - **`adapt({ get, subscribe })` reads another library's value** as a signal, and listens to it only while an effect needs it. Its value then stands until the library says it changed, so `subscribe` has to call back on each change.
+
+**A store** holds data that must stay valid. A change is checked as a whole, then saved, or refused with the reasons and nothing altered. What a person has typed but not saved is a draft, kept apart.
+
+```js
+import { createStore, computed } from "@nowind-ui/core/signals";
+
+const store = createStore({
+  value: { tickets: [{ id: "NW-101", title: "Print the door list", closed: false }] },
+  check: (next) => next.tickets.filter((t) => !t.title.trim()).map((t) => `${t.id} needs a title.`),
+});
+const open = computed(() => store.get().tickets.filter((t) => !t.closed)); // a view: read-only
+
+store.update("tickets", "NW-101", { closed: true }); // [], it is saved
+const title = store.draft("tickets", "NW-101", "title");
+title.set("");
+title.save(); // ["NW-101 needs a title."], and the draft stays
+title.discard();
+```
+
+- **`set(change)` takes a function that returns the whole next state** from the current one, which is frozen: copy, don't edit. `update(list, id, fields)` changes one row by its `id`, a text or a number (another field with `key`), wherever a filtered or sorted view shows it. Both return the problems, an empty list when it is saved. `update` and drafts need a state that is a plain object with lists in it, and throw when it is a list or an object of your own class.
+- **`get`, `set`, `save` and `discard` are a draft's.** It stays through other changes, and everyone who asks for the same row and field shares it.
+- **`createStore({ get, subscribe, commit, check })` works on a session** that keeps the state and its undo history itself. `commit(next, now)` saves at once and returns the problems as a list, or nothing; on any other answer, a promise too, the write throws. The store has no undo of its own.
 
 ## Stability
 
