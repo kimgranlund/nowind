@@ -136,6 +136,22 @@ export const BREAKS = [
     delete index.items.find((x) => x.kind === "component" && x.id === "checkbox").docs;
     return JSON.stringify(index);
   }, "components.index.json: checkbox does not match its docs entry"],
+  ["date alternative suggests the calendar widget", "packages/catalogs/dist/chooser.json", (s) => {
+    const chooser = JSON.parse(s);
+    const job = chooser.pages.form.jobs.find(j => j.use === "date-range");
+    job.instead.find(a => a.use === "calendar").kind = "widget";
+    return JSON.stringify(chooser);
+  }, "chooser alternatives retain their source and identify one target"],
+  ["reader link becomes an A2UI recommendation", "packages/catalogs/dist/a2ui.catalog.json", (s) => {
+    const catalog = JSON.parse(s);
+    catalog.components.TextArea.description += " For formatted content, use rich-text.";
+    return JSON.stringify(catalog);
+  }, "Studio recommends runnable components and keeps reading links out of the prompt"],
+  ["checkbox protocol name loses internal capital", "packages/catalogs/dist/components.index.json", (s) => {
+    const index = JSON.parse(s);
+    index.items.find(x => x.kind === "component" && x.id === "checkbox").a2ui = "Checkbox";
+    return JSON.stringify(index);
+  }, "protocol names come from contracts and remain distinct from page slugs"],
   ["checkbox moved to the wrong chooser page", "packages/catalogs/dist/chooser.json", (s) => {
     const chooser = JSON.parse(s);
     const jobs = chooser.pages.form.jobs;
