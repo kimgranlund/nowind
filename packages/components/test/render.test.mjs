@@ -6,9 +6,9 @@ import { render } from "../lib/render.mjs";
 
 const contract = id => JSON.parse(readFileSync(new URL(`../components/${id}.json`, import.meta.url), "utf8"));
 
-test("an image keeps explicit empty alt text and omits only missing alt text", () => {
+test("Image defaults to decorative alt text and keeps supplied descriptions", () => {
   const alt = (props) => / alt="([^"]*)"/.exec(render(contract("image"), { url: "/photo.jpg", ...props }))?.[1];
-  assert.deepEqual([alt({}), alt({ alt: "" }), alt({ alt: "Ada & Kim" }), alt({ alt: "none" })], [undefined, "", "Ada &amp; Kim", "none"]);
+  assert.deepEqual([alt({}), alt({ alt: "" }), alt({ alt: "Ada & Kim" }), alt({ alt: "none" })], ["", "", "Ada &amp; Kim", "none"]);
   assert.match(render(contract("attachment"), { name: "Photo", image: "/photo.jpg" }), /<img[^>]* alt=""/);
 });
 

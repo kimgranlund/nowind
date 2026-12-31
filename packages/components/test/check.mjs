@@ -112,7 +112,7 @@ console.log(JSON.stringify([draw("/a~1b", { "a/b": "Hi" }).includes(">Hi<"), dra
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
-  ["decorative image that drops its alt", "packages/components/lib/render.mjs", (s) => s.replace('v !== "" || decorative', 'v !== ""'), "an image keeps explicit empty alt text and omits only missing alt text"],
+  ["decorative image that drops its alt", "packages/components/lib/render.mjs", (s) => s.replace('v !== "" || decorative', 'v !== ""'), "Image defaults to decorative alt text and keeps supplied descriptions"],
   ["selected chip border that overrides focus", "packages/components/components/choice-group.json", (s) => s.replace("has-checked:bg-neutral-12", "has-checked:border-neutral-8 has-checked:bg-neutral-12"), "a checked chip leaves the border for keyboard focus"],
   ["alternative points to a contract ID instead of its grouped page", "tooling/checks/contracts.mjs", s =>
     s.replace("use: slug || alt.use", "use: alt.use"), "alternative IDs keep their identity when Docs groups or omits a page"],

@@ -1,0 +1,4 @@
+- **Open contracts directly.** The component and pattern indexes include a full URL for each source file. The existing package-relative paths still work.
+- **Load only the scripts the example uses.** The index distinguishes local scripts from A2UI imports for patterns, blocks and widgets. Avatar’s Initials example works without the helper. The Picture example includes it for fallback behavior.
+- **Tab leaves a toolbar after a click on a disabled tool.** Disabled tools no longer send actions. Shift+Tab also leaves the toolbar, and returning focus restores the enabled stop.
+- **Image defaults to an empty alternative.** An omitted description now renders as `alt=""`. Provide a description for any picture that adds information.

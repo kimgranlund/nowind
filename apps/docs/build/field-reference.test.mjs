@@ -69,7 +69,7 @@ test("Split rejects HTML in either pane even without an explicit A2UI opt-out", 
 });
 
 test("Setup and preview use the controls helper only where required", () => {
-  const requiresHelper = new Set(["password-field", "avatar", "range-slider", "menubar", "split"]);
+  const requiresHelper = new Set(["password-field", "range-slider", "menubar", "split"]);
   for (const entry of fields) {
     const { slug } = entry;
     const page = pages.get(slug);
@@ -77,11 +77,23 @@ test("Setup and preview use the controls helper only where required", () => {
     const required = requiresHelper.has(slug);
     assert.equal(page.catalog.controls, required, slug);
     assert.equal(setup.includes("/dist/js/a2ui.bundle.js"), required, slug);
-    for (const script of [page.script, setup]) {
-      assert.equal(script.includes("import { controls }"), required, slug);
-      assert.equal(script.includes("controls(document)"), required, slug);
+    for (const [script, expected] of [[page.script, required || slug === "avatar"], [setup, required]]) {
+      assert.equal(script.includes("import { controls }"), expected, slug);
+      assert.equal(script.includes("controls(document)"), expected, slug);
     }
   }
+});
+
+test("Avatar adds the controls helper only to the picture", () => {
+  const page = pages.get("avatar");
+  assert.equal(page.catalog.scripted, true);
+  assert.equal(page.catalog.controls, false);
+  const variants = page.sections.find(section => section.id === "variants").markdown;
+  const [picture, group] = [...variants.matchAll(/### Utility\n\n```html\n(.*?)\n```/gs)].map(m => m[1]);
+  assert.match(picture, /<img [^>]*data-fallback/);
+  assert.ok(picture.includes("@nowind-ui/a2ui@" + page.version + "/dist/js/a2ui.bundle.js"));
+  assert.match(picture, /controls\(document\)/);
+  assert.doesNotMatch(group, /<script/);
 });
 
 test("picker lint locations identify the module responsible for each case", () => {

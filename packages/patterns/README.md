@@ -20,7 +20,7 @@ npm install @nowind-ui/patterns
 
 ## Load the patterns index
 
-Load `@nowind-ui/patterns/index.json` with npm. For each path listed by `pathFields`, join the package name and the path with a slash. For a browser, resolve `index.base` against the index response URL, then resolve each file or schema path against that base. For earlier indexes use `../` from `dist/index.json` and the same package name. Resolve each `surface` pointer against `index.catalog`.
+Load `@nowind-ui/patterns/index.json` with npm. For each path listed by `pathFields`, join the package name and the path with a slash. In a browser, open a tree’s versioned CDN `url` directly. To use the same host as the index, resolve `index.base` against the index response URL, then resolve each file or schema path against that base. For earlier indexes use `../` from `dist/index.json` and the same package name. Resolve each `surface` pointer against `index.catalog`.
 
 The source schemas refer to `common.schema.json` by filename. Register it under that key using the matching version of `@nowind-ui/components`. The patterns package already installs it. Run this example as a Node ES module to validate Sign in.
 

@@ -420,6 +420,38 @@ test("arrows leave a focused aria-disabled tool in either direction", () => {
   same(m.press("ArrowLeft"), ["Undo", 0]);
   same(m.press("ArrowRight"), ["Save", 0]);
 });
+test("Tab leaves a focused aria-disabled tool and restores the previous stop", async () => {
+  const m = drawn("toolbar", { label: "Drawing", items: [{ label: "Undo" }, { label: "Grid" }, { label: "Save" }] });
+  const stops = () => m.doc.querySelectorAll("button").filter(b => b.getAttribute("tabindex") === "0").map(b => b.textContent);
+  const grid = m.item("Grid"), events = new EventTarget();
+  grid.setAttribute("aria-disabled", "true");
+  grid.addEventListener = events.addEventListener.bind(events);
+  grid.removeEventListener = events.removeEventListener.bind(events);
+  R.controls(m.doc);
+  for (const shiftKey of [false, true]) {
+    const stop = shiftKey ? "Undo" : "Save";
+    m.focus(stop);
+    m.focus("Grid");
+    same(stops(), [stop]);
+    same(m.stops("keydown", { key: "Tab", shiftKey }), false);
+    same(stops(), []);  // no enabled tool in the path of native Tab
+    events.dispatchEvent(new Event("blur"));
+    same(stops(), [stop]);
+  }
+  m.press("Tab");  // the page cancels traversal, so no blur
+  await new Promise(resolve => setTimeout(resolve, 0));
+  same(stops(), ["Undo"]);
+});
+test("a disabled toolbar tool sends no Surface action", () => {
+  const sent = [], m = drawn("toolbar", { label: "Drawing", items: [{ label: "Grid", kind: "toggle" }, { label: "Undo" }] });
+  const surface = new R.Surface(m.doc, { catalog: {}, contracts: { Toolbar: read("components/components/toolbar.json") } }, { onAction: a => sent.push(a.name) });
+  surface.nodes.set("root", { id: "root", component: "Toolbar", action: { name: "edit" } });
+  m.item("Grid").setAttribute("aria-disabled", "true");
+  m.item("Grid").click();
+  same(sent, []);
+  m.item("Undo").click();
+  same(sent, ["edit"]);
+});
 test("a click leaves an aria-disabled toolbar toggle unchanged", () => {
   const m = drawn("toolbar", { label: "Drawing", items: [{ label: "Grid", kind: "toggle" }] });
   R.controls(m.doc);

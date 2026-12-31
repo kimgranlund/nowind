@@ -55,6 +55,24 @@ export function controls(el) {
   el.addEventListener("submit", (e) => { for (const key of e.target.querySelectorAll?.("[data-reveal]") ?? []) reveal(key, false); });
   el.addEventListener("keydown", (e) => {
     const bar = e.target.closest?.("[role=toolbar]");
+    if (bar && !e.defaultPrevented && e.key === "Tab" && disabledTool(e.target)) {
+      // Native Tab starts at the clicked tool. Suspend the enabled stop until
+      // blur so Tab leaves once and an immediate reverse Tab can get back.
+      // A page that cancels Tab never blurs the tool, so restore on timeout too.
+      const button = e.target;
+      const { buttons, stop } = toolbar(bar);
+      if (stop) {
+        stop.setAttribute("tabindex", "-1");
+        const restore = () => {
+          button.removeEventListener("blur", restore);
+          clearTimeout(timer);
+          if (!buttons.some(b => b.getAttribute("tabindex") === "0")) toolbar(bar, stop);
+        };
+        const timer = setTimeout(restore);
+        button.addEventListener("blur", restore);
+      }
+      return;
+    }
     if (bar && !e.defaultPrevented && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
       const { buttons, tools } = toolbar(bar, e.target);
       if (!tools.length || !buttons.includes(e.target)) return;
@@ -268,16 +286,21 @@ function menus(el) {
   });
 }
 const rove = (items, on) => { for (const x of items) x.setAttribute("tabindex", x === on ? "0" : "-1"); };
+const TOOL_OWNER = "[role=toolbar], [popover], [role=menu], [role=menubar], [role=listbox], [role=tablist], [role=radiogroup]";
+function disabledTool(target) {
+  return target.closest?.(TOOL_OWNER)?.matches("[role=toolbar]") && target.closest("button")?.matches("[aria-disabled=true]");
+}
 // One Tab stop per toolbar. A nested menu or listbox owns its own focus. Ignore hidden tools
 // inside a bar, but still prepare a whole bar before its containing panel opens.
 function toolbar(bar, current = bar.getRootNode?.().activeElement) {
-  const buttons = [...bar.querySelectorAll("button")].filter(b => b.closest("[role=toolbar], [popover], [role=menu], [role=menubar], [role=listbox], [role=tablist], [role=radiogroup]") === bar);
+  const buttons = [...bar.querySelectorAll("button")].filter(b => b.closest(TOOL_OWNER) === bar);
   const eligible = buttons.filter(b => !b.matches(":disabled, [disabled], [aria-disabled=true]") && !bar.contains(b.closest("[hidden], [inert]")));
   const visible = eligible.filter(b => !b.checkVisibility || b.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true }));
   // Prepare a stop even when the entire bar is inside a closed panel.
   const tools = visible.length || !bar.checkVisibility || bar.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true }) ? visible : eligible;
-  rove(buttons, tools.includes(current) ? current : tools.find(b => b.getAttribute("tabindex") === "0") ?? tools[0]);
-  return { buttons, tools };
+  const stop = tools.includes(current) ? current : tools.find(b => b.getAttribute("tabindex") === "0") ?? tools[0];
+  rove(buttons, stop);
+  return { buttons, tools, stop };
 }
 // Visibility can change through an ancestor or a media query without a mutation
 // inside the bar or a resize. Refresh before native Tab chooses a destination,
@@ -831,6 +854,7 @@ export class Surface {
     this.#send(node, this.#context(node));
   }
   #press(e) {
+    if (disabledTool(e.target)) return;
     const wrap = e.target.closest("[data-a2ui-node]");
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
     if (this.contracts[node?.component]?.a2ui?.action === "enter") return;  // a field's action is its Enter, not its Show password key

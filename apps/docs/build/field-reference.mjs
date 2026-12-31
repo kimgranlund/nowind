@@ -101,12 +101,18 @@ export function fieldReference(c, entry, env) {
   if (!spec) return null;
   const cases = spec.cases.map(item => example(c, spec, item));
   const first = cases[0];
+  const controls = spec.controls || spec.cases[0].controls;
+  const helper = env.controls.replace("../../packages/a2ui/src/a2ui.js", "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@" + env.version + "/dist/js/a2ui.bundle.js");
+  // A dependency used only by a secondary case travels with its copied markup.
+  if (!controls) {
+    for (const [i, item] of spec.cases.entries()) {
+      if (item.controls) cases[i].sources.utilities += "\n" + helper;
+    }
+  }
   const samples = cases.map(item => item.sources.utilities);
   const src = Object.fromEntries(Object.keys(formats).filter(way => cases.some(item => item.sources[way])).map(key => [key, true]));
   const menus = [{ key: "example", title: "Example", initial: "0", options: cases.map((item, i) => [String(i), item.title]) }];
-  const head = (env.setup(samples.join("\n")) + (spec.controls ? "\n" + env.controls : ""))
-    .replaceAll("__VERSION__", env.version)
-    .replace("../../packages/a2ui/src/a2ui.js", "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@" + env.version + "/dist/js/a2ui.bundle.js");
+  const head = env.setup(samples.join("\n")).replaceAll("__VERSION__", env.version) + (controls ? "\n" + helper : "");
   const help = "Setup";
   const setupNote = "Add these dependencies once in the document head. Keep any script in the Utility example with its markup.";
   const note = "Copy the starting example. Use distinct IDs and matching references for each copy.";
@@ -127,11 +133,11 @@ export function fieldReference(c, entry, env) {
   };
   const functions = [...new Set(cases.map(item => item.enhance).filter(Boolean))];
   const script = [
-    ...(spec.controls ? ['import { controls } from "../../packages/a2ui/src/a2ui.js";', 'controls(document);'] : []),
+    ...(spec.controls || spec.cases.some(item => item.controls) ? ['import { controls } from "../../packages/a2ui/src/a2ui.js";', 'controls(document);'] : []),
     measureField, activateField,
     `const handlers = [${functions.join(",\n")}];`,
     `activateField(${json(cases)}, ${json(cases.map(item => functions.indexOf(item.enhance)))}.map(i => handlers[i]));`,
   ].join("\n");
   const extraScript = entry.slug === "otp" ? `\n<script>\n(${spec.enhance})(document.currentScript.previousElementSibling);\n</script>` : "";
-  return { html, markdown, variants, extraScript, geometry: fieldGeometry(spec), script, samples, tokens: spec.tokens, controls: spec.controls };
+  return { html, markdown, variants, extraScript, geometry: fieldGeometry(spec), script, samples, tokens: spec.tokens, controls };
 }

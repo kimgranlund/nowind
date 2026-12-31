@@ -34,7 +34,7 @@ In each `agents.json`, keep `load.icons.svg` and `load.icons.inline` as complete
 
 Resolve chooser alternatives in `tooling/build/chooser.mjs`. Keep `use` and `when` intact. Only a component contract with a protocol name can supply an A2UI suggestion. For a reading link, use the page from the Docs manifest. Run `npm test -w @nowind-ui/components` after building to check both chooser copies, the protocol names and the Studio prompt.
 
-In each package index, keep the original file paths relative to the package root. Resolve `base` against the index URL, then resolve the fields in `pathFields` against that base. Preserve npm subpaths in `npmOverrides` where they differ. Keep the common schema dependency in the patterns index at the same version as the components package.
+In the components and patterns indexes, pair each package-relative `file` with a complete versioned CDN `url` so a search result can be opened without the index header. Run `npm test -w @nowind-ui/patterns` to verify the links and the controls imports in composition examples. Resolve `base` against the index URL, then resolve the fields in `pathFields` against that base. Preserve npm subpaths in `npmOverrides` where they differ. Keep the common schema dependency in the patterns index at the same version as the components package.
 
 For generated agent files, run `node tooling/checks/repo.mjs` after the build. It checks the icon imports and SVG output, the load instructions and registry paths, the catalog nodes and their reachable children, each example’s icon flag and the package descriptions and agent pointers. Run `npm test -w nowind-ui` for the standalone example pages.
 

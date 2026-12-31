@@ -16,7 +16,7 @@ For every component page except Actions and Action menu, add its slug to the app
 
 - Supply at least three entries in `cases`. Each needs a `title`, a plain-text `note` explaining what to try, and either contract `props` or complete `html`. Use HTML alone on example-only pages. The first case supplies the starting snippet. Keep separate page-level `html` only where a guide embeds a different snippet.
 - Give the picker a `measure` selector, `geometry` guidance and `tokens`. Set `panel: true` on the picker when an example blends into the usual gray frame. This removes the frame fill and uses a neutral border.
-- Set `controls: true` on the picker when a case needs the A2UI controls helper, as Show password does. This adds the import to Setup and the live preview and declares the dependency for agents. Update the required examples in `field-reference.test.mjs`.
+- Set `controls: true` on the picker when the primary example needs the A2UI controls helper. This adds the import to Setup and the live preview and declares the dependency for agents. If only a secondary case needs it, set `controls: true` on that case instead, as Avatar does for Picture. Include the import with that case’s code and preview. Update the required examples in `field-reference.test.mjs`.
 - For local behavior, supply a standalone `enhance(root)` function on the picker or override it on a case. The builder serializes the function into the preview and the copied Utility snippet. Declare any helpers inside it, scope queries and handlers to `root`, and keep it independent of imports and surrounding variables.
 - The builder skips A2UI for cases with HTML in child slots. Add `a2ui: false` when the catalog cannot express the case’s application actions.
 
