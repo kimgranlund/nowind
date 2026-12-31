@@ -372,6 +372,29 @@ test("a toolbar keeps the last focused tool as its one Tab stop and skips disabl
   R.controls(m.doc);
   same(stops(), ["-1", "-1", "-1", "-1"]);
 });
+test("a shown toolbar skips tools hidden by display or visibility", () => {
+  const m = drawn("toolbar", { label: "Drawing", items: [{ label: "Undo" }, { label: "Redo" }, { label: "Grid" }, { label: "Save" }] });
+  const bar = m.doc.querySelector("[role=toolbar]");
+  bar.checkVisibility = () => true;
+  m.item("Undo").checkVisibility = () => false;  // display: none
+  m.item("Redo").checkVisibility = options => !(options?.visibilityProperty || options?.checkVisibilityCSS);
+  R.controls(m.doc);
+  same(m.doc.querySelectorAll("button").map(b => b.getAttribute("tabindex")), ["-1", "-1", "0", "-1"]);
+  m.focus("Grid");
+  same(m.press("ArrowLeft"), ["Save", 0]);
+  same(m.press("ArrowRight"), ["Grid", 0]);
+});
+test("arrows leave a focused aria-disabled tool in either direction", () => {
+  const m = drawn("toolbar", { label: "Drawing", items: [{ label: "Undo" }, { label: "Redo" }, { label: "Grid" }, { label: "Save" }] });
+  m.item("Redo").setAttribute("aria-disabled", "true");
+  m.item("Grid").setAttribute("aria-disabled", "true");
+  R.controls(m.doc);
+  m.focus("Redo");
+  same(m.press("ArrowRight"), ["Save", 0]);
+  m.focus("Grid");
+  same(m.press("ArrowLeft"), ["Undo", 0]);
+  same(m.press("ArrowRight"), ["Save", 0]);
+});
 test("a heading level the enum doesn't list draws the default", () => {
   const level = (id, v) => /<(h[^ >]*)/.exec(render(read(`components/components/${id}.json`), { id: "x", label: "Open", title: "Sign in", children: [], level: v }))?.[1];
   same(["card", "dialog", "empty-state"].map((id) => [undefined, "2", "7", "3 onclick=alert(1)", ["2"]].map((v) => level(id, v))), Array(3).fill(["h3", "h2", "h3", "h3", "h3"]));

@@ -183,7 +183,7 @@
   "a11y": {
     "role": "toolbar",
     "name": "The toolbar label names the task. Each button uses its text or, for an icon alone, its label as aria-label.",
-    "keyboard": "With controls(), Left and Right move focus in the direction of the arrow and wrap at either end. Home and End focus the first and last enabled tools. Navigation skips dividers and disabled buttons. Enter or Space activates the focused tool. Tab leaves the toolbar. Shift+Tab returns to the last focused tool. Without the script, Tab visits each enabled button."
+    "keyboard": "With controls(), Left and Right move focus in the direction of the arrow and wrap at either end. Home and End focus the first and last enabled tools. Navigation skips dividers, hidden tools and disabled buttons. Enter or Space activates the focused tool. Tab leaves the toolbar. Shift+Tab returns to the last focused tool if it remains available. A newly rendered toolbar starts with the first available tool. Without the script, Tab visits each enabled button."
   },
   "alternatives": [
     {

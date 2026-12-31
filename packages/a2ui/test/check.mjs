@@ -20,6 +20,8 @@ export function check(root, { until } = {}) {
 export const BREAKS = [
   ["toolbar with no initial Tab stop", "packages/a2ui/src/a2ui.js", (s) => s.replace("  toolbars(el);", ""), "a toolbar keeps the last focused tool as its one Tab stop and skips disabled or hidden tools"],
   ["toolbar that visits disabled tools", "packages/a2ui/src/a2ui.js", (s) => s.replace(":disabled, [disabled], [aria-disabled=true]", "[aria-disabled=true]"), "a toolbar keeps the last focused tool as its one Tab stop and skips disabled or hidden tools"],
+  ["toolbar that keeps a CSS-hidden stop", "packages/a2ui/src/a2ui.js", (s) => s.replace("b.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true })", "true"), "a shown toolbar skips tools hidden by display or visibility"],
+  ["toolbar stuck on a focused aria-disabled button", "packages/a2ui/src/a2ui.js", (s) => s.replace("!buttons.includes(e.target)", "!tools.includes(e.target)"), "arrows leave a focused aria-disabled tool in either direction"],
   ["range handles that cross", "packages/a2ui/src/a2ui.js", (s) => s.replace("low.value = high.value;", ";"), "a range slider's handle stops at the other, and the fill and the values follow"],
   ["range handles stuck at an end", "packages/a2ui/src/a2ui.js", (s) => s.replace("(lo > 50 ? low : high)", "low"), "a range slider's handles at one end can be parted: the one with room lies on top"],
   ["palette key that leaves the old active result named", "packages/a2ui/src/a2ui.js", (s) => s.replace('o === next);\n    this.#active(wrap);', "o === next);"), "a palette's field names the result Down moves to"],

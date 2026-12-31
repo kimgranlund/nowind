@@ -28,7 +28,7 @@ export async function loadCatalog(url = new URL("../../catalogs/dist/a2ui.catalo
   return { catalog, contracts };
 }
 
-// Controls that work without the catalog, wired once per element (a surface, or a docs page): a toolbar's arrow keys
+// Controls that work without the catalog, wired once per element (a surface, or a docs page): a toolbar's single Tab stop, arrow keys
 // and toggles, a password's show key, a picture that failed to load, menus (action menus, context menus and menubars), a
 // range slider's two handles, and a resizable split's handle
 // (drag it, or Left, Right, Home and End on it).
@@ -56,11 +56,15 @@ export function controls(el) {
   el.addEventListener("keydown", (e) => {
     const bar = e.target.closest?.("[role=toolbar]");
     if (bar && !e.defaultPrevented && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
-      const tools = toolbar(bar, e.target), i = tools.indexOf(e.target);
-      if (i < 0) return;
+      const { buttons, tools } = toolbar(bar, e.target);
+      if (!tools.length || !buttons.includes(e.target)) return;
       const step = (e.key === "ArrowRight") !== (getComputedStyle(bar).direction === "rtl") ? 1 : -1;
       e.preventDefault();
-      (e.key === "Home" ? tools[0] : e.key === "End" ? tools.at(-1) : tools[(i + step + tools.length) % tools.length]).focus();
+      // An aria-disabled button can still receive focus from a click. Start there,
+      // but only move to a usable neighbour, including when wrapping.
+      const order = step > 0 ? buttons : buttons.reverse();
+      const next = order.slice(order.indexOf(e.target) + 1).find(b => tools.includes(b));
+      (e.key === "Home" ? tools[0] : e.key === "End" ? tools.at(-1) : next ?? (step > 0 ? tools[0] : tools.at(-1))).focus();
       return;
     }
     const h = e.target.closest?.("[role=separator][aria-valuenow][aria-controls]");
@@ -268,18 +272,30 @@ const rove = (items, on) => { for (const x of items) x.setAttribute("tabindex", 
 // inside a bar, but still prepare a whole bar before its containing panel opens.
 function toolbar(bar, current = bar.getRootNode?.().activeElement) {
   const buttons = [...bar.querySelectorAll("button")].filter(b => b.closest("[role=toolbar], [popover], [role=menu], [role=listbox]") === bar);
-  const tools = buttons.filter(b => !b.matches(":disabled, [disabled], [aria-disabled=true]") && !bar.contains(b.closest("[hidden]")));
+  const eligible = buttons.filter(b => !b.matches(":disabled, [disabled], [aria-disabled=true]") && !bar.contains(b.closest("[hidden], [inert]")));
+  const visible = eligible.filter(b => !b.checkVisibility || b.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true }));
+  // Prepare a stop even when the entire bar is inside a closed panel.
+  const tools = visible.length || !bar.checkVisibility || bar.checkVisibility() ? visible : eligible;
   rove(buttons, tools.includes(current) ? current : tools.find(b => b.getAttribute("tabindex") === "0") ?? tools[0]);
-  return tools;
+  return { buttons, tools };
 }
 const WATCHED = new WeakSet();
 function toolbars(el) {
   const init = bar => {
-    toolbar(bar);
+    const { buttons } = toolbar(bar);
     if (WATCHED.has(bar) || typeof MutationObserver === "undefined") return;
     WATCHED.add(bar);
-    // An action may disappear or become disabled while focus is elsewhere.
-    new MutationObserver(() => toolbar(bar)).observe(bar, { subtree: true, childList: true, attributeFilter: ["disabled", "aria-disabled", "hidden"] });
+    // A breakpoint can hide a button without changing any attributes. Watch the
+    // boxes too, and refresh the observed set when the author replaces a tool.
+    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => toolbar(bar));
+    for (const b of buttons) sizes?.observe(b);
+    new MutationObserver(records => {
+      const current = toolbar(bar);
+      if (sizes && records.some(r => r.type === "childList")) {
+        sizes.disconnect();
+        for (const b of current.buttons) sizes.observe(b);
+      }
+    }).observe(bar, { subtree: true, childList: true, attributeFilter: ["disabled", "aria-disabled", "hidden", "inert", "class", "style"] });
   };
   if (el.matches?.("[role=toolbar]")) init(el);
   for (const bar of el.querySelectorAll?.("[role=toolbar]") ?? []) init(bar);
