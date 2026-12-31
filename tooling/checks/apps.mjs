@@ -237,6 +237,8 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
   errors.push(...unitErrors(root, "apps/docs/build/composition-reference.test.mjs", until));
   // 10b. The chat feed's Markdown (apps/playground/agent-chat/markdown.js) draws each element as its unit tests say.
   errors.push(...unitErrors(root, "tooling/checks/markdown.test.mjs", until));
+  // 10f. The chat (apps/playground/agent-chat/) keeps a person's words, and says what became of them, as its unit tests say.
+  errors.push(...unitErrors(root, "tooling/checks/chat.test.mjs", until));
   // 10c. The playground gateway (apps/playground/playground-gateway.mjs) ends each chat answer as its unit tests say.
   errors.push(...unitErrors(root, "tooling/checks/gateway.test.mjs", until));
   // 10e. The Signals fixture's stream (apps/signals-prototype/) refuses what is cut short, out of order or too long, as its unit tests say.
@@ -322,6 +324,16 @@ export const BREAKS = [
   ["changelog page that ends a bold name at an asterisk in its code", "apps/docs/build/templates.mjs", (s) => s.replace("first.match(/^\\*\\*((?:`[^`]+`|[^*`]|`(?![^`]*`))+?)", "first.match(/^\\*\\*([^*]+?)"), "read_releases reads a wrapped"],
   ["chat link that goes anywhere", "apps/playground/agent-chat/markdown.js", (s) => s.replace("/^(https?:\\/\\/|mailto:)[^", "/^(\\w+:)[^"), "a link elsewhere is text"],
   ["chat Markdown that can't load", "apps/playground/agent-chat/markdown.js", (s) => s.replace("export const markdown", "const markdown"), "markdown.test.mjs: couldn't run"],
+  ["chat that loses a message that wasn't answered", "apps/playground/agent-chat/chat.js", (s) => s.replace("if (t === cur) { giveBack(); t.back = \"\"; }", ""), "a message that wasn't answered goes back in the box"],
+  ["chat that writes over words typed since", "apps/playground/agent-chat/chat.js", (s) => s.replace("if (!cur.back || !input || (input.value.trim() && input.value !== input.dataset.sample)) return;", "if (!cur.back || !input) return;"), "words typed since a message failed stay in the box"],
+  ["chat that drops Continue when nothing came of it", "apps/playground/agent-chat/chat.js", (s) => s.replace("if (open) o.hidden = false; else o.remove();", "o.remove();"), "Continue stays while an answer can still go on"],
+  ["chat that puts Continue's words in the box", "apps/playground/agent-chat/chat.js", (s) => s.replace("words: fix || on ||", "words: fix ||"), "Continue stays while an answer can still go on"],
+  ["chat silent on a cut answer", "apps/playground/agent-chat/chat.js", (s) => s.replace("if (e.cut) goOn", "if (false) goOn"), "an answer cut at the length limit says so"],
+  ["chat that takes a broken connection for the end", "apps/playground/agent-chat/chat.js", (s) => s.replace("if (!view.ended && !ctrl.signal.aborted) throw", "if (false) throw"), "an answer that ends without its last word was broken off"],
+  ["chat that forgets its talk on a reload", "apps/playground/agent-chat/chat.js", (s) => s.replace("if (was?.history.length) restore(cur, was.history);", ""), "a reload keeps the talk"],
+  ["chat that forgets an answer under way", "apps/playground/agent-chat/chat.js", (s) => s.replace("if (leaving && cur.turn)", "if (false)"), "a page left during an answer keeps what came"],
+  ["chat that sends while a word is composed", "apps/playground/agent-chat/talk.js", (s) => s.replace(" && !e.isComposing && e.keyCode !== 229", ""), "the Enter that ends a composed word doesn't send"],
+  ["gateway silent on words cut at the length limit", "apps/playground/playground-agent.mjs", (s) => s.replace("cutOff ? { cut: true }", "false ? { cut: true }"), "complete says it was cut"],
   ["changelog page that hangs on a bold that never closes", "apps/docs/build/templates.mjs", (s) => s.replaceAll("|[^*`]|`(?![^`]*`))+", "|[^*])+"), "read_releases couldn't run (stopped after 20 seconds"],
   ["changelog page that misplaces a wrapped bullet", "apps/docs/build/templates.mjs", (s) => s.replace("item.push(`${item.pop()} ${line.trim()}`);", "cur[3].push(inline_md(line.trim()));"), "read_releases reads a wrapped"],
   ["page lint that crashes on a missing page", "apps/docs/build/templates.mjs", (s) => s.replace("const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());", "const off = [];"), "--lint-file no-such-page.html: exits 1"],
@@ -349,7 +361,7 @@ export const BREAKS = [
   ["update_ui data key sent back when empty", "apps/playground/playground-agent.mjs", (s) => s.replace("if (!k || [", "if (["), "update_ui's shape check or merge is off"],
   ["update_ui data key merged as a path", "apps/playground/playground-agent.mjs", (s) => s.replace("path: `/${escapeKey(k)}`", "path: `/${k}`"), "update_ui's shape check or merge"],
   ["update_ui remove that leaves the id in its parent", "apps/playground/playground-agent.mjs", (s) => s.replace('.map((id) => ({ op: "remove", args: { id } }))', '.map((id) => ({ op: "move", args: { id, parent: null } })).slice(0, 0)'), "update_ui's shape check or merge is off"],
-  ["gateway that calls a broken-off answer complete", "apps/playground/playground-agent.mjs", (s) => s.replace("message: broke }); failed = true; break; }", "message: broke }); }"), "an error partway through an answer is its only ending"],
+  ["gateway that calls a broken-off answer complete", "apps/playground/playground-agent.mjs", (s) => s.replace("...theirs(!budget && turn.error) }); failed = true; break; }", "}); }"), "an error partway through an answer is its only ending"],
   ["gateway silent on a drawing cut at the length limit", "apps/playground/playground-agent.mjs", (s) => s.replace('turn.cut ? "The answer', 'false ? "The answer'), "a drawing cut off at the length limit says so"],
   ["gateway that drops the drawings finished before the length limit", "apps/playground/playground-agent.mjs", (s) => s.replace("|| calls.length ?", "?").replace("|| unfinished)", ")"), "finished drawings are kept at the length limit, and the rest are drawn next"],
   ["studio check taking a component name from a prototype", "apps/playground/playground-agent.mjs", (s) => s.replace("entryOf(catalog.components, c.component)", "catalog.components[c.component]"), "the studio's check refuses a component named after an object's own workings"],
@@ -429,7 +441,7 @@ export const BREAKS = [
 ];
 
 // The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.
-const OWN = [...CHECKERS, "apps/docs/build/composition-reference.test.mjs", "tooling/checks/component-reference.test.mjs", "apps/docs/build/component-actions.test.mjs", "apps/docs/build/field-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
+const OWN = [...CHECKERS, "apps/docs/build/composition-reference.test.mjs", "tooling/checks/component-reference.test.mjs", "apps/docs/build/component-actions.test.mjs", "apps/docs/build/field-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/chat.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS: OWN };
 
