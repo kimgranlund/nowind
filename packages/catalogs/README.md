@@ -18,7 +18,31 @@ npm install @nowind-ui/catalogs
 | `@nowind-ui/catalogs/chooser.json` | Which part for which job, by kind of page |
 | `@nowind-ui/catalogs/components.manifest.json` | Every component, pattern and block: summary, use, avoid, docs page and the classes its examples use |
 
+Match each chooser job’s `kind` and `use` to `kind` and `id` in the index. For example, the Calendar component and Calendar widget both use `calendar`. The kind tells you which one to load. Read `when` on each entry in `instead` to decide whether to switch.
+
+- For a component, use its mapped `a2ui` name when drawing it. The component ID `checkbox` maps to `CheckBox` and its Docs page is `form-controls`.
+- For a pattern, follow its index entry to the catalog surface.
+- If `kind` is `docs`, resolve `docs` against the index’s `roots.docs`. For example, Textarea points to Rich text for further reading. Keep that link out of the component list.
+
 Use `[item.example, ...(item.exampleChildren ?? [])]` as the flat components array for one component example. It starts at `root`. Rename IDs and their references when combining examples. An `icons` flag means at least one rendered example uses Phosphor.
+
+## Run a pattern, block or widget
+
+Open the full catalog for the same version as the index. The smaller runtime catalog omits examples. Select by kind and ID, then follow the entry’s `surface` pointer. This Node example prepares the input for Sign in.
+
+```js
+const index = require("@nowind-ui/catalogs/components.index.json");
+const catalog = require("@nowind-ui/catalogs/catalog.json");
+const item = index.items.find(x => x.kind === "pattern" && x.id === "sign-in");
+const { components, data } = catalog.patterns[item.id];
+const input = { surfaceId: item.id, components, data };
+```
+
+Dashboard works the same way with `catalog.blocks.dashboard`. Its page header has already expanded into individual nodes. For a weather card, take `components` from `catalog.widgets.weather.sizes.medium` and `data` from `catalog.widgets.weather`. The other sizes are `small` and `large`.
+
+To edit Sign in, resolve `item.contract` against `index.roots.contract.pattern`. That source tree uses component contract IDs. To find the components a surface actually uses, read each expanded node’s `component` and match it to the index’s `a2ui` field. For example, `CheckBox` maps to the contract ID `checkbox`. A node’s `id` names one instance within a surface. HTML IDs connect elements within a document.
+
+Each slug in `uses` opens a reading link under `roots.docs`. For example, `form-controls` opens `site/docs/c-form-controls.html`, which covers several controls.
 
 From the CDN, with no install: `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.11.1/dist/components.index.json`, `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.11.1/dist/chooser.json` and `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.11.1/dist/nowind.catalog.json`.
 

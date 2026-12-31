@@ -14,8 +14,8 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PAGE_KINDS, kindOf } from "./chooser.mjs";
-import { PACKAGES } from "./packages.mjs";
+import { PAGE_KINDS, kindOf, chooserAlternative } from "./chooser.mjs";
+import { PACKAGES, packStyles } from "./packages.mjs";
 import { loadContracts, loadPatterns, expandBlock } from "../checks/contracts.mjs";
 import { names as iconNames } from "../../packages/components/lib/icons.mjs";
 import { renderTree, render } from "../../packages/components/lib/render.mjs";
@@ -29,6 +29,8 @@ const writeJson = (p, data) => write(p, JSON.stringify(data, null, 2) + "\n");
 const VERSION = json("packages/core/package.json").version;
 const NAMES = Object.fromEntries(PACKAGES.map((p) => [p.dir, p.name]));
 export const cdn = (dir, path = "") => `https://cdn.jsdelivr.net/npm/${NAMES[dir]}@${VERSION}/${path}`;
+const styles = packStyles(root);
+const cssURL = pack => cdn("nowind-ui", styles[pack]);
 const SITE = "https://nowind.nonoun.io/";
 const iconImports = {
   icons: { npm: "@nowind-ui/components/icons/index.js", url: cdn("components", "dist/icons/index.js") },
@@ -141,14 +143,23 @@ for (const [kind, trees, dir] of [["pattern", patterns, "patterns"], ["block", b
   }
 }
 const index = {
-  description: `Nowind ${VERSION}: every component, pattern, block and widget, one short record each, for an agent picking a part. props is name: type (* when required, a|b for its values); example is the root A2UI node. Include exampleChildren, when present, in the same flat components array. The status is stable, new (this release) or unreleased. Every part needs load.css; load lists anything more (keys of load below), and icons: true means at least one example draws Phosphor icons (requires.icons). contract is a path under roots.contract[kind]; schema and surface are fragments of roots.schema; docs a path under roots.docs. The full records: components.manifest.json beside this file, and each contract.`,
+  description: `Nowind ${VERSION}: every component, pattern, block and widget, one short record each, for an agent picking a part. props is name: type (* when required, a|b for its values); example is the root A2UI node. Include exampleChildren, when present, in the same flat components array. The status is stable, new (this release) or unreleased. Every part needs load.css; load lists anything more (keys of load below), and icons: true means at least one example draws Phosphor icons (requires.icons). Resolve contract under roots.contract[kind], schema against roots.schema and docs under roots.docs. For patterns, blocks and widgets, contract opens editable source. Resolve surface against roots.surface for runnable A2UI. The full records: components.manifest.json beside this file, and each contract.`,
   version: VERSION,
+  compositions: {
+    source: "contract",
+    runtime: "surface",
+    data: "data",
+    components: { pattern: "components", block: "components", widget: "sizes.<size>.components" },
+    sizes: ["small", "medium", "large"],
+    uses: { kind: "docs", path: "site/docs/c-<slug>.html" },
+    dependencies: "Read each expanded node's component. Match it to a component item's a2ui to get the contract ID. A node id identifies one instance within the surface. DOM IDs belong to the rendered document.",
+  },
   roots: {
     contract: { component: cdn("components"), pattern: cdn("patterns"), block: cdn("patterns"), widget: cdn("patterns") },
     schema: cdn("catalogs", "dist/nowind.catalog.json"), surface: cdn("catalogs", "dist/nowind.catalog.json"), docs: SITE,
   },
-  load: { css: cdn("nowind-ui", "dist/nowind.min.css"), "packs.roles": cdn("nowind-ui", "dist/nowind.roles.min.css"), "packs.recipes": cdn("nowind-ui", "dist/nowind.recipes.min.css"), lens: cdn("nowind-ui", "dist/js/nowind.lens.js"), a2ui: cdn("a2ui", "dist/js/a2ui.bundle.js") },
-  requires: { all: ["cdn.jsdelivr.net"], icons: `Use Phosphor's web font from cdn.jsdelivr.net. For inline SVG, import the named exports icons and inlineIcons. With npm use ${iconImports.icons.npm} and ${iconImports.inlineIcons.npm} respectively. For browser URLs see imports in agents.json. Call inlineIcons(html, icons).` },
+  load: { css: cssURL("core"), "packs.roles": cssURL("roles"), "packs.recipes": cssURL("recipes"), lens: cdn("nowind-ui", "dist/js/nowind.lens.js"), a2ui: cdn("a2ui", "dist/js/a2ui.bundle.js") },
+  requires: { all: ["cdn.jsdelivr.net"], icons: `Use Phosphor's web font from cdn.jsdelivr.net. For inline SVG with npm, use import { icons } from "${iconImports.icons.npm}" and import { inlineIcons } from "${iconImports.inlineIcons.npm}". For browser URLs see imports in agents.json. Call inlineIcons(html, icons).` },
   counts: Object.fromEntries(["component", "pattern", "block", "widget"].map((k) => [k, items.filter((x) => x.kind === k).length])),
   items,
 };
@@ -158,13 +169,13 @@ for (const p of ["packages/catalogs/dist/components.index.json", "packages/a2ui/
 
 // ---- The chooser (#12): jobs to parts, by kind of page ----
 const chooser = {
-  description: `Nowind ${VERSION}: which part for which job, by kind of page. Each job is a part's own one-line purpose; when says when to pick it, and instead the parts to pick in its place and when (a contract's alternatives). Written from the contracts and the components manifest.`,
+  description: `Nowind ${VERSION}: which part for which job, by kind of page. Match each job and its instead entries to components.index.json by kind and use (the ID). Read when to decide which to pick. For an A2UI component, use the mapped a2ui name. If kind is docs, follow docs relative to the index’s roots.docs for reading only.`,
   version: VERSION,
   pages: Object.fromEntries(Object.entries(PAGE_KINDS).map(([k, v]) => [k, {
     what: v.what,
     jobs: items.filter((x) => kindOf(x.group) === k).map((x) => {
       const d = docsFor(x.kind, x.id);
-      const alt = x.kind === "component" ? (contracts[x.id].alternatives || []).map((a) => ({ use: a.use, when: a.when })) : [];
+      const alt = x.kind === "component" ? (contracts[x.id].alternatives || []).map((a) => chooserAlternative(a, contracts, patterns, docs)) : [];
       return { job: x.purpose, use: x.id, kind: x.kind, when: d?.use?.[0] || null, ...(alt.length ? { instead: alt } : {}) };
     }),
   }])),
@@ -173,20 +184,49 @@ for (const p of ["packages/catalogs/dist/chooser.json", "packages/a2ui/dist/mani
 
 // ---- The registries the contract packages ship (#6) ----
 writeJson("packages/components/dist/index.json", {
-  description: `@nowind-ui/components ${VERSION}: every component contract, the schemas, the modules, the types and the inline icons this package ships.`,
+  description: `@nowind-ui/components ${VERSION}: every component contract, the schemas, the modules, the types and the inline icons this package ships. Resolve pathFields against base relative to this index URL. For npm use npmOverrides[path] when listed. Otherwise join package and path with a slash.`,
   version: VERSION,
+  package: NAMES.components,
+  base: "../",
+  pathFields: ["components[].file", "schemas[]", "modules[]", "types", "icons"],
+  npmOverrides: { "dist/types.d.ts": NAMES.components + "/types.d.ts", "dist/icons/index.js": iconImports.icons.npm },
   components: Object.values(contracts).map((c) => ({ id: c.id, name: c.name, a2ui: c.a2ui?.name || null, file: `components/${c.id}.json` })),
   schemas: readdirSync(join(root, "packages/components/schema")).sort().map((n) => `schema/${n}`),
   modules: readdirSync(join(root, "packages/components/lib")).filter((n) => n.endsWith(".mjs")).sort().map((n) => `lib/${n}`),
   types: "dist/types.d.ts",
   icons: "dist/icons/index.js",
 });
+// The Docs list can include grouped examples and omit layout primitives.
+// Collect the actual dependencies after expanding patterns, separately for each size.
+function sourceEntries(dir, trees) {
+  const dependencies = ({ components }) => [...new Set(components.map(({ component }) => {
+    const id = byName.get(component);
+    if (!id) throw new Error(`Unknown catalog component ${component} in ${dir}`);
+    return id;
+  }))].sort();
+  return Object.values(trees).map(({ id, name }) => {
+    const entry = catalog[dir][id];
+    const sizes = entry.sizes && Object.fromEntries(Object.entries(entry.sizes).map(([size, part]) => [size, { dependencies: dependencies(part) }]));
+    return { id, name, file: `${dir}/${id}.json`, surface: `#/${dir}/${id}`, ...(sizes ? { sizes } : { dependencies: dependencies(entry) }) };
+  });
+}
 writeJson("packages/patterns/dist/index.json", {
-  description: `@nowind-ui/patterns ${VERSION}: every pattern, block and widget tree this package ships.`,
+  description: `@nowind-ui/patterns ${VERSION}. Resolve pathFields against base relative to this index URL. For npm join package and path with a slash. Load schemaDependencies by filename. Open file to edit a source tree. Resolve surface against catalog for runnable A2UI. Read dependencies for the expanded component IDs, per size for widgets.`,
   version: VERSION,
-  patterns: Object.values(patterns).map((t) => ({ id: t.id, name: t.name, file: `patterns/${t.id}.json` })),
-  blocks: Object.values(blocks).map((t) => ({ id: t.id, name: t.name, file: `blocks/${t.id}.json` })),
-  widgets: Object.values(widgets).map((t) => ({ id: t.id, name: t.name, file: `widgets/${t.id}.json` })),
+  package: NAMES.patterns,
+  base: "../",
+  pathFields: ["patterns[].file", "blocks[].file", "widgets[].file", "schemas[]"],
+  schemaDependencies: {
+    "common.schema.json": {
+      package: NAMES.components, version: VERSION,
+      npm: NAMES.components + "/schema/common.schema.json",
+      url: cdn("components", "schema/common.schema.json"),
+    },
+  },
+  catalog: index.roots.surface,
+  patterns: sourceEntries("patterns", patterns),
+  blocks: sourceEntries("blocks", blocks),
+  widgets: sourceEntries("widgets", widgets),
   schemas: readdirSync(join(root, "packages/patterns/schema")).sort().map((n) => `schema/${n}`),
 });
 
@@ -264,7 +304,7 @@ for (const e of EXAMPLES) {
 <title>${e.title}</title>
 <meta name="description" content="${e.description}">
 <link rel="stylesheet" href="${cdn("nowind-ui", "dist/nowind.fonts.css")}">
-<link rel="stylesheet" href="${cdn("nowind-ui", "dist/nowind.min.css")}">
+<link rel="stylesheet" href="${cssURL("core")}">
 <link rel="stylesheet" href="${PHOSPHOR}/regular/style.css">
 <link rel="stylesheet" href="${PHOSPHOR}/bold/style.css">
 <link rel="stylesheet" href="${PHOSPHOR}/fill/style.css">
@@ -287,12 +327,12 @@ const readme = read("README.md");
 const rules = (readme.split("Rules that keep generated markup on the system:")[1] || "").split(/\n\n(?!- )/)[0].split("\n").filter((l) => l.startsWith("- ")).map((l) => l.slice(2).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")) || [];
 if (!rules.length) throw new Error("agents: README.md has no rules under \"Rules that keep generated markup on the system:\"");
 const registries = [
-  ["components.index.json", cdn("catalogs", "dist/components.index.json"), "Every component, pattern, block and widget, one short record each: purpose, props, an example, what to load, links"],
-  ["chooser.json", cdn("catalogs", "dist/chooser.json"), "Which part for which job, by kind of page"],
+  ["components.index.json", cdn("catalogs", "dist/components.index.json"), "Choose by kind and id. For components use example and exampleChildren. For patterns, blocks and widgets open contract to edit or resolve surface against roots.surface to run. uses lists Docs slugs for further reading."],
+  ["chooser.json", cdn("catalogs", "dist/chooser.json"), "Find a part by job. Match kind and use to the index. An alternative with kind docs is a reading link."],
   ["components.manifest.json", cdn("catalogs", "dist/components.manifest.json"), "The full records: use, avoid and the classes each example uses"],
-  ["contracts", cdn("components", "dist/index.json"), "Each component contract (props, parts, variants, states, a11y, don'ts with instead) as components/<id>.json"],
-  ["trees", cdn("patterns", "dist/index.json"), "Each pattern, block and widget as an A2UI tree: patterns/<id>.json, blocks/<id>.json, widgets/<id>.json"],
-  ["nowind.catalog.json", cdn("catalogs", "dist/nowind.catalog.json"), "The A2UI catalog: a JSON Schema per component, the message shapes and worked surfaces"],
+  ["contracts", cdn("components", "dist/index.json"), "Component contracts, schemas and modules. Resolve paths against the index base. For npm check npmOverrides first."],
+  ["trees", cdn("patterns", "dist/index.json"), "Editable source trees and expanded component IDs. Resolve files against the index base. Register common.schema.json from schemaDependencies before validation."],
+  ["nowind.catalog.json", cdn("catalogs", "dist/nowind.catalog.json"), "Runnable A2UI surfaces and schemas. For Sign in use patterns[\"sign-in\"].components and its data. For widgets use sizes.<size>.components and the widget’s data."],
   ["types.d.ts", cdn("components", "dist/types.d.ts"), "TypeScript types: each contract's props and each A2UI node"],
   ["tokens.registry.json", cdn("nowind-ui", "dist/manifests/tokens.registry.json"), "Every token: purpose, derivation, whether it scales, avoid and instead, and the theme's switches"],
   ["nowind.tokens.json", cdn("nowind-ui", "dist/nowind.tokens.json"), "The tokens as W3C DTCG JSON"],
@@ -302,7 +342,7 @@ const registries = [
 ];
 const examples = EXAMPLES.map((e) => [e.kind, cdn("nowind-ui", `examples/${e.kind}.html`)]);
 const description = "Nowind is a plain CSS design system with theme tokens and utility classes. Link the core stylesheet and write HTML. New elements use the active theme without a build step.";
-const loadModel = "nowind.min.css contains every utility. Roles and recipes are optional packs, each with its own stylesheet. Fonts and Phosphor icons are optional. Load the lens script for .lens. Use the separate A2UI runtime to draw structured surfaces or wire scripted controls.";
+const loadModel = `Link ${styles.core} first. Roles and recipes are optional packs. Check the pack field for each class. Add the packs you use after core, in either order. The role flag describes meaning. Both scope and p-surface are role classes. Core includes scope. Add roles for p-surface and recipes for btn. Fonts and Phosphor icons are optional. Load the lens script for .lens. Use the separate A2UI runtime to draw structured surfaces or wire scripted controls.`;
 const lookup = "Find bg-accent-1-9 in classes.manifest.json. Its pack is core and its declaration reads --accent-1-9. Look up that input in tokens.registry.json. Set it in your theme and keep the utility class in the HTML.";
 const pageRecipe = `<!DOCTYPE html>
 <html lang="en">
@@ -310,7 +350,7 @@ const pageRecipe = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page</title>
-<link rel="stylesheet" href="${cdn("nowind-ui", "dist/nowind.min.css")}">
+<link rel="stylesheet" href="${cssURL("core")}">
 </head>
 <body>
 <main class="flex flex-col gap-6 p-6 max-w-3xl mx-auto">
@@ -327,8 +367,9 @@ const agents = (dir) => ({
   load: {
     fonts: cdn("nowind-ui", "dist/nowind.fonts.css"),
     fontsLocal: cdn("nowind-ui", "dist/nowind.fonts.local.css"),
-    css: cdn("nowind-ui", "dist/nowind.min.css"),
-    packs: Object.fromEntries(["roles", "recipes"].map((p) => [p, cdn("nowind-ui", `dist/nowind.${p}.min.css`)])),
+    css: cssURL("core"),
+    examples: { scope: { pack: "core" }, "p-surface": { pack: "roles" }, btn: { pack: "recipes" } },
+    packs: Object.fromEntries(["roles", "recipes"].map((p) => [p, cssURL(p)])),
     icons: { font: `${PHOSPHOR}/regular/style.css`, bold: `${PHOSPHOR}/bold/style.css`, fill: `${PHOSPHOR}/fill/style.css`, svg: iconImports.icons.url, inline: iconImports.inlineIcons.url },
     lens: cdn("nowind-ui", "dist/js/nowind.lens.js"),
     a2ui: cdn("a2ui", "dist/js/a2ui.bundle.js"),
@@ -361,12 +402,12 @@ You are reading ${NAMES[dir]}. The same file is at the root of every Nowind pack
 ${loadModel}
 
 \`\`\`html
-<link rel="stylesheet" href="${cdn("nowind-ui", "dist/nowind.min.css")}">
+<link rel="stylesheet" href="${cssURL("core")}">
 \`\`\`
 
 - For the default fonts, add ${cdn("nowind-ui", "dist/nowind.fonts.css")}
-- For role classes, add ${cdn("nowind-ui", "dist/nowind.roles.min.css")}
-- For recipe classes, add ${cdn("nowind-ui", "dist/nowind.recipes.min.css")}
+- For pack=roles (p-surface), add ${cssURL("roles")}
+- For pack=recipes (btn), add ${cssURL("recipes")}
 - For regular Phosphor icons, add ${PHOSPHOR}/regular/style.css
 - For inline SVG, use the named exports in \`agents.json\` under \`imports\`. In a browser, use \`import { icons } from "${iconImports.icons.url}"\` and \`import { inlineIcons } from "${iconImports.inlineIcons.url}"\`.
 - With npm, use \`import { icons } from "${iconImports.icons.npm}"\` and \`import { inlineIcons } from "${iconImports.inlineIcons.npm}"\`.

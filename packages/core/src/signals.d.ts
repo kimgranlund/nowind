@@ -12,6 +12,7 @@ export declare function computed<T>(fn: () => T): ReadonlySignal<T>;
  * Runs fn now, in a batch too, and again after what it read changes, once the outermost batch is done. What fn returns, when
  * it is a function, runs before the next run and when the effect stops. Aborting the signal stops it. An effect made inside
  * another stops when that one runs again or stops, runs after it when both are due, and never runs once that one has stopped.
+ * One made in a cleanup belongs to nobody: stop it yourself.
  * When the first run throws, this effect is stopped and the error is yours; so is the error of another effect it sets off,
  * unless a batch or an effect is around it. Later errors, a cleanup's too, reach whoever set the signal, after every other
  * effect has run. With nobody to reach, as when an abort stops the effect, an error goes to console.error. Two or more come
@@ -27,6 +28,58 @@ export declare function batch<T>(fn: () => T extends PromiseLike<unknown> ? neve
  * the same one (by Object.is). While nobody watches, each read calls get. Effects run inside changed, or later when it is
  * called during a read, a batch or an effect, so call it when get may be read: a TC39 watcher's notify may not read, so there
  * call it from queueMicrotask. When subscribe throws, readers get the error; each later read tries again, and once one works
- * every effect that waited is told.
+ * every effect that waited is told. An effect is stopped, with an error, when get calls back at every read.
  */
 export declare function adapt<T>(source: { get(): T; subscribe(changed: () => void): () => void }): ReadonlySignal<T>;
+
+/** The names of the lists in a state: its arrays of rows. A list or a field has a text for a name, not a symbol. A
+ * state that is a list itself has none. */
+export type ListName<T> = [T] extends [readonly unknown[]] ? never : { [K in Exclude<keyof T, symbol>]-?: NonNullable<T[K]> extends readonly object[] ? K : never }[Exclude<keyof T, symbol>];
+export type Row<T, L extends keyof T> = NonNullable<T[L]> extends readonly (infer R)[] ? R : never;
+/** Some of the fields of a row. */
+export type Fields<R> = { [F in keyof R as Exclude<F, symbol>]?: R[F] };
+/** What tells a row from the others in its list. 1 and "1" are two IDs. */
+export type RowId = string | number;
+/** What a person typed and hasn't saved, apart from the state. Everyone who asks for the same row and field shares it. */
+export interface Draft<V> {
+  /** The unsaved value, or the saved one when there is none. Undefined when there is neither. */
+  get(): V | undefined;
+  /** Setting it to the saved value discards it. */
+  set(value: V): void;
+  /** Writes it to its row. Returns the problems: with none, the draft is gone; otherwise it stays and nothing is saved. */
+  save(): string[];
+  discard(): void;
+}
+export interface Store<T> extends ReadonlySignal<T> {
+  /**
+   * Takes the whole next state from change, checks it, then saves all of it or nothing. Returns the problems, none when it
+   * is saved. Change what you return, not what you are given: a store of its own value freezes the plain objects and lists
+   * of a state, those of a refused one too. It leaves a Map, a Date or an object of your own class as it is, and a session's
+   * whole state. An effect that calls set watches what change reads, but not the state it is given.
+   */
+  set(change: (now: T) => T): string[];
+  /** Changes some fields of the one row with that ID, wherever a filtered or sorted view shows it. The row becomes a new
+   * plain object. Returns the problems. It throws, as a draft does, when the whole state is a list or an object of your own
+   * class: writing a row would make a plain object of it. Hold a plain object with lists in it, or use set. */
+  update<L extends ListName<T>>(list: L, id: RowId, fields: Fields<Row<T, L>>): string[];
+  draft<L extends ListName<T>, F extends Exclude<keyof Row<T, L>, symbol>>(list: L, id: RowId, field: F): Draft<Row<T, L>[F]>;
+}
+export interface StoreRules<T> {
+  /** What is wrong with a whole candidate, a sentence each, or an empty list. It only looks: it can't change the store. */
+  check?: (next: T, now: T | undefined) => readonly string[];
+  /** The field that holds a row's ID, "id" unless set: a text or a number, one of its own for each row. */
+  key?: string;
+}
+/**
+ * A session that keeps the state itself, its history too. commit takes a checked candidate, saves it at once and returns the
+ * problems as a list, or nothing: on any other answer, a promise too, the write throws, and the session may have saved.
+ * After a change get gives another object, not the same one changed in place. An effect sees a change once the session has
+ * called changed, for a commit too; a write builds on what get gives at that moment.
+ */
+export interface StoreSession<T> { get(): T; subscribe(changed: () => void): () => void; commit(next: T, now: T): readonly string[] | void }
+/**
+ * A page's data, changed as a whole or not at all: its own, from value, or a session's. A first value that isn't valid
+ * throws. A filtered or sorted view is a computed value over get, so it can only be read; write to its rows with update.
+ */
+export declare function createStore<T extends object>(options: StoreRules<T> & { value: T }): Store<T>;
+export declare function createStore<T extends object>(options: StoreRules<T> & StoreSession<T>): Store<T>;

@@ -120,13 +120,18 @@ export function compositionRecord(c, ui) {
     return label ? { html: `<h4 class="font-medium">${label}</h4>` + resolved.html,
       markdown: "#### " + label + "\n\n" + resolved.markdown.replace("### Parts and settings", "##### Parts and settings") } : resolved;
   });
-  const note = prefix === "w"
+  const preview = prefix === "w"
     ? "Each size has its own tree. Copy the wrapper for the size you need. Keep the heading and its matching ID together."
     : ui.drawn
     ? "The preview renders this catalog tree. Each path identifies a part and its position in the tree."
     : "The preview uses hand-written HTML. The catalog gives agents a separate version of this " + kind.toLowerCase() + ". Its parts and settings can differ from the preview.";
+  const note = preview + (prefix === "w"
+    ? ` To run this widget, open the A2UI catalog at #/widgets/${c.slug}. Use components from sizes.small, sizes.medium or sizes.large with the widget’s shared data.`
+    : ` To run this ${kind.toLowerCase()}, open the A2UI catalog at #/${folder}/${c.slug} and use its components and data.`);
   const source = prefix === "w" ? `../../packages/patterns/widgets/${c.slug}.json`
     : `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@${ui.version}/${folder}/${c.slug}.json`;
+  const runtime = prefix === "w" ? "../../packages/catalogs/dist/nowind.catalog.json"
+    : `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@${ui.version}/dist/nowind.catalog.json`;
   const related = c.components.map(slug => ui.related(slug));
   const sections = [
     example(c, guide, ui),
@@ -142,5 +147,5 @@ export function compositionRecord(c, ui) {
     { id: "classes", title: "Classes", kind: "classes", items: ui.classes(c.html) },
   ];
   return { file, slug: c.slug, name: c.name, group: c.group, version: ui.version, intro: ui.intro,
-    status: kind + " · since " + c.since, links: { "Catalog source": source }, sections, prefix, directory: ui.directory };
+    status: kind + " · since " + c.since, links: { "Editable source": source, "A2UI catalog": runtime }, sections, prefix, directory: ui.directory };
 }

@@ -14,7 +14,7 @@ import { inlineIcons } from "../lib/icons.mjs";
 import { kindOf } from "../../../tooling/build/chooser.mjs";
 
 const TESTS = "packages/components/test/chooser.test.mjs";
-const CHECKERS = [...SHARED, TESTS, "tooling/build/chooser.mjs"];
+const CHECKERS = [...SHARED, TESTS, "tooling/build/chooser.mjs", "apps/playground/playground-agent.mjs"];
 
 export function check(root, { until } = {}) {
   const errors = collect(until);
@@ -109,6 +109,8 @@ console.log(JSON.stringify([draw("/a~1b", { "a/b": "Hi" }).includes(">Hi<"), dra
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["alternative points to a contract ID instead of its grouped page", "tooling/checks/contracts.mjs", s =>
+    s.replace("use: slug || alt.use", "use: alt.use"), "alternative IDs keep their identity when Docs groups or omits a page"],
   ["renderTree reading a bound path without JSON pointer escapes", "packages/components/lib/render.mjs", (s) => s.replace("const at = (path) => getAt(data, path);", 'const at = (path) => path.split("/").slice(1).reduce((o, k) => (o == null ? undefined : o[k]), data);'), "renderTree reads a bound data path unlike the runtime"],
   ["types missing a contract's props", "packages/components/dist/types.d.ts", (s) => s.replace("export interface ButtonProps {", "export interface ButtonProp {"), "has no ButtonProps"],
   ["inline icon missing for a drawn glyph", "packages/components/icons/phosphor.json", (s) => s.replace(/\n    "check-bold": [^\n]*/, ""), "lacks check-bold"],
@@ -136,6 +138,22 @@ export const BREAKS = [
     delete index.items.find((x) => x.kind === "component" && x.id === "checkbox").docs;
     return JSON.stringify(index);
   }, "components.index.json: checkbox does not match its docs entry"],
+  ["date alternative suggests the calendar widget", "packages/catalogs/dist/chooser.json", (s) => {
+    const chooser = JSON.parse(s);
+    const job = chooser.pages.form.jobs.find(j => j.use === "date-range");
+    job.instead.find(a => a.use === "calendar").kind = "widget";
+    return JSON.stringify(chooser);
+  }, "chooser alternatives retain their source and identify one target"],
+  ["reader link becomes an A2UI recommendation", "packages/catalogs/dist/a2ui.catalog.json", (s) => {
+    const catalog = JSON.parse(s);
+    catalog.components.TextArea.description += " For formatted content, use rich-text.";
+    return JSON.stringify(catalog);
+  }, "Studio recommends runnable components and keeps reading links out of the prompt"],
+  ["checkbox protocol name loses internal capital", "packages/catalogs/dist/components.index.json", (s) => {
+    const index = JSON.parse(s);
+    index.items.find(x => x.kind === "component" && x.id === "checkbox").a2ui = "Checkbox";
+    return JSON.stringify(index);
+  }, "protocol names come from contracts and remain distinct from page slugs"],
   ["checkbox moved to the wrong chooser page", "packages/catalogs/dist/chooser.json", (s) => {
     const chooser = JSON.parse(s);
     const jobs = chooser.pages.form.jobs;

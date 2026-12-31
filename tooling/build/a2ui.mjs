@@ -10,6 +10,7 @@
 import { writeFileSync, readFileSync, readdirSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { componentTarget } from "./chooser.mjs";
 import { loadContracts, loadPatterns, expandBlock } from "../checks/contracts.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -58,7 +59,10 @@ for (const { file, contract } of loadContracts(root)) {
   const fires = contract.a2ui.action === "enter" ? "submit" : ["press", "navigate"].find((ev) => ev in contract.events);
   if (fires) properties.action = { ...ref("Action"), description: SENDS[fires] };
   // When to pick something else: the alternatives the contract names, so an agent chooses the right component.
-  const instead = (contract.alternatives || []).map((alt) => ` Not for when ${alt.when}: use ${byIdName(alt.use)}.`).join("");
+  const instead = (contract.alternatives || []).map(({ use, when }) => {
+    const target = componentTarget(contractsById, use);
+    return target?.a2ui ? ` If ${when}, use ${target.a2ui}.` : "";
+  }).join("");
   components[name] = { type: "object", description: contract.description + instead, properties, required, additionalProperties: false };
 }
 
@@ -100,7 +104,7 @@ const catalog = {
   protocolVersion: "0.9",
   title: "Nowind A2UI catalog",
   generated: "tooling/build/a2ui.mjs from packages/components/components/*.json, packages/patterns/patterns/*.json, packages/patterns/blocks/*.json and packages/patterns/widgets/*.json",
-  instructions: "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed (a field, at Enter), with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface. patterns holds worked surfaces (components and starting data) for common tasks, and blocks whole sections of a page (a hero, a pricing section, an app shell, a dashboard) built from them, and widgets glanceable cards (weather, a metric, a calendar) at three sizes, small, medium and large, one surface per size: when the task matches one, start from it and change what differs.",
+  instructions: "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed (a field, at Enter), with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface. Use the expanded components and data below for runnable A2UI. The editable trees in @nowind-ui/patterns use contract IDs and can embed patterns. Never pass a source tree as components. Node IDs are local to the surface. DOM IDs belong to the rendered document. patterns holds worked surfaces (components and starting data) for common tasks, and blocks whole sections of a page (a hero, a pricing section, an app shell, a dashboard) built from them, and widgets glanceable cards (weather, a metric, a calendar) at three sizes, small, medium and large, one surface per size: when the task matches one, start from it and change what differs.",
   components,
   patterns,
   blocks,

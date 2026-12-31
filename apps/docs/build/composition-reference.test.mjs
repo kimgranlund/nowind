@@ -73,6 +73,16 @@ test("composition paths and dependencies match the catalog and agent index", () 
     assert.equal(entry.docs, "site/docs/" + prefix + "-" + id + ".html");
     assert.equal(entry.docs, item.page);
     assert.deepEqual(entry.uses, item.components);
+    for (const ext of ["html", "md"]) {
+      const page = docs(prefix + "-" + id + "." + ext);
+      const sourceURL = (prefix === "w" ? "../../packages/patterns/" : index.roots.contract[kind]) + entry.contract;
+      const runtimeURL = prefix === "w" ? "../../packages/catalogs/dist/nowind.catalog.json" : index.roots.surface;
+      for (const [label, url] of [["Editable source", sourceURL], ["A2UI catalog", runtimeURL]]) {
+        assert.ok(page.includes(ext === "md" ? `[${label}](${url})` : `href="${url}"`), id + " " + label);
+      }
+      assert.ok(page.includes(entry.surface), id);
+      if (prefix === "w") for (const size of ["small", "medium", "large"]) assert.ok(page.includes("sizes." + size), id);
+    }
     const source = JSON.parse(read("packages/patterns/" + entry.contract));
     for (const size of source.sizes ? ["small", "medium", "large"] : [null]) {
       const { tree, data, parts, embeds } = compositionTree(source, { contracts, patterns, size });

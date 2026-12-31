@@ -1,5 +1,5 @@
 :root {
-  --accent-1-seed: #e93d82;
+  --accent-1-seed: oklch(0.634 0.213 1);
   --font-body: "Söhne", "Inter", system-ui, sans-serif;
   --font-heading: "Söhne Breit", "Inter Tight", system-ui, sans-serif;
   --radius-units: 3;
