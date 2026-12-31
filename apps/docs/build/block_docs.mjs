@@ -156,7 +156,7 @@ ${quote("Our CMS pages finally look like the app.", "KJ", "accent-4", "Katherine
     <h2 id="blk-price-title" class="text-3xl font-bold tracking-tight">Pay per seat, cancel any time</h2>
     <p class="text-base fg-neutral-11">Every plan has every class. Plans differ in support and sign-in.</p>
   </hgroup>
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="grid grid-cols-fit-64 gap-3">
 ${tier("Starter", "€0", "For one person trying it out.", ["3 projects", "Community support"], false)}
 ${tier("Team", "€12", "For teams shipping every week.", ["Unlimited projects", "Shared libraries", "Email support"], true)}
 ${tier("Business", "€24", "For companies with many teams.", ["Everything in Team", "Single sign-on", "Audit log"], false)}
@@ -291,8 +291,8 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 </div>
 </div>
 <div class="flex-col grow basis-0 min-w-0 min-h-0 flex">
-<div class="flex-row items-center gap-3 justify-between px-3 py-3 border-b border-neutral-2 flex">
-<div class="flex gap-3 items-center flex-nowrap min-w-0 grow basis-0 min-h-0">
+<div class="flex-row items-center gap-3 justify-between px-3 py-3 border-b border-neutral-2 flex flex-wrap">
+<div class="flex gap-3 items-center flex-nowrap grow basis-0 min-h-0">
 <div class="flex-row items-center flex @lg:hidden">
 <div class="inline-block">
 <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" type="button" popovertarget="blk-shell-menu" aria-label="Menu">

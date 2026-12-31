@@ -468,7 +468,7 @@ export function doc_page(current, title, article_html, { head_extra = "", packs 
   const mainId = article_html.includes(' id="content"') ? "docs-content" : "content";
   const scroll = current === "classes.html" || current === "roles.html" ? " scroll-auto" : "";
   for (const link of iconLinks(article_html, extraWeights)) packs += link + "\n";
-  const layout = record ? navigation(record, record.prefix === "p" ? PATTERNS : COMPONENTS, mainId) : '<div class="px-6 lg:px-10 xl:px-12">';
+  const layout = record ? navigation(record, families[record.prefix ?? "c"], mainId) : '<div class="px-6 lg:px-10 xl:px-12">';
   const width = record ? "min-w-0 xl:col-span-10" : "mx-auto max-w-7xl";
   let scripts = "";
   if (record) {
@@ -1702,6 +1702,7 @@ export function ALT_NAME(slug) {
   return ([...COMPONENTS, ...PATTERNS].filter((x) => x["slug"] === slug).map((x) => x["name"])[0] ?? slug);
 }
 
+const families = { c: COMPONENTS, p: PATTERNS, b: BLOCKS };
 const directories = {
   c: ["components-index.html", "Components"], p: ["patterns-index.html", "Patterns"],
   b: ["blocks-index.html", "Blocks"], w: ["widgets-index.html", "Widgets"],
@@ -1763,14 +1764,17 @@ export function component_record(c) {
   });
 }
 
-export function composition_record(c) {
-  const file = "p-" + c.slug + ".html";
+export function composition_record(c, prefix) {
+  const directory = directories[prefix];
+  const folder = directory[1].toLowerCase();
+  const file = prefix + "-" + c.slug + ".html";
   const metadata = pageMetadata[file];
-  const treeHTML = drawn(c.slug);
+  const treeHTML = prefix === "p" && drawn(c.slug);
   return compositionRecord(c, {
     intro: metadata?.intro ?? readerSummary(file, c), exampleNote: c.exampleNote ?? metadata?.exampleNote,
     drawn: Boolean(treeHTML && c.html.startsWith(treeHTML)),
-    version: VERSION, directory: directories.p, requirements, ground, code, external,
+    version: VERSION, prefix, folder, directory,
+    source: _m("packages/patterns/" + folder + "/" + c.slug + ".json"), requirements, ground, code, external,
     setup: html => [coreLink, ...iconLinks(html)].join("\n"),
     related: slug => ({ name: ALT_NAME(slug), url: ALT_PAGE(slug) + "#example" }),
     classes: html => classes_of(html).map(name => {
@@ -1787,7 +1791,7 @@ function referencePage(record) {
 
 export function component_page(c, prefix = "c") {
   if (prefix === "c") return referencePage(component_record(c));
-  if (prefix === "p") return referencePage(composition_record(c));
+  if (prefix === "p" || prefix === "b") return referencePage(composition_record(c, prefix));
   const name = `${prefix}-${c.slug}.html`;
   const built = c.components?.length ? c.components : (c.patterns ?? []);
   const extras = (c["examples"] ?? []);
@@ -1902,12 +1906,13 @@ export function main() {
     files[record.file + ".html"] = referencePage(record);
     writeFileSync(join(OUT, record.file + ".md"), markdown(record));
   }
-  for (const pattern of PATTERNS) {
-    const record = composition_record(pattern);
-    files[record.file + ".html"] = referencePage(record);
-    writeFileSync(join(OUT, record.file + ".md"), markdown(record));
+  for (const prefix of ["p", "b"]) {
+    for (const entry of families[prefix]) {
+      const record = composition_record(entry, prefix);
+      files[record.file + ".html"] = referencePage(record);
+      writeFileSync(join(OUT, record.file + ".md"), markdown(record));
+    }
   }
-  Object.assign(files, Object.fromEntries(BLOCKS.map((x) => [`b-${x["slug"]}.html`, component_page(x, "b")])));
   Object.assign(files, Object.fromEntries(WIDGETS.map((x) => [`w-${x["slug"]}.html`, component_page(x, "w")])));
   for (let [name, text] of Object.entries(files)) {
     text = text.replaceAll("<code>--", `<code class="whitespace-nowrap">--`);
