@@ -277,6 +277,8 @@ async function behaviourPage(send, sessionId) {
   await send("CSS.enable", {}, sessionId);
   const ev = async (expression) => { const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId); if (exceptionDetails) throw new Error(exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text); return result.value; };
   await ev(READY);
+  // At rest nothing has the focus: a page may give it to its own search field as it opens.
+  await ev("document.activeElement?.blur()");
   const { info, durs, eases } = JSON.parse(await ev(BEHAVIOUR_SETUP));
   const { root } = await send("DOM.getDocument", { depth: 0 }, sessionId);
   const { nodeIds } = await send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: "[data-nwb]" }, sessionId);
