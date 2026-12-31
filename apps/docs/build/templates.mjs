@@ -71,7 +71,8 @@ const packCDN = "https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/";
 const packLink = pack => `<link rel="stylesheet" href="${packCDN}${packFiles[pack]}">`;
 const mark = brandMark(readFileSync(join(HERE, "nowind.svg"), "utf8"));
 const brand = escape(JSON.parse(readFileSync(join(HERE, "home.json"), "utf8")).identity.home);
-const actions = (path) => headerActions(JSON.parse(readFileSync(join(ROOT, "packages/components/icons/phosphor.json"), "utf8")).icons, rel(SITE_MAP, path), path === SITE_MAP ? rel("docs/docs-home.html", path) : null);
+const headerIcons = JSON.parse(readFileSync(join(ROOT, "packages/components/icons/phosphor.json"), "utf8")).icons;
+const actions = (path) => headerActions(headerIcons, rel(SITE_MAP, path), path === SITE_MAP ? rel("docs/docs-home.html", path) : null);
 const pageMetadata = JSON.parse(readFileSync(join(HERE, "page-metadata.json"), "utf8"));
 
 export const OUT = process.argv.length > 2 && !process.argv[2].startsWith("--") ? process.argv[2] : join(HERE, "..", "docs");

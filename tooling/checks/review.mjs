@@ -184,7 +184,7 @@ const BEHAVIOUR_SETUP = `(() => {
 
 // Overlays: the page's closed dialogs and popovers, which no audit sees until they open. Defines window.__nwo: steps(chrome)
 // lists them, a tabbed one once per tab; open(i) opens one (and any it sits in) as its invoker would and narrows the audits
-// to it; close() puts the page back. The shell's own (the site map, the settings, search: outside main) are the same on
+// to it; close() puts the page back. The shell's own (the settings, search: outside main) are the same on
 // every page, so chrome is true on CHROME_PAGES only.
 const CHROME_PAGES = ["site/docs/docs-home.html", "site/components.html"];
 const OVERLAYS = `(() => {

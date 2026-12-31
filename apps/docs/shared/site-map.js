@@ -32,6 +32,8 @@
   let last = null;
   function at() {
     const y = line(), open = groups.filter((g) => !g.el.hidden).map((g) => ({ g, box: g.el.getBoundingClientRect() }));
+    // At the end of the page the last groups can't reach the line, so the one last shown counts.
+    if (last && !last.el.hidden && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) return last;
     if (map.dataset.map === "tiles") return open.find(({ box }) => box.bottom > y + 8)?.g;
     const off = ({ g, box }) => Math.abs(box.top - y) - (g === last ? 8 : 0);
     return open.sort((a, b) => off(a) - off(b))[0]?.g;
@@ -52,7 +54,7 @@
   }
 
   // Names first. Only when no name has the word are the descriptions read, and then the line that has it is shown.
-  let found = [];
+  let found = pages;
   function search() {
     const q = input.value.trim().toLowerCase(), has = (text) => text.toLowerCase().includes(q);
     const named = pages.filter((p) => has(p.name)), about = q && !named.length;
@@ -80,6 +82,7 @@
       g.el.hidden = !n;
       g.number.textContent = n || "";
       g.link.toggleAttribute("data-empty", !n);
+      g.link.inert = !n;
     }
     none.hidden = !!found.length;
     none.textContent = found.length ? "" : `Nothing matches “${input.value.trim()}”. Try a shorter word.`;
@@ -91,8 +94,10 @@
   let from = null;
   try { const url = new URL(document.referrer); if (url.origin === location.origin && url.pathname !== location.pathname) from = url; } catch { /* no referrer */ }
   if (from) close.href = from.href;
+  // Marked as the first page of its tab, since later history.length counts the pages the reader came back from too.
+  if (history.length < 2) history.replaceState({ first: true }, "");
   close.addEventListener("click", (e) => {
-    if (!from || history.length < 2 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!from || history.state?.first || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     history.back();
   });
@@ -114,8 +119,19 @@
     else if (e.key === "ArrowDown" && found.length) { e.preventDefault(); found[0].a.focus(); }
     else if (e.key === "Escape") { e.preventDefault(); if (input.value) { input.value = ""; search(); } else close.click(); }
   });
-  // A group's link moves the page without a step in the history, so the way back stays one step.
-  for (const g of groups) g.link.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); history.replaceState(null, "", g.link.hash); show(g, true); });
+  // A group's link moves the page without a step in the history, so the way back stays one step. The focus goes along, as it
+  // does without this script, so the Tab key goes on inside the group.
+  for (const g of groups) g.link.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); history.replaceState(history.state, "", g.link.hash); show(g, true);
+    const name = g.el.querySelector("h2");
+    name.tabIndex = -1;
+    name.addEventListener("blur", () => name.removeAttribute("tabindex"), { once: true });
+    name.focus({ preventScroll: true });
+  });
+
+  // Firefox leaves a tile that takes the focus where it is while some of it shows, also when the bars cover its top.
+  one("[data-map-groups]").addEventListener("focusin", ({ target }) => requestAnimationFrame(() => {
+    if (target.matches("[data-map-page]:focus-visible") && target.getBoundingClientRect().top < line()) target.scrollIntoView({ block: "start", behavior: "instant" });
+  }));
 
   for (const el of all("[data-map-tools]")) el.hidden = false;
   // The two bars that stay above the pages grow with the text size and wrap on a phone.
