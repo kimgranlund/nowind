@@ -188,9 +188,10 @@ export function componentRecord(entry, { contract: c, alternatives, donts }, env
     : [entry.html, ...examples.map(x => x.html)];
   if (pick) samples.push(...sections.filter(x => x.kind === "example").map(x => x.html));
   const markup = samples.join("\n");
+  const controls = Boolean(pick?.behavior || field?.controls);
   const classes = env.classes(markup);
   if (classes.length) add("classes", "Classes", { kind: "classes", items: classes });
   return { slug, file, name, group, intro, version: env.version, status: c ? status : "Example", links,
-    catalog: env.catalog(entry, pick?.behavior || field?.controls ? markup + env.controls : markup, classes),
+    catalog: { ...env.catalog(entry, controls ? markup + env.controls : markup, classes), controls },
     contractId: c?.id ?? null, sections, script: pick?.script };
 }

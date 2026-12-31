@@ -16,7 +16,7 @@ npm install @nowind-ui/catalogs
 | `@nowind-ui/catalogs/catalog.runtime.json` | Only what drawing reads |
 | `@nowind-ui/catalogs/components.index.json` | One short record per component, pattern, block and widget, small enough for a prompt: purpose, props, an example root node and its children, what to load, links |
 | `@nowind-ui/catalogs/chooser.json` | Which part for which job, by kind of page |
-| `@nowind-ui/catalogs/components.manifest.json` | Every component, pattern and block: summary, use, avoid, docs page and the classes its examples use |
+| `@nowind-ui/catalogs/components.manifest.json` | Each component, pattern, block and widget with its summary, usage guidance, Docs page and example classes |
 
 Match each chooser job’s `kind` and `use` to `kind` and `id` in the index. For example, the Calendar component and Calendar widget both use `calendar`. The kind tells you which one to load. Read `when` on each entry in `instead` to decide whether to switch.
 

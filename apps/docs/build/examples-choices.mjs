@@ -144,6 +144,7 @@ export function choices(c, entry) {
     tokens: {
       "--check-size": "Sets the size of the visible checkboxes and radios.",
       "--check-accent": "Fills a checked mark.",
+      "--neutral-6": "Outlines each chip, including selected chips, until it receives focus.",
       "--neutral-12": "Fills selected chips.",
       "--accent-1-8": "Marks the edge of a focused chip.",
     },

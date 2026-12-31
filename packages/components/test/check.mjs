@@ -54,8 +54,11 @@ export function check(root, { until } = {}) {
       const purpose = (summary.match(/^.*?[.!?](?=\s|$)/)?.[0] || summary).trim();
       const avoid = entry?.avoid?.[0] || contract.donts?.[0]?.label || null;
       if (!item || item.docs !== entry?.page || item.group !== group || item.purpose !== purpose ||
-          item.avoid !== avoid || Boolean(item.load?.includes("a2ui")) !== Boolean(entry?.scripted)) {
+          item.avoid !== avoid) {
         errors.push(`components.index.json: ${id} does not match its docs entry (${slug}). Fix: use the contract's docs slug in tooling/build/agents.mjs.`);
+      }
+      if (item && Boolean(item.load?.includes("a2ui")) !== Boolean(entry?.controls)) {
+        errors.push(`components.index.json: ${id} has the wrong A2UI dependency. Fix: use the primary example’s controls flag in tooling/build/agents.mjs.`);
       }
       if (!job || job.when !== (entry?.use?.[0] || null) || job.job !== purpose) {
         errors.push(`chooser.json: ${id} does not match its docs entry (${slug}). Fix: use the same docs group and guidance as the index in tooling/build/agents.mjs.`);
@@ -135,6 +138,11 @@ export const BREAKS = [
   ["tag read from free text", "packages/components/components/card.json", (s) => s.replace('"h{level}"', '"h{kicker}"'), "element reads kicker, which isn't an enum prop"],
   ["link address typed as a plain string", "packages/components/components/link.json", (s) => s.replace('"href": {\n      "type": "url"', '"href": {\n      "type": "string"'), "make href a url"],
   ["group icon pulls its label into the cell", "packages/components/components/button-group.json", (s) => s.replace("{?item.iconOnly:-m-px:-ms-px}", "-m-px"), "incorrect group icon margins"],
+  ["toolbar drops its controls dependency", "packages/catalogs/dist/components.index.json", s => {
+    const index = JSON.parse(s);
+    delete index.items.find(x => x.kind === "component" && x.id === "toolbar").load;
+    return JSON.stringify(index);
+  }, "toolbar has the wrong A2UI dependency"],
   ["checkbox missing its shared docs link", "packages/catalogs/dist/components.index.json", (s) => {
     const index = JSON.parse(s);
     delete index.items.find((x) => x.kind === "component" && x.id === "checkbox").docs;
@@ -168,6 +176,8 @@ export const BREAKS = [
     chooser.pages.form.jobs.find((j) => j.kind === "component" && j.use === "checkbox").when = null;
     return JSON.stringify(chooser);
   }, "chooser.json: checkbox does not match its docs entry"],
+  ["broken label after the first picker case", "apps/docs/build/component_docs.mjs", s => s.replace("entry.html ??=", `if (entry.slug === "text-field") spec.cases[1].markup = spec.cases[1].markup.replace('for="doc-project-name"', 'for="unknown-field"');\n  entry.html ??=`), "for names unknown-field, an id nothing drawn has"],
+  ["extra class after the first picker case", "apps/docs/build/component_docs.mjs", s => s.replace("entry.html ??=", `if (entry.slug === "badge") spec.cases[1].markup = spec.cases[1].markup.replace("inline-flex", "inline-flex opacity-50");\n  entry.html ??=`), "adds opacity-50, which the recipe doesn't make"],
 ];
 
 export { CHECKERS };

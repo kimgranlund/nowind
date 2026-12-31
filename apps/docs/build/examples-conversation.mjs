@@ -146,7 +146,7 @@ export function conversation(c, entry, { composer, drawnWith }) {
     cases: [
       {
         title: "New message",
-        note: "Type to reveal Send. Shift+Enter adds a line. Enter clears the draft locally. Attach shows a local filename and Dictate is disabled.",
+        note: "Type to reveal Send. With the Utility script, Enter runs Send and clears the draft locally. Shift+Enter adds a line. Attach shows a local filename and Dictate is disabled.",
         props: { id: "doc-message", placeholder: "Ask about the release" },
       },
       {

@@ -55,7 +55,14 @@ test("composition pages share sections, copy and links with Markdown", () => {
     const copies = [...md.matchAll(/```html\n([\s\S]*?)\n```/g)].map(m => m[1]);
     assert.match(copies[0], /^<!doctype html>[\s\S]*nowind\.min\.css[\s\S]*<body>[\s\S]*<\/body>\n<\/html>$/);
     if (prefix === "w") {
-      assert.ok(html.includes('<div data-example class="tier-product overflow-x-auto">'), r.file);
+      const frame = '<div data-example class="tier-product overflow-x-auto">';
+      assert.ok(html.includes(frame), r.file);
+      const preview = html.split(frame)[1].split("</div>\n<p")[0];
+      for (const sample of [preview, copies[0].split("<body>")[1], ...copies.slice(1)]) {
+        assert.ok(sample.trimStart().startsWith('<div class="flex flex-col gap-6">'), r.file);
+        const cards = [...sample.matchAll(/<div class="flex flex-col gap-2 w-full [^"]+">\s*<span[^>]*>([^<]+)<\/span>/g)];
+        assert.deepEqual(cards.map(m => m[1]), ["Small", "Medium", "Large"], r.file);
+      }
       assert.doesNotMatch(md.replaceAll("../../packages/patterns/widgets/" + c.slug + ".json", "")
         .replaceAll("../../packages/catalogs/dist/nowind.catalog.json", ""), /__VERSION__|\.\.\/\.\.\/packages\//);
     } else assert.doesNotMatch(md, /__VERSION__|\.\.\/\.\.\/packages\//);
@@ -151,6 +158,12 @@ test("second copies keep local references and radio groups separate", () => {
   assert.equal(secondInstance(source), '<section id="second-options"><label for="second-annual">Annual</label><input id="second-annual" type="radio" name="second-plan" aria-describedby="second-options external"><input name="email"><a href="#second-options">Plans</a><button popovertarget="second-options">Show</button></section>');
 });
 
+test("second copies isolate CSS anchor names beyond Docs widgets", () => {
+  const source = '<i style="--anchor:--pin"></i><span style="--x: 5%; --anchor: --pin; --anchor-color: --ink">--anchor: --pin</span>';
+  assert.equal(secondInstance(source),
+    '<i style="--anchor:--second-pin"></i><span style="--x: 5%; --anchor: --second-pin; --anchor-color: --ink">--anchor: --pin</span>');
+});
+
 test("copied widgets isolate their radio groups, tooltip targets and CSS anchors", () => {
   for (const [c, prefix] of entries) {
     if (prefix !== "w") continue;
@@ -161,7 +174,7 @@ test("copied widgets isolate their radio groups, tooltip targets and CSS anchors
       assert.ok(second.includes('interestfor="second-' + id + '"'));
       assert.ok(second.includes('id="second-' + id + '"'));
     }
-    for (const [, name] of first.matchAll(/--anchor: --(doc-[\w-]+)/g)) {
+    for (const [, name] of first.matchAll(/--anchor: --([\w-]+)/g)) {
       assert.ok(second.includes("--anchor: --second-" + name));
       assert.ok(!second.includes("--anchor: --" + name));
     }
@@ -169,6 +182,15 @@ test("copied widgets isolate their radio groups, tooltip targets and CSS anchors
       assert.ok(second.includes('name="second-' + name + '"'));
     }
   }
-  const bars = JSON.parse(read("packages/patterns/widgets/metric.json")).sizes.large.tree.find(p => p.id === "bars");
+});
+
+test("large Metric separates the average from the top tick", () => {
+  const tree = JSON.parse(read("packages/patterns/widgets/metric.json")).sizes.large.tree;
+  const bars = tree.find(p => p.id === "bars");
+  const series = tree.find(p => p.children?.includes("bars") && p.children.includes("fig"));
+  assert.equal(series?.component, "column");
+  assert.equal(series.gap, "sm");
+  const preview = docs("w-metric.html").split('aria-labelledby="doc-metric-large-root-title"')[1];
+  assert.ok(preview.includes('<div class="flex flex-col gap-4"><div class="flex flex-col gap-0 px-6">'));
   assert.equal(bars.reference, bars.data.reduce((sum, d) => sum + d.value, 0) / bars.data.length);
 });
