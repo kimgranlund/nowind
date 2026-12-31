@@ -412,8 +412,10 @@ const staying = (places) => {
 // By walking up, and rows are taken out by their parent: a control named "remove" or "contains" hides a form's own method.
 const holds = (el, node) => { for (; node; node = node.parentNode) if (node === el) return true; return false; };
 const takeOut = (el) => { el.parentNode?.removeChild(el); };
-// The rows a list has at work, so another list leaves them alone.
-const running = new WeakSet();
+// The rows and the templates a list has at work, each with an effect of it, so another list leaves them alone. One whose
+// signal is aborted has let go, though its own turn to hear so may still come.
+const running = new WeakMap(), busy = (node) => { const task = running.get(node); return !!task && !over(task); };
+const letGoOf = (node, task) => { if (running.get(node) === task) running.delete(node); };
 // What a move by insertBefore takes from a row: the focus, a popover and a modal dialog.
 const inUse = (el, active) => {
   if (holds(el, active)) return true;
@@ -470,17 +472,17 @@ const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text 
   const letGo = () => { if (waiting) setTimeout(() => { if (waiting && !ended) again.set(runAs(null, again.get) + 1); }); };
   // WebKit, and Firefox without moveBefore, fire nothing when what has the focus is removed.
   const watcher = typeof MutationObserver === "function" ? new MutationObserver(() => { if (waiting?.some((el) => !inUse(el, root().activeElement))) letGo(); }) : null;
-  const clearOut = (made) => { for (const { el } of made) if (el.parentNode === parent && !running.has(el)) takeOut(el); };
+  const clearOut = (made) => { for (const { el } of made) if (el.parentNode === parent && !busy(el)) takeOut(el); };
 
   const build = (data, task) => {
     const item = signal(data), life = new AbortController();
     // Effects made while the row is built are its own. What the row reads then isn't watched: its effects do that.
     const scope = { parent: task, inner: new Set(), inputs: { has: () => true }, live: false, stopped: false };
-    const made = { item, el: null, stop: () => { scope.stopped = true; running.delete(made.el); batch(() => all([...scope.inner, () => life.abort()])); } };
+    const made = { item, el: null, stop: () => { scope.stopped = true; letGoOf(made.el, scope); batch(() => all([...scope.inner, () => life.abort()])); } };
     try {
       made.el = runAs(scope, () => row({ get: item.get }, life.signal));
       if (made.el?.nodeType !== 1) throw new TypeError("A row is one element. Fix: return the element the row is built in.");
-      running.add(made.el);
+      running.set(made.el, scope);
     } catch (error) { try { made.stop(); } catch (caught) { report(caught); } throw error; }
     return made;
   };
@@ -601,7 +603,7 @@ const written = new WeakMap();
 const start = (el) => {
   if (el.localName === "select") return el.cloneNode(true).value;
   if (el.localName !== "input") return el.localName === "textarea" ? el.defaultValue.replace(/\r\n?/g, "\n") : el.defaultValue;
-  const plain = el.ownerDocument.createElement("input"); // The type comes last: it reads the others.
+  const plain = el.ownerDocument.createElement("input", { is: el.getAttribute("is") ?? undefined }); // The type comes last: it reads the others.
   for (const name of ["min", "max", "step", "multiple", "alpha", "colorspace", "value", "type"]) if (el.hasAttribute(name)) plain.setAttribute(name, el.getAttribute(name));
   return plain.value;
 };
@@ -650,7 +652,6 @@ const follow = (el, read, write, chosen) => {
     });
   });
 };
-const following = new WeakSet(); // The templates a list is at work for.
 
 /** @param {any} root @param {any} options */
 export function hydrate(root, options) {
@@ -659,7 +660,7 @@ export function hydrate(root, options) {
   if (!([1, 9].includes(root?.nodeType) || (root?.nodeType === 11 && root.host)) || !(root.ownerDocument ?? root).defaultView) throw new TypeError("hydrate takes a page, an element or a shadow root of one. Fix: put a fragment on the page first, then hydrate(document, { lists }).");
   if (typeof lists !== "object" || !lists) throw new TypeError("hydrate takes the page's lists by name. Fix: hydrate(root, { lists: { tickets } }).");
   if (mount !== undefined && typeof mount !== "function") throw new TypeError("mount is a function. Fix: mount: (row, item, gone) => ….");
-  const templates = [...root.querySelectorAll(`template[${EACH}]`)].filter((template) => !following.has(template) && !inner(template.parentNode, root));
+  const templates = [...root.querySelectorAll(`template[${EACH}]`)].filter((template) => !busy(template) && !inner(template.parentNode, root));
   const refilled = ["reload", "back_forward"].includes((root.ownerDocument ?? root).defaultView.performance?.getEntriesByType("navigation")[0]?.type);
   // All templates, lists and IDs are looked at before the first is drawn.
   const plans = templates.map((template) => {
@@ -673,16 +674,16 @@ export function hydrate(root, options) {
     return { template, name, pattern, key };
   });
   const draw = ({ template, name, pattern, key }) => {
-    const parent = template.parentNode, like = shape(pattern);
+    const parent = template.parentNode, registry = parent.customElementRegistry, like = shape(pattern);
     const before = [], served = new Map(), stale = [], drawn = new Set();
     // Before another list's template stand that list's rows.
-    for (let el = template.previousElementSibling; el && !(el.localName === "template" && el.hasAttribute(EACH)); el = el.previousElementSibling) if (el.hasAttribute(KEY) && !running.has(el)) before.unshift(el);
+    for (let el = template.previousElementSibling; el && !(el.localName === "template" && el.hasAttribute(EACH)); el = el.previousElementSibling) if (el.hasAttribute(KEY) && !busy(el)) before.unshift(el);
     for (const el of before) { const id = el.getAttribute(KEY); if (served.has(id) || shape(el) !== like) stale.push(el); else served.set(id, el); }
     keyed(parent, lists[name], (item, gone) => {
       const id = String(item.get()[key]), found = served.get(id);
       // A template's document runs no custom elements: a row is made in the page's, where they are at work before a value is
       // written. What an element does then, and as it is told a value, is its own, so an effect it starts goes on.
-      const el = found || runAs(null, () => parent.ownerDocument.importNode(pattern, true));
+      const el = found || runAs(null, () => parent.ownerDocument.importNode(pattern, registry && registry !== parent.ownerDocument.customElementRegistry ? { customElementRegistry: registry } : true));
       served.delete(id);
       drawn.add(el);
       const after = [];
@@ -734,9 +735,9 @@ export function hydrate(root, options) {
   // One effect holds the lists, so they stop, and can be started again, together: by this function's answer, the signal or
   // the effect it is called in.
   return effect(() => {
-    const filling = settle();
-    const free = () => { filling.abort(); for (const { template } of plans) following.delete(template); };
-    for (const { template } of plans) following.add(template);
+    const filling = settle(), task = reader;
+    const free = () => { filling.abort(); for (const { template } of plans) letGoOf(template, task); };
+    for (const { template } of plans) running.set(template, task);
     try { batch(() => { for (const plan of plans) if (!over(reader)) draw(plan); }); } catch (error) { free(); throw error; }
     return free;
   }, { signal: owner });

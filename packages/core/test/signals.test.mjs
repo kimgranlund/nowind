@@ -604,6 +604,10 @@ test("a row in a row is another list's", () => {
   const { h, template } = markup(), make = (attrs, ...more) => h("li", attrs, h("input", { "data-nw-value": "v", value: "one" }), h("p", {}, ...more)), served = make({ "data-nw-key": "a" }, h("i", { "data-nw-key": "1", "data-nw-text": "t" }), template({ "data-nw-each": "none" }, h("i"))), ul = h("ul", {}, served, template({ "data-nw-each": "rows" }, make({})));
   hydrate(ul, { lists: { rows: signal([{ id: "a", v: "two" }]) } }); assert.equal(ul.kids[0], served); assert.equal(served.kids[0].value, "two");
 });
+test("a page starts again as it hears its signal abort", () => {
+  const { h, row, template, shown } = markup(), ul = h("ul", {}, template({ "data-nw-each": "rows" }, row())), rows = signal([{ id: "a", title: "one" }]), life = new AbortController(), go = (options) => hydrate(ul, { lists: { rows }, ...options });
+  life.signal.addEventListener("abort", () => go()); go({ signal: life.signal }); const [kept] = ul.kids; life.abort(); rows.set([{ id: "a", title: "two" }]); assert.equal(shown(ul), "a:two:false"); assert.equal(ul.kids[0], kept);
+});
 test("a template whose row is a list's template is refused", () => { const { h, template } = markup(); assert.throws(() => hydrate(h("ul", {}, template({ "data-nw-each": "a" }, template({ "data-nw-each": "b" }, h("li")))), { lists: { a: signal([{ id: 1 }]), b: signal([]) } }), /holds another list's/); });
 test("a field reads a class's getter, but not what every object has", () => {
   class Person { id = "a"; get full() { return "Ann Lee"; } } const { h, template } = markup(), ul = h("ul", {}, template({ "data-nw-each": "rows" }, h("li", {}, h("b", { "data-nw-text": "full" }), h("b", { "data-nw-text": "constructor" }))));
