@@ -41,8 +41,9 @@
   // Threads: each holds its feed, history, running turn, a repair waiting for that turn, and its state (idle, busy, error).
   // At most MAX_BUSY turns run at once, so parallel threads (and their repair rounds) can't spend without bound.
   const MAX_BUSY = 3;
-  // The newest messages sent with each: what the gateways take (limits.maxMessages in gateway.json).
-  const MOST = 100;
+  // What goes with each message (talk.js, sent): what the local gateway takes (limits in gateway.json), and what the public
+  // server does (LIMITS in server/server.mjs), whose 96 KB hold the drawings on the canvas too.
+  const HERE = { most: 100, chars: 20000 }, PUBLIC = { most: 20, chars: 20000, room: 48 * 1024 };
   const alone = !document.querySelector("[data-canvas]");
   const threads = new Map();
   let syncComposer = () => {};
@@ -510,7 +511,7 @@
       method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json", ...passed() },
       // The page's context rides on the newest message only: an older one's is stale, and would be paid for again.
       body: JSON.stringify({ model: form.chosen?.model, thinking: form.chosen?.thinking, context: { sources: attached },
-        messages: talk.sent(history.map((m, i) => (m.role === "user" && i < history.length - 1 ? { ...m, content: m.content.replace(/\n\n\[Canvas:[\s\S]*$/, "") } : m)), MOST),
+        messages: talk.sent(history.map((m, i) => (m.role === "user" && i < history.length - 1 ? { ...m, content: m.content.replace(/\n\n\[Canvas:[\s\S]*$/, "") } : m)), server ? PUBLIC : HERE),
         surfaces: document.querySelector("[data-canvas]")?.canvasSurfaces?.(t.id), ...(fix ? { repair: true } : {}) }),
     }).catch((e) => { throw ctrl.signal.aborted ? e : trouble({ lost: true }); });
     if (!res.ok) { const j = await res.json().catch(() => ({})); if (j.code === "limit") await spent(j.error); throw trouble({ status: res.status, code: j.code, error: j.error }); }

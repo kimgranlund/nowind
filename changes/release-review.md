@@ -1,0 +1,2 @@
+- **Glass follows a region's colours.** Frosted and clear glass inside a `palette` region is tinted with that region's paper, not the page's.
+- **A long chat in the playground keeps going.** One very long answer, or a long talk on the public server, no longer makes every later message fail. The agent gets the newest part that fits.

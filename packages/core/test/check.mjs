@@ -470,6 +470,8 @@ export function check(root, { until } = {}) {
     const geometry = scopesOf("packages/core/src/theme/theme.geometry.css"), every = scopesOf("packages/core/src/theme/theme.colors.css"), roles = every.replace(/\.palette, /, "");
     if (every === roles) errors.push("packages/core/src/theme/theme.colors.css: the role block isn't declared on .palette, so a seed set on a region doesn't reach its roles. Fix: add .palette to its selector.");
     if (geometry !== roles) errors.push(`packages/core/src/theme/theme.colors.css: the role block is declared on ${roles || ":root alone"}, but the scopes are ${geometry}. Fix: declare it on the same selectors, so a palette set on a scope reaches its roles.`);
+    // The glass faces read the steps, so they are worked out wherever the steps are.
+    if (!/:root, \.palette \{\n  --glass-face-frosted:[^}]*--glass-face-clear:/.test(readFileSync(join(root, "packages/core/generated/theme/theme.materials.css"), "utf8"))) errors.push("packages/core/generated/theme/theme.materials.css: the glass faces aren't declared on :root and .palette, so glass in a palette region keeps the page's colour. Fix: declare them there in tooling/build/materials.mjs.");
   }
 
   // 5. Signals do what their unit tests say.
@@ -514,6 +516,7 @@ export const BREAKS = [
   ["manifest names an undefined token", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
   ["an input a scope sets back to its default", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace(":root {\n  --font-control", ":root, .scope {\n  --font-control"), "a value set on :root stops at a scope"],
   ["roles declared on the root alone", "packages/core/src/theme/theme.colors.css", (s) => s.replace(":root, .palette, .scope, .tier-product, .tier-content, .tier-brand {\n  --neutral-surface", ":root {\n  --neutral-surface"), "the role block is declared on"],
+  ["glass faces declared on the root alone", "packages/core/generated/theme/theme.materials.css", (s) => s.replace(":root, .palette {\n  --glass-face-frosted", ":root {\n  --glass-face-frosted"), "the glass faces aren't declared on"],
   ["web font back in the theme", "packages/core/src/theme.css", (s) => '@import url("https://fonts.googleapis.com/css2?family=Inter");\n' + s, "from another host"],
   ["local fonts behind the import", "packages/core/src/fonts.css", (s) => s.replace("&display=swap", "&family=Roboto&display=swap"), "but packages/core/src/fonts.css loads"],
   ["Paper Mono without its file", "packages/core/generated/fonts.local.css", (s) => s.replace("fonts/paper-mono.woff2", "fonts/paper.woff2"), "names fonts/paper.woff2"],

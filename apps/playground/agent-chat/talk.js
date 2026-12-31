@@ -46,9 +46,14 @@ export function kept(id, store) {
   } catch { return null; }
 }
 
-// The newest messages the server takes, from a person's on, and only what it reads of each.
-export function sent(history, most = Infinity) {
-  const newest = history.slice(-most);
-  while (newest.length && newest[0].role !== "user") newest.shift();
-  return newest.map(({ role, content }) => ({ role, content }));
+// The newest messages the server takes, from a person's on, and only what it reads of each. It refuses a talk with one
+// message over `chars` or with too much in all, so a long answer (its drawing is in it) goes with its end alone, which is
+// where Continue goes on, and the oldest messages stay behind until the rest fits in `room` bytes. The newest always goes.
+const CUT = "[The start of this answer is left out.]\n";
+export function sent(history, { most = Infinity, chars = Infinity, room = Infinity } = {}) {
+  const newest = history.slice(-most).map(({ role, content }) => ({ role, content: role === "assistant" && content.length > chars ? CUT + content.slice(CUT.length - chars).replace(/^[\uDC00-\uDFFF]/, "") : content }));
+  const size = (m) => new TextEncoder().encode(JSON.stringify(m)).length + 1;
+  let all = newest.reduce((n, m) => n + size(m), 0);
+  while (newest.length > 1 && (newest[0].role !== "user" || all > room)) all -= size(newest.shift());
+  return newest;
 }

@@ -49,13 +49,15 @@ const paint = (role) => {
 };
 
 // The glass face is the neutral fill at an alpha: step 1 in light (the page), step 3 in dark (one layer lighter than
-// the page, as Massimo's glass sits lighter than its host), read from the palette, so it follows a theme's page colour.
+// the page, as Massimo's glass sits lighter than its host), read from the palette, so it follows a theme's page colour. Worked out again on .palette, where the steps are.
 // In oklab: Chromium 158 and 159 lose the hue of a near-grey in oklch(from …).
 const face = (alpha) => `light-dark(oklab(from var(--neutral-1) l a b / ${alpha}), oklab(from var(--neutral-3) l a b / ${alpha}))`;
 
 const css = `:root {
 ${Object.entries(ROLES).map(([n, role]) => `  --paint-${n}: ${paint(role)};`).join("\n")}
+}
 
+:root, .palette {
   --glass-face-frosted: ${face(GLASS_FACE.frosted)};
   --glass-face-clear: ${face(GLASS_FACE.clear)};
 }
@@ -73,7 +75,7 @@ const manifest = {
   },
   glass: {
     tokens: ["--glass-face-frosted", "--glass-face-clear"],
-    rule: `The neutral fill at ${GLASS_FACE.frosted * 100}% (frosted) or ${GLASS_FACE.clear * 100}% (clear): step 1 in light, step 3 in dark, so the glass sits lighter than the page.`,
+    rule: `The neutral fill at ${GLASS_FACE.frosted * 100}% (frosted) or ${GLASS_FACE.clear * 100}% (clear): step 1 in light, step 3 in dark, so the glass sits lighter than the page. Declared on :root and .palette, so glass in a palette region takes the region's colour.`,
     lens: "The lens class refracts the backdrop of a glass part through an SVG displacement filter: packages/core/src/lens.js (which every site page loads) draws a map per element at its size and corner radius (a rounded-edge bend along the rim, a slight overall magnification, an R/G/B fringe) and sets data-lens=\"on\" on the root in Chromium, the only engine that applies an SVG filter in backdrop-filter. Elsewhere glass keeps its blur. A page outside this site links dist/js/nowind.lens.js (from packages/core/src/lens.js), which does the same.",
     notDone: ["Massimo's glass band (a contrast and brightness filter per scheme that presses the backdrop into a readable band) and the frost texture are not ported."],
   },
