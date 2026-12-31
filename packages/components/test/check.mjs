@@ -13,12 +13,12 @@ import { render } from "../lib/render.mjs";
 import { inlineIcons } from "../lib/icons.mjs";
 import { kindOf } from "../../../tooling/build/chooser.mjs";
 
-const TESTS = "packages/components/test/chooser.test.mjs";
-const CHECKERS = [...SHARED, TESTS, "tooling/build/chooser.mjs", "apps/playground/playground-agent.mjs"];
+const TESTS = ["packages/components/test/chooser.test.mjs", "packages/components/test/render.test.mjs"];
+const CHECKERS = [...SHARED, ...TESTS, "tooling/build/chooser.mjs", "apps/playground/playground-agent.mjs"];
 
 export function check(root, { until } = {}) {
   const errors = collect(until);
-  errors.push(...unitErrors(root, TESTS, until));
+  for (const file of TESTS) errors.push(...unitErrors(root, file, until));
   // 9. Component contracts (packages/components/components/*.json) pass their schema and themselves, render lint-clean in every
   // combination, and match the docs examples (tooling/checks/contracts.mjs).
   if (existsSync(join(root, "packages", "components", "components"))) { try { checkContracts(root, { parts: ["contracts"], errors }); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
@@ -112,6 +112,8 @@ console.log(JSON.stringify([draw("/a~1b", { "a/b": "Hi" }).includes(">Hi<"), dra
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["decorative image that drops its alt", "packages/components/lib/render.mjs", (s) => s.replace('v !== "" || decorative', 'v !== ""'), "Image defaults to decorative alt text and keeps supplied descriptions"],
+  ["selected chip border that overrides focus", "packages/components/components/choice-group.json", (s) => s.replace("has-checked:bg-neutral-12", "has-checked:border-neutral-8 has-checked:bg-neutral-12"), "a checked chip leaves the border for keyboard focus"],
   ["alternative points to a contract ID instead of its grouped page", "tooling/checks/contracts.mjs", s =>
     s.replace("use: slug || alt.use", "use: alt.use"), "alternative IDs keep their identity when Docs groups or omits a page"],
   ["renderTree reading a bound path without JSON pointer escapes", "packages/components/lib/render.mjs", (s) => s.replace("const at = (path) => getAt(data, path);", 'const at = (path) => path.split("/").slice(1).reduce((o, k) => (o == null ? undefined : o[k]), data);'), "renderTree reads a bound data path unlike the runtime"],

@@ -196,10 +196,10 @@
   },
   "states": {
     "checked": {
-      "trigger": ":checked (has-checked: on a chip)"
+      "trigger": ":checked. On chips, has-checked: changes the fill and text. The border stays neutral-6 until focus moves inside the chip."
     },
     "focus": {
-      "trigger": ":focus-visible on the input and :focus-within on a chip label"
+      "trigger": ":focus-visible on the input and :focus-within on a chip label. The accent-1-8 border marks the focused chip even when checked."
     }
   },
   "events": {

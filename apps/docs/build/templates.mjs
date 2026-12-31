@@ -1189,12 +1189,12 @@ export function colour_page() {
           p('Step 9 is the solid fill in each accent palette. The circle marks it below. See <a href="c-button.html#accent">accent buttons</a> for the full example.')),
         section("accent", "Change the accent",
           p('Change orange to crimson across a page without editing the HTML. Step 9 changes the button fill. Links, borders and tints use other steps.'),
-          p('For Nowind 1.11.1, load <code>theme.css</code> after core. Set the 12 solid steps, 12 transparent steps and the label color together.'),
+          p('Load <code>theme.css</code> after core. In Nowind 1.12.0 or later, set <code>--accent-1-seed: crimson</code> on <code>:root</code> to <a href="palette-seeds.html#seed">generate a new palette</a>.'),
+          p('For the exact library colors or an earlier version of Nowind, set all 12 solid steps, 12 transparent steps and the label color together.'),
           palettesOnly(crimsonTokens, [["accent-1", "Crimson · 1–12"], ["accent-1", "Transparent · a1–a12", true]]).html,
           code("theme.css", "CSS", themeCSS(crimsonTokens)),
-          p('Check the link, pale fill and button in <a href="themes.html#palette">Team invites</a>. To <a href="themes.html#scope">theme one region</a>, add the <code>scope</code> class to its container and replace <code>:root</code> with its selector, such as <code>#checkout</code>. The class makes links and focus rings use the local accent too.'),
-          p('Using the <a href="palette-seeds.html#build">build from main</a>? Try a <a href="palette-seeds.html#try">single seed</a> to generate the steps. A seed gives you a new scale. Use the rule above for the exact library colors.')),
-        section("palettes", "Palettes", p(`${Object.keys(cm["palettes"]).length} palettes. Use steps 1–2 for backgrounds, 3–5 for fills, 6–8 for borders, 9–10 for solid colors and 11–12 for text. Each palette also has 12 alpha steps for transparency.`), p('For the installed stylesheet, start with <a href="themes.html">theme overrides</a>. This site previews <a href="palette-seeds.html">palette seeds</a> from the repository. Set <code>--accent-1-seed: teal</code> on <code>:root</code> or scope it to a <code>palette</code> region.'), ...ramps),
+          p('Check the link, pale fill and button in <a href="themes.html#palette">Team invites</a>. To <a href="themes.html#scope">theme one region</a>, add the <code>scope</code> class to its container and replace <code>:root</code> with its selector, such as <code>#checkout</code>. The class makes links and focus rings use the local accent too.')),
+        section("palettes", "Palettes", p(`${Object.keys(cm["palettes"]).length} palettes. Use steps 1–2 for backgrounds, 3–5 for fills, 6–8 for borders, 9–10 for solid colors and 11–12 for text. Each palette also has 12 alpha steps for transparency.`), p('To change one section in Nowind 1.12.0 or later, set <code>--accent-1-seed</code> on a container with the <code>palette</code> class. Add <code>scope</code> if the section also needs its own sizing. See <a href="palette-seeds.html#region">how to give one region its own palette</a>.'), ...ramps),
         section("roles", "Roles", p("A role gives a step a name. Reassign the role and every element using it changes. Elements that use a step directly keep their color."), table(["Neutral", "Per palette", "Step", "Use"], rows)),
         section("classes", "Class names", p(_plain(nm["categories"]["colors"]))),
         section("modes", "Light and dark", p("Open Display settings to try both modes. Each color uses <code>light-dark()</code>, so one class covers both. To set a mode for part of a page, give its container <code>light</code> or <code>dark</code>. You can also set <code>data-color-mode</code> on the container.")),
@@ -1853,7 +1853,7 @@ export function component_page(c, prefix = "c") {
 export function entry_extras(x, all_html = x["html"] + (x["examples"] ?? []).map((e) => e["html"]).join("")) {
   const stacks = findall(/class="([^"]*)"/g, all_html).map((c) => new Set(split(c)));
   const recipes = Object.fromEntries(_m("packages/core/generated/nowind.recipes.manifest.json")["classes"].map((c) => [c["class"], new Set(split(c["recipe"]))]));
-  return {"since": x["since"], "scripted": all_html.includes("<script"),
+  return {"since": x["since"], "scripted": all_html.includes("<script"), "controls": x.html.includes(CONTROLS_SCRIPT),
             "recipes": sorted(Object.entries(recipes).filter(([k, r]) => stacks.some((st) => [...r].every((x) => st.has(x)))).map(([k, r]) => k))};
 }
 
@@ -2010,7 +2010,7 @@ export function main() {
   console.log("wrote search.json", rows.length, "entries");
   // The component manifest: each component's contract as data, from the same source as its pages.
   const comp = {"file": "site/docs/c-*.html", "generated": "apps/docs/build/templates.mjs from apps/docs/build/component_docs.mjs",
-            "description": `Every component, pattern, block and widget Nowind documents. Each entry gives its page, purpose, usage guidance and example classes. Patterns, blocks and widgets list their components. Blocks also list their patterns. The since field names the first release or says unreleased. The scripted flag means an example contains a script. On component records, controls means the primary example imports the A2UI controls helper in Setup. A local script alone does not require that helper. The recipes field lists recipes (${packFiles.recipes}) that can replace a complete set of classes on an element. Examples use regular classes only.`,
+            "description": `Every component, pattern, block and widget Nowind documents. Each entry gives its page, purpose, usage guidance and example classes. Patterns, blocks and widgets list their components. Blocks also list their patterns. The since field names the first release or says unreleased. The scripted flag means an example contains a script. The controls flag means the primary example imports the A2UI controls helper. A local script alone does not require that helper. The recipes field lists recipes (${packFiles.recipes}) that can replace a complete set of classes on an element. Examples use regular classes only.`,
             "components": BY_GROUP.map(c => catalog.get(c.slug)),
             "patterns": PATTERNS.map((x) => ({"slug": x["slug"], "name": x["name"], "group": x["group"], "page": `site/docs/p-${x["slug"]}.html`,
                           "summary": unescape(x["summary"].replace(/<[^>]+>/g, "")),

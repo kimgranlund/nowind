@@ -22,7 +22,8 @@ export function secondInstance(html) {
   return html.replace(/\s(?:id|for|list|form|aria-(?:controls|describedby|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)="[^"]*"/g,
     attr => attr.replace(/"([^"]*)"/, (_, value) => '"' + value.split(" ").map(next).join(" ") + '"'))
     .replace(/href="#([^"]+)"/g, (_, id) => 'href="#' + next(id) + '"')
-    .replace(/\sstyle="[^"]*"/g, style => style.replace(/([";]\s*--anchor\s*:\s*)--(?=[\w-])/g, "$1--second-"))
+    .replace(/(\sstyle\s*=\s*)(["'])(.*?)\2/gs, (_, attr, quote, css) =>
+      attr + quote + css.replace(/((?:^|;)\s*--anchor\s*:\s*)--(?!second-)(?=[\w-])/g, "$1--second-") + quote)
     .replace(/<input\b[^>]+>/g, input => input.includes('type="radio"') ? input.replace(' name="', ' name="second-') : input);
 }
 

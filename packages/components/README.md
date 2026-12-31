@@ -26,7 +26,7 @@ npm install @nowind-ui/components
 
 With npm, load `@nowind-ui/components/index.json`. The entries in `pathFields` describe the paths to contracts, schemas, modules, types and icons. For an npm specifier, use `index.npmOverrides?.[path] ?? index.package + "/" + path`. For example, `dist/icons/index.js` ships as `@nowind-ui/components/icons/index.js` and `dist/types.d.ts` as `@nowind-ui/components/types.d.ts`.
 
-For a browser, use the URL of the index response to find the package root. This example loads the Button contract.
+Each component has a versioned CDN `url` you can open directly. To load Button from the same host as the index, resolve its `file` from the package root.
 
 ```js
 const response = await fetch("https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.12.0/dist/index.json");

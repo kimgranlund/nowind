@@ -16,7 +16,8 @@
     },
     "alt": {
       "type": "string",
-      "description": "Describe what the image adds to the surrounding text. Use HTML with an explicit empty alt attribute for decoration."
+      "default": "",
+      "description": "Describe what the image adds to the surrounding text. For a decorative image, leave alt empty. Omitting alt also renders an empty alternative."
     },
     "fit": {
       "type": "enum",
@@ -76,7 +77,7 @@
   "events": {},
   "a11y": {
     "role": "Image for meaningful pictures. An explicit empty alt attribute marks a decorative picture.",
-    "name": "The alt text conveys the image’s meaning. The renderer omits empty values, so use HTML for a decorative image.",
+    "name": "The alt text conveys the image’s meaning. An empty string tells screen readers to skip a decorative image.",
     "keyboard": "A static image has no keyboard action. When an image is the only content of a link, use its alt text to name the destination. The link receives focus."
   },
   "examples": [

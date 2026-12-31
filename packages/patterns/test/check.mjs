@@ -23,6 +23,20 @@ export function check(root, { until } = {}) {
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["Combobox URL guessed under dist", "packages/components/dist/index.json", s =>
+    s.replace("/components/combobox.json", "/dist/components/combobox.json"),
+  "direct contract and tree URLs resolve from the package root"],
+  ["pattern URL guessed under dist", "packages/patterns/dist/index.json", s =>
+    s.replace("/patterns/sign-in.json", "/dist/patterns/sign-in.json"),
+  "direct contract and tree URLs resolve from the package root"],
+  ["standalone Sign in code requires A2UI", "packages/catalogs/dist/components.index.json", s => {
+    const index = JSON.parse(s);
+    index.items.find(i => i.kind === "pattern" && i.id === "sign-in-code").load = ["a2ui"];
+    return JSON.stringify(index);
+  }, "composition dependencies match the controls import in the complete page"],
+  ["password example drops its controls import", "apps/docs/docs/p-sign-in-password.md", s =>
+    s.replace("import { controls }", "import { missing }"),
+  "composition dependencies match the controls import in the complete page"],
   ["Sign in supplied as an editable tree", "packages/catalogs/dist/nowind.catalog.json", s => {
     const catalog = JSON.parse(s);
     catalog.patterns["sign-in"].components = loadPatterns(repo)["sign-in"].tree;
