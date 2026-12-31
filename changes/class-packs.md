@@ -1,1 +1,0 @@
-- **Find the stylesheet for a class.** `nowind find`, the manifests and the Playground agent now distinguish role classes in core from those in the roles pack. Recipe lookups name the recipes pack and the guides link its published CSS.

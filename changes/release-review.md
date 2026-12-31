@@ -1,1 +1,0 @@
-- **Glass follows a region's colours.** Frosted and clear glass inside a `palette` region is tinted with that region's paper, not the page's.

@@ -4,7 +4,7 @@
 
 [Nowind](https://nowind.nonoun.io/)'s A2UI catalogs, written from its contracts, and the components manifest an agent reads to pick a component. No dependencies.
 
-**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.11.1/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.11.1/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
+**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.12.0/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.12.0/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
 
 ```bash
 npm install @nowind-ui/catalogs
@@ -44,7 +44,7 @@ To edit Sign in, resolve `item.contract` against `index.roots.contract.pattern`.
 
 Each slug in `uses` opens a reading link under `roots.docs`. For example, `form-controls` opens `site/docs/c-form-controls.html`, which covers several controls.
 
-From the CDN, with no install: `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.11.1/dist/components.index.json`, `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.11.1/dist/chooser.json` and `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.11.1/dist/nowind.catalog.json`.
+From the CDN, with no install: `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.12.0/dist/components.index.json`, `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.12.0/dist/chooser.json` and `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.12.0/dist/nowind.catalog.json`.
 
 The runtime that draws them is `@nowind-ui/a2ui`.
 

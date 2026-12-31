@@ -1,1 +1,0 @@
-- **`npm run dev` starts the dev server in a clone.** It serves the site on port 8765, or another with `npm run dev -- 9000`. Run `npm run build` first.

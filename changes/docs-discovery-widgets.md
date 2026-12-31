@@ -1,3 +1,0 @@
-- **Class filters accept a single period.** Find decimals in class names and CSS values. Back to filter restores the original search and stylesheet after you follow a link to a hidden row.
-- **Color and Changelog work at narrow widths.** Palette captions wrap. Breaking changes link directly to their release entries even when a bullet contains a link.
-- **Widget examples stack at every size.** The large Metric chart leaves room for the average. Year progress explains which card to edit. Copies use distinct anchor names.

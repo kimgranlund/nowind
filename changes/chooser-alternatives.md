@@ -1,1 +1,0 @@
-- **The chooser identifies each alternative by kind.** Keep using `use` and `when`. Read `kind` to distinguish components, patterns and Docs links. Both date fields point to the Calendar component, and Studio no longer suggests the Rich text page as an A2UI component.
