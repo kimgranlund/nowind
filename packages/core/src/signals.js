@@ -2,7 +2,7 @@
 // nothing; Nowind's CSS never needs it. A computed value is worked out when it is read, and only when something it read
 // has changed. An effect runs first where it is made, then after each change to what it read, once the outermost batch is
 // done, and never in the middle of another effect. One made inside another belongs to it, and stops when that one runs again.
-// Usage: import { signal, computed, effect, batch, adapt, createStore } from "@nowind-ui/core/signals"
+// Usage: import { signal, computed, effect, batch, adapt, createStore, each } from "@nowind-ui/core/signals"
 let reader = null, depth = 0, flushing = false, epoch = 0, pulls = 0, pass = 0;
 const queue = new Set();
 
@@ -375,11 +375,12 @@ export function createStore(options = {}) {
     const saved = () => { const r = row(state.get(), list, id); return r && Object.hasOwn(r, field) ? r[field] : undefined; };
     const text = computed(() => { const all = drafts.get(); return all.has(name) ? all.get(name) : saved(); });
     const keep = (edit) => { const all = new Map(runAs(null, drafts.get)); edit(all); drafts.set(all); };
+    const kept = () => { const r = row(now(), list, id); return r && Object.hasOwn(r, field) ? r[field] : undefined; };
     const discard = () => { if (runAs(null, drafts.get).has(name)) keep((all) => { all.delete(name); }); };
     return {
       get: text.get,
       // Back at what is saved, there is nothing left to save.
-      set(value) { if (Object.is(value, runAs(null, saved))) discard(); else keep((all) => { all.set(name, value); }); },
+      set(value) { if (Object.is(value, kept())) discard(); else keep((all) => { all.set(name, value); }); },
       save() {
         const all = runAs(null, drafts.get);
         if (!all.has(name)) return [];
@@ -390,4 +391,165 @@ export function createStore(options = {}) {
     };
   };
   return { get: state.get, set, update, draft };
+}
+
+// The most rows that can stay where they are: the longest run of old places that goes up. places holds each row's old place
+// in the new order, or -1 for one that isn't there yet; the answer holds positions in the new order.
+const staying = (places) => {
+  const ends = [], before = [];
+  for (let i = 0; i < places.length; i++) {
+    if (places[i] < 0) continue;
+    let low = 0, high = ends.length;
+    while (low < high) { const middle = (low + high) >> 1; if (places[ends[middle]] < places[i]) low = middle + 1; else high = middle; }
+    before[i] = low ? ends[low - 1] : -1;
+    ends[low] = i;
+  }
+  const stay = new Set();
+  for (let i = ends.length ? ends[ends.length - 1] : -1; i >= 0; i = before[i]) stay.add(i);
+  return stay;
+};
+// What a move by insertBefore takes from a row: the focus, a popover and a modal dialog.
+const inUse = (el, active) => {
+  if (active && el.contains(active)) return true;
+  try { return !!el.querySelector(":popover-open, :modal") || el.matches(":popover-open, :modal"); } catch { return false; } // An older browser has neither.
+};
+const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]";
+// The focus of a row that leaves: in the first of the rows given that takes it, the same kind of control or that row's first;
+// else the list. Only the same control may be one the Tab key passes by, such as an option of a listbox.
+const passFocus = (from, active, to, parent) => {
+  const nth = [...from.querySelectorAll(active.tagName)].indexOf(active), root = parent.getRootNode();
+  for (const el of to.flatMap((row) => [active === from ? row : row.querySelectorAll(active.tagName)[nth], ...[...row.querySelectorAll(FOCUSABLE), row].filter((el) => !el.matches('[tabindex^="-"]'))])) {
+    if (!el) continue;
+    el.focus({ preventScroll: true });
+    if (root.activeElement === el) return;
+  }
+  const list = parent.nodeType === 11 ? parent.host : parent, had = list.hasAttribute("tabindex");
+  if (!had) { list.setAttribute("tabindex", "-1"); list.addEventListener("blur", () => list.removeAttribute("tabindex"), { once: true }); }
+  list.focus({ preventScroll: true });
+};
+
+/** @param {any} parent @param {any} list @param {any} row @param {any} [options] */
+export function each(parent, list, row, options) {
+  if (typeof list?.get !== "function") throw new TypeError("each takes a signal that holds the list. Fix: each(parent, signal([...]), row).");
+  const { key = "id", signal: owner } = options ?? {}, root = () => parent.getRootNode(), again = signal(0);
+  // waiting: the rows in use that would have to cross, while they are. ended: stopped, perhaps in the middle of a draw.
+  let rows = new Map(), waiting = null, ended = false;
+  // Once a row is let go: after the focus has settled, not in the middle of its change.
+  const letGo = () => { if (waiting) setTimeout(() => { if (waiting && !ended) again.set(runAs(null, again.get) + 1); }); };
+  // WebKit fires nothing when what has the focus is removed.
+  const watcher = typeof MutationObserver === "function" ? new MutationObserver(() => { if (waiting?.some((el) => !inUse(el, root().activeElement))) letGo(); }) : null;
+  const takeOut = (made) => { for (const { el } of made) if (el.parentNode === parent) el.remove(); };
+
+  const build = (data, task) => {
+    const item = signal(data), life = new AbortController();
+    // Effects made while the row is built are its own. What the row reads then isn't watched: its effects do that.
+    const scope = { parent: task, inner: new Set(), inputs: { has: () => true }, live: false, stopped: false };
+    const made = { item, el: null, stop: () => { scope.stopped = true; batch(() => all([...scope.inner, () => life.abort()])); } };
+    try {
+      made.el = runAs(scope, () => row({ get: item.get }, life.signal));
+      if (made.el?.nodeType !== 1) throw new TypeError("A row is one element. Fix: return the element the row is built in.");
+    } catch (error) { try { made.stop(); } catch (caught) { report(caught); } throw error; }
+    return made;
+  };
+
+  const draw = (items, end, task) => {
+    if (!Array.isArray(items)) throw new TypeError("each takes a signal that holds an array.");
+    // Every key first, then every new row, so a list that can't be drawn changes nothing.
+    const next = new Map(), fresh = [];
+    for (const [i, data] of items.entries()) {
+      const id = data?.[key];
+      if (typeof id !== "string" && (typeof id !== "number" || Number.isNaN(id))) throw new TypeError(`Row ${i} has no ${String(key)} that is a text or a number.`);
+      if (next.has(id)) throw new TypeError(`Two rows have the ${String(key)} ${id}. Fix: give each row one of its own.`);
+      next.set(id, data);
+    }
+    try {
+      for (const [id, data] of next) {
+        const made = rows.get(id) || build(data, task);
+        if (!rows.has(id)) fresh.push(made);
+        next.set(id, made);
+        if (ended) break;
+      }
+      const old = new Set([...rows.values()].map((made) => made.el));
+      for (const { el } of fresh) {
+        if (old.has(el)) throw new TypeError("Two rows are the same element. Fix: build a new one for each row.");
+        old.add(el);
+        for (let node = parent; node; node = node.parentNode || node.host) if (node === el) throw new TypeError("A row can't be the element its list is in. Fix: build a new one for each row.");
+      }
+    } catch (error) { all([...fresh.map((made) => made.stop), () => { throw error; }]); }
+
+    // Whatever an author's code runs in may stop the list. Then nothing of this draw stays either.
+    if (ended) return all(fresh.map((made) => made.stop));
+
+    const left = [...rows].filter(([id]) => !next.has(id)).map(([, made]) => made), last = rows;
+    rows = next;
+    const errors = [], safely = (step) => { try { step(); } catch (error) { errors.push(error); } };
+    const leave = () => { takeOut(left); takeOut(next.values()); end.remove(); if (errors.length) all(errors.map((error) => () => { throw error; })); };
+    // A row that leaves stops before anything moves, so nothing of it hears its focus go.
+    for (const made of left) safely(made.stop);
+    let i = 0;
+    for (const [id, made] of next) { if (last.has(id)) made.item.set(items[i]); i++; }
+
+
+    watcher?.disconnect();
+    if (end.parentNode !== parent) parent.append(end);
+    const place = new Map();
+    for (let node = parent.firstChild; node !== end; node = node.nextSibling) place.set(node, place.size);
+    let order = [...next.values()].map((made) => made.el);
+    const active = root().activeElement, native = typeof parent.moveBefore === "function", was = (el) => place.get(el) ?? -1;
+    const held = native ? [] : order.filter((el) => place.has(el) && inUse(el, active));
+    waiting = held.some((el, n) => n && was(el) < was(held[n - 1])) ? held : null;
+    if (waiting) {
+      // Two rows in use would have to cross. Until one is let go the old order stays, with each new row behind the one it follows.
+      const now = order.filter((el) => place.has(el)).sort((a, b) => was(a) - was(b));
+      order.forEach((el, n) => { if (!place.has(el)) now.splice(n ? now.indexOf(order[n - 1]) + 1 : 0, 0, el); });
+      order = now;
+    }
+    // A row in use stays put, so no row may stay that would be on its wrong side.
+    const places = order.map(was);
+    if (held.length && !waiting) {
+      let low = -1;
+      for (let n = 0; n < order.length; n++) { if (held.includes(order[n])) low = places[n]; else if (places[n] < low) places[n] = -1; }
+      let high = Infinity;
+      for (let n = order.length - 1; n >= 0; n--) { if (held.includes(order[n])) high = places[n]; else if (places[n] > high) places[n] = -1; }
+    }
+    const stay = staying(places);
+    for (let n = order.length - 1, before = end; n >= 0; before = order[n--]) {
+      if (ended) return leave();
+      if (stay.has(n)) continue;
+      if (native && order[n].parentNode === parent) parent.moveBefore(order[n], before); else parent.insertBefore(order[n], before);
+    }
+    for (const { el } of left) {
+      if (ended) break;
+      if (active && el.contains(active)) {
+        const old = [...place.keys()].filter((node) => order.includes(node)), at = was(el);
+        passFocus(el, active, [old.find((node) => was(node) > at), old.findLast((node) => was(node) < at), order[0]].filter(Boolean), parent);
+      }
+      if (el.parentNode === parent) el.remove();
+    }
+    if (ended) return leave();
+    if (waiting) watcher?.observe(parent, { childList: true, subtree: true });
+    if (errors.length) all(errors.map((error) => () => { throw error; }));
+  };
+
+  return effect(() => {
+    const end = parent.ownerDocument.createComment(""), life = new AbortController();
+    const clear = () => {
+      ended = true;
+      life.abort();
+      watcher?.disconnect();
+      const last = [...rows.values()];
+      rows = new Map();
+      all([...last.map((made) => made.stop), () => { takeOut(last); end.remove(); }]);
+    };
+    parent.append(end);
+    for (const type of ["focusout", "toggle", "close"]) parent.addEventListener(type, letGo, { capture: true, signal: life.signal });
+    try {
+      effect(() => {
+        const task = reader, items = list.get();
+        again.get();
+        runAs(null, () => draw(items, end, task));
+      });
+    } catch (error) { all([clear, () => { throw error; }]); }
+    return clear;
+  }, { signal: owner });
 }

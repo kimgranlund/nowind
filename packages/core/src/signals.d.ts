@@ -44,7 +44,7 @@ export type RowId = string | number;
 export interface Draft<V> {
   /** The unsaved value, or the saved one when there is none. Undefined when there is neither. */
   get(): V | undefined;
-  /** Setting it to the saved value discards it. */
+  /** Setting it to the value that is saved now discards it, also when a session hasn't told of that value yet. */
   set(value: V): void;
   /** Writes it to its row. Returns the problems: with none, the draft is gone; otherwise it stays and nothing is saved. */
   save(): string[];
@@ -81,5 +81,30 @@ export interface StoreSession<T> { get(): T; subscribe(changed: () => void): () 
  * A page's data, changed as a whole or not at all: its own, from value, or a session's. A first value that isn't valid
  * throws. A filtered or sorted view is a computed value over get, so it can only be read; write to its rows with update.
  */
-export declare function createStore<T extends object>(options: StoreRules<T> & { value: T }): Store<T>;
 export declare function createStore<T extends object>(options: StoreRules<T> & StoreSession<T>): Store<T>;
+export declare function createStore<T extends object>(options: StoreRules<T> & { value: T }): Store<T>;
+
+export interface EachOptions<T extends object = any> {
+  /** The field that tells a row from the others, "id" unless set: a text or a number, one of its own for each row. */
+  key?: keyof T & string;
+  /** Aborting it stops the list, as calling what each returns does. */
+  signal?: AbortSignal;
+}
+/**
+ * Keeps one element in parent for each row of a list, in its order, after what parent held. row builds an element once, when
+ * its key first comes, and its item always gives that row's data as it is now: read it in an effect inside row, and only the
+ * effects of a row that changed run. Those effects stop when the row leaves the list, and gone, an AbortSignal, aborts then.
+ * What row reads while it builds isn't watched.
+ *
+ * An element whose key stays is moved, never built again, and the fewest elements move. Where the browser has moveBefore, a
+ * move keeps the focus, typed text, open details, popovers and dialogs, but not a selection of text on the page. Elsewhere the
+ * rows that hold the focus, an open popover or a modal dialog stay put and the others move around them. Would two of those
+ * have to cross, the old order stays until one is let go; their data comes at once.
+ * The focus of a row that leaves goes to the row after it, to the same control or else the first, then to the one
+ * before, then to the list's first row, and to parent when none can take it.
+ *
+ * A list with a missing or a repeated key, or a row that can't be built, throws and leaves the page as it was. The next list
+ * is drawn again. Stopping, by the function each returns, the signal or the effect it was made in, takes its rows out,
+ * also in the middle of an update.
+ */
+export declare function each<T extends object>(parent: Element | ShadowRoot, list: ReadonlySignal<readonly T[]>, row: (item: ReadonlySignal<T>, gone: AbortSignal) => Element, options?: EachOptions<T>): Stop;

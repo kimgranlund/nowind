@@ -570,6 +570,22 @@ export const BREAKS = [
   ["a commit's answer that isn't a list taken for saved", "packages/core/src/signals.js", (s) => s.replace("if (said !== undefined && !Array.isArray(said)) throw", "if (said !== undefined && !Array.isArray(said)) return []; else if (false) throw"), "a commit returns a list or nothing"],
   ["a class or a list turned into a plain object", "packages/core/src/signals.js", (s) => s.replace("if (from && !plain(from)) throw", "if (false) throw"), "update and drafts want a plain object, and set takes any"],
   ["a draft lost when its save is refused", "packages/core/src/signals.js", (s) => s.replace("if (!problems.length) discard(); return problems", "discard(); return problems"), "a draft that isn't valid stays"],
+  ["a list that builds its rows again", "packages/core/src/signals.js", (s) => s.replace("const made = rows.get(id) || build(data, task);", "const made = build(data, task);"), "each builds a row once and runs only what changed"],
+  ["a list that moves every row", "packages/core/src/signals.js", (s) => s.replace("const stay = staying(places);", "const stay = new Set();"), "each moves the fewest rows"],
+  ["a list that moves the row in use", "packages/core/src/signals.js", (s) => s.replace("if (held.length && !waiting) {", "if (false) {"), "each leaves a row in use where it is"],
+  ["a repeated key let through", "packages/core/src/signals.js", (s) => s.replace("      if (next.has(id)) throw", "      if (false) throw"), "each refuses a list it can't draw and changes nothing"],
+  ["a refused list that leaves a new row's effects running", "packages/core/src/signals.js", (s) => s.replace("all([...fresh.map((made) => made.stop), () => { throw error; }]);", "throw error;"), "each refuses a list it can't draw and changes nothing"],
+  ["a row whose effects go on after it left", "packages/core/src/signals.js", (s) => s.replace("for (const made of left) safely(made.stop);", ""), "each builds a row once and runs only what changed"],
+  ["a row in use moved with insertBefore", "packages/core/src/signals.js", (s) => s.replace("if (native && order[n].parentNode === parent)", "if (false)"), "each moves a row in use with moveBefore, so it keeps the focus"],
+  ["a move that waits for ever", "packages/core/src/signals.js", (s) => s.replace("if (waiting) setTimeout", "if (false) setTimeout"), "two rows in use that would cross wait until one is let go"],
+  ["two rows in use that cross at once", "packages/core/src/signals.js", (s) => s.replace("waiting = held.some((el, n) => n && was(el) < was(held[n - 1])) ? held : null;", "waiting = null;"), "two rows in use that would cross wait until one is let go"],
+  ["a list stopped as a row leaves that puts its rows back", "packages/core/src/signals.js", (s) => s.replaceAll("if (ended) return leave();", ""), "each stopped in the middle of an update leaves nothing on the page"],
+  ["a list stopped by a new row that puts its rows back", "packages/core/src/signals.js", (s) => s.replace("if (ended) return all(fresh.map((made) => made.stop));", ""), "each stopped in the middle of an update leaves nothing on the page"],
+  ["a wait that a removed field doesn't end", "packages/core/src/signals.js", (s) => s.replace("if (waiting?.some((el) => !inUse(el, root().activeElement))) letGo();", ""), "two rows in use that would cross go on when what has the focus is removed"],
+  ["a row that is its own list let through", "packages/core/src/signals.js", (s) => s.replace("if (node === el) throw", "if (false) throw"), "each refuses a row that is its list or another row"],
+  ["the focus of a row that leaves kept from the same control", "packages/core/src/signals.js", (s) => s.replace("active === from ? row : ", ""), "the focus of a row goes to the same control though the Tab key passes it by"],
+  ["the focus of a row that leaves lost", "packages/core/src/signals.js", (s) => s.replace("        passFocus(el, active,", "        if (false) passFocus(el, active,"), "the focus of a row that leaves goes to the next"],
+  ["a draft that compares with what a session last told", "packages/core/src/signals.js", (s) => s.replace("Object.is(value, kept())", "Object.is(value, runAs(null, saved))"), "a draft set back to what a session holds is gone"],
 ];
 
 export const SUITE = { name: "core", file: join(repo, "packages/core/test/check.mjs"), check, BREAKS, CHECKERS };

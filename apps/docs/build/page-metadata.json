@@ -404,7 +404,7 @@
   },
   "index.html": {
     "title": "Documentation templates",
-    "description": "Start from one of four documentation templates and replace the sample content with your own."
+    "description": "Choose a documentation layout, copy a responsive section and check the classes behind the page."
   },
   "materials.html": {
     "description": "Compare flat, lit, frosted, glass and outlined surfaces while keeping the layout fixed."

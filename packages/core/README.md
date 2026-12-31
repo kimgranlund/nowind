@@ -27,7 +27,7 @@ Or link it from a CDN:
 | `/roles.css`, `/recipes.css`, `/all.css`, `/classless.css` | The packs, all in one, or the classless preset |
 | `/manifests/*` | The manifests, with `index.json`; `tokens.registry.json` for agents |
 | `/tokens.json` | The tokens as W3C DTCG JSON |
-| `/signals` | Signals: values, computed values, effects and a checked store for a page's own state. Optional, with types |
+| `/signals` | Signals: values, computed values, effects, a checked store for a page's own state and a list that keeps its rows. Optional, with types |
 | `/llms.txt`, `/agents.json` | The agent entry files |
 
 `/signals` is this package's alone. The rest of its exports are `nowind-ui`'s but the tools: the purge, the lint, the lookup (`find`), the `nowind` command and the build plugins are in `@nowind-ui/tools`. Most people install `nowind-ui`, which ships both.

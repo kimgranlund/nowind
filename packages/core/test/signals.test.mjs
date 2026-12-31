@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
-import { signal, computed, effect, batch, adapt, createStore } from "../src/signals.js";
+import { signal, computed, effect, batch, adapt, createStore, each } from "../src/signals.js";
 
 const same = assert.deepEqual;
 const watch = (read, options) => { const seen = []; return [seen, effect(() => { seen.push(read()); }, options)]; };
@@ -385,3 +385,81 @@ test("update and drafts want a plain object, and set takes any", () => {
   for (const value of [Object.assign(Object.create(null), { rows: [row] }), runInNewContext("({ rows: [{ id: 'a', t: 'A' }] })")]) { const p = createStore({ value }); same(p.update("rows", "a", { t: "B" }), []); assert.equal(p.get().rows[0].t, "B"); }
 });
 test("update takes a row with very many fields", () => { const s = createStore({ value: { rows: [{ id: 1 }] } }), many = Object.fromEntries(Array.from({ length: 300000 }, (_, i) => [`f${i}`, i])); same(s.update("rows", 1, many), []); assert.equal(s.get().rows[0].f299999, 299999); });
+test("a draft set back to what a session holds is gone, told or not", () => {
+  let doc = TICKETS(), tell = () => {}; const s = createStore({ get: () => doc, subscribe(f) { tell = f; return () => {}; }, commit(next) { doc = next; } }), d = s.draft("tickets", "a", "title"), [seen] = watch(d.get);
+  same(s.update("tickets", "a", { title: "new" }), []); d.set("new"); tell(); same(seen, ["Print", "new"]); same(s.update("tickets", "a", { title: "newer" }), []); tell(); assert.equal(d.get(), "newer");
+});
+
+// Enough of a page for each: a parent with children, what has the focus, and listeners. As in a browser, insertBefore takes the
+// focus from what it moves and moveBefore doesn't. test/each.py runs each in browsers.
+class Node {
+  constructor(nodeType, doc, native) { Object.assign(this, { nodeType, doc, parentNode: null, kids: [], moves: 0, tagName: "LI", tabIndex: 0, on: {} }); if (native) this.moveBefore = (node, before) => this.put(node, before); }
+  get ownerDocument() { return this.doc; } getRootNode() { return this.doc; }
+  get firstChild() { return this.kids[0] || null; } get nextSibling() { const k = this.parentNode.kids; return k[k.indexOf(this) + 1] || null; }
+  put(node, before) { const k = node.parentNode?.kids; if (k) k.splice(k.indexOf(node), 1); node.parentNode = this; this.kids.splice(before ? this.kids.indexOf(before) : this.kids.length, 0, node); node.moves++; }
+  insertBefore(node, before) { node.remove(); this.put(node, before); } append(node) { this.insertBefore(node, null); }
+  remove() { const p = this.parentNode; if (!p) return; p.kids.splice(p.kids.indexOf(this), 1); this.parentNode = null; if (this.doc.activeElement === this) this.doc.activeElement = null; }
+  focus() { if (this.tabIndex >= 0 || this.has) this.doc.activeElement = this; } contains(node) { return node === this; } matches(what) { return what.startsWith('[tabindex') && this.tabIndex < 0; }
+  hasAttribute() { return false; } setAttribute() { this.has = true; } removeAttribute() { this.has = false; }
+  querySelector() { return null; } querySelectorAll() { return []; } addEventListener(type, fn) { this.on[type] = fn; }
+}
+const page = (list, options, more = () => {}, native = false) => {
+  const doc = { activeElement: null, createComment: () => new Node(8, doc) }, parent = new Node(1, doc, native), log = [];
+  let built = 0; const stop = each(parent, list, (item, gone) => { built++; const el = new Node(1, doc), { id } = item.get(); effect(() => { el.text = item.get().t; log.push(`run ${id}`); return () => log.push(`clean ${id}`); }); gone.addEventListener("abort", () => log.push(`gone ${id}`)); more(item, el); return el; }, options);
+  return { doc, parent, log, stop, built: () => built, text: () => parent.kids.filter((k) => k.nodeType === 1).map((k) => k.text).join("") };
+};
+const R = (text) => [...text].map((id) => ({ id, t: id }));
+test("each builds a row once and runs only what changed", () => {
+  const list = signal(R("abc")), p = page(list), [a] = p.parent.kids; assert.equal(p.text(), "abc"); p.log.length = 0;
+  const [, b, c] = list.get(); list.set([c, b, { id: "a", t: "A" }]); same([p.text(), p.built(), p.parent.kids[2] === a], ["cbA", 3, true]); same(p.log, ["clean a", "run a"]); list.set(R("bd")); same(p.log.filter((x) => x.startsWith("gone")).sort(), ["gone a", "gone c"]);
+  p.log.length = 0; p.stop(); p.stop(); same(p.log.sort(), ["clean b", "clean d", "gone b", "gone d"]); assert.equal(p.parent.kids.length, 0); list.set(R("x")); assert.equal(p.built(), 4);
+});
+test("each moves the fewest rows", () => { const list = signal(R("abcdef")), p = page(list), start = p.parent.kids.map((k) => k.moves); list.set(R("fabcde")); same(p.parent.kids.slice(0, 6).map((k) => k.moves), [2, 1, 1, 1, 1, 1]); assert.equal(start.length, 7); });
+test("each leaves a row in use where it is", () => { const list = signal(R("abcd")), p = page(list), b = p.parent.kids[1]; p.doc.activeElement = b; for (const next of ["badc", "dcba", "cabd", "bdac"]) { list.set(R(next)); assert.equal(p.text(), next); } assert.equal(b.moves, 1); });
+test("each refuses a list it can't draw and changes nothing", () => {
+  const list = signal(R("ab")), p = page(list, {}, (item) => { if (item.get().t === "!") throw new Error("no such row"); }), kids = [...p.parent.kids];
+  for (const [next, why] of [[[...R("ab"), { id: "a", t: "x" }], /Two rows have the id a/], [[{ id: "a", t: "x" }, {}], /Row 1 has no id/], [[{ id: NaN }], /Row 0 has no id/], [[null], /Row 0 has no id/], ["ab", /holds an array/], [[{ id: "a", t: "x" }, { id: "z", t: "z" }, { id: "y", t: "!" }], /no such row/]]) { assert.throws(() => list.set(next), why); same(p.parent.kids, kids); assert.equal(p.text(), "ab"); }
+  assert.equal(p.log.filter((x) => x === "gone z").length, 1); list.set(R("ba")); assert.equal(p.text(), "ba");
+  const { parent } = p, held = parent.kids.length; assert.throws(() => each(parent, signal(R("q")), () => "text"), /one element/); assert.throws(() => each(parent, R("q"), () => null), /takes a signal/); assert.equal(parent.kids.length, held);
+});
+test("each takes 1 and \"1\" for two rows, another key, a signal and the effect around it", () => {
+  const list = signal([{ n: 1, t: "x" }, { n: "1", t: "y" }]), life = new AbortController(), p = page(list, { key: "n", signal: life.signal }); assert.equal(p.text(), "xy"); life.abort(); assert.equal(p.parent.kids.length, 0);
+  const on = signal(true); let q; effect(() => { if (on.get()) q = page(signal(R("ab"))); }); assert.equal(q.text(), "ab"); on.set(false); assert.equal(q.parent.kids.length, 0); assert.equal(q.log.filter((x) => x.startsWith("gone")).length, 2);
+});
+test("each doesn't watch what a row reads while it builds", () => { const other = signal(0), list = signal(R("a")), p = page(list, {}, () => other.get()); p.log.length = 0; other.set(1); same([p.built(), p.log], [1, []]); });
+test("each moves a row in use with moveBefore, so it keeps the focus", () => { const list = signal(R("abcd")), p = page(list, {}, () => {}, true), [a, , , d] = p.parent.kids; for (const el of [a, d]) { p.doc.activeElement = el; for (const next of ["dbca", "abcd", "cadb", "bdac"]) { list.set(R(next)); same([p.text(), p.doc.activeElement === el], [next, true]); } } });
+test("two rows in use that would cross wait until one is let go", async () => {
+  const list = signal(R("abc")), p = page(list), [a, , c] = p.parent.kids; p.doc.activeElement = a; c.matches = () => true;
+  list.set([{ id: "c", t: "C" }, ...R("zba")]); same([p.text(), a.moves, c.moves, p.doc.activeElement === a], ["abCz", 1, 1, true]);
+  p.doc.activeElement = null; p.parent.on.focusout(); assert.equal(p.text(), "abCz"); await new Promise((done) => setTimeout(done, 5)); assert.equal(p.text(), "Czba");
+  p.doc.activeElement = p.parent.kids[3]; list.set(R("abzc")); p.stop(); p.parent.on.focusout(); await new Promise((done) => setTimeout(done, 5)); assert.equal(p.parent.kids.length, 0);
+});
+test("two rows in use that would cross go on when what has the focus is removed, which tells nobody in WebKit", async () => {
+  let look; globalThis.MutationObserver = class { constructor(fn) { look = fn; } observe() {} disconnect() {} };
+  try {
+    const list = signal(R("abc")), p = page(list), [a, , c] = p.parent.kids; p.doc.activeElement = a; c.matches = () => true;
+    list.set(R("cba")); look(); await new Promise((done) => setTimeout(done, 5)); assert.equal(p.text(), "abc"); p.doc.activeElement = null; look(); await new Promise((done) => setTimeout(done, 5)); assert.equal(p.text(), "cba");
+  } finally { delete globalThis.MutationObserver; }
+});
+test("each stopped in the middle of an update leaves nothing on the page", () => {
+  const stops = { "a leaving row's gone": (p) => p.at.a.gone.addEventListener("abort", p.end), "a leaving row's cleanup": (p) => { p.at.a.clean = p.end; }, "a new row": (p) => { p.fresh = p.end; }, "a move": (p) => { p.parent.put = function (...x) { Node.prototype.put.apply(this, x); p.end(); }; }, "a removal": (p) => { p.at.a.el.remove = function () { Node.prototype.remove.call(this); p.end(); }; } };
+  for (const [when, set] of Object.entries(stops)) for (const abort of [true, false]) {
+    const doc = { activeElement: null, createComment: () => new Node(8, doc) }, parent = new Node(1, doc), life = new AbortController(), list = signal(R("abc")), p = { parent, at: {}, fresh() {} }, gone = [], cleaned = [];
+    const stop = each(parent, list, (item, over) => { const { id } = item.get(), at = p.at[id] = { el: new Node(1, doc), gone: over }; effect(() => () => { cleaned.push(id); at.clean?.(); }); over.addEventListener("abort", () => gone.push(id)); p.fresh(); return at.el; }, { signal: life.signal });
+    p.end = () => abort ? life.abort() : stop(); set(p); list.set(R("bxc"));
+    same([when, parent.kids.length, gone.sort().join(""), cleaned.sort().join("")], [when, 0, "abcx", "abcx"]); list.set(R("q")); assert.equal(parent.kids.length, 0);
+  }
+});
+test("each refuses a row that is its list or another row, and changes nothing", () => {
+  let give; const list = signal(R("ab")), doc = { activeElement: null, createComment: () => new Node(8, doc) }, top = new Node(1, doc), parent = new Node(1, doc), own = {}; top.append(parent);
+  each(parent, list, (item) => give || (own[item.get().id] = new Node(1, doc)), null); const kids = [...parent.kids];
+  for (const [el, why] of [[own.a, /the same element/], [own.b, /the same element/], [parent, /the element its list is in/], [top, /the element its list is in/]]) { give = el; assert.throws(() => list.set(R("xb")), why); same(parent.kids, kids); }
+});
+test("the focus of a row goes to the same control though the Tab key passes it by, and to a list that is a link", () => {
+  const list = signal(R("abc")), p = page(list), [a, b, c] = p.parent.kids; p.parent.host = "nowind.nonoun.io"; b.focus(); c.tabIndex = -1; c.focus = () => { p.doc.activeElement = c; };
+  list.set(R("ac")); assert.equal(p.doc.activeElement, c); list.set(R("a")); assert.equal(p.doc.activeElement, a); list.set([]); assert.equal(p.doc.activeElement, p.parent);
+});
+test("the focus of a row that leaves goes to the next, the one before, then the list", () => {
+  const list = signal(R("abcd")), p = page(list), [a, b, c, d] = p.parent.kids, at = () => p.doc.activeElement; b.focus();
+  list.set(R("acd")); assert.equal(at(), c); d.focus = () => {}; list.set(R("ad")); assert.equal(at(), a); delete d.focus; d.focus(); list.set(R("a")); assert.equal(at(), a); list.set([]); same([at() === p.parent, p.parent.has], [true, true]); p.parent.on.blur(); assert.equal(p.parent.has, false);
+});
