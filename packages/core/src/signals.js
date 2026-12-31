@@ -580,13 +580,25 @@ export const each = (parent, list, row, options) => keyed(parent, list, row, { k
 
 const EACH = "data-nw-each", KEY = "data-nw-key";
 // Whether a person changed a field: since a list last wrote it, or since the page came. A choice list starts on the option
-// marked selected, else on its first.
+// marked selected, else on its first, and an input on what the browser makes of its attributes (a color is written small, a
+// range has a middle). An element without a default can't tell.
 const written = new WeakMap();
-const start = (el) => written.has(el) ? written.get(el) : el.options ? ([...el.options].find((option) => option.defaultSelected) || el.options[0])?.value : "defaultValue" in el ? el.defaultValue : el.value;
+const start = (el) => {
+  if (el.localName === "select") return ([...el.options].find((option) => option.defaultSelected) || el.options[0])?.value;
+  if (el.localName !== "input") return el.defaultValue;
+  const plain = el.ownerDocument.createElement("input"); // The type comes last: it reads the others.
+  for (const name of ["min", "max", "step", "value", "type"]) if (el.hasAttribute(name)) plain.setAttribute(name, el.getAttribute(name));
+  return plain.value;
+};
+const typedIn = (el) => {
+  if (written.has(el)) return String(el.value) !== written.get(el);
+  const first = start(el);
+  return first !== undefined && String(el.value) !== String(first);
+};
 // What a row's attributes can bind: a field of its data, to the text, the value or the pressed state of an element.
 const BINDS = {
   "data-nw-text": (el, value) => { const text = String(value ?? ""); if (el.textContent !== text) el.textContent = text; },
-  "data-nw-value": (el, value, typed) => { if (typed) return; const text = String(value ?? ""); if (el.value !== text) el.value = text; written.set(el, el.value); },
+  "data-nw-value": (el, value, typed) => { if (typed) return; const text = String(value ?? ""); if (el.value !== text) el.value = text; written.set(el, String(el.value)); },
   "data-nw-pressed": (el, value) => { const text = String(!!value); if (el.getAttribute("aria-pressed") !== text) el.setAttribute("aria-pressed", text); },
 };
 const bindings = (row) => Object.keys(BINDS).flatMap((name) => [row, ...row.querySelectorAll(`[${name}]`)].filter((el) => el.hasAttribute(name)).map((el) => ({ el, name, field: el.getAttribute(name) })));
@@ -596,7 +608,8 @@ const following = new WeakSet(); // The templates a list is at work for.
 /** @param {any} root @param {any} options */
 export function hydrate(root, options) {
   const { lists, mount, signal: owner } = options ?? {};
-  if (typeof root?.querySelectorAll !== "function") throw new TypeError("hydrate takes the part of the page its templates are in. Fix: hydrate(document, { lists }).");
+  // Not a fragment, which is empty once it is on the page, and nothing in a document that isn't shown: no custom element runs there.
+  if (!([1, 9].includes(root?.nodeType) || (root?.nodeType === 11 && root.host)) || !(root.ownerDocument ?? root).defaultView) throw new TypeError("hydrate takes a page, an element or a shadow root of one. Fix: put a fragment on the page first, then hydrate(document, { lists }).");
   if (typeof lists !== "object" || !lists) throw new TypeError("hydrate takes the page's lists by name. Fix: hydrate(root, { lists: { tickets } }).");
   if (mount !== undefined && typeof mount !== "function") throw new TypeError("mount is a function. Fix: mount: (row, item, gone) => ….");
   const templates = [...root.querySelectorAll(`template[${EACH}]`)].filter((template) => !following.has(template));
@@ -631,12 +644,12 @@ export function hydrate(root, options) {
         let last, first = true;
         effect(() => {
           const data = item.get(), value = Object.hasOwn(data, field) ? data[field] : undefined;
-          if (first || !Object.is(value, last)) runAs(null, () => BINDS[bind](part, value, first && found && (part.matches(":focus") || part.value !== start(part))));
+          if (first || !Object.is(value, last)) runAs(null, () => BINDS[bind](part, value, first && found && (part.matches(":focus") || typedIn(part))));
           last = value;
           first = false;
         });
       }
-      el.setAttribute(KEY, id);
+      runAs(null, () => el.setAttribute(KEY, id));
       mount?.(el, item, gone, name);
       return el;
     }, { key, end: template, text: true, keep: true });

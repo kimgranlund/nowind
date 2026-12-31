@@ -889,8 +889,9 @@ hydrate(document, {
 });
 ```
 
+- **`hydrate` takes the page, an element or a shadow root.** Put a fragment on the page first.
 - **`data-nw-each` names the list and `data-nw-key` the field with the ID,** `id` unless you set it. On a row the server wrote, `data-nw-key` holds the ID itself.
-- **`data-nw-text`, `data-nw-value` and `data-nw-pressed`** name the field for an element's text, value and pressed state. They only name a field: there are no expressions, and data is never read as HTML. `data-nw-value` also sets the `value` of a custom element that is defined before `hydrate` runs.
+- **`data-nw-text`, `data-nw-value` and `data-nw-pressed`** name the field for an element's text, value and pressed state. They only name a field: there are no expressions, and data is never read as HTML. `data-nw-value` sets the `value` to text, of a custom element too when it is defined before `hydrate` runs. An effect such an element starts by itself is its own to stop.
 - **What a person typed before the script came stays,** and so does what the browser filled in again after a reload. After that a field is written when its own data changes, so keep unsaved text in a draft.
 - **A served row the list doesn't have,** or one that differs from the template, is taken out with a warning in the console.
 - **A mistake in one template or list** throws before anything on the page changes. An error in `mount` while `hydrate` starts stops every list, and what was drawn until then stays. Later on it reaches your `set`, and the page stays as it was.

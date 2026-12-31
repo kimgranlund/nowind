@@ -132,13 +132,14 @@ export interface HydrateOptions<L extends PageLists> {
  * in the list, comes twice or that differs from the template is taken out, with a warning in the console. Other children
  * stay.
  *
- * data-nw-value sets an element's value property, a custom element's too: define yours before this runs.
+ * data-nw-value sets an element's value property, to text, and to "" for null. A custom element's too: define yours before
+ * this runs. An effect it starts by itself is its own to stop, when it leaves the page.
  *
  * A bound value is written when its own field changes, over what is typed then: keep what isn't saved in a store's draft.
  * Every template, list and ID is looked at before the first row is drawn, so a mistake in one changes nothing. An error in
- * mount while hydrate starts stops all of them, with what was drawn until then on the page; later it reaches whoever set the
+ * mount, or from an element told its value, while hydrate starts stops all of them, with what was drawn until then on the page; later it reaches whoever set the
  * list, the page stays as it was and the next list is drawn. Calling it again takes up only templates that have
  * come since. Stopping, by the function hydrate returns, the signal or the effect it was called in, leaves the rows on the
  * page.
  */
-export declare function hydrate<L extends PageLists>(root: Document | Element | ShadowRoot | DocumentFragment, options: HydrateOptions<L>): Stop;
+export declare function hydrate<L extends PageLists>(root: Document | Element | ShadowRoot, options: HydrateOptions<L>): Stop;

@@ -477,7 +477,7 @@ class El extends Node {
   cloneNode() { return new El(this.doc, this.localName, this.attrs, [this.text, ...this.kids.map((kid) => kid.cloneNode())]); }
 }
 const markup = () => {
-  const doc = { activeElement: null, importNode: (node) => node.cloneNode(true) }, h = (tag, attrs = {}, ...kids) => new El(doc, tag, attrs, kids);
+  const doc = { nodeType: 9, defaultView: {}, activeElement: null, importNode: (node) => node.cloneNode(true), createElement: (tag) => Object.assign(new El(doc, tag, {}, []), { setAttribute(name, value) { if (name === "value") this.value = value.startsWith("#") ? value.toLowerCase() : value; } }) }, h = (tag, attrs = {}, ...kids) => new El(doc, tag, attrs, kids);
   const row = (id, title = "") => h("li", id ? { "data-nw-key": id } : {}, h("b", { "data-nw-text": "id" }, id || ""), h("input", { "data-nw-value": "title", value: title }), h("button", { "data-nw-pressed": "on" }));
   const template = (attrs, ...kids) => { const el = h("template", attrs); el.content = h("fragment", {}, ...kids); return el; };
   const shown = (ul) => ul.kids.filter((kid) => kid.localName === "li" && kid.hasAttribute("data-nw-key")).map((kid) => kid.kids.map((part) => part.value ?? (part.text || part.attrs["aria-pressed"])).join(":")).join(" ");
@@ -530,7 +530,7 @@ test("a list refused while an order waits is refused once", async () => {
   const hear = (error) => uncaught.push(error); process.on("uncaughtException", hear); p.doc.activeElement = null; p.parent.on.focusout(); await new Promise((done) => setTimeout(done, 5)); process.off("uncaughtException", hear); same(uncaught, []); list.set(R("cab")); assert.equal(p.text(), "cab");
 });
 test("each and hydrate say what they take", () => {
-  const p = page(signal(R("a"))), { h } = markup(); for (const [fn, why] of [[() => each(null, signal([]), () => p.parent), /takes the element its rows go in/], [() => each(p.parent, signal([]), null), /takes a function that builds a row/], [() => hydrate(null, { lists: {} }), /takes the part of the page/], [() => hydrate(h("ul"), null), /lists by name/], [() => hydrate(h("ul"), { lists: {}, mount: "x" }), /mount is a function/]]) assert.throws(fn, why);
+  const p = page(signal(R("a"))), { h } = markup(); for (const [fn, why] of [[() => each(null, signal([]), () => p.parent), /takes the element its rows go in/], [() => each(p.parent, signal([]), null), /takes a function that builds a row/], [() => hydrate(null, { lists: {} }), /takes a page, an element or a shadow root/], [() => hydrate(h("ul"), null), /lists by name/], [() => hydrate(h("ul"), { lists: {}, mount: "x" }), /mount is a function/]]) assert.throws(fn, why);
 });
 test("hydrate isn't started again by what is read as a stale row goes", () => {
   const { h, row, template } = markup(), theme = signal("light"), rows = signal([{ id: "a" }]), old = row("old"), ul = h("ul", {}, old, template({ "data-nw-each": "rows" }, row())); let mounted = 0;
@@ -548,6 +548,17 @@ test("a mount that throws in an update reaches the setter, and the page stays", 
 test("hydrate writes a control that has no default", () => { const { h, template } = markup(), meter = (attrs) => { const el = h("li", attrs, h("meter", { "data-nw-value": "level" })); el.kids[0].value = "0.2"; return el; }, ul = h("ul", {}, meter({ "data-nw-key": "a" }), template({ "data-nw-each": "rows" }, meter({}))); hydrate(ul, { lists: { rows: signal([{ id: "a", level: 0.7 }]) } }); assert.equal(ul.kids[0].kids[0].value, "0.7"); });
 test("hydrate in an effect isn't run again by its lists", () => { const { h, row, template } = markup(), rows = signal([{ id: "a" }]), ul = h("ul", {}, template({ "data-nw-each": "rows" }, row())); let runs = 0; effect(() => { runs++; hydrate(ul, { lists: { rows } }); }); rows.set([{ id: "b" }]); assert.equal(runs, 1); });
 test("hydrate counts an ID by its text in an update too", () => { const { h, row, template } = markup(), rows = signal([{ id: 1 }]), ul = h("ul", {}, template({ "data-nw-each": "rows" }, row())); hydrate(ul, { lists: { rows } }); const [el] = ul.kids; rows.set([{ id: "1" }]); assert.equal(ul.kids[0], el); });
+test("hydrate takes a page, an element or a shadow root", () => {
+  const { doc, h, row, template } = markup(), rows = signal([{ id: "a" }]), root = (more) => Object.assign(h("ul", {}, template({ "data-nw-each": "rows" }, row())), more), { importNode } = doc;
+  for (const wrong of [null, {}, "ul", root({ nodeType: 11 }), root({ doc: { importNode, defaultView: null } }), Object.assign(root({ nodeType: 9 }), { doc: null, defaultView: null })]) assert.throws(() => hydrate(wrong, { lists: { rows } }), /takes a page, an element or a shadow root/);
+  for (const right of [root(), root({ nodeType: 11, host: h("div") })]) { hydrate(right, { lists: { rows } }); assert.equal(right.kids.length, 2); }
+});
+test("hydrate writes an element that has options of its own", () => {
+  for (const options of [{ min: 0 }, [{ value: "s" }, { value: "m" }]]) { const { h, template } = markup(), make = (attrs) => h("li", attrs, h("x-n", { "data-nw-value": "size" })), served = make({ "data-nw-key": "a" }); Object.assign(served.kids[0], { options, value: "m" }); hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows: signal([{ id: "a", size: "l" }]) } }); assert.equal(served.kids[0].value, "l"); }
+});
+test("hydrate writes an input whose default the browser wrote otherwise", () => {
+  for (const [now, then] of [["#ff0000", "#00ff00"], ["#0000ff", "#0000ff"]]) { const { h, template } = markup(), make = (attrs) => h("li", attrs, h("input", { "data-nw-value": "tint", value: "#FF0000" })), served = make({ "data-nw-key": "a" }), [field] = served.kids; field.value = now; hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows: signal([{ id: "a", tint: "#00ff00" }]) } }); assert.equal(field.value, then); }
+});
 test("hydrate makes a row in the page's document", () => {
   const { h, row, template } = markup(), ul = h("ul", {}, template({ "data-nw-each": "rows" }, row())); let made = 0; const { importNode } = ul.ownerDocument;
   ul.ownerDocument.importNode = (node, deep) => { assert.ok(deep); made++; return importNode(node); }; hydrate(ul, { lists: { rows: signal([{ id: "a" }, { id: "b" }]) } }); assert.equal(made, 2);

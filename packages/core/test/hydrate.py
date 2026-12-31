@@ -120,6 +120,14 @@ test = """async (fallback) => {
   scores.set([{id: 'b', n: 2, note: 'x'}, {id: 'a', n: 3, note: 'y'}, {id: 'c', n: 4, note: ''}]); look.set('dark'); ok(show() === '2dark dark,3dark dark,4dark dark', 'they go on ' + show());
   quit(); look.set('dim'); ok(show() === '2dim dim,3dim dim,4dim dim', 'and after a stop ' + show()); hydrate(stars, {lists: {scores}}); look.set('light'); ok(show() === '2light light,3light light,4light light', 'and a new start ' + show()); stars.remove();
   names.push('custom elements');
+
+  // A fragment is refused before anything is drawn; put on the page it works. What the browser made of a default isn't typed.
+  const loose = document.createRange().createContextualFragment('<li data-nw-key="a"><input type="color" data-nw-value="tint" value="#FF0000"><input type="range" data-nw-value="size" max="1" step="0.1"></li><template data-nw-each="looks"><li><input type="color" data-nw-value="tint"><input type="range" data-nw-value="size" max="1" step="0.1"></li></template>'), looks = signal([{id: 'a', tint: '#00ff00', size: 0.7}]);
+  let no = ''; try { hydrate(loose, {lists: {looks}}); } catch (error) { no = error.message; } ok(/put a fragment on the page first/.test(no), 'a fragment ' + no);
+  no = ''; try { hydrate(document.implementation.createHTMLDocument(''), {lists: {looks}}); } catch (error) { no = error.message; } ok(no, 'a document that is not shown');
+  const place = document.body.appendChild(document.createElement('ul')); place.append(loose); const [tint, size] = place.querySelectorAll('input');
+  hydrate(place, {lists: {looks}}); ok(tint.value + size.value === '#00ff000.7', 'defaults ' + tint.value + size.value); place.remove();
+  names.push('a fragment, defaults');
   return names;
 }"""
 
