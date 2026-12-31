@@ -148,15 +148,16 @@ export function contract_extras(slug) {
   return (_EXTRAS[slug] ?? {"alternatives": [], "donts": []});
 }
 
-// A widget's example is its three trees drawn by tooling/checks/contracts.mjs: small and medium side by side from lg (one column on a phone,
-// a small one half the width below lg), large below, so no size is drawn smaller than a widget is.
+// Label all three trees and cap the compact example independently of the page width.
 function _widget_html(w) {
-  contract_extras(w["slug"]); // loads the extras, which carry each widget drawn at each size
-  const sizes = _EXTRAS["_widgets"][w["slug"]];
-  return `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-  <div>${sizes["small"]}</div>
-  <div class="sm:col-span-2">${sizes["medium"]}</div>
-  <div class="sm:col-span-2">${sizes["large"]}</div>
+  contract_extras(w.slug);
+  const sizes = _EXTRAS._widgets[w.slug];
+  const cards = [["small", "Small", "max-w-80"], ["medium", "Medium", "max-w-xl"], ["large", "Large", "max-w-xl"]];
+  return `<div class="flex flex-col gap-6">
+${cards.map(([size, label, width]) => `  <div class="flex flex-col gap-2 w-full ${width}">
+    <span class="text-sm font-medium fg-neutral-11">${label}</span>
+    ${sizes[size]}
+  </div>`).join("\n")}
 </div>`;
 }
 // Every documented snippet: (entry, page prefix, its source file).
@@ -1706,7 +1707,7 @@ export function ALT_NAME(slug) {
   return ([...COMPONENTS, ...PATTERNS].filter((x) => x["slug"] === slug).map((x) => x["name"])[0] ?? slug);
 }
 
-const families = { c: COMPONENTS, p: PATTERNS, b: BLOCKS };
+const families = { c: COMPONENTS, p: PATTERNS, b: BLOCKS, w: WIDGETS };
 const directories = {
   c: ["components-index.html", "Components"], p: ["patterns-index.html", "Patterns"],
   b: ["blocks-index.html", "Blocks"], w: ["widgets-index.html", "Widgets"],
@@ -1794,49 +1795,7 @@ function referencePage(record) {
 }
 
 export function component_page(c, prefix = "c") {
-  if (prefix === "c") return referencePage(component_record(c));
-  if (prefix === "p" || prefix === "b") return referencePage(composition_record(c, prefix));
-  const name = `${prefix}-${c.slug}.html`;
-  const built = c.components?.length ? c.components : (c.patterns ?? []);
-  const extras = (c["examples"] ?? []);
-  const all_html = c["html"] + extras.map((x) => x["html"]).join("");
-  const chips = classes_of(all_html).map((k) => `<a href="${class_page_of(k.split(":").at(-1))}#${class_id(k.split(":").at(-1))}" class="inline-flex items-center w-fit h-6 px-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm font-mono tabular-nums whitespace-nowrap transition-colors">${E(k)}</a>`).join(" ");
-  const sections = [
-    ["example", "Example"],
-    ...extras.map(({ id, label }) => [id, E(label)]),
-    ["usage", "Usage"],
-    ...(built.length ? [["built-from", "Built from"]] : []),
-    ["classes", "Classes"],
-  ];
-  function example(sid, label, html_, summary = null) {
-    // One module initializes the whole preview. Each menu must also work when copied alone.
-    const standalone = sid !== "example" && ["context-menu", "action-menu"].includes(c.slug)
-      ? html_ + "\n" + CONTROLS_SCRIPT : html_;
-    // Horizontal scrolling also clips vertical overflow. Leave room for the floating label.
-    const frame = html_.includes('role="tooltip"') ? "pb-10" : "overflow-x-auto";
-    return section(sid, label, ...(summary ? [p(summary)] : []),
-          ...requirements(standalone, sid === "example"), `<div data-example class="${ground(html_)} ${frame}">
-${html_}
-          </div>`, code((sid !== "example" ? `${c["slug"]}-${sid}.html` : `${c["slug"]}.html`), "HTML", standalone));
-  }
-  const use = c["use"].map((t) => `            <li class="flex items-first-line gap-1"><i class="icon ph ph-check fg-success-11"></i><span>${t}</span></li>`).join("\n");
-  const avoid = c["avoid"].map((t) => `            <li class="flex items-first-line gap-1"><i class="icon ph ph-x fg-danger-11"></i><span>${t}</span></li>`).join("\n");
-  const art = [
-        readingHead(c.group, c.name, pageMetadata[name]?.intro ?? readerSummary(name, c), sections, directories[prefix]),
-        example("example", "Example", c.html, c.exampleNote ?? pageMetadata[name]?.exampleNote),
-        ...extras.map((x) => example(x["id"], x["label"], x["html"], x["summary"])),
-        section("usage", "Usage", `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="flex flex-col gap-1"><span class="text-sm font-semibold fg-success-11">Use</span><ul role="list" class="flex flex-col gap-3 text-base max-w-text">
-${use}
-            </ul></div>
-            <div class="flex flex-col gap-1"><span class="text-sm font-semibold fg-danger-11">Avoid</span><ul role="list" class="flex flex-col gap-3 text-base max-w-text">
-${avoid}
-            </ul></div>
-          </div>`),
-        ...(built.length ? [section("built-from", "Built from", `<div class="flex flex-wrap gap-2">` + (c["components"] ?? []).flatMap((s) => COMPONENTS.filter((cc) => cc["slug"] === s).map((cc) => `<a href="c-${s}.html" class="inline-flex items-center w-fit max-w-full min-h-6 ps-0 pe-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm transition-colors"><i class="icon ph ${cc["icon"]} fg-accent-1-11 shrink-0 size-6 p-1.5 -ms-px"></i><span>${cc["name"]}</span></a>`)).join(" ") + (c["patterns"] ?? []).flatMap((s) => PATTERNS.filter((pp) => pp["slug"] === s).map((pp) => `<a href="p-${s}.html" class="inline-flex items-center w-fit max-w-full min-h-6 ps-0 pe-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm transition-colors"><i class="icon ph ${pp["icon"]} fg-accent-1-11 shrink-0 size-6 p-1.5 -ms-px"></i><span>${pp["name"]}</span></a>`)).join(" ") + "</div>")] : []),
-        section("classes", "Classes", p("Select a class to see its CSS declaration."), `<div class="flex flex-wrap gap-3.5">${chips}</div>`),
-    ].join("\n        ");
-  return doc_page(name, c.name, art);
+  return referencePage(prefix === "c" ? component_record(c) : composition_record(c, prefix));
 }
 
 // What a registry entry records beyond its prose: the release it shipped in, whether its examples carry a script,
@@ -1910,14 +1869,13 @@ export function main() {
     files[record.file + ".html"] = referencePage(record);
     writeFileSync(join(OUT, record.file + ".md"), markdown(record));
   }
-  for (const prefix of ["p", "b"]) {
+  for (const prefix of ["p", "b", "w"]) {
     for (const entry of families[prefix]) {
       const record = composition_record(entry, prefix);
       files[record.file + ".html"] = referencePage(record);
       writeFileSync(join(OUT, record.file + ".md"), markdown(record));
     }
   }
-  Object.assign(files, Object.fromEntries(WIDGETS.map((x) => [`w-${x["slug"]}.html`, component_page(x, "w")])));
   for (let [name, text] of Object.entries(files)) {
     text = text.replaceAll("<code>--", `<code class="whitespace-nowrap">--`);
     text = text.replaceAll("__VERSION__", () => VERSION);

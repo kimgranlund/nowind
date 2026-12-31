@@ -1,6 +1,7 @@
 import { esc } from "../../../packages/components/lib/render.mjs";
 import { loadContracts, loadPatterns } from "../../../tooling/checks/contracts.mjs";
 import { compositionTree } from "./composition-tree.mjs";
+import { widgetGuidance } from "./widget-guidance.mjs";
 import { blockGuidance } from "./block-guidance.mjs";
 import { patternGuidance } from "./pattern-guidance.mjs";
 
@@ -18,9 +19,10 @@ const link = (name, url) => `<a class="fg-accent-1-11 hover:fg-neutral-12" href=
 export function secondInstance(html) {
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
   const next = id => ids.has(id) ? "second-" + id : id;
-  return html.replace(/\s(?:id|for|list|form|aria-(?:controls|describedby|labelledby|owns|activedescendant)|popovertarget|data-drag)="[^"]*"/g,
+  return html.replace(/\s(?:id|for|list|form|aria-(?:controls|describedby|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)="[^"]*"/g,
     attr => attr.replace(/"([^"]*)"/, (_, value) => '"' + value.split(" ").map(next).join(" ") + '"'))
     .replace(/href="#([^"]+)"/g, (_, id) => 'href="#' + next(id) + '"')
+    .replace(/--anchor: --doc-/g, "--anchor: --second-doc-")
     .replace(/<input\b[^>]+>/g, input => input.includes('type="radio"') ? input.replace(' name="', ' name="second-') : input);
 }
 
@@ -44,7 +46,7 @@ ${c.html}
     : "To show two instances, repeat the contents of the body.";
   const html = [
     ...ui.requirements(c.html, true),
-    `<div data-example class="${ui.ground(c.html)} overflow-x-auto">\n${c.html}\n</div>`,
+    `<div data-example class="${ui.prefix === "w" ? "tier-product" : ui.ground(c.html)} overflow-x-auto">\n${c.html}\n</div>`,
     paragraph(guide.behavior),
     details("Copy the complete page", ui.code(c.slug + ".html", "HTML", standalone)),
     details("Add a second instance", paragraph(repeat) + (second === c.html ? "" : ui.code("second-" + c.slug + ".html", "HTML", second))),
@@ -103,20 +105,33 @@ function linkedParagraph(items) {
 
 export function compositionRecord(c, ui) {
   const { prefix, folder } = ui;
-  const kind = prefix === "b" ? "Block" : "Pattern";
-  const guidance = (prefix === "b" ? blockGuidance : patternGuidance)[c.slug];
+  const [kind, guideMap] = { p: ["Pattern", patternGuidance], b: ["Block", blockGuidance], w: ["Widget", widgetGuidance] }[prefix];
+  const guidance = guideMap[c.slug];
   const guide = { ...guidance, behavior: [ui.exampleNote, guidance?.behavior].filter(Boolean).join(" ") };
   if (!guidance || ["task", "adapt", "result", "behavior"].some(k => !guide[k]?.trim())) throw Error("Missing guidance for " + c.slug);
   const file = prefix + "-" + c.slug;
-  const unit = compositionTree(ui.source, { contracts, patterns });
-  const embedded = includedPatterns(unit.embeds);
-  const resolved = catalog(unit);
-  const preview = ui.drawn
+  const sizes = ui.source.sizes ? ["small", "medium", "large"] : [null];
+  const units = sizes.map(size => compositionTree(ui.source, { contracts, patterns, size }));
+  const embedded = includedPatterns(units[0].embeds);
+  const dependencies = units.map((unit, i) => {
+    const size = sizes[i];
+    const label = size && size[0].toUpperCase() + size.slice(1);
+    const resolved = catalog(unit);
+    return label ? { html: `<h4 class="font-medium">${label}</h4>` + resolved.html,
+      markdown: "#### " + label + "\n\n" + resolved.markdown.replace("### Parts and settings", "##### Parts and settings") } : resolved;
+  });
+  const preview = prefix === "w"
+    ? "Each size has its own tree. Copy the wrapper for the size you need. Keep the heading and its matching ID together."
+    : ui.drawn
     ? "The preview renders this catalog tree. Each path identifies a part and its position in the tree."
     : "The preview uses hand-written HTML. The catalog gives agents a separate version of this " + kind.toLowerCase() + ". Its parts and settings can differ from the preview.";
-  const note = preview + ` To run this ${kind.toLowerCase()}, open the A2UI catalog at #/${folder}/${c.slug} and use its components and data.`;
-  const source = `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@${ui.version}/${folder}/${c.slug}.json`;
-  const runtime = `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@${ui.version}/dist/nowind.catalog.json`;
+  const note = preview + (prefix === "w"
+    ? ` To run this widget, open the A2UI catalog at #/widgets/${c.slug}. Use components from sizes.small, sizes.medium or sizes.large with the widget’s shared data.`
+    : ` To run this ${kind.toLowerCase()}, open the A2UI catalog at #/${folder}/${c.slug} and use its components and data.`);
+  const source = prefix === "w" ? `../../packages/patterns/widgets/${c.slug}.json`
+    : `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@${ui.version}/${folder}/${c.slug}.json`;
+  const runtime = prefix === "w" ? "../../packages/catalogs/dist/nowind.catalog.json"
+    : `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@${ui.version}/dist/nowind.catalog.json`;
   const related = c.components.map(slug => ui.related(slug));
   const sections = [
     example(c, guide, ui),
@@ -125,9 +140,9 @@ export function compositionRecord(c, ui) {
       markdown: guide.task + "\n\n" + guide.adapt + "\n\n**Expected result**\n\n" + guide.result },
     { id: "built-from", title: "Built from", kind: "interactive",
       html: (related.length ? linkedParagraph(related.map(x => link(x.name, x.url))) : "") + paragraph(note)
-        + (unit.embeds.length ? '<h3 class="font-semibold">Included patterns</h3>' + embedded.html : "")
-        + '<h3 class="font-semibold">Catalog dependencies</h3>' + resolved.html,
-      markdown: related.map(x => `[${x.name}](${x.url})`).join(" · ") + "\n\n" + note + (unit.embeds.length ? "\n\n### Included patterns\n\n" + embedded.markdown : "") + "\n\n### Catalog dependencies\n\n" + resolved.markdown },
+        + (units[0].embeds.length ? '<h3 class="font-semibold">Included patterns</h3>' + embedded.html : "")
+        + '<h3 class="font-semibold">Catalog dependencies</h3>' + dependencies.map(d => d.html).join(""),
+      markdown: (related.length ? related.map(x => `[${x.name}](${x.url})`).join(" · ") + "\n\n" : "") + note + (units[0].embeds.length ? "\n\n### Included patterns\n\n" + embedded.markdown : "") + "\n\n### Catalog dependencies\n\n" + dependencies.map(d => d.markdown).join("\n\n") },
     { id: "usage", title: "Usage", kind: "usage", use: c.use, avoid: c.avoid },
     { id: "classes", title: "Classes", kind: "classes", items: ui.classes(c.html) },
   ];
