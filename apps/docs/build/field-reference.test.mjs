@@ -3,7 +3,7 @@ import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { esc } from "../../../packages/components/lib/render.mjs";
-import { agentToolbar } from "./examples-conversation.mjs";
+import { agentToolbar, modelPicker } from "./examples-conversation.mjs";
 import { PATTERNS } from "./pattern_docs.mjs";
 import { COMPONENTS, drawnWith } from "./component_docs.mjs";
 import { component_record, example_sources } from "./templates.mjs";
@@ -40,6 +40,45 @@ test("component families offer a measured example for every case", () => {
     const file = readFileSync("apps/docs/docs/c-" + entry.slug + ".md", "utf8");
     for (const code of utilities) assert.ok(file.includes(code), entry.slug);
   }
+});
+
+test("Composer and Agent sessions focus the selected model and let Tab leave", () => {
+  const helper = String(modelPicker);
+  assert.ok(pages.get("composer").script.includes(helper));
+  assert.ok(sections({ slug: "composer" }).variants.markdown.includes(helper));
+  for (const slug of ["agent-session", "floating-agent-session"]) {
+    assert.ok(PATTERNS.find(p => p.slug === slug).html.includes(helper), slug);
+  }
+
+  let focused;
+  let open = true;
+  const node = () => ({
+    addEventListener(name, fn) { this[name] = fn; },
+    focus() { focused = this; },
+  });
+  const trigger = node();
+  const options = [node(), node()];
+  const menu = {
+    ...node(), matches: () => open, hidePopover() { open = false; },
+    querySelector: selector => selector === "[aria-selected=true]" && options[1],
+  };
+  options[0].closest = () => menu;
+  modelPicker({ querySelector: () => trigger, querySelectorAll: () => options });
+  menu.toggle();
+  assert.equal(focused, options[1]);
+  options[1].keydown({ key: "ArrowDown", preventDefault() {}, stopPropagation() {} });
+  assert.equal(focused, options[0]);
+  // Tab from an open list's trigger enters the list. Tab on an option leaves it.
+  trigger.focus();
+  let prevented = false;
+  trigger.keydown({ key: "Tab", preventDefault() { prevented = true; } });
+  assert.ok(prevented);
+  assert.equal(focused, options[1]);
+  menu.keydown({ key: "Tab" });
+  assert.equal(open, false);
+  assert.equal(focused, trigger);
+  menu.toggle();
+  assert.equal(focused, trigger);
 });
 
 test("Agent toolbars share local keyboard behavior in live and copied examples", () => {

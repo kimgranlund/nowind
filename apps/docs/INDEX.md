@@ -36,9 +36,9 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 | `apps/docs/build/home.json` | Approved product, social and identity values, starter theme inputs, sample prompt and the agent's returned HTML | yes |
 | `apps/docs/build/home.html`, `apps/docs/build/home.css`, `apps/docs/build/home.js` | Product template with links to the brand and design guides, Search Console verification, layout, theme switch, code views and copy actions | yes |
 | `apps/docs/build/share.html`, `apps/docs/build/nowind.svg` | Card template and the cut N master derived from the owner's sketch | yes |
-| `apps/docs/build/composition-reference.mjs` | Builds the example, complete document, second instance with marked CSS anchor copies, adaptation and catalog sections for HTML and Markdown | yes |
+| `apps/docs/build/composition-reference.mjs` | Builds the example, complete document, second instance with isolated CSS anchors and no internal markers, adaptation and catalog sections for HTML and Markdown | yes |
 | `apps/docs/build/reference-pages.test.mjs` | Checks decimal filtering, layout audit exceptions and reference pages against class and scale manifests, the changelog including unique breaking links, guide links and widget search. | yes |
-| `apps/docs/build/composition-reference.test.mjs` | Checks HTML, Markdown, search, copy, anchor collisions and escaped style text, slot identity and component links against catalogs and the agent index | yes |
+| `apps/docs/build/composition-reference.test.mjs` | Checks HTML, Markdown, search, copy, App shell toolbar wiring, self-closing anchors, anchor collisions and escaped style text, slot identity and component links against catalogs and the agent index | yes |
 | `apps/docs/build/composition-tree.mjs` | Resolves the catalog parts, slots, counts, bindings and inherited settings before the agent index exists | yes |
 | `apps/docs/build/pattern-guidance.mjs` | One task, edit, visible result and any behavior beyond the metadata for each pattern preview | yes |
 | `apps/docs/build/component-record.mjs` | Resolves each component page from its authored examples, contract, metadata and registry entries. Records the primary Setup’s controls dependency separately from scripted examples | yes |
@@ -46,13 +46,13 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 | `apps/docs/build/component-nav.mjs` | Builds the grouped reference rail and compact topic menu | yes |
 | `apps/docs/build/component-actions.test.mjs` | Tests Text trigger, Link, Toolbar, Icon button and Context menu examples, accessible labels, copyable code, catalog entries, Action menu option order and Link type sizes through `tooling/checks/component-reference.test.mjs` | yes |
 | `apps/docs/build/field-reference.mjs` | Builds the component family picker, scoped example scripts and matching Utility, Props and A2UI snippets for HTML and Markdown | yes |
-| `apps/docs/build/field-reference.test.mjs` | Tests the 74 references that use named cases, including markup, controls dependencies, Agent toolbar navigation, lint locations and catalog slots via `tooling/checks/component-reference.test.mjs` | yes |
+| `apps/docs/build/field-reference.test.mjs` | Tests the 74 references that use named cases, including markup, controls dependencies, Agent toolbar navigation, model picker focus, lint locations and catalog slots via `tooling/checks/component-reference.test.mjs` | yes |
 | `apps/docs/build/field-geometry.mjs` | Measures the selected control and its icon cells, insets and dimensions for the diagram and table | yes |
 | `apps/docs/build/examples-choices.mjs` | Form controls, Choice group, Select and Combobox examples, measurements and theme inputs | yes |
 | `apps/docs/build/examples-wayfinding.mjs` | Breadcrumbs, Steps and Pagination examples, measurements and theme inputs | yes |
 | `apps/docs/build/examples-navigation.mjs` | Navbar, Sidebar navigation and Navigation menu examples, measurements and theme inputs | yes |
 | `apps/docs/build/examples-composites.mjs` | Tree, Tabs, Menubar and Accordion examples, measurements and theme inputs | yes |
-| `apps/docs/build/examples-conversation.mjs` | Composer, Attachment, Suggestions and Chat list examples, measurements, theme inputs and local toolbar navigation shared by Agent examples | yes |
+| `apps/docs/build/examples-conversation.mjs` | Composer, Attachment, Suggestions and Chat list examples, measurements, theme inputs and local toolbar navigation and model picker behavior shared by Agent examples | yes |
 | `apps/docs/build/examples-evidence.mjs` | Citation, Sources and Response actions examples, measurements and theme inputs | yes |
 | `apps/docs/build/examples-activity.mjs` | Trace, Approval and Tool call examples, measurements and theme inputs | yes |
 | `apps/docs/build/examples-status.mjs` | Alert, Badge, Meter, Tag and Toast examples, measurements and theme inputs | yes |
