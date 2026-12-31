@@ -418,7 +418,7 @@
     "Id": {
       "type": "string",
       "pattern": "^[a-z0-9-]+$",
-      "description": "The slug: the same as the component's docs entry."
+      "description": "The ID within its kind. A component can specify a different Docs slug."
     },
     "Node": {
       "type": "object",
@@ -451,12 +451,12 @@
         "use",
         "when"
       ],
-      "description": "Another component or pattern to use instead, and when.",
+      "description": "A component, pattern or related Docs page and when to choose it.",
       "properties": {
         "use": {
           "type": "string",
           "pattern": "^[a-z0-9-]+$",
-          "description": "A component or pattern slug."
+          "description": "A component or pattern page slug. A page without a matching contract is a reading link."
         },
         "when": {
           "type": "string"
