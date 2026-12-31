@@ -1385,7 +1385,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "summary": "Fit an image to a frame and describe what matters in the picture.",
         "use": [
             "Describe the information the image adds in this context. Check that the description still matches the crop.",
-            "For a decorative image, use the Utility example with <code>alt=\"\"</code>. The component renderer omits attributes with empty values.",
+            "Set <code>alt=\"\"</code> when the image is decorative or nearby text already describes it.",
         ],
         "avoid": [
             "Keep headings and instructions in text so readers can select, resize and translate them.",

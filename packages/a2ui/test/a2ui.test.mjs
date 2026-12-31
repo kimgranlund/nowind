@@ -287,7 +287,7 @@ function palette() {
   const input = el({ tag: "INPUT" }), options = ["One", "Two"].map((t, i) => Object.assign(el({ role: "option", id: `o${i}`, "aria-selected": "false" }, t), { dataset: { value: t } }));
   const wrap = { dataset: { a2uiNode: "root" }, contains: () => true, querySelector: (s) => (/input|combobox/.test(s) ? input : null), querySelectorAll: (s) => (/option|listbox/.test(s) ? options : []) };
   for (const x of [input, ...options]) x.closest = (s) => (s.includes("data-a2ui-node") ? wrap : s.includes("data-value") && x !== input ? x : null);
-  const on = {}, host = { addEventListener(t, f) { (on[t] ||= []).push(f); }, querySelectorAll: () => options, querySelector: () => wrap };
+  const on = {}, host = { addEventListener(t, f) { (on[t] ||= []).push(f); }, querySelectorAll: (s) => s.includes("[data-value]") ? options : [], querySelector: () => wrap };
   const s = new R.Surface(host, { catalog: {}, contracts: { CommandPalette: read("components/components/command-palette.json") } });
   s.nodes.set("root", { id: "root", component: "CommandPalette" });
   const fire = (t, target, more = {}) => { for (const f of on[t]) f({ target, preventDefault() {}, ...more }); return input.getAttribute("aria-activedescendant"); };
@@ -307,7 +307,8 @@ function password() {
 test("a password's key shows it, and hides it again", () => { const p = password(); same([p.press(), p.press()], [["text", "true"], ["password", "false"]]); });
 test("a form being sent hides a password that shows", () => { const p = password(); p.press(); same(p.send(), ["password", "false"]); });
 // Menus, on stand-ins read from what the contracts draw: enough of an element for the roles, the popovers and the focus.
-function drawn(id, props) {
+function drawn(id, props) { return parsed(render(read(`components/components/${id}.json`), props)); }
+function parsed(html) {
   globalThis.CSS = { escape: String };
   const doc = { activeElement: null, on: {}, addEventListener(t, f) { (this.on[t] ||= []).push(f); } }, all = [];
   class El {
@@ -319,11 +320,14 @@ function drawn(id, props) {
     get textContent() { return this.text + all.filter((e) => e.parentElement === this).map((e) => e.textContent).join(""); }
     get classList() { return { toggle: (c, on) => { this.hides = on; } }; }
     matches(list) { return list.split(/,\s*/).some((s) => s === ":popover-open" ? this.open : s === ":hover" ? this.hovered : [...s.matchAll(/\[([\w-]+)(?:=([\w-]+))?\]/g)].every(([, k, v]) => k in this.attrs && (v === undefined || this.attrs[k] === v)) && (s.startsWith("[") || s === this.tag)); }
-    closest(s) { return this.matches(s) ? this : this.parentElement?.closest(s) ?? null; }
+    closest(s) {
+      if (s === "[role=toolbar] button[aria-pressed]" && this.tag === "button" && this.hasAttribute("aria-pressed") && this.closest("[role=toolbar]")) return this;
+      return this.matches(s) ? this : this.parentElement?.closest(s) ?? null;
+    }
     contains(e) { return e === this || Boolean(e?.parentElement && this.contains(e.parentElement)); }
     querySelectorAll(s) { const last = (one) => one.trim().split(/\s+(?![^[]*\])/).at(-1); return all.filter((e) => e !== this && this.contains(e) && e.matches(s.split(/,\s*/).map(last).join(", "))); }
     querySelector(s) { return this.querySelectorAll(s)[0] ?? null; }
-    focus() { doc.activeElement = this; }
+    focus() { doc.activeElement = this; fire("focusin", this); }
     hidePopover() { for (const e of all) if (e.open && this.contains(e)) e.open = false; }
     click() { fire("click", this); }
     remove() { all.splice(0, all.length, ...all.filter((e) => !this.contains(e))); }
@@ -335,7 +339,7 @@ function drawn(id, props) {
   doc.querySelectorAll = (s) => all.filter((e) => e.matches(s.trim().split(/\s+(?![^[]*\])/).at(-1)));
   doc.querySelector = (s) => doc.querySelectorAll(s)[0] ?? null;
   let at = new El("div", { "data-a2ui-node": "root" }, null);
-  for (const [, close, tag, attrs, text] of render(read(`components/components/${id}.json`), props).matchAll(/<(\/)?([a-z]+)((?:\s+[\w-]+(?:="[^"]*")?)*)>([^<]*)/g)) {
+  for (const [, close, tag, attrs, text] of html.matchAll(/<(\/)?([a-z]+)((?:\s+[\w-]+(?:="[^"]*")?)*)>([^<]*)/g)) {
     if (close) { at = at.parentElement; continue; }
     at = new El(tag, Object.fromEntries([...attrs.matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, v ?? ""])), at);
     at.text = text;
@@ -346,6 +350,103 @@ function drawn(id, props) {
   const now = () => [doc.activeElement?.attrs["data-action"] ?? doc.activeElement?.textContent, all.filter((e) => e.open).length];
   return { doc, item, fire, now, focus: (name) => item(name).focus(), press: (...keys) => { for (const key of keys) fire("keydown", doc.activeElement, { key }); return now(); }, stops: (type, more) => { let stopped = false; fire(type, doc.activeElement, { ...more, preventDefault() { stopped = true; } }); return stopped; }, checks: () => all.filter((e) => "aria-checked" in e.attrs).map((e) => e.attrs["aria-checked"]) };
 }
+test("a toolbar keeps the last focused tool as its one Tab stop and skips disabled or hidden tools", () => {
+  const m = drawn("toolbar", { label: "Drawing", items: [{ label: "Undo" }, { label: "Redo" }, { label: "", kind: "divider" }, { label: "Grid", kind: "toggle" }, { label: "Save" }] });
+  const stops = () => m.doc.querySelectorAll("button").map(b => b.getAttribute("tabindex"));
+  m.item("Redo").setAttribute("disabled", "");
+  m.item("Save").setAttribute("hidden", "");
+  R.controls(m.doc);
+  same(stops(), ["0", "-1", "-1", "-1"]);
+  m.focus("Undo");
+  same(m.press("ArrowRight"), ["Grid", 0]);
+  same(stops(), ["-1", "-1", "0", "-1"]);
+  same(m.stops("keydown", { key: "Tab" }), false);
+  R.controls(m.doc);
+  same(stops(), ["-1", "-1", "0", "-1"]);
+  same(m.press("ArrowRight"), ["Undo", 0]);
+  same(m.press("ArrowLeft"), ["Grid", 0]);
+  same(m.press("Home"), ["Undo", 0]);
+  same(m.press("End"), ["Grid", 0]);
+  m.focus("Undo");
+  same(stops(), ["0", "-1", "-1", "-1"]);
+  m.item("Undo").setAttribute("disabled", "");
+  R.controls(m.doc);
+  same(stops(), ["-1", "-1", "0", "-1"]);
+  m.item("Grid").setAttribute("disabled", "");
+  R.controls(m.doc);
+  same(stops(), ["-1", "-1", "-1", "-1"]);
+});
+test("a shown toolbar skips tools hidden by display or visibility", () => {
+  const m = drawn("toolbar", { label: "Drawing", items: [{ label: "Undo" }, { label: "Redo" }, { label: "Grid" }, { label: "Save" }] });
+  const bar = m.doc.querySelector("[role=toolbar]");
+  bar.checkVisibility = () => true;
+  m.item("Undo").checkVisibility = () => false;  // display: none
+  m.item("Redo").checkVisibility = options => !(options?.visibilityProperty || options?.checkVisibilityCSS);
+  R.controls(m.doc);
+  same(m.doc.querySelectorAll("button").map(b => b.getAttribute("tabindex")), ["-1", "-1", "0", "-1"]);
+  m.focus("Grid");
+  same(m.press("ArrowLeft"), ["Save", 0]);
+  same(m.press("ArrowRight"), ["Grid", 0]);
+});
+test("a hidden ancestor and a visibility change without a resize preserve toolbar access", () => {
+  const m = drawn("toolbar", { label: "Drawing", items: [{ label: "Undo" }, { label: "Redo" }] });
+  const bar = m.doc.querySelector("[role=toolbar]");
+  const stops = () => bar.querySelectorAll("button").map(b => b.getAttribute("tabindex"));
+  let hidden = true;
+  const visible = options => !hidden || !options?.visibilityProperty;
+  bar.checkVisibility = visible;
+  m.item("Undo").checkVisibility = visible;
+  m.item("Redo").checkVisibility = visible;
+  R.controls(m.doc);
+  same(stops(), ["0", "-1"]);
+  hidden = false;
+  m.item("Undo").checkVisibility = () => false;
+  // The originating key is outside the bar. Native Tab must run after the repair.
+  m.fire("keydown", m.doc, { key: "Tab", preventDefault() { throw Error("Tab was intercepted"); } });
+  same(stops(), ["-1", "0"]);
+  m.item("Undo").checkVisibility = visible;
+  m.item("Redo").checkVisibility = () => false;
+  m.fire("keydown", m.doc, { key: "Tab", shiftKey: true });
+  same(stops(), ["0", "-1"]);
+});
+test("arrows leave a focused aria-disabled tool in either direction", () => {
+  const m = drawn("toolbar", { label: "Drawing", items: [{ label: "Undo" }, { label: "Redo" }, { label: "Grid" }, { label: "Save" }] });
+  m.item("Redo").setAttribute("aria-disabled", "true");
+  m.item("Grid").setAttribute("aria-disabled", "true");
+  R.controls(m.doc);
+  m.focus("Redo");
+  same(m.press("ArrowRight"), ["Save", 0]);
+  m.focus("Grid");
+  same(m.press("ArrowLeft"), ["Undo", 0]);
+  same(m.press("ArrowRight"), ["Save", 0]);
+});
+test("a click leaves an aria-disabled toolbar toggle unchanged", () => {
+  const m = drawn("toolbar", { label: "Drawing", items: [{ label: "Grid", kind: "toggle" }] });
+  R.controls(m.doc);
+  const grid = m.item("Grid");
+  grid.click();
+  same(grid.getAttribute("aria-pressed"), "true");
+  grid.setAttribute("aria-disabled", "true");
+  grid.click();
+  same(grid.getAttribute("aria-pressed"), "true");
+});
+test("a Surface redraw gives a new toolbar one Tab stop without focusing it", () => {
+  let root = parsed("").doc;
+  const host = {
+    addEventListener() {},
+    set innerHTML(html) { root = parsed(html).doc; },
+    querySelector: s => root.querySelector(s),
+    querySelectorAll: s => root.querySelectorAll(s),
+  };
+  const surface = new R.Surface(host, { catalog: {}, contracts: { Toolbar: read("components/components/toolbar.json") } });
+  surface.nodes.set("root", { id: "root", component: "Toolbar", label: "Drawing", items: [{ label: "Undo" }, { label: "Redo" }] });
+  surface.draw();
+  const first = root.querySelector("[role=toolbar]");
+  surface.draw();
+  assert.notEqual(root.querySelector("[role=toolbar]"), first);
+  same(root.querySelectorAll("button").map(b => b.getAttribute("tabindex")), ["0", "-1"]);
+  same(root.activeElement, null);
+});
 test("a heading level the enum doesn't list draws the default", () => {
   const level = (id, v) => /<(h[^ >]*)/.exec(render(read(`components/components/${id}.json`), { id: "x", label: "Open", title: "Sign in", children: [], level: v }))?.[1];
   same(["card", "dialog", "empty-state"].map((id) => [undefined, "2", "7", "3 onclick=alert(1)", ["2"]].map((v) => level(id, v))), Array(3).fill(["h3", "h2", "h3", "h3", "h3"]));
@@ -712,7 +813,7 @@ test("a navigation menu's items go through menu as options do", () => same(menu(
 test("a picture that can't load is taken away, before controls ran or after", () => {
   const on = {}, pics = [[true, 0], [true, 64], [false, 0]].map(([complete, naturalWidth]) => ({ complete, naturalWidth, there: true, matches: (s) => s === "img[data-fallback]", remove() { this.there = false; } }));
   const left = () => pics.map((p) => p.there);
-  R.controls({ querySelectorAll: () => pics, addEventListener(t, f, capture) { if (t === "error" && capture) on.error = f; } });
+  R.controls({ querySelectorAll: (s) => s === "img[data-fallback]" ? pics : [], addEventListener(t, f, capture) { if (t === "error" && capture) on.error = f; } });
   const early = left(); on.error?.({ target: pics[2] });
   same([early, left()], [[false, true, true], [false, true, false]]);
 });
