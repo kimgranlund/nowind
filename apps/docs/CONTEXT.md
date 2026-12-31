@@ -20,7 +20,7 @@ The [homepage template](build/home.html) holds the public Google verification ta
 
 ## Release checks for Docs
 
-Before changing version pins, compare the packed files with the examples. Check Color and Themes against the shipped accent steps and token export. Test Palette seeds with the published core and check the Session example against the published A2UI kernel for `stale` and `unchanged`. Keep instructions specific to 1.11.1 where they still apply. Update references to a build from main when those features ship.
+Before changing version pins, compare the packed files with the examples. Check Color and Themes against the shipped accent steps and token export. Test Palette seeds with the published core and check the Session example against the published A2UI kernel for `stale` and `unchanged`. Where a feature needs a certain release, name that release, and never tell a reader to use a build from main once it has shipped.
 
 After publication, repeat the agent lookup tasks from the released `llms.txt`. Resolve component and pattern files using the base declared in each index and check Combobox keyboard guidance against the published contract. Compare each linked widget tree and A2UI payload with the released packages before switching away from matching site files.
 
