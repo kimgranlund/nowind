@@ -11,6 +11,44 @@ const sources = read("packages/patterns/dist/index.json");
 const manifest = read("packages/catalogs/dist/components.manifest.json");
 const patterns = loadPatterns();
 
+test("direct contract and tree URLs resolve from the package root in every source index", () => {
+  const { registries, version } = read("packages/nowind-ui/agents.json");
+  const contracts = read("packages/components/dist/index.json");
+  for (const kind of ["component", "pattern", "block", "widget"]) {
+    const component = kind === "component";
+    const pkg = component ? contracts : sources;
+    const name = component ? "contracts" : "trees";
+    const entry = registries.find(r => r.name === name);
+    const root = new URL(pkg.base, entry.url);
+    assert.equal(root.href, `https://cdn.jsdelivr.net/npm/${pkg.package}@${version}/`);
+    assert.equal(root.href, index.roots.contract[kind]);
+    const rows = new Map(pkg[kind + "s"].map(row => [row.id, row]));
+    for (const item of index.items.filter(i => i.kind === kind)) {
+      const row = rows.get(item.id);
+      assert.equal(row.file, item.contract, item.id);
+      assert.equal(row.url, new URL(row.file, root).href, item.id);
+      assert.equal(read("packages/" + (component ? "components" : "patterns") + "/" + row.file).id, item.id);
+    }
+  }
+});
+
+test("composition dependencies match the controls import in the complete page", () => {
+  for (const item of index.items.filter(i => i.kind !== "component")) {
+    const docs = manifest[item.kind + "s"].find(d => d.slug === item.id);
+    const markdown = docs.page.replace(/^site\//, "apps/docs/").replace(/\.html$/, ".md");
+    const text = readFileSync(new URL("../../../" + markdown, import.meta.url), "utf8");
+    const html = text.match(/```html\n<!doctype html>[\s\S]*?\n```/)?.[0];
+    assert.ok(html, markdown);
+    const controls = html.includes('import { controls } from "' + index.load.a2ui + '"');
+    assert.equal(docs.controls, controls, markdown);
+    assert.equal((item.load ?? []).includes("a2ui"), controls, item.id);
+    if (item.id === "sign-in-code" || item.id === "sign-in-password") {
+      assert.equal(docs.scripted, true);
+      assert.equal(controls, item.id === "sign-in-password", markdown);
+    }
+  }
+});
+
 test("editable sources and Docs links resolve separately from runtime dependencies", () => {
   assert.equal(sources.version, index.version);
   assert.equal(sources.catalog, index.roots.surface);

@@ -164,6 +164,13 @@ test("second copies isolate CSS anchor names beyond Docs widgets", () => {
     '<i style="--anchor:--second-pin"></i><span style="--x: 5%; --anchor: --second-pin; --anchor-color: --ink">--anchor: --pin</span>');
 });
 
+test("anchor isolation handles either quote style and leaves isolated names alone", () => {
+  const source = `<i style='--anchor:--pin'></i><b style="--x: 1; --anchor: --pin"></b><code>--anchor: --pin</code>`;
+  const copy = secondInstance(source);
+  assert.equal(copy, `<i style='--anchor:--second-pin'></i><b style="--x: 1; --anchor: --second-pin"></b><code>--anchor: --pin</code>`);
+  assert.equal(secondInstance(copy), copy);
+});
+
 test("copied widgets isolate their radio groups, tooltip targets and CSS anchors", () => {
   for (const [c, prefix] of entries) {
     if (prefix !== "w") continue;

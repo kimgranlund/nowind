@@ -167,6 +167,24 @@ import { controls } from "../../packages/a2ui/src/a2ui.js";
 controls(document);
 </script>`;
 
+// The 1.12.0 bundle handles arrows and toggles. Give its static examples one Tab stop
+// until a release includes the runtime's roving focus. Local controls already set it.
+function rove(bar) {
+  if (bar.querySelector('button[tabindex="0"]')) return;
+  const tools = [...bar.querySelectorAll("button:not([disabled])")];
+  function select(tool) {
+    for (const button of tools) button.tabIndex = button === tool ? 0 : -1;
+  }
+  select(tools[0]);
+  bar.addEventListener("focusin", e => {
+    if (tools.includes(e.target)) select(e.target);
+  });
+}
+
+export const TOOLBAR_SCRIPT = CONTROLS_SCRIPT.replace("</script>", `${rove}
+for (const bar of document.querySelectorAll("[role=toolbar]")) rove(bar);
+</script>`);
+
 export const COMPOSER_SCRIPT = `<script>
 document.querySelectorAll("[data-composer]:not([data-composer-ready])").forEach((form) => {
   form.dataset.composerReady = "";
@@ -462,24 +480,14 @@ export const COMPONENTS = [
 </div>`,
         "examples": [
             {"id": "toolbar", "label": "In a toolbar",
-             "summary": "This utility example uses <code>h-full aspect-square</code> to fit Close inside the toolbar’s 2 px inset. Use the arrow keys to move between tools. Tab leaves the toolbar. Connect the commands to your app.",
+             "summary": "Use <code>h-full aspect-square</code> to fit Close inside the toolbar’s 2 px inset. Only the toolbar needs <code>controls()</code> for arrow keys. Tab leaves the toolbar. Connect the commands to your app.",
              "html": `<div class="inline-flex h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="toolbar" aria-label="Table tools">
   <button type="button" class="inline-flex items-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i aria-hidden="true" class="icon ph-bold ph-funnel p-0.5"></i><span>Filter</span></button>
   <button type="button" class="inline-flex items-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i aria-hidden="true" class="icon ph-bold ph-sort-ascending p-0.5"></i><span>Sort</span></button>
   <span class="mx-1 my-2 border-s border-neutral-2" aria-hidden="true"></span>
   <button type="button" class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Close"><i aria-hidden="true" class="icon ph-bold ph-x p-0.5"></i></button>
 </div>
-<script>
-  {
-    const bar = document.currentScript.previousElementSibling;
-    const tools = bar.querySelectorAll("button");
-    for (const tool of tools) tool.tabIndex = tool === tools[0] ? 0 : -1;
-    bar.addEventListener("focusin", event => {
-      for (const tool of tools) tool.tabIndex = tool === event.target ? 0 : -1;
-    });
-  }
-</script>
-${CONTROLS_SCRIPT}`},
+${TOOLBAR_SCRIPT}`},
         ],
         "use": ["Name the action with <code>aria-label</code>, such as Settings or Add.", "Match the height of neighboring buttons. Inside a toolbar, fit the icon button to the inner height."],
         "avoid": ["An unfamiliar symbol that needs an explanation. Put the action in a visible label."],
@@ -1974,7 +1982,7 @@ COMPONENTS.push(...[
                  { label: "Undo" }, { label: "Redo" }, { label: "", kind: "divider" }, { label: "Grid", kind: "toggle" },
              ] }).replace('data-value="Redo"', 'data-value="Redo" disabled')},
         ],
-        "use": ["Name the toolbar for its task, such as Text formatting. Give each icon button an accessible name and show text for unfamiliar commands.", "Separate groups with a divider. Keep each toggle’s name stable as <code>aria-pressed</code> changes. Bold and Italic can both be on.", "Use the example’s roving <code>tabindex</code> setup for one Tab stop. Tab leaves the toolbar and Shift+Tab returns to the last tool you focused. Connect the commands and formatting changes to your app."],
+        "use": ["Name the toolbar for its task, such as Text formatting. Give each icon button an accessible name and show text for unfamiliar commands.", "Separate groups with a divider. Keep each toggle’s name stable as <code>aria-pressed</code> changes. Bold and Italic can both be on.", "Keep the Setup script so the toolbar has one Tab stop. Tab leaves the toolbar and Shift+Tab returns to the last tool you focused. Connect the commands and formatting changes to your app."],
         "avoid": ["For a few commands with separate Tab stops, such as Undo and Redo, use a Button group.", "For one choice at a time, such as Day, Week or Month, use a Segmented control."],
     },
     {

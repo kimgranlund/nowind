@@ -16,7 +16,8 @@
     },
     "alt": {
       "type": "string",
-      "description": "Describe what the image adds to the surrounding text. Set alt to an empty string for a decorative image."
+      "default": "",
+      "description": "Describe what the image adds to the surrounding text. For a decorative image, leave alt empty. Omitting alt also renders an empty alternative."
     },
     "fit": {
       "type": "enum",

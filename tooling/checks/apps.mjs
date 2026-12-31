@@ -242,6 +242,7 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
   errors.push(...unitErrors(root, "tooling/checks/chat.test.mjs", until));
   // 10c. The playground gateway (apps/playground/playground-gateway.mjs) ends each chat answer as its unit tests say.
   errors.push(...unitErrors(root, "tooling/checks/gateway.test.mjs", until));
+  // 10g. The preview server serves media files and byte ranges for playback and seeking.
   errors.push(...unitErrors(root, "tooling/checks/serve.test.mjs", until));
   // 10e. The Signals fixture's stream (apps/signals-prototype/) refuses what is cut short, out of order or too long, as its unit tests say.
   errors.push(...unitErrors(root, "apps/signals-prototype/tests/stream.test.mjs", until));
@@ -472,6 +473,8 @@ export const BREAKS = [
   ["Color loses the wrapping contrast class", "apps/docs/docs/colour.html", s => s.replace('<code class="wrap-anywhere">fg-accent-1-contrast', '<code>fg-accent-1-contrast'), "Color and Themes include the published accent steps"],
   ["widget preview stops stacking", "apps/docs/docs/w-calendar.html", s => s.replace('data-example class="tier-product overflow-x-auto">\n<div class="flex flex-col gap-6">', 'data-example class="tier-product overflow-x-auto">\n<div class="flex flex-row gap-6">'), "composition pages share sections, copy and links with Markdown"],
   ["large metric loses its chart gap", "apps/docs/docs/w-metric.html", s => s.replace('flex flex-col gap-4"><div class="flex flex-col gap-0 px-6', 'flex flex-col gap-0"><div class="flex flex-col gap-0 px-6'), "large Metric separates the average from the top tick"],
+  ["Avatar picture lacks its fallback helper", "apps/docs/build/examples-graphics.mjs", s => s.replace("controls: true,", "controls: false,"), "Avatar adds the controls helper only to the picture"],
+  ["copied anchor gets a second prefix", "apps/docs/build/composition-reference.mjs", s => s.replace("(?!second-)", ""), "anchor isolation handles either quote style and leaves isolated names alone"],
   ["only Docs anchor names get isolated", "apps/docs/build/composition-reference.mjs", s => s.replace('(?=[\\w-])', '(?=doc-)'), "second copies isolate CSS anchor names beyond Docs widgets"],
   ["widget preview adds a second frame", "apps/docs/docs/w-calendar.html", s => s.replace('data-example class="tier-product overflow-x-auto"', 'data-example class="tier-product p-4 overflow-x-auto"'), "composition pages share sections, copy and links with Markdown"],
   ["guide card points to the wrong page", "apps/docs/docs/docs-home.html", s => s.replace('href="palette-seeds.html" class="flex items-start', 'href="themes.html" class="flex items-start'), "every feature guide has an overview link and a search entry"],

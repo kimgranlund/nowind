@@ -25,6 +25,8 @@ export const BREAKS = [
   ["toolbar hidden by an ancestor loses every stop", "packages/a2ui/src/a2ui.js", s => s.replace("bar.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true })", "bar.checkVisibility()"), "a hidden ancestor and a visibility change without a resize preserve toolbar access"],
   ["Tab misses an invisible tool after a CSS change", "packages/a2ui/src/a2ui.js", s => s.replace("    watchTab(bar);", ""), "a hidden ancestor and a visibility change without a resize preserve toolbar access"],
   ["aria-disabled toolbar toggle flips on click", "packages/a2ui/src/a2ui.js", s => s.replace('!b.matches(":disabled, [aria-disabled=true]")', '!b.matches(":disabled")'), "a click leaves an aria-disabled toolbar toggle unchanged"],
+  ["Tab visits the toolbar twice after a disabled click", "packages/a2ui/src/a2ui.js", s => s.replace('stop.setAttribute("tabindex", "-1");', ""), "Tab leaves a focused aria-disabled tool and restores the previous stop"],
+  ["a disabled tool sends its action", "packages/a2ui/src/a2ui.js", s => s.replace("    if (disabledTool(e.target)) return;", ""), "a disabled toolbar tool sends no Surface action"],
   ["surface misses the new toolbar after redraw", "packages/a2ui/src/a2ui.js", s => s.replace("    toolbars(this.el);", ""), "a Surface redraw gives a new toolbar one Tab stop without focusing it"],
   ["range handles that cross", "packages/a2ui/src/a2ui.js", (s) => s.replace("low.value = high.value;", ";"), "a range slider's handle stops at the other, and the fill and the values follow"],
   ["range handles stuck at an end", "packages/a2ui/src/a2ui.js", (s) => s.replace("(lo > 50 ? low : high)", "low"), "a range slider's handles at one end can be parted: the one with room lies on top"],
