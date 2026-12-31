@@ -117,16 +117,27 @@
   }
 
   for (const b of views) b.addEventListener("click", () => { look(b.dataset.mapView); kept.set("nowind-site-map", b.dataset.mapView); });
-  input.addEventListener("input", () => { search(); last?.el.removeAttribute("data-map-chosen"); last = null; scrollTo({ top: 0, behavior: "instant" }); });
+  const typed = () => { search(); last?.el.removeAttribute("data-map-chosen"); last = null; scrollTo({ top: 0, behavior: "instant" }); };
+  input.addEventListener("input", typed);
   input.addEventListener("keydown", (e) => {
     if (e.isComposing || e.keyCode === 229) return;
     if (e.key === "Enter" && input.value.trim() && found.length) { e.preventDefault(); found[0].a.click(); }
     else if (e.key === "ArrowDown" && found.length) { e.preventDefault(); found[0].a.focus(); }
-    else if (e.key === "Escape") { e.preventDefault(); if (input.value) { input.value = ""; search(); } else close.click(); }
+    else if (e.key === "Escape") { e.preventDefault(); if (input.value) { input.value = ""; typed(); } else close.click(); }
   });
+  // A group shown while the page still loads is shown again when a stylesheet or a font may have moved it. A person who has done
+  // anything since stays where they are.
+  let turn = 0;
+  for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(type, () => { turn++; }, { passive: true, capture: true });
+  const settle = (g) => {
+    const mine = turn, place = () => requestAnimationFrame(() => { if (turn === mine && !g.el.hidden) { measure(); show(g, g.el.hasAttribute("data-map-chosen")); } });
+    const fonts = () => document.fonts.ready.then(place);
+    if (document.readyState !== "complete") addEventListener("load", () => { place(); requestAnimationFrame(fonts); }, { once: true });
+    else if (document.fonts.status === "loading") fonts();
+  };
   // A group's link moves the page without a step in the history, so the way back stays one step. The focus goes along, as it
   // does without this script, so the Tab key goes on inside the group.
-  for (const g of groups) g.link.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); history.replaceState(history.state, "", g.link.hash); show(g, true);
+  for (const g of groups) g.link.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); history.replaceState(history.state, "", g.link.hash); show(g, true); settle(g);
     const name = g.el.querySelector("h2");
     name.tabIndex = -1;
     name.addEventListener("blur", () => name.removeAttribute("tabindex"), { once: true });
@@ -159,13 +170,9 @@
   const returned = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
   const first = returned ? null : location.hash ? groups.find((g) => "#" + g.el.id === location.hash) : groups.find((g, i) => i && g.pages.includes(here));
   if (first) {
+    // WebKit runs this before the stylesheets apply, so the place is only known once the page has loaded.
     show(first);
-    // WebKit runs this before the stylesheets apply, so the place is only known once the page has loaded, and it doesn't hold
-    // the place when a font that comes later makes a name wrap. A person who has moved by then stays where they are.
-    let moved = document.readyState === "complete";
-    for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(type, () => { moved = true; }, { once: true, passive: true, capture: true });
-    const place = () => requestAnimationFrame(() => { if (!moved) { measure(); show(first); } });
-    addEventListener("load", () => { place(); requestAnimationFrame(() => document.fonts.ready.then(place)); }, { once: true });
+    settle(first);
   }
   if (matchMedia("(hover: hover)").matches && !returned) input.focus({ preventScroll: true });
 })();

@@ -579,6 +579,9 @@ test("the site map has every page of the site once, in a named group, and its pi
     assert.doesNotMatch(picture.match(/<[a-z](?:"[^"]*"|[^"<>])*>/g).join("\n").replace(/="[^"]*"/g, "="), /<(?:a|script|iframe|video|audio)\b|\s(?:id|name|for|href|popover|popovertarget|commandfor)[=\s>]/, picture.slice(0, 300));
     assert.doesNotMatch(picture, /\ssrc="(?!data:)/, picture.slice(0, 300));
   }
+  // A chart's tooltips are hidden at rest, so in its picture too.
+  const chart = main.match(/<a href="c-chart\.html"[\s\S]*?<\/template>/)[0].match(/<[^>]*role="tooltip"[^>]*>/g);
+  assert.ok(chart.length && chart.every(tag => /\shidden\s*>$/.test(tag)), String(chart));
   // The way back works without script, and only here is it an X.
   assert.match(html, /<a href="docs-home\.html" data-site-map-close [^>]*aria-label="Close site map">/);
 });

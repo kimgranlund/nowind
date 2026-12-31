@@ -43,10 +43,11 @@ const ICONS = {
 const drawing = (path) => `<span class="flex flex-col items-center justify-center gap-2 h-full">${DRAWINGS[path] ?? `<i class="icon ph ph-${ICONS[path] ?? "squares-four"} size-12 fg-neutral-11"></i>`}</span>`;
 
 const DEAD = /^(?:id|for|name|popover|popovertarget|popovertargetaction|commandfor|command|autofocus|autoplay|list|href|aria-(?:labelledby|describedby|controls|activedescendant|errormessage|owns))$/;
-// An example as a picture: nothing in it works, names anything or loads anything, and a link can't stand in a link.
+// An example as a picture: nothing in it works, names anything or loads anything, and a link can't stand in a link. A chart's
+// tooltips are popovers, which would all show once they aren't.
 const still = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "")
   .replace(/<(?:img|video|audio|iframe|source)\b[^>]*>/g, (tag) => (/src="data:/.test(tag) ? tag : '<span class="block w-full h-32 rounded-md bg-neutral-5"></span>')).replace(/<\/(?:video|audio|iframe)>/g, "")
-  .replace(/<[a-z](?:"[^"]*"|[^"<>])*>/g, (tag) => tag.replace(/\s([\w-]+)(?:="[^"]*")?/g, (attribute, name) => (DEAD.test(name) ? "" : attribute)))
+  .replace(/<[a-z](?:"[^"]*"|[^"<>])*>/g, (tag) => tag.replace(/\s([\w-]+)(?:="[^"]*")?/g, (attribute, name) => (DEAD.test(name) ? "" : attribute)).replace(/(?=\s*\/?>$)/, /\srole="tooltip"/.test(tag) && /\spopover\b/.test(tag) ? " hidden" : ""))
   .replace(/<(\/?)a\b/g, "<$1span");
 
 // ---- the page's main part. groups: [name, [{ path, name, about, html, wide }]]; href: from the map to a page.
