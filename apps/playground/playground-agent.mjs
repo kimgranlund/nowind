@@ -150,8 +150,9 @@ export function projectSource(source, texts) {
       const all = JSON.parse(t).classes;
       const steps = [...new Set(all.filter(numeric).map((c) => c.class.match(/-(px|[\d.]+)$/)[1]))];
       const pres = [...new Set(all.filter(numeric).map((c) => c.class.replace(/-(px|[\d.]+)$/, "")))];
-      return [`Numeric spacing (Tailwind's): ${pres.join(" ")} take -N for N in ${steps.join(", ")}; each is N × --spacing (a quarter of the base size), px is 1px; p-N also sets --_inset, size-N sets width and height, -m*-N is negative.`,
-        ...all.filter((c) => !numeric(c)).map((c) => `.${c.class}${c.role ? " (role)" : ""} { ${c.declares} }`)];
+      return ["Default pack: core. A role label describes meaning. Load core first, then add only the optional packs used. The recipe btn needs pack=recipes.",
+        `Numeric spacing (Tailwind's): ${pres.join(" ")} take -N for N in ${steps.join(", ")}; each is N × --spacing (a quarter of the base size), px is 1px; p-N also sets --_inset, size-N sets width and height, -m*-N is negative.`,
+        ...all.filter((c) => !numeric(c)).map((c) => `.${c.class}${c.role ? " (role)" : ""}${c.role || (c.pack && c.pack !== "core") ? " pack=" + (c.pack ?? "core") : ""} { ${c.declares} }`)];
     }).join("\n");
   } else if (source.projection === "components") {
     text = texts.flatMap((t) => {

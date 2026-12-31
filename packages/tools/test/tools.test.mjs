@@ -156,7 +156,7 @@ test("the purge gives in a page what it gives in Node", async () => {
 test("find runs in a page, after the purge's module", () => {
   same([...script("find.mjs").matchAll(/^import .* from "(.*)";$/gm)].map((m) => m[1]), ["./purge.browser.mjs"]);
   const data = { classes: { classes: [] }, manifest: { retired: { classes: {} }, tailwind: { omitted: [] } }, recipes: { classes: [{ class: "btn", recipe: "flex", use: "" }] }, tokens: { tokens: [] }, css: ".btn{color:red}" };
-  assert.equal(runInNewContext(`(() => { ${script("purge.browser.mjs")}\nreturn (() => { ${script("find.mjs").replace(/^import .*$/gm, "")}\nreturn find("btn", data).exact[0].is; })(); })()`, { data }), "recipe");
+  assert.equal(runInNewContext(`(() => { ${script("purge.browser.mjs")}\nreturn (() => { ${script("find.mjs").replace(/^import .*$/gm, "")}\nreturn find("btn", data).exact[0].pack; })(); })()`, { data }), "recipes");
 });
 // The shipped commands are single files that hold their browser module's text (tooling/build/runtime.mjs): a name both
 // halves declare, legal in two modules, would stop the copy from loading.
@@ -175,6 +175,18 @@ for (const [who, cli, tool] of [["nowind", CLI, `${SRC}/`], ["the shipped nowind
   test(`${who} find says what each name is`, () => {
     const said = run(cli, ["find", ...FOUND.map(([q]) => q)]).stdout.split("\n\n");
     FOUND.forEach(([q, , want], i) => assert.ok(said[i]?.includes(want), `${q}: ${said[i]}`));
+  });
+  test(who + " find prints the stylesheet packs in text and JSON", () => {
+    const queries = ["scope", "p-surface", "btn"];
+    const results = JSON.parse(run(cli, ["find", ...queries, "--json"]).stdout);
+    same(results.map(r => r.exact[0].pack), ["core", "roles", "recipes"]);
+    same(results.slice(0, 2).map(r => r.exact[0].role), [true, true]);
+    const text = run(cli, ["find", ...queries]).stdout.split("\n\n");
+    results.forEach(({ exact: [item] }, i) => {
+      const prefix = item.pack === "core" ? "" : "nowind-ui/" + item.pack + ".css after ";
+      assert.ok(text[i].includes("pack      " + item.pack));
+      assert.ok(text[i].includes("needs     " + prefix + "nowind-ui/core.css"));
+    });
   });
   test(`${who} runs nothing when imported`, () => { const r = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(pathToFileURL(join(root, cli)).href)})`], { encoding: "utf8" }); same([r.status, r.stdout, r.stderr], [0, "", ""]); });
   for (const [args, code] of [[[], 2], [["nope"], 2], [["--help"], 0], [["find"], 2], [["find", "--help"], 0]])

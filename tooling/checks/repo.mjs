@@ -608,6 +608,7 @@ const editExample = (id, change) => (s) => {
 };
 const agentIndex = "packages/catalogs/dist/components.index.json";
 const patternsIndex = "packages/patterns/dist/index.json";
+const packedCSS = "packed CSS agrees with the class, recipe and agent guides";
 const packedIndexes = "packed indexes resolve package paths and shared schemas on npm and Pages";
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
@@ -685,6 +686,19 @@ export const BREAKS = [
   }, "incorrect icon import guidance"],
   ["agent icon npm export removed", "packages/components/package.json", (s) => s.replace('"./icons/*"', '"./missing/*"'), "agent icon exports must render an inline SVG"],
   ["agent entry file missing", "packages/tools/agents.json", () => null, "packages/tools/agents.json: missing"],
+  ["roles pack missing p-surface", "packages/nowind-ui/dist/nowind.roles.min.css", s => s.replaceAll(".p-surface", ".missing-surface"), packedCSS],
+  ["scope incorrectly needs the roles pack", "packages/core/dist/manifests/classes.manifest.json", s => {
+    const data = JSON.parse(s);
+    data.classes.find(c => c.class === "scope").pack = "roles";
+    return JSON.stringify(data);
+  }, packedCSS],
+  ["recipe load example drops its pack", "packages/tools/agents.json", s => {
+    const data = JSON.parse(s);
+    delete data.load.examples.btn.pack;
+    return JSON.stringify(data);
+  }, packedCSS],
+  ["recipe advice links a repository file", "packages/tools/llms.txt", s => s.replace("nowind.recipes.min.css", "nowind.recipes.css"), packedCSS],
+  ["class projection drops the pack", "apps/playground/playground-agent.mjs", s => s.replace('" pack=" +', '" " +'), packedCSS],
   ["component files resolved from dist", "packages/components/dist/index.json", s => s.replace('"base": "../"', '"base": "./"'), packedIndexes],
   ["pattern index lists a missing file", patternsIndex, s => s.replace("patterns/sign-in.json", "patterns/sign-in-missing.json"), packedIndexes],
   ["patterns omit the common schema", patternsIndex, s => {
