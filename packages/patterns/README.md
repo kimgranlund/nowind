@@ -15,8 +15,33 @@ npm install @nowind-ui/patterns
 | `@nowind-ui/patterns/patterns/<id>.json` | A pattern: a component tree and the data it opens with |
 | `@nowind-ui/patterns/blocks/<id>.json` | A block, a whole section of a page, which may embed patterns |
 | `@nowind-ui/patterns/widgets/<id>.json` | A widget: one tree per size, small, medium and large |
-| `@nowind-ui/patterns/index.json` | Every pattern, block and widget id with its file |
+| `@nowind-ui/patterns/index.json` | Editable files, catalog pointers and component dependencies per surface or widget size, plus schema locations |
 | `@nowind-ui/patterns/schema/<kind>.schema.json` | The pattern, block and widget schemas, which `$ref` `@nowind-ui/components`' `common.schema.json` |
+
+## Load the patterns index
+
+Load `@nowind-ui/patterns/index.json` with npm. For each path listed by `pathFields`, join the package name and the path with a slash. For a browser, resolve `index.base` against the index response URL, then resolve each file or schema path against that base. For earlier indexes use `../` from `dist/index.json` and the same package name. Resolve each `surface` pointer against `index.catalog`.
+
+The source schemas refer to `common.schema.json` by filename. Register it under that key using the matching version of `@nowind-ui/components`. The patterns package already installs it. Run this example as a Node ES module to validate Sign in.
+
+```js
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const index = require("@nowind-ui/patterns/index.json");
+const { validate } = await import("@nowind-ui/components/lib/schema.mjs");
+const shared = index.schemaDependencies?.["common.schema.json"];
+const registry = {
+  "common.schema.json": require(shared?.npm ?? "@nowind-ui/components/schema/common.schema.json")
+};
+const schema = require("@nowind-ui/patterns/schema/pattern.schema.json");
+const entry = index.patterns.find(item => item.id === "sign-in");
+const source = require("@nowind-ui/patterns/" + entry.file);
+const errors = [];
+validate(source, schema, entry.file, errors, "", schema, registry);
+console.log(errors);
+```
+
+In a browser fetch the dependency’s `url` directly. For an older index, use the components package at `index.version` and load `schema/common.schema.json`.
 
 From the CDN, with no install: `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.11.1/patterns/sign-in.json`, and the list of every tree at `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.11.1/dist/index.json`. Use these files to edit a design. A source node names a component contract such as `card`. A block can include a whole pattern. Rebuild the catalog after editing the source in a Nowind checkout.
 
