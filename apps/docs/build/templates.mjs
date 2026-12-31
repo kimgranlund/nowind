@@ -741,7 +741,7 @@ export function changelog() {
     const id = releaseId(v);
     const major = v.split(".")[0];
     if (!versions.has(major)) versions.set(major, []);
-    versions.get(major).push(`<a class="py-1" href="#${id}">${v}</a>`);
+    versions.get(major).push(`<a class="py-1 fg-accent-1-11 hover:fg-neutral-12 transition-colors" href="#${id}">${v}</a>`);
     let change = 0;
     badge = (latest ? `
  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span>` : "");
