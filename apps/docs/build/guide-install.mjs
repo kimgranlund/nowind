@@ -121,7 +121,7 @@ npx nowind lint --page index.html` },
           'Choose one plugin to run the purge during your build. Both look for <code>index.html</code> and common source files under <code>src/</code>. Set <code>content</code> to include other paths. With Vite, keep the <a href="packages.html#install">CSS imports</a> in your entry file.',
           { file: "vite.config.mjs", lang: "JS", source: `import { nowindVite } from "nowind-ui/vite";
 export default { plugins: [nowindVite({ keep: ["tier-*"] })] };` },
-          "With PostCSS, process the Nowind stylesheet directly or inline its import first. The plugin can remove unused rules from the entire combined file. Set <code>NODE_ENV=production</code> or pass <code>--env production</code> to the PostCSS CLI.",
+          "With PostCSS, process the Nowind stylesheet directly or inline its import first. The plugin can remove unused rules from the entire combined file. By default it runs unless <code>NODE_ENV</code> is <code>development</code>. Set <code>force: true</code> to run it in development or <code>force: false</code> to skip it in any environment.",
           { file: "postcss.config.mjs", lang: "JS", source: `import { nowindPostcss } from "nowind-ui/postcss";
 export default { plugins: [nowindPostcss({ keep: ["tier-*"] })] };` },
         ],

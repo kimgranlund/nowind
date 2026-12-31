@@ -235,6 +235,7 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
   }
   errors.push(...unitErrors(root, "tooling/checks/component-reference.test.mjs", until));
   errors.push(...unitErrors(root, "apps/docs/build/composition-reference.test.mjs", until));
+  errors.push(...unitErrors(root, "apps/docs/build/reference-pages.test.mjs", until));
   // 10b. The chat feed's Markdown (apps/playground/agent-chat/markdown.js) draws each element as its unit tests say.
   errors.push(...unitErrors(root, "tooling/checks/markdown.test.mjs", until));
   // 10f. The chat (apps/playground/agent-chat/) keeps a person's words, and says what became of them, as its unit tests say.
@@ -442,10 +443,19 @@ export const BREAKS = [
   ["widget Markdown points to the editable tree for execution", "apps/docs/docs/w-metric.md", s => s.replace("packages/catalogs/dist/nowind.catalog.json", "packages/patterns/widgets/metric.json"), "composition paths and dependencies match the catalog and agent index"],
   ["copied chart reuses the original anchor", "apps/docs/docs/w-stocks.md", s => s.replace("--anchor: --second-doc-", "--anchor: --doc-"), "copied widgets isolate their radio groups, tooltip targets and CSS anchors"],
   ["widget preview adds a second frame", "apps/docs/docs/w-calendar.html", s => s.replace('data-example class="tier-product overflow-x-auto"', 'data-example class="tier-product p-4 overflow-x-auto"'), "composition pages share sections, copy and links with Markdown"],
+  ["guide card points to the wrong page", "apps/docs/docs/docs-home.html", s => s.replace('href="palette-seeds.html" class="flex items-start', 'href="themes.html" class="flex items-start'), "every feature guide has an overview link and a search entry"],
+  ["widget loses its search kind", "apps/docs/shared/search.json", s => s.replace('"docs/w-weather.html", "Widget"', '"docs/w-weather.html", "Block"'), "the search index lists each widget with its summary"],
+  ["Docs accepts an unknown slug", "apps/docs/build/templates.mjs", s => s.replace('if (!title) throw new Error("Unknown Docs', 'if (false) throw new Error("Unknown Docs'), "unknown Docs slugs fail before navigation renders"],
+  ["a core role names the wrong pack", "apps/docs/docs/roles.html", s => s.replace('id="class-scope" data-row data-pack="core"', 'id="class-scope" data-row data-pack="roles"'), "each class appears at its manifest target with its stylesheet"],
+  ["spacing sample has the wrong width", "apps/docs/docs/type-space.html", s => s.replace("block h-2 w-1 bg-accent-1-9", "block h-2 w-2 bg-accent-1-9"), "type and space samples follow the generated scales"],
+  ["missing accent alpha step", "apps/docs/docs/colour.html", s => s.replaceAll("--colors-crimson-a12", "--colors-crimson-a11"), "Color and Themes include the published accent steps"],
+  ["local accent omits scope", "apps/docs/docs/colour.html", s => s.replace('add the <code>scope</code> class', 'add the <code>palette</code> class'), "Color and Themes include the published accent steps"],
+  ["missing release jump", "apps/docs/docs/changelog.html", s => s.replace(/href="#v([0-9-]+)">([0-9.]+)<\/a>/g, 'href="#wrong">$2</a>'), "every release has a dated entry and a jump link"],
+  ["inline path loses break opportunities", "apps/docs/build/templates.mjs", s => s.replace('join("<wbr>")', 'join("")'), "inline paths offer breaks in WebKit and copied code stays intact"],
 ];
 
 // The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.
-const OWN = [...CHECKERS, "apps/docs/build/composition-reference.test.mjs", "tooling/checks/component-reference.test.mjs", "apps/docs/build/component-actions.test.mjs", "apps/docs/build/field-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/chat.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
+const OWN = [...CHECKERS, "apps/docs/build/reference-pages.test.mjs", "apps/docs/build/composition-reference.test.mjs", "tooling/checks/component-reference.test.mjs", "apps/docs/build/component-actions.test.mjs", "apps/docs/build/field-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/chat.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS: OWN };
 
