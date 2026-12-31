@@ -7,6 +7,8 @@
 | Change a demo, the server or the gateway | Its row in [Files](INDEX.md#files) | Before any edit here |
 | Write or change a demo page | [`apps/docs/INSTRUCTIONS.md`](../docs/INSTRUCTIONS.md) | Before the edit: the examples rules hold here |
 
+The class projection in `playground-agent.mjs` uses core by default and keeps explicit pack names on role classes and optional classes. The staged tests in `tooling/build/surfaces.test.mjs` check both projects against their prompt limits.
+
 ## The public server
 
 The published studio (GitHub Pages) can hold no key, so its chat asks `connection.server` in `apps/playground/studio/session.json`: the Worker in `apps/playground/server/`. On this machine the page finds the gateway first and never asks it.
