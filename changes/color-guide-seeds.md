@@ -1,0 +1,1 @@
+- **Color guide.** Use one seed to generate a palette in Nowind 1.12.0 or later. The guide also shows how to match the exact library colors or support an earlier version.
