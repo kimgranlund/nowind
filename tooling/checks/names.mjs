@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The stable names (README.md, Stability): every class of nowind-ui, @nowind-ui/core and @nowind-ui/tools with the
 // variants it takes and the file that ships it, the attributes markup writes, and every export, shipped file and command
-// of the three. The lock is append-only: a name leaves it only through a deprecation entry, and ships until the major
+// of the three and of nowind, the command by its short name. The lock is append-only: a name leaves it only through a deprecation entry, and ships until the major
 // release the entry names.
 // tooling/checks/repo.mjs checks it; tokens have their own lock, packages/core/src/theme/tokens.lock.json. Usage:
 //   node tooling/checks/check.mjs --lock-names   add every new name (never removes one); after npm run build
@@ -11,7 +11,7 @@ import { allFiles } from "../build/build.mjs";
 
 export const NAMES = "packages/core/src/names.lock.json";
 // The stable packages. The others (a2ui, catalogs, components, patterns) are experimental, so nothing here holds them.
-const STABLE = { "nowind-ui": "packages/nowind-ui", "@nowind-ui/core": "packages/core", "@nowind-ui/tools": "packages/tools" };
+const STABLE = { "nowind-ui": "packages/nowind-ui", "@nowind-ui/core": "packages/core", "@nowind-ui/tools": "packages/tools", "nowind": "packages/nowind" };
 // The attributes the README tells markup to write, which the core stylesheet reads.
 const ATTRIBUTES = ["data-color-mode", "data-prose", "data-tone"];
 const FILES = { core: "packages/core/dist/nowind.min.css", roles: "packages/core/dist/nowind.roles.min.css", recipes: "packages/core/dist/nowind.recipes.min.css" };

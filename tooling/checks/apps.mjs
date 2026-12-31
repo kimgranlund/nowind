@@ -431,6 +431,10 @@ export const BREAKS = [
   ["catalog dependency points to the wrong page", "apps/docs/build/composition-tree.mjs", s => s.replace('contract.docs ?? component', 'contract.docs ?? "missing"'), "composition paths and dependencies match the catalog and agent index"],
   ["dashboard loses a header omission", "apps/docs/docs/b-dashboard.md", s => s.replace("Omitted · crumbs, share, more", "Omitted · crumbs"), "block embeds preserve overrides, omissions and local data"],
   ["radio groups shared by two instances", "apps/docs/build/composition-reference.mjs", s => s.replace('name="second-', 'name="'), "second copies keep local references and radio groups separate"],
+  ["a copied chart points at the original tooltip", "apps/docs/docs/w-stocks.md", s => s.replace('interestfor="second-', 'interestfor="'), "copied widgets isolate their radio groups, tooltip targets and CSS anchors"],
+  ["widget Markdown points to the editable tree for execution", "apps/docs/docs/w-metric.md", s => s.replace("packages/catalogs/dist/nowind.catalog.json", "packages/patterns/widgets/metric.json"), "composition paths and dependencies match the catalog and agent index"],
+  ["copied chart reuses the original anchor", "apps/docs/docs/w-stocks.md", s => s.replace("--anchor: --second-doc-", "--anchor: --doc-"), "copied widgets isolate their radio groups, tooltip targets and CSS anchors"],
+  ["widget preview adds a second frame", "apps/docs/docs/w-calendar.html", s => s.replace('data-example class="tier-product overflow-x-auto"', 'data-example class="tier-product p-4 overflow-x-auto"'), "composition pages share sections, copy and links with Markdown"],
 ];
 
 // The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.
