@@ -3,10 +3,11 @@ import { css, gallery, lab, palettesOnly, preview } from "./theme-preview.mjs";
 
 const { example } = JSON.parse(readFileSync(new URL("home.json", import.meta.url), "utf8"));
 const steps = Array.from({ length: 12 }, (_, i) => i + 1);
-const crimson = [...steps, ...steps.map(n => "a" + n)]
-  .map(step => `  --accent-1-${step}: var(--colors-crimson-${step});`).join("\n");
-
-const crimsonTokens = Object.fromEntries([...steps, ...steps.map(n => "a" + n)].map(step => [`--accent-1-${step}`, `var(--colors-crimson-${step})`]));
+// The released core needs the explicit steps. Color and Themes use the same recipe.
+export const crimsonTokens = {
+  ...Object.fromEntries([...steps, ...steps.map(n => "a" + n)].map(step => [`--accent-1-${step}`, `var(--colors-crimson-${step})`])),
+  "--accent-1-contrast": "var(--accent-1-contrast-white)",
+};
 
 const brand = { "--accent-1-seed": "oklch(0.634 0.213 1)" }, partner = { "--accent-1-seed": "oklch(0.463 0.081 188)" }, pair = { "--accent-1-seed": "light-dark(oklch(0.508 0.187 7), oklch(0.709 0.163 0))" };
 
@@ -40,11 +41,8 @@ export const themeGuides = [
       {
         id: "palette", title: "Set every step", blocks: [
           'Use this in 1.11.1, or to keep the exact steps of a color library. It sets all 12 colors, their 12 transparent counterparts and the label on a solid fill. For a light family like amber, use <code>--accent-1-contrast-black</code> for the label.',
-          { file: "theme.css", lang: "CSS", source: `:root {
-${crimson}
-  --accent-1-contrast: var(--accent-1-contrast-white);
-}` },
-          preview({ ...crimsonTokens, "--accent-1-contrast": "var(--accent-1-contrast-white)" }, { palettes: [["accent-1", "Accent 1, steps 1 to 12"], ["accent-1", "Accent 1, transparent steps a1 to a12", true]] }),
+          { file: "theme.css", lang: "CSS", source: css(crimsonTokens) },
+          preview(crimsonTokens, { palettes: [["accent-1", "Accent 1, steps 1 to 12"], ["accent-1", "Accent 1, transparent steps a1 to a12", true]] }),
           'See <a href="colour.html">Color</a> to choose a step for each use.',
         ],
       },
