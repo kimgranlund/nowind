@@ -19,9 +19,9 @@ export const widgetGuidance = {
     behavior: "The date and event list are fixed. Your app reads the calendar, counts the day’s events and marks today in the month grid.",
   },
   "year-progress": {
-    task: "Advance the year by one week.",
+    task: "Advance the large card by one week.",
     adapt: "In the large card, copy the classes from dot 25 to dot 26, then from dot 24 to dot 25. Change 46% to 48% and week 25 to week 26 in both the text and the grid’s aria-label.",
-    result: "The last dot in the second row now marks week 26. The first 25 dots show completed weeks and the figure reads 48%.",
+    result: "The last dot in the second row now marks week 26. The first 25 dots show completed weeks and the figure reads 48%. The small and medium cards stay at week 25 and 46%.",
     behavior: "CSS draws the dots. Your app calculates the percentage and updates the week label, accessible description and dot styles as time passes.",
   },
   "choice": {

@@ -24,7 +24,9 @@
   let pack = "";
   function filter() {
     const q = input.value.trim().toLowerCase();
-    const query = q.replace(/^\./, "");
+    // ".p-2" accepts selector syntax. A dot alone searches for a literal
+    // period in the name or declaration, as in p-2.5 or opacity: 0.5.
+    const query = q.replace(/^\.(?=.)/, "");
     const active = !!(q || pack);
     let shown = 0;
     exact.hidden = true;
@@ -79,6 +81,8 @@
     back.remove();
     const target = byId(location.hash.slice(1));
     if (target?.closest("[hidden]") && (target === groups || target.closest("[data-classes]"))) {
+      // Reveal the linked target without rewriting the URL. Back to filter
+      // changes only the fragment, so restore() can recover the original search.
       input.value = pack = "";
       filter();
       target.scrollIntoView();

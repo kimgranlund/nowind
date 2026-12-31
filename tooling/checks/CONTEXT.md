@@ -12,6 +12,8 @@ Contents: [Checks and audits](#checks-and-audits) · [Evals](#evals)
 
 ## Checks and audits
 
+For changes to Docs navigation or filtering, stage the site with `node tooling/build/pages.mjs review/pages`. With Python Playwright, WebKit and Chromium installed, run `python3 tooling/checks/docs-navigation.py review/pages` to verify no-script access, hidden targets, history, delayed fonts and narrow layouts. This browser probe runs separately from CI.
+
 The component tests in `packages/components/test/chooser.test.mjs` check the chooser, protocol names and Studio recommendations. For a contract alternative, validate the original ID. In `contracts.mjs`, resolve it to the grouped Docs page when there is one and skip the link when the contract has no page. Keep Docs-only alternatives as reading links.
 
 The pattern tests in `packages/patterns/test/surfaces.test.mjs` follow links from both indexes. Validate each expanded catalog surface against its source, including embedded patterns and every widget size. Check the Studio prompt with its configured catalog and length limit.

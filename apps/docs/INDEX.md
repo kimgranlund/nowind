@@ -10,7 +10,7 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 | `apps/docs/shared/media/sunrise.svg` | First frame shared by the Image and Video examples | original asset |
 | `apps/docs/shared/media/sunrise.webm` | Silent sunrise clip for Video | original asset |
 | `apps/docs/shared/media/knock.wav` | Short door knock for Audio player | original asset |
-| `apps/docs/shared/class-filter.js` | Filters the built Classes and Role classes rows by name, declaration and optional stylesheet. Restores linked rows, URL filters and history. | yes |
+| `apps/docs/shared/class-filter.js` | Treats a single period literally. Filters the built Classes and Role classes rows by name, declaration and optional stylesheet. Restores linked rows, URL filters and history. | yes |
 | `apps/docs/shared/theme-lab.js` | The theme controls on Palette seeds: put the chosen colors, fonts, size and corners on the preview and in the CSS under it. The page shows every example without it | yes |
 | `apps/docs/shared/component-nav.css` | Responsive component navigation, in-flow compact menu without JavaScript and wrapping for narrow examples | yes |
 | `apps/docs/shared/component-nav.js` | Enables sticky compact navigation and tracks the current section and the space occupied by the header and menu | yes |
@@ -37,7 +37,7 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 | `apps/docs/build/home.html`, `apps/docs/build/home.css`, `apps/docs/build/home.js` | Product template with links to the brand and design guides, Search Console verification, layout, theme switch, code views and copy actions | yes |
 | `apps/docs/build/share.html`, `apps/docs/build/nowind.svg` | Card template and the cut N master derived from the owner's sketch | yes |
 | `apps/docs/build/composition-reference.mjs` | Builds the example, complete document, second instance, adaptation and catalog sections for HTML and Markdown | yes |
-| `apps/docs/build/reference-pages.test.mjs` | Checks reference pages against class and scale manifests, the changelog, guide links and widget search. | yes |
+| `apps/docs/build/reference-pages.test.mjs` | Checks decimal filtering, layout audit exceptions and reference pages against class and scale manifests, the changelog including unique breaking links, guide links and widget search. | yes |
 | `apps/docs/build/composition-reference.test.mjs` | Checks HTML, Markdown, search, copy, slot identity and component links against catalogs and the agent index | yes |
 | `apps/docs/build/composition-tree.mjs` | Resolves the catalog parts, slots, counts, bindings and inherited settings before the agent index exists | yes |
 | `apps/docs/build/pattern-guidance.mjs` | One task, edit, visible result and any behavior beyond the metadata for each pattern preview | yes |

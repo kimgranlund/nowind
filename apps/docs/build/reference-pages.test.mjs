@@ -1,7 +1,8 @@
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { docsLink, ITEMS, RELEASES, wrap_code } from "./templates.mjs";
+import { changelog, docsLink, ITEMS, RELEASES, wrap_code } from "./templates.mjs";
 
 const read = file => readFileSync(file, "utf8");
 const page = slug => read("apps/docs/docs/" + slug + ".html").split("<main ")[1];
@@ -69,6 +70,7 @@ test("Color and Themes include the published accent steps", () => {
   assert.ok(accent.includes('href="themes.html#scope"') && accent.includes("<code>scope</code>"));
   const palettes = JSON.parse(read("packages/core/src/theme/theme.colors.manifest.json")).palettes;
   for (const name of Object.keys(palettes)) {
+    assert.ok(html.includes('<code class="wrap-anywhere">fg-' + name + '-contrast</code>'), name);
     for (let i = 1; i <= 12; i++) assert.ok(html.includes('title="--' + name + "-" + i + '"'), name);
   }
   for (const slug of ["colour", "themes"]) {
@@ -80,6 +82,23 @@ test("Color and Themes include the published accent steps", () => {
         assert.ok(override?.includes("--accent-1-" + step + ": var(--colors-crimson-" + step + ")"), slug + " " + step);
       }
     }
+  }
+});
+
+test("breaking links have unique targets and never contain another link", () => {
+  const bullet = 'Breaking change to <a href="packages.html">packages</a>.';
+  const fixture = [[null, bullet, []], ["Breaking", "A second change.", []], [null, "Compatible.", []]];
+  const sample = changelog([["1.0.0", "2026-01-01", true, [], [["", fixture]]]]);
+  assert.ok(sample.includes(bullet));
+  assert.ok(sample.includes("Breaking change to packages.</a>"));
+  for (const html of [page("changelog"), sample]) {
+    const list = html.split('id="breaking"')[1].split("</section>")[0];
+    const targets = [...list.matchAll(/<a href="#(v[\d.-]+-change-\d+)">/g)].map(m => m[1]);
+    const entries = [...html.matchAll(/<li id="(v[\d.-]+-change-\d+)"/g)].map(m => m[1]);
+    assert.doesNotMatch(list, /<a\b(?:(?!<\/a>)[\s\S])*<a\b/);
+    assert.deepEqual(targets, entries);
+    assert.equal(new Set(targets).size, targets.length);
+    assert.equal(targets.length, html === sample ? 2 : Number(list.match(/(\d+) entries marked/)[1]));
   }
 });
 
@@ -99,4 +118,35 @@ test("inline paths offer breaks in WebKit and copied code stays intact", () => {
   const html = wrap_code("<code>" + path + "</code>" + source);
   assert.equal(html.split("<wbr>").length, 3);
   assert.ok(html.endsWith(source));
+});
+
+test("a bare period finds decimal classes and values through the URL filter", () => {
+  const rows = [["p-2.5", "padding: var(--spacing)"], ["opacity-50", "opacity: 0.5"], ["block", "display: block"]]
+    .map(([name, declaration]) => ({ firstElementChild: { firstChild: { textContent: "." + name } },
+      children: [null, { textContent: declaration }], id: name }));
+  const section = { querySelector: () => ({}), querySelectorAll: () => rows };
+  for (const [q, expected] of [[".", [false, false, true]], [".p-2.5", [false, true, true]]]) {
+    const location = new URL("https://example.org/classes.html?q=" + q);
+    const controls = new Map();
+    const document = {
+      querySelectorAll: selector => selector === "[data-classes]" ? [section] : [],
+      createElement: () => ({ remove() {} }),
+      getElementById(id) {
+        if (!id) return null;
+        if (!controls.has(id)) controls.set(id, { addEventListener() {}, getAttribute: () => "roles.html" });
+        return controls.get(id);
+      },
+    };
+    runInNewContext(read("apps/docs/shared/class-filter.js"), { document, window: { addEventListener() {} }, location, URL, URLSearchParams });
+    assert.deepEqual(rows.map(row => row.hidden), expected);
+  }
+});
+
+// WebKit exercises the rendered cases in docs-navigation.py. Guard both narrow exceptions in CI.
+test("layout checks distinguish inline text and hanging punctuation from block overflow", () => {
+  const script = read("apps/docs/shared/site.js");
+  assert.ok(script.includes('cs(k).display !== "inline"'));
+  assert.ok(script.includes('c.hangingPunctuation?.includes("last")'));
+  assert.ok(script.includes("rg.setEnd(n, n.length - 1)"));
+  assert.ok(script.includes("rg.getBoundingClientRect().right <= edge"));
 });
