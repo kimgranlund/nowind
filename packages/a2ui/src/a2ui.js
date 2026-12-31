@@ -271,20 +271,49 @@ const rove = (items, on) => { for (const x of items) x.setAttribute("tabindex", 
 // One Tab stop per toolbar. A nested menu or listbox owns its own focus. Ignore hidden tools
 // inside a bar, but still prepare a whole bar before its containing panel opens.
 function toolbar(bar, current = bar.getRootNode?.().activeElement) {
-  const buttons = [...bar.querySelectorAll("button")].filter(b => b.closest("[role=toolbar], [popover], [role=menu], [role=listbox]") === bar);
+  const buttons = [...bar.querySelectorAll("button")].filter(b => b.closest("[role=toolbar], [popover], [role=menu], [role=menubar], [role=listbox], [role=tablist], [role=radiogroup]") === bar);
   const eligible = buttons.filter(b => !b.matches(":disabled, [disabled], [aria-disabled=true]") && !bar.contains(b.closest("[hidden], [inert]")));
   const visible = eligible.filter(b => !b.checkVisibility || b.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true }));
   // Prepare a stop even when the entire bar is inside a closed panel.
-  const tools = visible.length || !bar.checkVisibility || bar.checkVisibility() ? visible : eligible;
+  const tools = visible.length || !bar.checkVisibility || bar.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true }) ? visible : eligible;
   rove(buttons, tools.includes(current) ? current : tools.find(b => b.getAttribute("tabindex") === "0") ?? tools[0]);
   return { buttons, tools };
+}
+// Visibility can change through an ancestor or a media query without a mutation
+// inside the bar or a resize. Refresh before native Tab chooses a destination,
+// including when focus starts outside the host or the toolbar is in a shadow root.
+// A Surface replaces its bars on redraw. The document must not retain them.
+const TAB_BARS = new WeakMap();
+function watchTab(bar) {
+  const doc = bar.ownerDocument;
+  if (!doc) return;
+  if (!TAB_BARS.has(doc)) {
+    const refs = new Set();
+    const release = new FinalizationRegistry(ref => refs.delete(ref));
+    const refresh = () => {
+      for (const ref of refs) {
+        const b = ref.deref();
+        if (!b) refs.delete(ref);
+        else if (b.isConnected !== false) toolbar(b);
+      }
+    };
+    doc.addEventListener("keydown", event => { if (event.key === "Tab") refresh(); }, true);
+    doc.defaultView?.addEventListener("resize", refresh);
+    TAB_BARS.set(doc, { refs, release });
+  }
+  const { refs, release } = TAB_BARS.get(doc);
+  const ref = new WeakRef(bar);
+  refs.add(ref);
+  release.register(bar, ref);
 }
 const WATCHED = new WeakSet();
 function toolbars(el) {
   const init = bar => {
     const { buttons } = toolbar(bar);
-    if (WATCHED.has(bar) || typeof MutationObserver === "undefined") return;
+    if (WATCHED.has(bar)) return;
     WATCHED.add(bar);
+    watchTab(bar);
+    if (typeof MutationObserver === "undefined") return;
     // A breakpoint can hide a button without changing any attributes. Watch the
     // boxes too, and refresh the observed set when the author replaces a tool.
     const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => toolbar(bar));

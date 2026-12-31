@@ -384,6 +384,27 @@ test("a shown toolbar skips tools hidden by display or visibility", () => {
   same(m.press("ArrowLeft"), ["Save", 0]);
   same(m.press("ArrowRight"), ["Grid", 0]);
 });
+test("a hidden ancestor and a visibility change without a resize preserve toolbar access", () => {
+  const m = drawn("toolbar", { label: "Drawing", items: [{ label: "Undo" }, { label: "Redo" }] });
+  const bar = m.doc.querySelector("[role=toolbar]");
+  const stops = () => bar.querySelectorAll("button").map(b => b.getAttribute("tabindex"));
+  let hidden = true;
+  const visible = options => !hidden || !options?.visibilityProperty;
+  bar.checkVisibility = visible;
+  m.item("Undo").checkVisibility = visible;
+  m.item("Redo").checkVisibility = visible;
+  R.controls(m.doc);
+  same(stops(), ["0", "-1"]);
+  hidden = false;
+  m.item("Undo").checkVisibility = () => false;
+  // The originating key is outside the bar. Native Tab must run after the repair.
+  m.fire("keydown", m.doc, { key: "Tab", preventDefault() { throw Error("Tab was intercepted"); } });
+  same(stops(), ["-1", "0"]);
+  m.item("Undo").checkVisibility = visible;
+  m.item("Redo").checkVisibility = () => false;
+  m.fire("keydown", m.doc, { key: "Tab", shiftKey: true });
+  same(stops(), ["0", "-1"]);
+});
 test("arrows leave a focused aria-disabled tool in either direction", () => {
   const m = drawn("toolbar", { label: "Drawing", items: [{ label: "Undo" }, { label: "Redo" }, { label: "Grid" }, { label: "Save" }] });
   m.item("Redo").setAttribute("aria-disabled", "true");
