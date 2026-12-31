@@ -13,7 +13,7 @@
       ],
       "projection": "classes",
       "maxChars": 110000,
-      "instructions": "Every class Nowind defines, one per line: the class, then what it declares. A class marked role is a role class: it names a role (a container level, a colour role, a type role); examples use the regular ones."
+      "instructions": "Use the pack to choose CSS. The core includes scope, a role class. Add the roles pack for p-surface. Use regular utilities in examples."
     },
     {
       "id": "components",

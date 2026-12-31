@@ -111,7 +111,7 @@ export function createPlaygroundGateway(root) {
         await answer({ session, preamble: context.preamble, provider: p, model, thinking, messages, sources, shown: body.surfaces, key, headers: extra, signal: ac.signal, send,
           readSource: project, readCatalog: () => loadCatalog(join(root, "apps", "playground", m[1], session.a2ui.catalog)) });
       } catch (e) {
-        if (!res.destroyed) send({ type: "error", message: ac.signal.reason === "timeout" ? `The answer took longer than ${Math.round(gateway.limits.timeoutMs / 1000)} s and was stopped.` : ac.signal.aborted ? "Stopped." : String(e.message || e) });
+        if (!res.destroyed) send({ type: "error", message: ac.signal.reason === "timeout" ? `The answer took longer than ${Math.round(gateway.limits.timeoutMs / 1000)} s and was stopped.` : ac.signal.aborted ? "Stopped." : String(e.message || e), ...(ac.signal.aborted ? {} : { code: "provider" }) });
       } finally {
         clearTimeout(timer);
         res.end();

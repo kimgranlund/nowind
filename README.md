@@ -62,9 +62,21 @@ That is the core: the theme, reset, element defaults, every utility and the scop
 | `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.7 KiB |
 | `dist/nowind.all.min.css` | The core, the role classes and the recipes in one file, for a demo or a CodePen | 76 KiB |
 
-Link the packs after the core, in any order among themselves: every file declares the same layers and sublayers, so they cascade as one file would.
+Run `nowind find scope p-surface btn` to see which stylesheets you need. The `role` flag describes what a class means. The `pack` field tells you which file to load. Both `scope` and `p-surface` are role classes. Core includes `scope`. Add the roles pack for `p-surface` and the recipes pack for `btn`.
 
-Link `nowind.min.css` for all the utilities. Add a pack only when the lint names a class from it (`class p-surface is in the roles pack, which this page doesn't link`), the lens script only for `.lens`, and the A2UI runtime only to draw surfaces or wire scripted parts. Each part's record in the components index names what it needs beyond the core (`load`).
+Link core first, then the packs you use in either order. Every file declares the same layer order.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@1.11.1/dist/nowind.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@1.11.1/dist/nowind.roles.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@1.11.1/dist/nowind.recipes.min.css">
+
+<div class="scope p-surface">
+  <button class="btn btn-primary" type="button"><span>Save</span></button>
+</div>
+```
+
+Add the lens script only for `.lens` and the A2UI runtime only to draw surfaces or wire scripted parts. Each part's record in the components index names what it needs beyond the core (`load`).
 
 The links pin release `v1.11.1`. Or copy `dist/nowind.min.css` (and `dist/nowind.fonts.css`) into your project, from the npm package or, in a clone of this repository, after `npm run build` (the built files aren't committed, so a clone has no `dist/` until it builds). The fonts file is the only one that reaches another host: it imports Inter and Inter Tight from Google Fonts, and declares Inter Field on Google's file and Paper Mono, the face of controls, labels and code, on its own file in `dist/fonts/`, so copy that folder with it. To keep every request on your own host, link `dist/nowind.fonts.local.css` in its place: the same faces (latin and latin-ext) read from the `dist/fonts/` folder beside it, with their licences, so copy the folder with it or link both from the CDN. Leave both out to use other fonts (set `--font-body`, `--font-heading`, `--font-display`, `--font-mono` and `--font-field`); without them every face falls back to the system stack. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://nowind.nonoun.io/site/docs/components-index.html), the [showcase](https://nowind.nonoun.io/site/components.html), the [specimen](https://nowind.nonoun.io/site/specimen.html) and the [class list](https://nowind.nonoun.io/site/docs/classes.html) on GitHub Pages.
 
@@ -138,7 +150,7 @@ The A2UI runtime, its catalogs, the component contracts and the patterns are exp
 2. **Load it once, before your own CSS.** In plain HTML, a `<link>` in the `<head>`. With a bundler, import the copied file from your entry point (`import "./vendor/nowind.min.css";` in Vite or webpack). Link or import `dist/nowind.fonts.css` before it for the default faces; it holds the one remote import (Google Fonts), which bundlers leave as it is.
 3. **Add the icons if you use them.** Link Phosphor's web font ([Buttons, fields and icons](#buttons-fields-and-icons)).
 4. **Write classes in your markup.** Frameworks need nothing special: `className` in React, `class` in Vue, Svelte and templates. State variants read ARIA attributes (`aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open`), so set the attribute and the class follows.
-5. **Optional packs.** Link `dist/nowind.recipes.min.css` after the bundle to write `btn btn-primary` instead of the utility stack ([Recipes](#recipes)), and `dist/nowind.roles.min.css` for the role classes.
+5. **Optional packs.** Link `dist/nowind.recipes.min.css` after the bundle to write `btn btn-primary` instead of the utility stack ([Recipes](#recipes)), and `dist/nowind.roles.min.css` for classes marked `pack=roles`.
 6. **Check a page or a component** with the linter ([Check your page](#check-your-page)); `npx nowind-lint src/` reads JSX and TSX too.
 7. **Cut it to what you use** (optional). `dist/js/nowind.purge.mjs` keeps only the rules whose classes appear in your files; it needs Node and nothing else ([Purge](#purge)). With Vite or PostCSS, a plugin does it when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)).
 
@@ -374,7 +386,7 @@ Two adjustments have no replacement:
 
 ## Reference
 
-Every class and its declarations: [the class list](https://nowind.nonoun.io/site/docs/classes.html), or browse them as [regular](https://nowind.nonoun.io/site/docs/classes.html) and [role](https://nowind.nonoun.io/site/docs/roles.html) classes. Regular classes name a step or a value (`p-md`, `text-lg`, `bg-neutral-3`); role classes name a role (`p-surface`, `fg-weak`, `text-heading-md`). Your markup may use either. The examples here and in the docs use regular classes, so every step they choose is visible.
+Every class and its declarations: [the class list](https://nowind.nonoun.io/site/docs/classes.html), or browse them as [regular](https://nowind.nonoun.io/site/docs/classes.html) and [role](https://nowind.nonoun.io/site/docs/roles.html) classes. Regular classes name a step or a value (`p-md`, `text-lg`, `bg-neutral-3`); role classes name a role (`p-surface`, `fg-weak`, `text-heading-md`). Your markup may use either. The utility examples here and in the docs use regular classes, so every step they choose is visible.
 
 | Group | Examples |
 |---|---|

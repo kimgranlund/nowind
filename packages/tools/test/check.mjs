@@ -59,6 +59,8 @@ export const BREAKS = [
   ["find that loses a variant", "packages/tools/src/find.mjs", (s) => s.replace("map.get(base).push(name.slice(0, at));", 'if (!name.startsWith("md:")) map.get(base).push(name.slice(0, at));'), "nowind find gives each class the variants the name lock gives it"],
   ["find that forgets a removed class", "packages/tools/src/find.mjs", (s) => s.replace("if (gone) exact.push", "if (false) exact.push"), "nowind find says what each name is"],
   ["find that passes a variant Nowind doesn't ship", "packages/tools/src/find.mjs", (s) => s.replace("ships: variants.includes(variant)", "ships: true"), "nowind find md:rounded-full exits 1"],
+  ["find drops a recipe pack from older data", "packages/tools/src/find.mjs", s => s.replace('recipe.pack ?? "recipes"', 'recipe.pack'), "find runs in a page, after the purge's module"],
+  ["find prints no class pack", "packages/tools/src/cli.mjs", s => s.replaceAll("pack      ", "          "), "nowind find prints the stylesheet packs in text and JSON"],
   ["find that needs Node", "packages/tools/src/find.mjs", (s) => s.replace("const name = query.trim()", "process.cwd(); const name = query.trim()"), "find runs in a page, after the purge's module"],
   ["lint that lets inverse text sit anywhere", "packages/tools/src/lint.browser.mjs", (s) => s.replace("(k === 6 && inverse)", "k === 6"), "the lint finds what bad.html marks, and nothing else"],
   ["lint that refuses quiet inverse text", "packages/tools/src/lint.browser.mjs", (s) => s.replace(" || (k === 6 && inverse)", ""), "the lint passes good.html"],

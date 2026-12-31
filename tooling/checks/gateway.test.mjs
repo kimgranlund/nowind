@@ -56,6 +56,7 @@ test("a finished answer ends as complete", async () => {
 test("an error partway through an answer is its only ending", async () => {
   const got = await answer(start, text("Hel"), { type: "error", error: { type: "overloaded_error", message: "Overloaded" } });
   assert.deepEqual([ending(got), step(got), got.find((e) => e.type === "delta").text], [["Overloaded"], "failed", "Hel"]);
+  assert.equal(got.at(-1).code, "provider");
 });
 
 test("a drawing cut off at the length limit says so", async () => {
@@ -83,8 +84,9 @@ test("an answer that only thought before the length limit says so", async () => 
   assert.deepEqual([ending(got), step(got)], [["The answer reached its length limit while it was still thinking."], "failed"]);
 });
 
-test("words cut off at the length limit stay an answer", async () => {
+test("words cut off at the length limit stay an answer, and complete says it was cut", async () => {
   const got = await answer(start, text("A long answ"), stop("max_tokens"));
-  assert.deepEqual(ending(got), ["complete"]);
+  assert.deepEqual([ending(got), got.at(-1).cut], [["complete"], true]);
+  assert.equal((await answer(start, text("Whole"), stop("end_turn"))).at(-1).cut, undefined);
   assert.match(got.filter((e) => e.type === "step").at(-1).detail, /Stopped at the token limit/);
 });
