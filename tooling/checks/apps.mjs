@@ -63,7 +63,7 @@ export function check(root, { until } = {}) {
     const retired = JSON.parse(readFileSync(join(root, "packages/core/generated/nowind.manifest.json"), "utf8")).retired.classes;
     const scopeClass = (c) => /^(tier|material|relief)-/.test(c) || ["text-chrome", "caret", "scope", "light", "dark", "prose", "bg-page"].includes(c);
     const chrome = [...pages, ...["agent-chat", "a2ui", "bridge", "geometry", "studio", ""].map((d) => join(root, "apps", "playground", d, "index.html")),
-      ...["apps/docs/shared/site.js", "apps/playground/a2ui/demo.js", "apps/playground/bridge/demo.js", "apps/playground/agent-chat/chat.js", "apps/playground/agent-chat/markdown.js", "apps/playground/geometry/jig.js", "apps/playground/studio/studio.js"].map((f) => join(root, f))]
+      ...["apps/docs/shared/site.js", "apps/docs/shared/class-filter.js", "apps/docs/shared/component-nav.js", "apps/docs/shared/theme-lab.js", "apps/playground/a2ui/demo.js", "apps/playground/bridge/demo.js", "apps/playground/agent-chat/chat.js", "apps/playground/agent-chat/markdown.js", "apps/playground/geometry/jig.js", "apps/playground/studio/studio.js"].map((f) => join(root, f))]
       .filter((f) => existsSync(f) && !f.endsWith(join("docs", "roles.html")));
     for (const file of chrome) {
       const text = pageText(file);
@@ -444,6 +444,15 @@ export const BREAKS = [
   ["a copied chart points at the original tooltip", "apps/docs/docs/w-stocks.md", s => s.replace('interestfor="second-', 'interestfor="'), "copied widgets isolate their radio groups, tooltip targets and CSS anchors"],
   ["widget Markdown points to the editable tree for execution", "apps/docs/docs/w-metric.md", s => s.replace("packages/catalogs/dist/nowind.catalog.json", "packages/patterns/widgets/metric.json"), "composition paths and dependencies match the catalog and agent index"],
   ["copied chart reuses the original anchor", "apps/docs/docs/w-stocks.md", s => s.replace("--anchor: --second-doc-", "--anchor: --doc-"), "copied widgets isolate their radio groups, tooltip targets and CSS anchors"],
+  ...["class-filter", "component-nav", "theme-lab"].map(script => [
+    script + " script uses a role outside a scope", "apps/docs/shared/" + script + ".js",
+    s => s + '\ndocument.body.className = "fg-weak";', script + ".js: role class fg-weak in the site's chrome",
+  ]),
+  ["breaking jump links contain links", "apps/docs/build/templates.mjs", s => s.replace('const topic = (name ||', 'const topic = text || (name ||'), "breaking links have unique targets and never contain another link"],
+  ["Color loses the wrapping contrast class", "apps/docs/docs/colour.html", s => s.replace('<code class="wrap-anywhere">fg-accent-1-contrast', '<code>fg-accent-1-contrast'), "Color and Themes include the published accent steps"],
+  ["widget preview stops stacking", "apps/docs/docs/w-calendar.html", s => s.replace('data-example class="tier-product overflow-x-auto">\n<div class="flex flex-col gap-6">', 'data-example class="tier-product overflow-x-auto">\n<div class="flex flex-row gap-6">'), "composition pages share sections, copy and links with Markdown"],
+  ["large metric loses its chart gap", "apps/docs/docs/w-metric.html", s => s.replace('flex flex-col gap-4"><div class="flex flex-col gap-0 px-6', 'flex flex-col gap-0"><div class="flex flex-col gap-0 px-6'), "large Metric separates the average from the top tick"],
+  ["only Docs anchor names get isolated", "apps/docs/build/composition-reference.mjs", s => s.replace('(?=[\\w-])', '(?=doc-)'), "second copies isolate CSS anchor names beyond Docs widgets"],
   ["widget preview adds a second frame", "apps/docs/docs/w-calendar.html", s => s.replace('data-example class="tier-product overflow-x-auto"', 'data-example class="tier-product p-4 overflow-x-auto"'), "composition pages share sections, copy and links with Markdown"],
   ["guide card points to the wrong page", "apps/docs/docs/docs-home.html", s => s.replace('href="palette-seeds.html" class="flex items-start', 'href="themes.html" class="flex items-start'), "every feature guide has an overview link and a search entry"],
   ["widget loses its search kind", "apps/docs/shared/search.json", s => s.replace('"docs/w-weather.html", "Widget"', '"docs/w-weather.html", "Block"'), "the search index lists each widget with its summary"],

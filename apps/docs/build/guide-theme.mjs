@@ -89,7 +89,7 @@ ${example.html}
       {
         id: "tokens", title: "Use tokens in design tools", blocks: [
           'Import <a href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.tokens.json">nowind.tokens.json</a> into a tool that reads DTCG 2025.10. The package export is <code>nowind-ui/tokens.json</code>. It records the default product tier with a 16px root, fluid sizing off and no local scope. Your CSS overrides stay in your stylesheet.',
-          'For example, <code>spacing.$value</code> is 4px. Open <code>accent-1</code> → <code>3</code>. The light color is <code>$value.hex</code> (#f3cebb). The dark color is <code class="whitespace-normal wrap-anywhere">$extensions["dev.nowind"].modes.dark.hex</code> (#4f3222). If the dark entry is absent, reuse the light value.',
+          'For example, <code>spacing.$value</code> is 4px. Open <code>accent-1</code> → <code>3</code> in the file for your version. Read the light color from <code>$value.hex</code> and the dark color from <code class="whitespace-normal wrap-anywhere">$extensions["dev.nowind"].modes.dark.hex</code>. If the dark entry is absent, reuse the light value.',
           'In the same extension, <code>css</code> gives the property name and <code>interface</code> tells you how to use it. Set an <code>input</code> like <code>--accent-1-3</code>. Read a <code>public</code> value like <code>--spacing</code> with <code>var()</code>. See <a href="agents.html#lookup">Coding agents</a> to look up a token in the registry.',
         ],
       },
