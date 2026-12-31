@@ -1,0 +1,3 @@
+- **Tab enters a toolbar once.** With `controls()`, arrow keys skip unavailable tools and Tab returns to the last focused tool if it is still available. This also applies to the Composer and Response actions toolbars.
+- **Decorative images keep `alt=""`.** Image, Attachment and Media card now keep an explicitly empty alternative when rendered from a component contract.
+- **Choice chips keep the focus border visible.** Choice group and the Choice widget use the neutral step 6 border for checked chips so the accent step 8 border shows keyboard focus. The checked fill still marks the selection.

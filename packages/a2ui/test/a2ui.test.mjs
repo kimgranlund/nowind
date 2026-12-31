@@ -287,7 +287,7 @@ function palette() {
   const input = el({ tag: "INPUT" }), options = ["One", "Two"].map((t, i) => Object.assign(el({ role: "option", id: `o${i}`, "aria-selected": "false" }, t), { dataset: { value: t } }));
   const wrap = { dataset: { a2uiNode: "root" }, contains: () => true, querySelector: (s) => (/input|combobox/.test(s) ? input : null), querySelectorAll: (s) => (/option|listbox/.test(s) ? options : []) };
   for (const x of [input, ...options]) x.closest = (s) => (s.includes("data-a2ui-node") ? wrap : s.includes("data-value") && x !== input ? x : null);
-  const on = {}, host = { addEventListener(t, f) { (on[t] ||= []).push(f); }, querySelectorAll: () => options, querySelector: () => wrap };
+  const on = {}, host = { addEventListener(t, f) { (on[t] ||= []).push(f); }, querySelectorAll: (s) => s.includes("[data-value]") ? options : [], querySelector: () => wrap };
   const s = new R.Surface(host, { catalog: {}, contracts: { CommandPalette: read("components/components/command-palette.json") } });
   s.nodes.set("root", { id: "root", component: "CommandPalette" });
   const fire = (t, target, more = {}) => { for (const f of on[t]) f({ target, preventDefault() {}, ...more }); return input.getAttribute("aria-activedescendant"); };
@@ -323,7 +323,7 @@ function drawn(id, props) {
     contains(e) { return e === this || Boolean(e?.parentElement && this.contains(e.parentElement)); }
     querySelectorAll(s) { const last = (one) => one.trim().split(/\s+(?![^[]*\])/).at(-1); return all.filter((e) => e !== this && this.contains(e) && e.matches(s.split(/,\s*/).map(last).join(", "))); }
     querySelector(s) { return this.querySelectorAll(s)[0] ?? null; }
-    focus() { doc.activeElement = this; }
+    focus() { doc.activeElement = this; fire("focusin", this); }
     hidePopover() { for (const e of all) if (e.open && this.contains(e)) e.open = false; }
     click() { fire("click", this); }
     remove() { all.splice(0, all.length, ...all.filter((e) => !this.contains(e))); }
@@ -346,6 +346,32 @@ function drawn(id, props) {
   const now = () => [doc.activeElement?.attrs["data-action"] ?? doc.activeElement?.textContent, all.filter((e) => e.open).length];
   return { doc, item, fire, now, focus: (name) => item(name).focus(), press: (...keys) => { for (const key of keys) fire("keydown", doc.activeElement, { key }); return now(); }, stops: (type, more) => { let stopped = false; fire(type, doc.activeElement, { ...more, preventDefault() { stopped = true; } }); return stopped; }, checks: () => all.filter((e) => "aria-checked" in e.attrs).map((e) => e.attrs["aria-checked"]) };
 }
+test("a toolbar keeps the last focused tool as its one Tab stop and skips disabled or hidden tools", () => {
+  const m = drawn("toolbar", { label: "Drawing", items: [{ label: "Undo" }, { label: "Redo" }, { label: "", kind: "divider" }, { label: "Grid", kind: "toggle" }, { label: "Save" }] });
+  const stops = () => m.doc.querySelectorAll("button").map(b => b.getAttribute("tabindex"));
+  m.item("Redo").setAttribute("disabled", "");
+  m.item("Save").setAttribute("hidden", "");
+  R.controls(m.doc);
+  same(stops(), ["0", "-1", "-1", "-1"]);
+  m.focus("Undo");
+  same(m.press("ArrowRight"), ["Grid", 0]);
+  same(stops(), ["-1", "-1", "0", "-1"]);
+  same(m.stops("keydown", { key: "Tab" }), false);
+  R.controls(m.doc);
+  same(stops(), ["-1", "-1", "0", "-1"]);
+  same(m.press("ArrowRight"), ["Undo", 0]);
+  same(m.press("ArrowLeft"), ["Grid", 0]);
+  same(m.press("Home"), ["Undo", 0]);
+  same(m.press("End"), ["Grid", 0]);
+  m.focus("Undo");
+  same(stops(), ["0", "-1", "-1", "-1"]);
+  m.item("Undo").setAttribute("disabled", "");
+  R.controls(m.doc);
+  same(stops(), ["-1", "-1", "0", "-1"]);
+  m.item("Grid").setAttribute("disabled", "");
+  R.controls(m.doc);
+  same(stops(), ["-1", "-1", "-1", "-1"]);
+});
 test("a heading level the enum doesn't list draws the default", () => {
   const level = (id, v) => /<(h[^ >]*)/.exec(render(read(`components/components/${id}.json`), { id: "x", label: "Open", title: "Sign in", children: [], level: v }))?.[1];
   same(["card", "dialog", "empty-state"].map((id) => [undefined, "2", "7", "3 onclick=alert(1)", ["2"]].map((v) => level(id, v))), Array(3).fill(["h3", "h2", "h3", "h3", "h3"]));
@@ -712,7 +738,7 @@ test("a navigation menu's items go through menu as options do", () => same(menu(
 test("a picture that can't load is taken away, before controls ran or after", () => {
   const on = {}, pics = [[true, 0], [true, 64], [false, 0]].map(([complete, naturalWidth]) => ({ complete, naturalWidth, there: true, matches: (s) => s === "img[data-fallback]", remove() { this.there = false; } }));
   const left = () => pics.map((p) => p.there);
-  R.controls({ querySelectorAll: () => pics, addEventListener(t, f, capture) { if (t === "error" && capture) on.error = f; } });
+  R.controls({ querySelectorAll: (s) => s === "img[data-fallback]" ? pics : [], addEventListener(t, f, capture) { if (t === "error" && capture) on.error = f; } });
   const early = left(); on.error?.({ target: pics[2] });
   same([early, left()], [[false, true, true], [false, true, false]]);
 });

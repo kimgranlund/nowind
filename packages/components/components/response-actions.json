@@ -190,7 +190,7 @@
   "a11y": {
     "role": "group holding a toolbar",
     "name": "Response actions.",
-    "keyboard": "Tab reaches each button; Enter or Space presses it."
+    "keyboard": "With controls(), Tab enters or leaves the toolbar. Left and Right move between enabled buttons. Without the script, Tab visits each enabled button. Enter or Space activates the focused button."
   },
   "examples": [
     {

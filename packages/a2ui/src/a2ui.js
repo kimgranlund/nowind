@@ -34,13 +34,18 @@ export async function loadCatalog(url = new URL("../../catalogs/dist/a2ui.catalo
 // (drag it, or Left, Right, Home and End on it).
 const WIRED = new WeakSet();
 export function controls(el) {
+  toolbars(el);  // a host may have new markup, even if its handlers are already wired
   if (WIRED.has(el)) return;
   WIRED.add(el);
   menus(el);
+  el.addEventListener("focusin", (e) => {
+    const bar = e.target.closest?.("[role=toolbar]");
+    if (bar) toolbar(bar, e.target);
+  });
   for (const t of ["input", "pointerover"]) el.addEventListener(t, (e) => { const pair = e.target.closest?.(".range-pair"); if (pair) between(pair, e.target); });
   el.addEventListener("click", (e) => {
     const b = e.target.closest?.("[role=toolbar] button[aria-pressed]");
-    if (b) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+    if (b && !b.matches(":disabled, [aria-disabled=true]")) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
     const key = e.target.closest?.("[data-reveal]");
     if (key) reveal(key, key.getAttribute("aria-pressed") !== "true");
   });
@@ -50,8 +55,8 @@ export function controls(el) {
   el.addEventListener("submit", (e) => { for (const key of e.target.querySelectorAll?.("[data-reveal]") ?? []) reveal(key, false); });
   el.addEventListener("keydown", (e) => {
     const bar = e.target.closest?.("[role=toolbar]");
-    if (bar && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
-      const tools = [...bar.querySelectorAll("button:not([disabled])")], i = tools.indexOf(document.activeElement);
+    if (bar && !e.defaultPrevented && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+      const tools = toolbar(bar, e.target), i = tools.indexOf(e.target);
       if (i < 0) return;
       const step = (e.key === "ArrowRight") !== (getComputedStyle(bar).direction === "rtl") ? 1 : -1;
       e.preventDefault();
@@ -259,6 +264,26 @@ function menus(el) {
   });
 }
 const rove = (items, on) => { for (const x of items) x.setAttribute("tabindex", x === on ? "0" : "-1"); };
+// One Tab stop per toolbar. A nested menu or listbox owns its own focus. Ignore hidden tools
+// inside a bar, but still prepare a whole bar before its containing panel opens.
+function toolbar(bar, current = bar.getRootNode?.().activeElement) {
+  const buttons = [...bar.querySelectorAll("button")].filter(b => b.closest("[role=toolbar], [popover], [role=menu], [role=listbox]") === bar);
+  const tools = buttons.filter(b => !b.matches(":disabled, [disabled], [aria-disabled=true]") && !bar.contains(b.closest("[hidden]")));
+  rove(buttons, tools.includes(current) ? current : tools.find(b => b.getAttribute("tabindex") === "0") ?? tools[0]);
+  return tools;
+}
+const WATCHED = new WeakSet();
+function toolbars(el) {
+  const init = bar => {
+    toolbar(bar);
+    if (WATCHED.has(bar) || typeof MutationObserver === "undefined") return;
+    WATCHED.add(bar);
+    // An action may disappear or become disabled while focus is elsewhere.
+    new MutationObserver(() => toolbar(bar)).observe(bar, { subtree: true, childList: true, attributeFilter: ["disabled", "aria-disabled", "hidden"] });
+  };
+  if (el.matches?.("[role=toolbar]")) init(el);
+  for (const bar of el.querySelectorAll?.("[role=toolbar]") ?? []) init(bar);
+}
 // A password's show key: pressed, its field (aria-controls) shows what was typed; a form being sent hides it again, so a
 // browser never saves the password as plain text.
 function reveal(key, on) {
@@ -426,6 +451,7 @@ export class Surface {
       this.#filter(this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`));
     }
     this.#toasts();
+    toolbars(this.el);
     focused?.();
   }
 

@@ -77,7 +77,7 @@
   "a11y": {
     "role": "A figure with a caption.",
     "name": "The caption shows the file name. The button is named Copy code.",
-    "keyboard": "Tab to Copy code and press Enter or Space. In the Utility example, Tab again to focus the code and use the arrow keys to scroll."
+    "keyboard": "Tab to Copy code and press Enter or Space."
   },
   "examples": [
     {
