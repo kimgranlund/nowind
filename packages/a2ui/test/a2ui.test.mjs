@@ -307,7 +307,8 @@ function password() {
 test("a password's key shows it, and hides it again", () => { const p = password(); same([p.press(), p.press()], [["text", "true"], ["password", "false"]]); });
 test("a form being sent hides a password that shows", () => { const p = password(); p.press(); same(p.send(), ["password", "false"]); });
 // Menus, on stand-ins read from what the contracts draw: enough of an element for the roles, the popovers and the focus.
-function drawn(id, props) {
+function drawn(id, props) { return parsed(render(read(`components/components/${id}.json`), props)); }
+function parsed(html) {
   globalThis.CSS = { escape: String };
   const doc = { activeElement: null, on: {}, addEventListener(t, f) { (this.on[t] ||= []).push(f); } }, all = [];
   class El {
@@ -319,7 +320,10 @@ function drawn(id, props) {
     get textContent() { return this.text + all.filter((e) => e.parentElement === this).map((e) => e.textContent).join(""); }
     get classList() { return { toggle: (c, on) => { this.hides = on; } }; }
     matches(list) { return list.split(/,\s*/).some((s) => s === ":popover-open" ? this.open : s === ":hover" ? this.hovered : [...s.matchAll(/\[([\w-]+)(?:=([\w-]+))?\]/g)].every(([, k, v]) => k in this.attrs && (v === undefined || this.attrs[k] === v)) && (s.startsWith("[") || s === this.tag)); }
-    closest(s) { return this.matches(s) ? this : this.parentElement?.closest(s) ?? null; }
+    closest(s) {
+      if (s === "[role=toolbar] button[aria-pressed]" && this.tag === "button" && this.hasAttribute("aria-pressed") && this.closest("[role=toolbar]")) return this;
+      return this.matches(s) ? this : this.parentElement?.closest(s) ?? null;
+    }
     contains(e) { return e === this || Boolean(e?.parentElement && this.contains(e.parentElement)); }
     querySelectorAll(s) { const last = (one) => one.trim().split(/\s+(?![^[]*\])/).at(-1); return all.filter((e) => e !== this && this.contains(e) && e.matches(s.split(/,\s*/).map(last).join(", "))); }
     querySelector(s) { return this.querySelectorAll(s)[0] ?? null; }
@@ -335,7 +339,7 @@ function drawn(id, props) {
   doc.querySelectorAll = (s) => all.filter((e) => e.matches(s.trim().split(/\s+(?![^[]*\])/).at(-1)));
   doc.querySelector = (s) => doc.querySelectorAll(s)[0] ?? null;
   let at = new El("div", { "data-a2ui-node": "root" }, null);
-  for (const [, close, tag, attrs, text] of render(read(`components/components/${id}.json`), props).matchAll(/<(\/)?([a-z]+)((?:\s+[\w-]+(?:="[^"]*")?)*)>([^<]*)/g)) {
+  for (const [, close, tag, attrs, text] of html.matchAll(/<(\/)?([a-z]+)((?:\s+[\w-]+(?:="[^"]*")?)*)>([^<]*)/g)) {
     if (close) { at = at.parentElement; continue; }
     at = new El(tag, Object.fromEntries([...attrs.matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, v ?? ""])), at);
     at.text = text;
@@ -415,6 +419,33 @@ test("arrows leave a focused aria-disabled tool in either direction", () => {
   m.focus("Grid");
   same(m.press("ArrowLeft"), ["Undo", 0]);
   same(m.press("ArrowRight"), ["Save", 0]);
+});
+test("a click leaves an aria-disabled toolbar toggle unchanged", () => {
+  const m = drawn("toolbar", { label: "Drawing", items: [{ label: "Grid", kind: "toggle" }] });
+  R.controls(m.doc);
+  const grid = m.item("Grid");
+  grid.click();
+  same(grid.getAttribute("aria-pressed"), "true");
+  grid.setAttribute("aria-disabled", "true");
+  grid.click();
+  same(grid.getAttribute("aria-pressed"), "true");
+});
+test("a Surface redraw gives a new toolbar one Tab stop without focusing it", () => {
+  let root = parsed("").doc;
+  const host = {
+    addEventListener() {},
+    set innerHTML(html) { root = parsed(html).doc; },
+    querySelector: s => root.querySelector(s),
+    querySelectorAll: s => root.querySelectorAll(s),
+  };
+  const surface = new R.Surface(host, { catalog: {}, contracts: { Toolbar: read("components/components/toolbar.json") } });
+  surface.nodes.set("root", { id: "root", component: "Toolbar", label: "Drawing", items: [{ label: "Undo" }, { label: "Redo" }] });
+  surface.draw();
+  const first = root.querySelector("[role=toolbar]");
+  surface.draw();
+  assert.notEqual(root.querySelector("[role=toolbar]"), first);
+  same(root.querySelectorAll("button").map(b => b.getAttribute("tabindex")), ["0", "-1"]);
+  same(root.activeElement, null);
 });
 test("a heading level the enum doesn't list draws the default", () => {
   const level = (id, v) => /<(h[^ >]*)/.exec(render(read(`components/components/${id}.json`), { id: "x", label: "Open", title: "Sign in", children: [], level: v }))?.[1];
