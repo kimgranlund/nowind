@@ -3391,6 +3391,13 @@
         "nowind-lint",
         "nowind-purge"
       ]
+    },
+    "nowind": {
+      "exports": [],
+      "files": [],
+      "commands": [
+        "nowind"
+      ]
     }
   },
   "deprecated": []

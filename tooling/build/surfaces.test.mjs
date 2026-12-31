@@ -2,11 +2,16 @@
 // Run with node tooling/build/surfaces.test.mjs after npm run build.
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { realpathSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+import { execFileSync } from "node:child_process";
 import { publicationErrors } from "../checks/links.mjs";
+import { projectSource } from "../../apps/playground/playground-agent.mjs";
 import { stage } from "./pages.mjs";
+import { PACKAGES } from "./packages.mjs";
 import { component_page, kind_index } from "../../apps/docs/build/templates.mjs";
 import { loadContracts } from "../checks/contracts.mjs";
 import { render, renderTree } from "../../packages/components/lib/render.mjs";
@@ -36,6 +41,167 @@ function head(html, title, description) {
   assert.deepEqual([...html.matchAll(/<title>(.*?)<\/title>/gs)].map((m) => m[1]), [title]);
   assert.deepEqual([...html.matchAll(/<meta name="description" content="([^"]*)">/g)].map((m) => m[1]), [description]);
 }
+
+function installPacks(t, packages) {
+  const app = realpathSync(mkdtempSync(join(tmpdir(), "nowind-indexes-")));
+  t.after(() => rmSync(app, { recursive: true, force: true }));
+  writeFileSync(join(app, "package.json"), JSON.stringify({ name: "index-consumer", private: true }));
+  const npm = (cwd, ...args) => execFileSync(process.platform === "win32" ? "npm.cmd" : "npm",
+    [...args, "--offline", "--ignore-scripts"], { cwd, encoding: "utf8", stdio: "pipe" });
+  const tarballs = packages.map(dir => {
+    const [pack] = JSON.parse(npm(join("packages", dir), "pack", "--json", "--pack-destination", app));
+    return join(app, pack.filename);
+  });
+  npm(app, "install", "--no-audit", "--no-fund", ...tarballs);
+  const require = createRequire(join(app, "consumer.cjs"));
+  return { app, require };
+}
+
+// Use the installed export targets as the inventory, independent of packStyles.
+test("packed CSS agrees with the class, recipe and agent guides", t => {
+  const { app, require } = installPacks(t, ["core", "tools", "nowind-ui"]);
+  const examples = { scope: { pack: "core" }, "p-surface": { pack: "roles" }, btn: { pack: "recipes" } };
+  const version = require("nowind-ui/package.json").version;
+  const urls = {};
+  for (const [dir, name] of [["core", "@nowind-ui/core"], ["nowind-ui", "nowind-ui"]]) {
+    const root = join(app, "node_modules", name);
+    const pkg = require(name + "/package.json");
+    const files = {};
+    for (const pack of ["core", "roles", "recipes"]) {
+      const file = pkg.exports["./" + pack + ".css"].slice(2);
+      files[pack] = file;
+      urls[pack] = "https://cdn.jsdelivr.net/npm/nowind-ui@" + version + "/" + file;
+      const path = require.resolve(name + "/" + pack + ".css");
+      assert.equal(path, join(root, file));
+      const css = readFileSync(path, "utf8");
+      assert.ok(css === read("packages/" + dir + "/" + file), name + "/" + file);
+      for (const [cls, expected] of Object.entries(examples)) {
+        const selector = new RegExp("\\." + cls + "(?=[\\s,{:)])");
+        assert.equal(selector.test(css), expected.pack === pack, file + " ." + cls);
+      }
+    }
+    const manifest = key => {
+      const path = "dist/manifests/" + key + ".manifest.json";
+      const json = readFileSync(join(root, path), "utf8");
+      assert.ok(json === read("packages/" + dir + "/" + path), path);
+      assert.doesNotMatch(json, /nowind\.(roles|recipes)\.css/);
+      return JSON.parse(json);
+    };
+    const classes = manifest("classes"), recipes = manifest("nowind.recipes"), utilities = manifest("nowind");
+    assert.deepEqual(classes.stylesheets, files);
+    assert.deepEqual(utilities.setup.stylesheets, files);
+    assert.deepEqual(utilities.setup.link, [files.core]);
+    assert.equal(recipes.stylesheet, files.recipes);
+    assert.ok(recipes.description.includes(files.recipes));
+    assert.ok(recipes.classes.some(c => c.class === "btn"));
+    assert.ok(recipes.classes.every(c => c.pack === "recipes"));
+    const roles = new Set(utilities.packs.roles);
+    for (const c of classes.classes) assert.equal(c.pack, roles.has(c.class) ? "roles" : "core", c.class);
+    for (const cls of ["scope", "p-surface"]) {
+      const entry = classes.classes.find(c => c.class === cls);
+      assert.equal(entry.role, true);
+      assert.equal(entry.pack, examples[cls].pack);
+    }
+  }
+  const link = url => '<link rel="stylesheet" href="' + url + '">';
+  const lines = [urls.core, urls.roles, urls.recipes].map(link);
+  const readme = readFileSync(join(app, "node_modules/nowind-ui/README.md"), "utf8");
+  assert.ok(readme.includes(lines.join("\n") + '\n\n<div class="scope p-surface">'));
+  const code = slug => docs(slug).replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"');
+  assert.ok(code("roles").includes(lines[1]));
+  assert.ok(code("recipes").includes(lines[0] + "\n" + lines[2]));
+  const catalog = JSON.parse(read("packages/catalogs/dist/components.manifest.json"));
+  assert.ok(catalog.description.includes(new URL(urls.recipes).pathname.split("/").pop()));
+  for (const { dir } of PACKAGES) {
+    const { load, page } = JSON.parse(read("packages/" + dir + "/agents.json"));
+    assert.equal(load.css, urls.core);
+    assert.deepEqual(load.packs, { roles: urls.roles, recipes: urls.recipes });
+    assert.deepEqual(load.examples, examples);
+    assert.ok(page.includes(lines[0]));
+    const guide = read("packages/" + dir + "/llms.txt");
+    assert.ok(guide.includes(lines[0]));
+    assert.ok(guide.includes("For pack=roles (p-surface), add " + urls.roles));
+    assert.ok(guide.includes("For pack=recipes (btn), add " + urls.recipes));
+    assert.doesNotMatch(guide + page, /nowind\.(roles|recipes)\.css/);
+  }
+  for (const project of ["agent-chat", "studio"]) {
+    const context = JSON.parse(read("site/playground/" + project + "/context.json"));
+    const source = context.sources.find(s => s.projection === "classes");
+    const { text, cut } = projectSource(source, source.files.map(read));
+    assert.equal(cut, false);
+    for (const [cls, { pack }] of Object.entries(examples))
+      assert.ok(text.includes(cls === "btn" ? "btn needs pack=recipes" : "." + cls + " (role) pack=" + pack + " {"), project + " " + cls);
+  }
+});
+
+// Compare the two installed indexes with Pages. Source directories supply the expected
+// inventory only. Resolve every consumer path, schema and validator from the tarballs.
+test("packed indexes resolve package paths and shared schemas on npm and Pages", async t => {
+  const packages = ["components", "patterns"];
+  const { app, require } = installPacks(t, packages);
+  const { validate } = await import(pathToFileURL(require.resolve("@nowind-ui/components/lib/schema.mjs")));
+  const version = JSON.parse(read("packages/core/package.json")).version;
+  const componentPackage = "@nowind-ui/components";
+  const keys = ["components", "patterns", "blocks", "widgets"];
+  for (const dir of packages) {
+    const name = "@nowind-ui/" + dir;
+    const indexFile = require.resolve(name + "/index.json");
+    const root = join(app, "node_modules", name);
+    assert.equal(indexFile, join(root, "dist/index.json"));
+    const index = require(indexFile);
+    const pkg = require(name + "/package.json");
+    assert.deepEqual(index, JSON.parse(read("packages/" + dir + "/dist/index.json")));
+    assert.equal(index.package, name);
+    assert.equal(index.version, version);
+    assert.equal(pkg.version, version);
+    const base = new URL(index.base, pathToFileURL(indexFile));
+    assert.equal(base.href, pathToFileURL(root + "/").href);
+    const folders = dir === "components" ? keys.slice(0, 1) : keys.slice(1);
+    const fields = [...folders.map(f => f + "[].file"), "schemas[]"];
+    const files = (folder, ext) => readdirSync(join("packages", dir, folder))
+      .filter(f => f.endsWith(ext)).map(f => folder + "/" + f).sort();
+    const paths = [...index.schemas];
+    assert.deepEqual(index.schemas, files("schema", ".schema.json"));
+    if (dir === "components") {
+      fields.push("modules[]", "types", "icons");
+      assert.deepEqual(index.modules, files("lib", ".mjs"));
+      assert.equal(index.types, "dist/types.d.ts");
+      assert.equal(index.icons, "dist/icons/index.js");
+      paths.push(...index.modules, index.types, index.icons);
+    }
+    assert.deepEqual(index.pathFields, fields);
+    for (const folder of folders) {
+      const rows = index[folder].map(x => x.file);
+      assert.deepEqual(rows.sort(), files(folder, ".json"));
+      paths.push(...rows);
+    }
+    for (const path of paths) {
+      const url = new URL(path, base);
+      const specifier = index.npmOverrides?.[path] ?? name + "/" + path;
+      assert.equal(pathToFileURL(require.resolve(specifier)).href, url.href, specifier);
+      assert.equal(readFileSync(url, "utf8"), read("packages/" + dir + "/" + path), path);
+    }
+    const registry = Object.fromEntries(index.schemas.map(path => [basename(path), require(name + "/" + path)]));
+    if (dir === "patterns") {
+      assert.equal(pkg.dependencies[componentPackage], version);
+      const shared = index.schemaDependencies["common.schema.json"];
+      assert.deepEqual(shared, {
+        package: componentPackage, version, npm: componentPackage + "/schema/common.schema.json",
+        url: `https://cdn.jsdelivr.net/npm/${componentPackage}@${version}/schema/common.schema.json`,
+      });
+      registry["common.schema.json"] = require(shared.npm);
+    }
+    for (const folder of folders) for (const row of index[folder]) {
+      const source = require(name + "/" + row.file);
+      assert.equal(source.id, row.id);
+      assert.equal(row.file, folder + "/" + row.id + ".json");
+      const schema = registry[folder.slice(0, -1) + ".schema.json"];
+      const errors = [];
+      validate(source, schema, row.file, errors, "", schema, registry);
+      assert.deepEqual(errors, [], row.file);
+    }
+  }
+});
 
 test("calendar pages identify distinct examples", () => {
   head(docs("c-calendar"), "Choose a date · Nowind", "See how a calendar marks today with aria-current and the selected day with aria-pressed.");

@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { loadContracts } from "../checks/contracts.mjs";
+import { packStyles } from "./packages.mjs";
 import { partClasses, withDefaults } from "../../packages/components/lib/render.mjs";
 import { dirname, join } from "node:path";
 
@@ -1391,13 +1392,15 @@ writeFileSync(join(root, "packages/core/generated/defaults.css"), ORDER + SUB_OR
 writeFileSync(join(root, "packages/core/generated/nowind.css"), pack(parts.core));
 writeFileSync(join(root, "packages/core/generated/roles.css"), pack(parts.roles));
 
+const stylesheets = packStyles(root);
 const manifest = {
   file: "packages/core/generated/nowind.css",
   generated: "tooling/build/utilities.mjs",
-  description: "Prewind-style utility classes over the Nowind theme, with Tailwind v4 names where they overlap. One plain stylesheet, no build step for consumers: every class already exists. Regenerate after changing theme tokens, then rebuild the bundle.",
+  description: "Utility classes over the Nowind theme. Read pack to choose a stylesheet. The file, generated, linkWhileDeveloping and bundle fields describe repository builds.",
   setup: {
-    order: "@layer nowind.theme, nowind.packs, nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; (declared at the top of every layer file, with the utilities' sublayers after it; every layer sits under one nowind layer, so a page's own reset or styles layer never merges with Nowind's; nowind.defaults styles bare elements, and your CSS in nowind.styles beats it; nowind.recipes is empty unless dist/nowind.recipes.css is linked)",
-    link: ["dist/nowind.min.css"],
+    order: `@layer nowind.theme, nowind.packs, nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; (declared at the top of every layer file, with the utilities' sublayers after it; every layer sits under one nowind layer, so a page's own reset or styles layer never merges with Nowind's; nowind.defaults styles bare elements, and your CSS in nowind.styles beats it; nowind.recipes holds the optional recipes pack from ${stylesheets.recipes})`,
+    link: [stylesheets.core],
+    stylesheets,
     linkWhileDeveloping: ["packages/core/src/theme.css", "packages/core/generated/nowind.css"],
     bundle: "node tooling/build/bundle.mjs writes dist/nowind.bundle.css and dist/nowind.min.css: packages/core/src/theme.css with every @import inlined, then this file. Run it after this script.",
     rule: "Put your own global CSS in @layer nowind.styles. Unlayered CSS beats every utility.",
@@ -1477,7 +1480,7 @@ manifest.tailwind = {
   ],
 };
 manifest.packs = {
-  description: "The opt-in packs and the base classes each ships (PACK in tooling/build/utilities.mjs, decided by name, not read back from the output): roles in packages/core/generated/roles.css and dist/nowind.roles.min.css. Every other class is core (packages/core/generated/nowind.css), and the core names none of these.",
+  description: `Link ${stylesheets.core} first. The roles list identifies classes that require ${stylesheets.roles}. A role such as scope can ship in core. Recipe classes are listed in nowind.recipes.manifest.json and require ${stylesheets.recipes}.`,
   roles: [...PACK].filter(([, p]) => p === "roles").map(([c]) => c),
 };
 // Classes a release removed, each with what to write instead: the lints name it, README.md's "From the shorthands" lists

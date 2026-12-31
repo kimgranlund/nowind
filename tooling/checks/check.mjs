@@ -25,8 +25,9 @@ import { SUITE as patterns } from "../../packages/patterns/test/check.mjs";
 import { SUITE as tools } from "../../packages/tools/test/check.mjs";
 import { SUITE as a2ui } from "../../packages/a2ui/test/check.mjs";
 import { SUITE as nowindUi } from "../../packages/nowind-ui/test/check.mjs";
+import { SUITE as nowind } from "../../packages/nowind/test/check.mjs";
 
-const SUITES = [repoSuite, core, components, patterns, tools, a2ui, nowindUi, apps];
+const SUITES = [repoSuite, core, components, patterns, tools, a2ui, nowindUi, nowind, apps];
 
 const argv = process.argv;
 if (argv.includes("--lock-tokens")) {

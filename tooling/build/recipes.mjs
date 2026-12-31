@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Recipes: each is a recipe of Nowind utility classes, written out by copying every utility rule the recipe
 // uses (pseudo-states, variants and media queries included) under the new class. A recipe is therefore the
-// same as its utility stack, by construction. They ship in their own file, dist/nowind.recipes.css, in the
+// same as its utility stack, by construction. The unminified CSS is a repository build output. The package ships the minified pack in the
 // `nowind.recipes` layer, which the main bundle orders before `nowind.utilities`, so any utility on the element still wins.
 // Writes dist/nowind.recipes.css, its minified copy and nowind.recipes.manifest.json.
 // Usage: node tooling/build/recipes.mjs   (run after utilities.mjs; check.mjs confirms the output matches)
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { packStyles } from "./packages.mjs";
 import { gzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -134,6 +135,7 @@ function emit(nodes, tokens, name, keep = () => true, base = null) {
   return merged;
 }
 
+const styles = packStyles(root);
 const sections = [], childRules = [], resetRules = [], defaultRules = [], manifest = [];
 for (const { name, use, recipe, of, replaces } of RECIPES) {
   const tokens = recipe.split(/\s+/);
@@ -152,7 +154,7 @@ for (const { name, use, recipe, of, replaces } of RECIPES) {
   childRules.push(...emit(utilities.kids, tokens, name, (p) => targetsChild(p, name)));
   resetRules.push(...emit(reset.kids, tokens, name));
   defaultRules.push(...emit(defaults.kids, tokens, name));
-  manifest.push({ class: name, recipe, use, ...(of ? { of, replaces } : {}) });
+  manifest.push({ class: name, pack: "recipes", recipe, use, ...(of ? { of, replaces } : {}) });
 }
 
 const block = (layer, rules) => rules.length ? `\n@layer ${layer} {\n${rules.map((s) => "  " + s.replace(/\n/g, "\n  ")).join("\n")}\n}\n` : "";
@@ -164,19 +166,20 @@ if (depth) throw new Error("recipes: unbalanced braces");
 
 mkdirSync(join(root, "packages/core/dist"), { recursive: true });
 writeFileSync(join(root, "packages/core/dist/nowind.recipes.css"), css);
-writeFileSync(join(root, "packages/core/dist/nowind.recipes.min.css"), min);
+writeFileSync(join(root, "packages/core", styles.recipes), min);
 // nowind.all.min.css: the core and every pack in one file, for a page that wants one link (a demo, a CodePen). Written
 // here because this script runs last; each part declares the same layer order, so one statement opens the file.
 {
-  const read = (f) => readFileSync(join(root, "packages/core/dist", f), "utf8");
+  const read = (f) => readFileSync(join(root, "packages/core", f), "utf8");
   const head = (css) => css.match(/^@layer[^;]+;@layer[^;]+;/)?.[0] ?? "";
-  const files = ["nowind.min.css", "nowind.roles.min.css", "nowind.recipes.min.css"].map(read);
+  const files = [styles.core, styles.roles, styles.recipes].map(read);
   const all = files.map((css, i) => (i ? css.slice(head(css).length) : css).trim()).join("\n") + "\n";
   writeFileSync(join(root, "packages/core/dist/nowind.all.min.css"), all);
 }
 writeFileSync(join(root, "packages/core/generated/nowind.recipes.manifest.json"), JSON.stringify({
   generated: "by tooling/build/recipes.mjs; edit the RECIPES there, not this file",
-  description: "Recipes for the most repeated utility stacks in the examples (mined by count and length). Each is written by copying the utility rules its recipe uses, so it is the same as its stack. They ship in dist/nowind.recipes.css, in the recipes layer, which comes before nowind. A size recipe (btn-lg) goes with its base (btn btn-lg) and replaces the base's md size classes: any utility on the element still wins. The examples and the site use the utility classes; these are for people writing markup by hand or by generation.",
+  description: `Link ${styles.core} first, then ${styles.recipes} for recipe classes such as btn. A recipe stands for a utility stack. Use a size with its base, for example btn btn-lg. Utilities on the element override the recipe.`,
+  stylesheet: styles.recipes,
   layer: "nowind.recipes (declared between nowind.styles and nowind.utilities)",
   classes: manifest,
 }, null, 2) + "\n");

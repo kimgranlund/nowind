@@ -49,8 +49,8 @@ const LIMIT = 40;
 function print({ query, exact, matches }) {
   const out = [];
   for (const e of exact) {
-    if (e.is === "recipe") out.push(`${e.name}: a recipe`, `  classes   ${e.recipe}`, `  use       ${e.use}`, `  needs     nowind-ui/recipes.css (or nowind-ui/all.css), or write the classes`);
-    if (e.is === "class") out.push(`${e.name}: a class (${e.category})`, `  declares  ${e.declares}`, ...(e.note ? [`  note      ${e.note}`] : []), ...(e.pack === "core" ? [] : [`  needs     nowind-ui/${e.pack}.css (or nowind-ui/all.css)`]), `  docs      https://nowind.nonoun.io/${e.page}`);
+    if (e.is === "recipe") out.push(`${e.name}: a recipe`, `  pack      ${e.pack}`, `  classes   ${e.recipe}`, `  use       ${e.use}`, `  needs     nowind-ui/recipes.css after nowind-ui/core.css (or nowind-ui/all.css), or write the classes`);
+    if (e.is === "class") out.push(`${e.name}: a class (${e.category})`, `  pack      ${e.pack}`, `  declares  ${e.declares}`, ...(e.note ? [`  note      ${e.note}`] : []), e.pack === "core" ? "  needs     nowind-ui/core.css" : `  needs     nowind-ui/${e.pack}.css after nowind-ui/core.css (or nowind-ui/all.css)`, `  docs      https://nowind.nonoun.io/${e.page}`);
     if (e.variants?.length) out.push(`  variants  ${e.variants.join(" ")}`);
     if (e.variant && !e.ships) out.push(`  Nowind doesn't ship ${e.variant}${e.name}, so it does nothing`);
     if (e.is === "token") out.push(`${e.name}: a token you may ${e.kind === "input" ? "set" : "read, not set"}`, ...(e.purpose ? [`  is        ${e.purpose}`] : []), ...(value(e.value) ? [`  value     ${value(e.value)}${e.dark === undefined ? "" : ` (dark: ${value(e.dark)})`}`] : []), `  from      ${e.derivation}`, ...(e.avoid ? [`  avoid     ${e.avoid}`] : []), ...(e.instead ? [`  instead   ${e.instead}`] : []));

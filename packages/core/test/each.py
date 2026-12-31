@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 source = (Path(__file__).resolve().parents[1] / 'src/signals.js').read_text()
 html = '<!doctype html><button id="out">Outside</button><ul></ul>'
 test = """async (fallback) => {
-  if (fallback) delete Element.prototype.moveBefore;
+  if (fallback) for (const kind of [Element, DocumentFragment, Document]) delete kind.prototype.moveBefore;
   const native = 'moveBefore' in Element.prototype;
   const {signal, effect, each, batch} = await import('/signals.js');
   const ok = (value, message) => { if (!value) throw Error(message); };
@@ -91,6 +91,50 @@ test = """async (fallback) => {
   list.set([]); ok(document.activeElement === ul && ul.tabIndex === -1, 'to the list');
   out.focus(); ok(!ul.hasAttribute('tabindex'), 'no tabindex stays');
   names.push('focus of a removed row');
+
+  // The same control, though the Tab key passes it by: a field of contenteditable, an option of a listbox, the row itself.
+  const kinds = {
+    field: (el) => { el.innerHTML = '<button>x</button><div contenteditable>t</div>'; return el.lastChild; },
+    option: (el) => { el.innerHTML = '<input><span role="option" tabindex="-1">o</span>'; return el.lastChild; },
+    row: (el) => { el.innerHTML = '<input>'; el.tabIndex = 0; return el; },
+  };
+  for (const [kind, fill] of Object.entries(kinds)) for (const [next, to] of [['ac', 'c'], ['a', 'a']]) {
+    const box = document.body.appendChild(document.createElement('div')), rows = signal(of('abc')), own = {};
+    const end = each(box, rows, (item) => { const el = document.createElement('div'); own[item.get().id] = fill(el); return el; });
+    own.b.focus(); if (next === 'a') rows.set(of('ab')); rows.set(of(next));
+    ok(document.activeElement === own[to], kind + ' to the same control in ' + to); end(); box.remove();
+  }
+  const link = document.body.appendChild(Object.assign(document.createElement('a'), {href: '/'})), one = signal(of('a'));
+  const unlink = each(link, one, row); link.querySelector('input').focus(); one.set([]);
+  ok(document.activeElement === link, 'a link that is the list'); unlink(); link.remove();
+  names.push('same control');
+
+  // A field in use that is removed lets the waiting order go on; WebKit fires no event for it.
+  list.set(of('abcde')); at('a').querySelector('input').focus(); at('e').querySelector('[popover]').showPopover(); await wait();
+  list.set(of('edcba')); at('a').querySelector('input').remove(); await wait();
+  ok(order() === 'edcba', 'after a removed field ' + order()); at('e').querySelector('[popover]').hidePopover(); list.set([]);
+  { list.set(of('abc')); at('a').querySelector('input').focus(); at('c').querySelector('[popover]').showPopover(); await wait(); list.set(of('cba')); refused(() => list.set([{}]), 'Row 0'); out.focus(); await wait(); list.set(of('acb')); ok(order() === 'acb', 'after a refusal'); list.set([]); }
+  const flat = document.body.appendChild(document.createElement('div')), few = signal(of('a')), endFlat = each(flat, few, row); flat.style.display = 'contents';
+  flat.querySelector('input').focus(); few.set([]); await wait(); ok(!flat.hasAttribute('tabindex'), 'a list that takes no focus stays bare'); endFlat(); flat.remove();
+  names.push('removed field');
+
+  // Stopped in the middle of an update: nothing stays, and every row stops once.
+  let halt = () => {}; customElements.define('x-row', class extends HTMLElement { disconnectedCallback() { halt('move'); } });
+  for (const when of ['gone', 'cleanup', 'new row', 'move', 'blur']) {
+    const box = document.body.appendChild(document.createElement('div')), rows = signal(of('abc')), ends = [], cleans = []; let halting = '';
+    const end = each(box, rows, (item, gone) => {
+      const el = document.createElement('x-row'), id = item.get().id; el.append(document.createElement('input'));
+      effect(() => () => { cleans.push(id); if (id === 'a' && halting === 'cleanup') end(); });
+      gone.addEventListener('abort', () => { ends.push(id); if (id === 'a' && halting === 'gone') end(); });
+      if (halting === 'new row') end();
+      return el;
+    });
+    box.firstChild.firstChild.focus(); box.firstChild.firstChild.addEventListener('blur', () => { if (halting === 'blur') end(); });
+    halting = when; halt = (at) => { if (at === halting) end(); };
+    rows.set(of('cxb')); end(); halt = () => {};
+    ok(!box.childNodes.length && ends.sort().join('') === 'abcx' && cleans.sort().join('') === 'abcx', 'stopped at ' + when + ': ' + box.innerHTML + ends + cleans); box.remove();
+  }
+  names.push('stopped in an update');
 
   // A row that leaves stops once, and nothing of it runs again.
   list.set(of('ab')); log.length = 0;

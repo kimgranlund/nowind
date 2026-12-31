@@ -10,7 +10,20 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const SCOPE = "@nowind-ui";
-export const PACKAGES = [...["core", "components", "patterns", "catalogs", "tools", "a2ui"].map((dir) => ({ dir, name: `${SCOPE}/${dir}` })), { dir: "nowind-ui", name: "nowind-ui" }];
+export const PACKAGES = [...["core", "components", "patterns", "catalogs", "tools", "a2ui"].map((dir) => ({ dir, name: `${SCOPE}/${dir}` })), { dir: "nowind-ui", name: "nowind-ui" }, { dir: "nowind", name: "nowind" }];
+
+// The easy install copies core's dist. Both packages must export the same files.
+// Read the targets here, then check the tarballs after the build.
+export function packStyles(root) {
+  const packages = ["nowind-ui", "core"].map(dir => JSON.parse(readFileSync(join(root, "packages", dir, "package.json"), "utf8")));
+  return Object.fromEntries(["core", "roles", "recipes"].map(pack => {
+    const key = "./" + pack + ".css";
+    const file = packages[0].exports[key];
+    if (!file?.startsWith("./dist/") || !file.endsWith(".min.css") || file !== packages[1].exports[key])
+      throw new Error(`Check the ${key} exports in nowind-ui and @nowind-ui/core.`);
+    return [pack, file.slice(2)];
+  }));
+}
 
 // Every package shares one version: release.mjs sets it in <root>/packages/<dir>/package.json, with the exact ranges
 // one package holds on another (dependencies and peerDependencies), as 2-space JSON with a trailing newline, and the

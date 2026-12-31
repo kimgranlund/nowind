@@ -1,0 +1,44 @@
+{
+  "name": "nowind",
+  "version": "1.11.1",
+  "description": "Run npx nowind to find, lint or purge Nowind classes. To use Nowind in a project, install nowind-ui. Agents can start with llms.txt.",
+  "keywords": [
+    "css",
+    "design-system",
+    "nowind",
+    "cli"
+  ],
+  "homepage": "https://nowind.nonoun.io/",
+  "bugs": {
+    "url": "https://github.com/kimgranlund/nowind/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kimgranlund/nowind.git",
+    "directory": "packages/nowind"
+  },
+  "license": "MIT",
+  "author": "Kim Granlund",
+  "type": "module",
+  "bin": {
+    "nowind": "bin/nowind.mjs"
+  },
+  "files": [
+    "bin/nowind.mjs",
+    "llms.txt",
+    "agents.json"
+  ],
+  "dependencies": {
+    "nowind-ui": "1.11.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test/check.mjs && node test/check.mjs --self-test"
+  }
+}

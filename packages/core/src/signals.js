@@ -414,18 +414,22 @@ const inUse = (el, active) => {
   try { return !!el.querySelector(":popover-open, :modal") || el.matches(":popover-open, :modal"); } catch { return false; } // An older browser has neither.
 };
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]";
-// The focus of a row that leaves: in the row after it, else the one before, the same kind of control or that row's first;
-// else the list.
-const passFocus = (from, active, to, parent) => {
+// The focus of a row that leaves: in the first of the rows given that takes it, the same kind of control or that row's first;
+// else the list. Only the same control may be one the Tab key passes by, such as an option of a listbox.
+const passFocus = (from, active, to, parent, ended = () => false) => {
   const nth = [...from.querySelectorAll(active.tagName)].indexOf(active), root = parent.getRootNode();
-  for (const el of to.flatMap((row) => [row.querySelectorAll(active.tagName)[nth], ...row.querySelectorAll(FOCUSABLE), row])) {
-    if (!el || el.tabIndex < 0) continue;
+  for (const el of to.flatMap((row) => [active === from ? row : row.querySelectorAll(active.tagName)[nth], ...[...row.querySelectorAll(FOCUSABLE), row].filter((el) => !el.matches('[tabindex^="-"]'))])) {
+    if (!el) continue;
     el.focus({ preventScroll: true });
-    if (root.activeElement === el) return;
+    if (root.activeElement === el || ended()) return;
   }
-  const list = parent.host || parent, had = list.hasAttribute("tabindex");
-  if (!had) { list.setAttribute("tabindex", "-1"); list.addEventListener("blur", () => list.removeAttribute("tabindex"), { once: true }); }
+  const list = parent.nodeType === 11 ? parent.host : parent, had = list.hasAttribute("tabindex");
+  if (!had) list.setAttribute("tabindex", "-1");
   list.focus({ preventScroll: true });
+  if (had) return;
+  const bare = () => list.removeAttribute("tabindex");
+  // One that can't take the focus, as behind a modal dialog, never blurs.
+  if (parent.ownerDocument.activeElement === list || list.getRootNode().activeElement === list) list.addEventListener("blur", bare, { once: true }); else bare();
 };
 
 // The one renderer. Its rows go before end, a node of hydrate's or one of its own. With text, an ID counts by its text, as an
@@ -433,8 +437,16 @@ const passFocus = (from, active, to, parent) => {
 /** @param {any} parent @param {any} list @param {any} row @param {{ key?: string, signal?: AbortSignal, end?: any, text?: boolean, keep?: boolean }} options */
 const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text = false, keep = false }) => {
   if (typeof list?.get !== "function") throw new TypeError("A list on the page takes a signal that holds an array. Fix: signal([...]).");
+  if (!parent?.ownerDocument) throw new TypeError("A list on the page takes the element its rows go in. Fix: each(document.querySelector(…), list, row).");
+  if (typeof row !== "function") throw new TypeError("A list on the page takes a function that builds a row. Fix: each(parent, list, (item) => …).");
   const root = () => parent.getRootNode(), again = signal(0);
-  let rows = new Map(), waiting = false;
+  // waiting: the rows in use that would have to cross, while they are. ended: stopped, perhaps in the middle of a draw.
+  let rows = new Map(), waiting = null, ended = false;
+  // Once a row is let go: after the focus has settled, not in the middle of its change.
+  const letGo = () => { if (waiting) setTimeout(() => { if (waiting && !ended) again.set(runAs(null, again.get) + 1); }); };
+  // WebKit, and Firefox without moveBefore, fire nothing when what has the focus is removed.
+  const watcher = typeof MutationObserver === "function" ? new MutationObserver(() => { if (waiting?.some((el) => !inUse(el, root().activeElement))) letGo(); }) : null;
+  const takeOut = (made) => { for (const { el } of made) if (el.parentNode === parent) el.remove(); };
 
   const build = (data, task) => {
     const item = signal(data), life = new AbortController();
@@ -450,6 +462,9 @@ const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text 
 
   const draw = (items, end, task) => {
     if (!Array.isArray(items)) throw new TypeError("A list on the page takes a signal that holds an array.");
+    // This draw does what was put off, or is refused: then the next list does.
+    waiting = null;
+    watcher?.disconnect();
     // Every key first, then every new row, so a list that can't be drawn changes nothing.
     const next = new Map(), fresh = [];
     for (const [i, data] of items.entries()) {
@@ -464,26 +479,35 @@ const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text 
         const made = rows.get(id) || build(data, task);
         if (!rows.has(id)) fresh.push(made);
         next.set(id, made);
+        if (ended) break;
       }
-      const elements = new Set([...next.values()].map((made) => made.el));
-      if (elements.size !== next.size) throw new TypeError("Two rows are the same element. Fix: build a new one for each row.");
+      const old = new Set([...rows.values()].map((made) => made.el));
+      for (const { el } of fresh) {
+        if (old.has(el)) throw new TypeError("Two rows are the same element. Fix: build a new one for each row.");
+        old.add(el);
+        for (let node = parent; node; node = node.parentNode || node.host) if (node === el) throw new TypeError("A row can't be the element its list is in. Fix: build a new one for each row.");
+      }
     } catch (error) { all([...fresh.map((made) => made.stop), () => { throw error; }]); }
+
+    // Whatever an author's code runs in may stop the list. Then this draw goes no further.
+    if (ended) return all(fresh.map((made) => made.stop));
 
     const left = [...rows].filter(([id]) => !next.has(id)).map(([, made]) => made), last = rows;
     rows = next;
     const errors = [], safely = (step) => { try { step(); } catch (error) { errors.push(error); } };
+    const leave = () => { takeOut(left); if (!keep) { takeOut(next.values()); end.remove(); } if (errors.length) all(errors.map((error) => () => { throw error; })); };
     // A row that leaves stops before anything moves, so nothing of it hears its focus go.
     for (const made of left) safely(made.stop);
     let i = 0;
     for (const [id, made] of next) { if (last.has(id)) made.item.set(items[i]); i++; }
 
-    if (!given && end.parentNode !== parent) parent.append(end);
+    if (end.parentNode !== parent) parent.append(end);
     const place = new Map();
     for (let node = parent.firstChild; node !== end; node = node.nextSibling) place.set(node, place.size);
     let order = [...next.values()].map((made) => made.el);
     const active = root().activeElement, native = typeof parent.moveBefore === "function", was = (el) => place.get(el) ?? -1;
     const held = native ? [] : order.filter((el) => place.has(el) && inUse(el, active));
-    waiting = held.some((el, n) => n && was(el) < was(held[n - 1]));
+    waiting = held.some((el, n) => n && was(el) < was(held[n - 1])) ? held : null;
     if (waiting) {
       // Two rows in use would have to cross. Until one is let go the old order stays, with each new row behind the one it follows.
       const now = order.filter((el) => place.has(el)).sort((a, b) => was(a) - was(b));
@@ -500,30 +524,34 @@ const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text 
     }
     const stay = staying(places);
     for (let n = order.length - 1, before = end; n >= 0; before = order[n--]) {
+      if (ended) return leave();
       if (stay.has(n)) continue;
       if (native && order[n].parentNode === parent) parent.moveBefore(order[n], before); else parent.insertBefore(order[n], before);
     }
     for (const { el } of left) {
+      if (ended) break;
       if (active && el.contains(active)) {
         const old = [...place.keys()].filter((node) => order.includes(node)), at = was(el);
-        passFocus(el, active, [old.find((node) => was(node) > at), old.findLast((node) => was(node) < at), order[0]].filter(Boolean), parent);
+        passFocus(el, active, [old.find((node) => was(node) > at), old.findLast((node) => was(node) < at), order[0]].filter(Boolean), parent, () => ended);
       }
       if (el.parentNode === parent) el.remove();
     }
+    if (ended) return leave();
+    if (waiting) watcher?.observe(parent, { childList: true, subtree: true });
     if (errors.length) all(errors.map((error) => () => { throw error; }));
   };
 
   return effect(() => {
     const end = given || parent.ownerDocument.createComment(""), life = new AbortController();
     const clear = () => {
+      ended = true;
       life.abort();
+      watcher?.disconnect();
       const last = [...rows.values()];
       rows = new Map();
-      all([...last.map((made) => made.stop), () => { if (keep) return; for (const { el } of last) if (el.parentNode === parent) el.remove(); end.remove(); }]);
+      all([...last.map((made) => made.stop), () => { if (keep) return; takeOut(last); end.remove(); }]);
     };
     if (!given) parent.append(end);
-    // Once a row is let go: after the focus has settled, not in the middle of its change.
-    const letGo = () => { if (waiting) setTimeout(() => { if (waiting && !life.signal.aborted) again.set(runAs(null, again.get) + 1); }); };
     for (const type of ["focusout", "toggle", "close"]) parent.addEventListener(type, letGo, { capture: true, signal: life.signal });
     try {
       effect(() => {
@@ -537,9 +565,11 @@ const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text 
 };
 
 /** @param {any} parent @param {any} list @param {any} row @param {any} [options] */
-export const each = (parent, list, row, { key, signal: owner } = {}) => keyed(parent, list, row, { key, signal: owner });
+export const each = (parent, list, row, options) => keyed(parent, list, row, { key: options?.key, signal: options?.signal });
 
 const EACH = "data-nw-each", KEY = "data-nw-key";
+// Whether a person changed a field since the page came. A choice list starts on the option marked selected, else on its first.
+const touched = (el) => el.value !== (el.options ? ([...el.options].find((option) => option.defaultSelected) || el.options[0])?.value : el.defaultValue);
 // What a row's attributes can bind: a field of its data, to the text, the value or the pressed state of an element.
 const BINDS = {
   "data-nw-text": (el, value) => { const text = String(value ?? ""); if (el.textContent !== text) el.textContent = text; },
@@ -580,7 +610,7 @@ export function hydrate(root, { lists, mount, signal: owner } = /** @type {any} 
         let last, first = true;
         effect(() => {
           const data = item.get(), value = Object.hasOwn(data, field) ? data[field] : undefined;
-          if (first || !Object.is(value, last)) BINDS[bind](part, value, first && found && (part.matches(":focus") || part.value !== part.defaultValue));
+          if (first || !Object.is(value, last)) BINDS[bind](part, value, first && found && (part.matches(":focus") || touched(part)));
           last = value;
           first = false;
         });

@@ -49,10 +49,10 @@ import "nowind-ui/core.css";` },
       {
         id: "packages", title: "Which npm package do I need?",
         blocks: [
-          '<strong>CSS and tools.</strong> <code>nowind-ui</code> installs both <code>@nowind-ui/core</code> and <code>@nowind-ui/tools</code>. Choose core alone for stylesheets, fonts and <a href="themes.html#tokens">design tokens</a>. Choose tools for the CLI and build plugins in a project that already loads CSS from a CDN.',
+          '<strong>CSS and tools.</strong> <code>nowind-ui</code> installs both <code>@nowind-ui/core</code> and <code>@nowind-ui/tools</code>. Choose core alone for stylesheets, fonts and <a href="themes.html#tokens">design tokens</a>. Choose tools for the CLI and build plugins in a project that already loads CSS from a CDN. <code>nowind</code> holds only the command, so <code>npx nowind</code> works without an install.',
           '<strong>Components and patterns.</strong> Use <code>@nowind-ui/components</code> to render HTML from component contracts. <code>@nowind-ui/patterns</code> provides JSON trees for patterns, blocks and widgets.',
           '<strong>Generated interfaces.</strong> Install <code>@nowind-ui/a2ui</code> to <a href="a2ui.html">render A2UI messages</a> alongside the CSS. Use <code>@nowind-ui/catalogs</code> directly if you only need the catalogs and component manifest. See <a href="agents.html">Coding agents</a> for the machine-readable guides.',
-          "The last four packages are experimental. Pin them to the same exact version as your stylesheet. A minor release can introduce breaking changes in these packages.",
+          "<code>@nowind-ui/components</code>, <code>@nowind-ui/patterns</code>, <code>@nowind-ui/a2ui</code> and <code>@nowind-ui/catalogs</code> are experimental. Pin them to the same exact version as your stylesheet. A minor release can introduce breaking changes in these packages.",
         ],
       },
       {
@@ -82,7 +82,7 @@ import "nowind-ui/core.css";` },
         blocks: [
           'Run a single lookup with Node.js 18 or later. The <code>-p</code> option tells npm which package provides the <code>nowind</code> command.',
           { file: "Terminal", lang: "Shell", source: "npx -p nowind-ui@__VERSION__ nowind find p-surface" },
-          'Look for the <code>needs</code> line. Here it points to the <a href="packages.html#packs">roles pack</a>. After you <a href="packages.html#install">install nowind-ui</a>, run the shorter commands below in your project root. Without a local install, bare <code>npx nowind</code> can fetch a different package.',
+          'Look for the <code>needs</code> line. Here it points to the <a href="packages.html#packs">roles pack</a>. After you <a href="packages.html#install">install nowind-ui</a>, run the shorter commands below in your project root. Without a local install, <code>npx nowind</code> fetches the <code>nowind</code> package, which runs the newest release.',
           { file: "Terminal", lang: "Shell", source: `npx nowind find md:grid btn
 npx nowind find --accent-1-9 --json` },
           'Check which variants a class accepts, which utilities a recipe uses or whether you can set a token. A partial name returns suggestions and exit code <code>1</code>. An exact, usable name returns <code>0</code>.',

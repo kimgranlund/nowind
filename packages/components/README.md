@@ -22,6 +22,22 @@ npm install @nowind-ui/components
 | `@nowind-ui/components/index.json` | Every contract id with its file, the schemas, modules, types and icons |
 | `@nowind-ui/components/types.d.ts` | Each contract's props and each A2UI node, as TypeScript |
 
+## Load the component index
+
+With npm, load `@nowind-ui/components/index.json`. The entries in `pathFields` describe the paths to contracts, schemas, modules, types and icons. For an npm specifier, use `index.npmOverrides?.[path] ?? index.package + "/" + path`. For example, `dist/icons/index.js` ships as `@nowind-ui/components/icons/index.js` and `dist/types.d.ts` as `@nowind-ui/components/types.d.ts`.
+
+For a browser, use the URL of the index response to find the package root. This example loads the Button contract.
+
+```js
+const response = await fetch("https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.11.1/dist/index.json");
+const index = await response.json();
+const base = new URL(index.base ?? "../", response.url);
+const button = index.components.find(item => item.id === "button");
+const contract = await (await fetch(new URL(button.file, base))).json();
+```
+
+For earlier indexes without `base`, use `../` from `dist/index.json`. For npm, use the package name and the two exported subpaths above if the index omits them.
+
 The markup uses Nowind's classes, so a page needs Nowind's CSS (`nowind-ui`).
 
 From the CDN, with no install:

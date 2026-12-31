@@ -11,7 +11,7 @@ html = f'''<!doctype html><button id="out">Outside</button>
 <ol id="two"><template data-nw-each="numbers" data-nw-key="n"><li data-nw-text="n"></li></template></ol>
 <div id="bad"><template data-nw-each="none"><p></p></template></div>'''
 test = """async (fallback) => {
-  if (fallback) delete Element.prototype.moveBefore;
+  if (fallback) for (const kind of [Element, DocumentFragment, Document]) delete kind.prototype.moveBefore;
   const {signal, computed, hydrate, each, effect} = await import('/signals.js');
   const ok = (value, message) => { if (!value) throw Error(message); };
   const refused = (fn, text) => { try { fn(); } catch (error) { ok(error.message.includes(text), 'wrong error: ' + error.message); return; } throw Error('not refused: ' + text); };
@@ -70,6 +70,22 @@ test = """async (fallback) => {
   ok(row('b') === b && order() === 'bc' && b.querySelector('input').value === 'b!', 'taken over again: ' + b.querySelector('input').value); 
   life.abort(); tickets.set([]); ok(order() === 'bc', 'aborted');
   names.push('stop and start');
+
+  // A choice list: what the server chose follows the data, what a person chose stays.
+  const pick = (id, on) => `<li data-nw-key="${id}"><select data-nw-value="size"><option>s<option ${on ? 'selected' : ''}>m<option>l</select></li>`;
+  const box = document.body.appendChild(document.createElement('ul')); box.innerHTML = pick('a', true) + pick('b', true) + pick('c', false) + '<template data-nw-each="sizes">' + pick('', false).replace(' data-nw-key=""', '') + '</template>';
+  const [x, y, z] = box.querySelectorAll('select'); y.value = 'l';
+  const sizes = signal(['a', 'b', 'c'].map((id) => ({id, size: 's'}))); sizes.set(sizes.get().map((t) => t.id === 'c' ? {...t, size: 'm'} : t));
+  let halt = () => {}; const end = hydrate(box, {lists: {sizes}, mount: () => halt()});
+  ok([x.value, y.value, z.value].join('') === 'slm', 'choices ' + [x.value, y.value, z.value]);
+  names.push('choices');
+
+  // Stopped in the middle of an update, the template and the rows stay for the next start; a template taken out comes back.
+  halt = () => end(); sizes.set([{id: 'c', size: 's'}, {id: 'n', size: 's'}, {id: 'a', size: 's'}]);
+  ok(box.querySelector('template') && x.isConnected && z.isConnected, 'stopped in an update'); halt = () => {};
+  hydrate(box, {lists: {sizes}}); ok(order(box) === 'cna', 'started again ' + order(box));
+  box.querySelector('template').remove(); sizes.set([{id: 'a', size: 's'}, {id: 'c', size: 's'}]); ok(order(box) === 'ac', 'without its template');
+  names.push('stopped in an update');
   return names;
 }"""
 
