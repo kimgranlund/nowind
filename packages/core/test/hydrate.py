@@ -142,6 +142,19 @@ test = """async (fallback) => {
   const off = document.createElement('ul'), rows6 = signal([{id: 'a', n: 1}, {id: 'b', n: 2}]); off.append(held.content.cloneNode(true)); hydrate(off, {lists: {late: rows6}}); document.body.append(off); rows6.set([{id: 'a', n: 5}, {id: 'b', n: 6}]);
   ok(off.textContent === 'set:5set:6', 'made one first ' + off.textContent); off.remove();
   names.push('choice lists, off the page');
+
+  // Options made in mount: the value comes after them, and one no option has leaves what mount chose.
+  const sized = document.body.appendChild(document.createElement('ul')), dims = signal([{id: 'a', size: 'm'}, {id: 'b', size: 'l'}, {id: 'c', size: 'x'}]);
+  sized.innerHTML = '<li data-nw-key="a"><select data-nw-value="size"></select></li><template data-nw-each="dims"><li><select data-nw-value="size"></select></li></template>';
+  const fill = (row, item, gone) => { const box = row.querySelector('select'); each(box, signal(['s', 'm', 'l'].map((id) => ({id}))), (o) => { const el = document.createElement('option'); el.textContent = el.value = o.get().id; return el; }); if (item.get().size === 'x') box.value = 's'; };
+  hydrate(sized, {lists: {dims}, mount: fill}); const picked = () => [...sized.querySelectorAll('select')].map((s) => s.value).join('');
+  ok(picked() === 'mls', 'options from mount ' + picked()); dims.set([{id: 'b', size: 's'}, {id: 'a', size: 'm'}, {id: 'c', size: 'x'}]); ok(picked() === 'sms', 'then ' + picked()); sized.remove();
+  // An element that throws as it is told its value, in a row that is there: the rest is drawn.
+  const half = document.body.appendChild(document.createElement('ul')), boom = signal([{id: 'a', n: 1}, {id: 'b', n: 2}, {id: 'z', n: 3}]);
+  customElements.define('x-boom', class extends HTMLElement { set value(n) { if (n === '9') throw Error('boom'); this.textContent = n; } get value() { return ''; } });
+  half.innerHTML = '<template data-nw-each="boom"><li><x-boom data-nw-value="n"></x-boom></li></template>'; hydrate(half, {lists: {boom}});
+  let heard = ''; try { boom.set([{id: 'c', n: 4}, {id: 'b', n: 9}, {id: 'a', n: 5}]); } catch (error) { heard = error.message; } ok(heard + half.textContent === 'boom425', 'told ' + heard + half.textContent); half.remove();
+  names.push('options from mount');
   return names;
 }"""
 

@@ -554,10 +554,27 @@ test("hydrate takes a page, an element or a shadow root", () => {
   for (const right of [root(), root({ nodeType: 11, host: h("div") })]) { hydrate(right, { lists: { rows } }); assert.equal(right.kids.length, 2); }
 });
 test("hydrate writes an element that has options of its own", () => {
-  for (const options of [{ min: 0 }, [{ value: "s" }, { value: "m" }]]) { const { h, template } = markup(), make = (attrs) => h("li", attrs, h("x-n", { "data-nw-value": "size" })), served = make({ "data-nw-key": "a" }); Object.assign(served.kids[0], { options, value: "m" }); hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows: signal([{ id: "a", size: "l" }]) } }); assert.equal(served.kids[0].value, "l"); }
+  for (const options of [[{ value: "s" }, { value: "m" }], { min: 0 }]) { const { h, template } = markup(), make = (attrs) => h("li", attrs, h("x-n", { "data-nw-value": "size" })), served = make({ "data-nw-key": "a" }); Object.assign(served.kids[0], { options, value: "m" }); hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows: signal([{ id: "a", size: "l" }]) } }); assert.equal(served.kids[0].value, "l"); }
 });
 test("hydrate writes a choice list nobody touched", () => {
   for (const [now, then] of [["s", "l"], ["m", "m"]]) { const { h, template } = markup(), make = (attrs) => h("li", attrs, h("select", { "data-nw-value": "size" })), served = make({ "data-nw-key": "a" }), [field] = served.kids; Object.assign(field, { options: [{ value: "" }, { value: "s" }, { value: "m" }, { value: "l" }], value: now, cloneNode: () => ({ value: "s" }) }); hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows: signal([{ id: "a", size: "l" }]) } }); assert.equal(field.value, then); }
+});
+test("a choice list whose options mount makes gets its value", () => {
+  for (const [served, now, value] of [[false, "", "m"], [true, "", "m"], [true, "s", "s"]]) {
+    const { h, template } = markup(), make = (attrs) => h("li", attrs, h("select", { "data-nw-value": "size" })), ul = h("ul", {}, ...(served ? [make({ "data-nw-key": "a" })] : []), template({ "data-nw-each": "rows" }, make({})));
+    // As a browser's: a value it has no option for leaves it on none.
+    const choice = (el, options, value) => { el.options = options; el.cloneNode = () => ({ value: "" }); Object.defineProperty(el, "value", { get: () => value, set(v) { value = el.options.some((o) => o.value === v) ? v : ""; } }); };
+    if (served) choice(ul.kids[0].kids[0], now ? [{ value: "s" }] : [], now); else { const [row] = ul.kids[0].content.kids, copy = row.cloneNode.bind(row); row.cloneNode = () => { const el = copy(true); choice(el.kids[0], [], ""); return el; }; }
+    hydrate(ul, { lists: { rows: signal([{ id: "a", size: "m" }]) }, mount(row) { row.kids[0].options = [{ value: "s" }, { value: "m" }]; } }); assert.equal(ul.kids[0].kids[0].value, value);
+  }
+});
+test("a field a person set back to its first value is kept at the next start", () => {
+  const { h, template } = markup(), make = (attrs) => h("li", attrs, h("input", { "data-nw-value": "title", value: "first" })), served = make({ "data-nw-key": "a" }), field = served.kids[0], options = { lists: { rows: signal([{ id: "a", title: "data" }]) } }, ul = h("ul", {}, served, template({ "data-nw-each": "rows" }, make({})));
+  field.value = "typed"; const stop = hydrate(ul, options); field.value = "first"; stop(); hydrate(ul, options); assert.equal(field.value, "first");
+});
+test("an element of the page's own is told each new value", () => {
+  const { h, template } = markup(), told = [], make = (attrs) => h("li", attrs, h("x-n", { "data-nw-value": "n" })), served = make({ "data-nw-key": "a" }), rows = signal([{ id: "a", n: 1 }]);
+  Object.defineProperty(served.kids[0], "value", { get: () => "", set: (value) => told.push(value) }); hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows } }); rows.set([{ id: "a", n: "" }]); same(told, ["1", ""]);
 });
 test("hydrate makes the custom elements of its root before it draws", () => {
   const { doc, h, row, template } = markup(), served = row("a"), ul = h("ul", {}, served, template({ "data-nw-each": "rows" }, row())), seen = []; doc.defaultView.customElements = { upgrade: (root) => seen.push(root === ul, served.kids[1].value) };

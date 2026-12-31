@@ -133,14 +133,17 @@ export interface HydrateOptions<L extends PageLists> {
  * stay.
  *
  * data-nw-value sets an element's value property, to text, and to "" for null. A custom element's too: define yours before
- * this runs. An effect it starts by itself is its own to stop, when it leaves the page.
+ * this runs. An effect it starts by itself is its own to stop, when it leaves the page. A select whose options mount makes
+ * gets its value after mount.
  *
  * A bound value is written when its own field changes, over what is typed then: keep what isn't saved in a store's draft.
+ *
  * root is a page, an element or a shadow root, of a page that is shown: a fragment goes on the page first. Every template, list
  * and ID is looked at before the first row is drawn, so a mistake in one changes nothing. An error in mount while hydrate
  * starts stops all lists, with what was drawn until then on the page; later it reaches whoever set the list, the page stays
- * as it was and the next list is drawn. An error from an element told its value does the same, except that a row already on
- * the page keeps its new data and place.
+ * as it was and the next list is drawn. An error from an element told its value does the same while hydrate starts and in
+ * a new row. In a row that is on the page already it reaches whoever set the list too, but the list is drawn in full, and
+ * only that value is left out.
  *
  * Calling it again takes up only templates that have come since. Stopping, by the function hydrate returns, the signal or the
  * effect it was called in, leaves the rows on the page.

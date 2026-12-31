@@ -582,6 +582,7 @@ const EACH = "data-nw-each", KEY = "data-nw-key";
 // Whether a person changed a field: since a list last wrote it, or since the page came. What it came with is what the browser
 // makes of the same element anew: a copy of a choice list (one of an input keeps what is typed), a new input with the same
 // attributes (a color is written small, a range has a middle). An element without a default can't tell.
+// One that was kept as a person left it is theirs until its own data changes, also when they put the first value back.
 const written = new WeakMap();
 const start = (el) => {
   if (el.localName === "select") return el.cloneNode(true).value;
@@ -598,7 +599,7 @@ const typedIn = (el) => {
 // What a row's attributes can bind: a field of its data, to the text, the value or the pressed state of an element.
 const BINDS = {
   "data-nw-text": (el, value) => { const text = String(value ?? ""); if (el.textContent !== text) el.textContent = text; },
-  "data-nw-value": (el, value, typed) => { if (typed) return; const text = String(value ?? ""); if (el.value !== text) el.value = text; written.set(el, String(el.value)); },
+  "data-nw-value": (el, value, typed) => { if (typed) return void written.set(el, null); const text = String(value ?? ""); if (el.value !== text || el.localName.includes("-")) el.value = text; written.set(el, String(el.value)); },
   "data-nw-pressed": (el, value) => { const text = String(!!value); if (el.getAttribute("aria-pressed") !== text) el.setAttribute("aria-pressed", text); },
 };
 const bindings = (row) => Object.keys(BINDS).flatMap((name) => [row, ...row.querySelectorAll(`[${name}]`)].filter((el) => el.hasAttribute(name)).map((el) => ({ el, name, field: el.getAttribute(name) })));
@@ -640,17 +641,24 @@ export function hydrate(root, options) {
       const el = found || runAs(null, () => parent.ownerDocument.importNode(pattern, true));
       served.delete(id);
       // What a person did to a field before this script came stays: typed text, and the field they are in.
+      const waits = [];
       for (const { el: part, name: bind, field } of bindings(el)) {
         let last, first = true;
         effect(() => {
           const data = item.get(), value = Object.hasOwn(data, field) ? data[field] : undefined;
-          if (first || !Object.is(value, last)) runAs(null, () => BINDS[bind](part, value, first && found && (part.matches(":focus") || typedIn(part))));
+          if (first || !Object.is(value, last)) runAs(null, () => {
+            const typed = first && found && (part.matches(":focus") || typedIn(part));
+            BINDS[bind](part, value, typed);
+            if (first && !typed && part.localName === "select" && bind === "data-nw-value" && part.value !== String(value ?? "")) waits.push({ part, text: String(value ?? "") });
+          });
           last = value;
           first = false;
         });
       }
       runAs(null, () => el.setAttribute(KEY, id));
       mount?.(el, item, gone, name);
+      // A choice list can't take a value before it has the option, which mount may have made.
+      runAs(null, () => { for (const { part, text } of waits) if ([...part.options].some((option) => option.value === text)) BINDS["data-nw-value"](part, text); });
       return el;
     }, { key, end: template, text: true, keep: true });
     if (over(reader)) return;
