@@ -2,7 +2,7 @@
 // nothing; Nowind's CSS never needs it. A computed value is worked out when it is read, and only when something it read
 // has changed. An effect runs first where it is made, then after each change to what it read, once the outermost batch is
 // done, and never in the middle of another effect. One made inside another belongs to it, and stops when that one runs again.
-// Usage: import { signal, computed, effect, batch, adapt } from "@nowind-ui/core/signals"
+// Usage: import { signal, computed, effect, batch, adapt, createStore } from "@nowind-ui/core/signals"
 let reader = null, depth = 0, flushing = false, epoch = 0, pulls = 0, pass = 0;
 const queue = new Set();
 
@@ -85,13 +85,17 @@ const over = (task) => {
 function flush() {
   if (depth || flushing || pulls) return;
   flushing = true;
-  const runs = new Map(), errors = [];
+  const runs = new Map(), looks = new Map(), errors = [];
   const settle = (task) => {
     queue.delete(task);
     try {
+      // An adapted value that calls back at every read would have it look again for ever, with no effect running in between.
+      looks.set(task, (looks.get(task) || 0) + 1);
+      if (looks.get(task) > 10000) { all([task.stop, () => { throw new Error("An adapted value calls back each time it is read, so the effect that reads it was stopped. Fix: call back only on a change."); }]); }
       if (task.ran && !changed(task)) return;
       runs.set(task, (runs.get(task) || 0) + 1);
       if (runs.get(task) > 100) { all([task.stop, () => { throw new Error("An effect keeps changing what it reads, so it was stopped after 100 runs."); }]); }
+      looks.clear();
       task.run();
     } catch (error) { errors.push(error); }
   };
@@ -273,4 +277,117 @@ export function adapt(outside) {
     if (!source.subscribers.size) source.disconnect(); // Let go of while it was subscribing.
   };
   return { get: () => pull(() => { watch(source); source.refresh(); track(source); if (failed) throw error; return value; }) };
+}
+
+// What the store holds can't be changed in place: a change nobody was told of, or half of a refused one. Plain objects and
+// lists only; anything else in the state is left as it is.
+const plain = (value) => { const kind = Object.getPrototypeOf(value); return kind === null || (Object.getPrototypeOf(kind) === null && Object.hasOwn(kind, "isPrototypeOf")); };
+const held = new WeakSet();
+const hold = (value) => {
+  const open = [value], found = new Set();
+  while (open.length) {
+    const next = open.pop();
+    if (typeof next !== "object" || !next || held.has(next) || found.has(next)) continue;
+    if (!Array.isArray(next) && !plain(next)) continue;
+    found.add(next);
+    for (const inner of Object.values(next)) open.push(inner); // Not spread into one call: a long list has too many.
+  }
+  // Marked only once all of it is found and frozen, so after an error on the way the next try starts again.
+  for (const one of found) Object.freeze(one);
+  for (const one of found) held.add(one);
+  return value;
+};
+
+/** @param {any} options */
+export function createStore(options = {}) {
+  options ??= {};
+  const { key = "id" } = options, parts = [options.get, options.subscribe, options.commit].filter((part) => typeof part === "function").length, outside = parts === 3;
+  const check = (next, now) => {
+    const problems = options.check ? runAs(null, () => options.check(next, now)) : [];
+    if (!Array.isArray(problems)) throw new TypeError("check returns a list of problems at once, an empty one when there are none.");
+    return problems;
+  };
+  if (!outside) {
+    if (parts || typeof options.value !== "object" || !options.value) throw new TypeError("A store takes a value to hold, or a session with get, subscribe and commit.");
+    const problems = check(hold(options.value), undefined);
+    if (problems.length) throw new Error(`The store's first value isn't valid: ${problems.join("; ")}`);
+  }
+  const own = signal(options.value), state = outside ? adapt(options) : own, drafts = signal(new Map());
+  let changing = false;
+  // A write builds on what a session holds, not on what it last told.
+  const now = () => runAs(null, () => (outside ? options.get() : own.get()));
+  const rows = (from, list) => {
+    // A row is written into a new plain object, which a list or a class of its own would silently become.
+    if (from && !plain(from)) throw new TypeError("update and draft work on a state that is a plain object with lists in it. Fix: hold { rows: [...] }, or write the whole state with set.");
+    return from && Object.hasOwn(from, list) && Array.isArray(from[list]) ? from[list] : null;
+  };
+  // The one row of that ID. None, when two have it: a write must not have to guess.
+  const row = (from, list, id) => {
+    const found = rows(from, list)?.filter((r) => r?.[key] === id);
+    return found?.length === 1 ? found[0] : undefined;
+  };
+  const refuse = () => {
+    if (reader?.computing) throw new Error("A computed value can't change a store. Fix: change it in an effect or a handler.");
+    if (changing) throw new Error("A store can't change while a change to it is worked out or saved. Fix: return the whole next state from the one function, or write once it is saved.");
+  };
+  const named = (id) => { if (typeof id !== "string" && typeof id !== "number") throw new TypeError(`A row's ${key} is a text or a number, not ${id === null ? "null" : typeof id}.`); };
+  // A symbol has no place in a draft's name, and a store doesn't freeze what it names.
+  const texts = (names) => { if (names.some((name) => typeof name === "symbol")) throw new TypeError("A store's lists and fields have a text for a name, not a symbol."); };
+  const write = (before, change) => {
+    let next, problems;
+    changing = true;
+    try {
+      next = change(before); // An effect around it watches what it reads, but not the state it is given.
+      if (typeof next !== "object" || !next || typeof next.then === "function") throw new TypeError("set() takes a function that returns the whole next state at once.");
+      if (Object.is(next, before)) return [];
+      if (!outside) hold(next);
+      problems = check(next, before);
+    } finally { changing = false; }
+    if (problems.length) return [...problems];
+    // In a batch, so an effect's error reaches the caller and not the session, in the middle of telling its listeners.
+    return batch(() => {
+      if (!outside) { own.set(next); return []; }
+      changing = true;
+      let said;
+      try { said = runAs(null, () => options.commit(next, before)); } finally { changing = false; }
+      if (said !== undefined && !Array.isArray(said)) throw new TypeError("commit saves at once and returns a list of problems, or nothing.");
+      return [...(said || [])];
+    });
+  };
+  const set = (change) => { refuse(); return write(now(), change); };
+  const update = (list, id, fields) => {
+    refuse();
+    named(id);
+    if (typeof fields !== "object" || !fields) throw new TypeError("update takes the fields to change, by their names.");
+    texts([list]);
+    texts(Reflect.ownKeys(fields));
+    const from = now(), old = row(from, list, id);
+    if (!rows(from, list)) return [`There is no list ${String(list)}.`];
+    if (!old) return [`${String(list)} has ${rows(from, list).some((r) => r?.[key] === id) ? "more than one row" : "no row"} with the ${key} ${String(id)}.`];
+    if (Object.hasOwn(fields, key) && fields[key] !== id) return [`A row keeps its ${key}: ${String(id)} can't become ${String(fields[key])}.`];
+    if (Object.keys(fields).every((name) => Object.hasOwn(old, name) && Object.is(old[name], fields[name]))) return [];
+    return write(from, () => ({ ...from, [list]: from[list].map((r) => (r === old ? { ...r, ...fields } : r)) }));
+  };
+  const draft = (list, id, field) => {
+    named(id);
+    texts([list, field]);
+    const name = JSON.stringify([String(list), typeof id, String(id), String(field)]);
+    const saved = () => { const r = row(state.get(), list, id); return r && Object.hasOwn(r, field) ? r[field] : undefined; };
+    const text = computed(() => { const all = drafts.get(); return all.has(name) ? all.get(name) : saved(); });
+    const keep = (edit) => { const all = new Map(runAs(null, drafts.get)); edit(all); drafts.set(all); };
+    const discard = () => { if (runAs(null, drafts.get).has(name)) keep((all) => { all.delete(name); }); };
+    return {
+      get: text.get,
+      // Back at what is saved, there is nothing left to save.
+      set(value) { if (Object.is(value, runAs(null, saved))) discard(); else keep((all) => { all.set(name, value); }); },
+      save() {
+        const all = runAs(null, drafts.get);
+        if (!all.has(name)) return [];
+        // Together, so nobody sees the old text between the two.
+        return batch(() => { const problems = update(list, id, { [field]: all.get(name) }); if (!problems.length) discard(); return problems; });
+      },
+      discard,
+    };
+  };
+  return { get: state.get, set, update, draft };
 }
