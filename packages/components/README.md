@@ -4,7 +4,7 @@
 
 [Nowind](https://nowind.nonoun.io/)'s component contracts as data: what each component accepts (its props) and renders (its parts, with a class set per variant), with the JSON Schemas they pass and the modules that draw them. No dependencies.
 
-**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.11.1/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.11.1/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
+**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.12.0/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.12.0/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
 
 ```bash
 npm install @nowind-ui/components
@@ -22,14 +22,16 @@ npm install @nowind-ui/components
 | `@nowind-ui/components/index.json` | Every contract id with its file, the schemas, modules, types and icons |
 | `@nowind-ui/components/types.d.ts` | Each contract's props and each A2UI node, as TypeScript |
 
+Every Image needs an `alt` prop. Describe what the image tells the reader. For a decorative image, pass `alt: ""`. The raw HTML renderer still emits `alt=""` for callers that omit the prop. The generated types and A2UI validation require it.
+
 ## Load the component index
 
 With npm, load `@nowind-ui/components/index.json`. The entries in `pathFields` describe the paths to contracts, schemas, modules, types and icons. For an npm specifier, use `index.npmOverrides?.[path] ?? index.package + "/" + path`. For example, `dist/icons/index.js` ships as `@nowind-ui/components/icons/index.js` and `dist/types.d.ts` as `@nowind-ui/components/types.d.ts`.
 
-For a browser, use the URL of the index response to find the package root. This example loads the Button contract.
+Each component has a versioned CDN `url` you can open directly. To load Button from the same host as the index, resolve its `file` from the package root.
 
 ```js
-const response = await fetch("https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.11.1/dist/index.json");
+const response = await fetch("https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.12.0/dist/index.json");
 const index = await response.json();
 const base = new URL(index.base ?? "../", response.url);
 const button = index.components.find(item => item.id === "button");
@@ -43,8 +45,8 @@ The markup uses Nowind's classes, so a page needs Nowind's CSS (`nowind-ui`).
 From the CDN, with no install:
 
 ```js
-const button = await (await fetch("https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.11.1/components/button.json")).json();
-import { render } from "https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.11.1/lib/render.mjs";
+const button = await (await fetch("https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.12.0/components/button.json")).json();
+import { render } from "https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.12.0/lib/render.mjs";
 document.querySelector("#app").innerHTML = render(button, { label: "Save", tone: "primary" });
 ```
 

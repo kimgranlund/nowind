@@ -53,13 +53,13 @@ const released = (since) => since && since !== "unreleased";
 const status = (since) => (!released(since) ? "unreleased" : since === VERSION ? "new" : "stable");
 
 // What a part needs loaded, read from the classes its examples use: the core, any pack, the lens, the A2UI runtime for
-// a scripted example, and the hosts it fetches from (the icon font).
-function needs(classList, { scripted = false, icons = false } = {}) {
+// a primary Docs example wired with controls(), and the hosts it fetches from (the icon font).
+function needs(classList, { controls = false, icons = false } = {}) {
   const load = [];
   const packs = [...new Set(classList.map((c) => classes.get(c.split(":").pop())?.pack).filter((p) => p && p !== "core"))].sort();
   for (const p of packs) load.push(`packs.${p}`);
   if (classList.includes("lens")) load.push("lens");
-  if (scripted) load.push("a2ui");
+  if (controls) load.push("a2ui");
   return { ...(load.length ? { load } : {}), ...(icons ? { icons: true } : {}) };
 }
 // The docs class list excludes Phosphor. Read the actual HTML before its utility filter.
@@ -124,7 +124,7 @@ for (const c of Object.values(contracts)) {
   items.push({
     id: c.id, kind: "component", name: c.name, group: d?.group || "Layout", purpose: sentence(d?.summary || c.description), status: status(c.since),
     a2ui: c.a2ui?.name || null, props: propLine(c), ...exampleNodes(c), avoid: d?.avoid?.[0] || c.donts?.[0]?.label || null,
-    ...needs(cls, { scripted: Boolean(d?.scripted), icons: rendered.some(hasIcons) }),
+    ...needs(cls, { controls: d?.controls, icons: rendered.some(hasIcons) }),
     contract: `components/${c.id}.json`, ...(c.a2ui?.name ? { schema: `#/components/${c.a2ui.name}` } : {}),
     ...(d ? { docs: d.page } : {}),
   });
@@ -136,14 +136,14 @@ for (const [kind, trees, dir] of [["pattern", patterns, "patterns"], ["block", b
     items.push({
       id: t.id, kind, name: t.name || d?.name || t.id, group: d?.group || null, purpose: sentence(d?.summary || t.description), status: status(t.since || d?.since),
       uses: d?.components || [], avoid: d?.avoid?.[0] || null,
-      ...needs(cls, { scripted: Boolean(d?.scripted), icons: surfaceIcons(dir, t) }),
+      ...needs(cls, { controls: d?.controls, icons: surfaceIcons(dir, t) }),
       contract: `${dir}/${t.id}.json`, surface: `#/${dir}/${t.id}`,
       ...(d ? { docs: d.page } : {}),
     });
   }
 }
 const index = {
-  description: `Nowind ${VERSION}: every component, pattern, block and widget, one short record each, for an agent picking a part. props is name: type (* when required, a|b for its values); example is the root A2UI node. Include exampleChildren, when present, in the same flat components array. The status is stable, new (this release) or unreleased. Every part needs load.css; load lists anything more (keys of load below), and icons: true means at least one example draws Phosphor icons (requires.icons). Resolve contract under roots.contract[kind], schema against roots.schema and docs under roots.docs. For patterns, blocks and widgets, contract opens editable source. Resolve surface against roots.surface for runnable A2UI. The full records: components.manifest.json beside this file, and each contract.`,
+  description: `Nowind ${VERSION}: every component, pattern, block and widget, one short record each, for an agent picking a part. props is name: type (* when required, a|b for its values); example is the root A2UI node. Include exampleChildren, when present, in the same flat components array. The status is stable, new (this release) or unreleased. Every part needs load.css; load lists anything more (keys of load below), and icons: true means at least one example draws Phosphor icons (requires.icons). An item lists a2ui in load when its primary Docs example imports the controls helper. Resolve contract under roots.contract[kind] at the package root, outside dist/. Resolve schema against roots.schema and docs under roots.docs. For patterns, blocks and widgets, contract opens editable source. Resolve surface against roots.surface for runnable A2UI. The full records: components.manifest.json beside this file, and each contract.`,
   version: VERSION,
   compositions: {
     source: "contract",
@@ -183,14 +183,20 @@ const chooser = {
 for (const p of ["packages/catalogs/dist/chooser.json", "packages/a2ui/dist/manifests/chooser.json"]) writeJson(p, chooser);
 
 // ---- The registries the contract packages ship (#6) ----
+// Keep package-relative file paths for npm and mirrors. A search result can appear
+// without the base at the top of the index, so each source also has a complete URL.
+function sourceFile(dir, id) {
+  const file = `${dir}/${id}.json`;
+  return { file, url: cdn(dir === "components" ? "components" : "patterns", file) };
+}
 writeJson("packages/components/dist/index.json", {
-  description: `@nowind-ui/components ${VERSION}: every component contract, the schemas, the modules, the types and the inline icons this package ships. Resolve pathFields against base relative to this index URL. For npm use npmOverrides[path] when listed. Otherwise join package and path with a slash.`,
+  description: `@nowind-ui/components ${VERSION}: every component contract, the schemas, the modules, the types and the inline icons this package ships. Open a component’s url for the contract. Resolve pathFields against base relative to this index URL. For npm use npmOverrides[path] when listed. Otherwise join package and path with a slash.`,
   version: VERSION,
   package: NAMES.components,
   base: "../",
   pathFields: ["components[].file", "schemas[]", "modules[]", "types", "icons"],
   npmOverrides: { "dist/types.d.ts": NAMES.components + "/types.d.ts", "dist/icons/index.js": iconImports.icons.npm },
-  components: Object.values(contracts).map((c) => ({ id: c.id, name: c.name, a2ui: c.a2ui?.name || null, file: `components/${c.id}.json` })),
+  components: Object.values(contracts).map((c) => ({ id: c.id, name: c.name, a2ui: c.a2ui?.name || null, ...sourceFile("components", c.id) })),
   schemas: readdirSync(join(root, "packages/components/schema")).sort().map((n) => `schema/${n}`),
   modules: readdirSync(join(root, "packages/components/lib")).filter((n) => n.endsWith(".mjs")).sort().map((n) => `lib/${n}`),
   types: "dist/types.d.ts",
@@ -207,11 +213,11 @@ function sourceEntries(dir, trees) {
   return Object.values(trees).map(({ id, name }) => {
     const entry = catalog[dir][id];
     const sizes = entry.sizes && Object.fromEntries(Object.entries(entry.sizes).map(([size, part]) => [size, { dependencies: dependencies(part) }]));
-    return { id, name, file: `${dir}/${id}.json`, surface: `#/${dir}/${id}`, ...(sizes ? { sizes } : { dependencies: dependencies(entry) }) };
+    return { id, name, ...sourceFile(dir, id), surface: `#/${dir}/${id}`, ...(sizes ? { sizes } : { dependencies: dependencies(entry) }) };
   });
 }
 writeJson("packages/patterns/dist/index.json", {
-  description: `@nowind-ui/patterns ${VERSION}. Resolve pathFields against base relative to this index URL. For npm join package and path with a slash. Load schemaDependencies by filename. Open file to edit a source tree. Resolve surface against catalog for runnable A2UI. Read dependencies for the expanded component IDs, per size for widgets.`,
+  description: `@nowind-ui/patterns ${VERSION}. Resolve pathFields against base relative to this index URL. For npm join package and path with a slash. Load schemaDependencies by filename. Open a tree’s url to edit its source. Resolve surface against catalog for runnable A2UI. Read dependencies for the expanded component IDs, per size for widgets.`,
   version: VERSION,
   package: NAMES.patterns,
   base: "../",
@@ -327,11 +333,11 @@ const readme = read("README.md");
 const rules = (readme.split("Rules that keep generated markup on the system:")[1] || "").split(/\n\n(?!- )/)[0].split("\n").filter((l) => l.startsWith("- ")).map((l) => l.slice(2).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")) || [];
 if (!rules.length) throw new Error("agents: README.md has no rules under \"Rules that keep generated markup on the system:\"");
 const registries = [
-  ["components.index.json", cdn("catalogs", "dist/components.index.json"), "Choose by kind and id. For components use example and exampleChildren. For patterns, blocks and widgets open contract to edit or resolve surface against roots.surface to run. uses lists Docs slugs for further reading."],
+  ["components.index.json", cdn("catalogs", "dist/components.index.json"), "Choose by kind and id. For components use example and exampleChildren. Resolve contract against roots.contract[kind] to edit. For patterns, blocks and widgets resolve surface against roots.surface to run. uses lists Docs slugs for further reading."],
   ["chooser.json", cdn("catalogs", "dist/chooser.json"), "Find a part by job. Match kind and use to the index. An alternative with kind docs is a reading link."],
   ["components.manifest.json", cdn("catalogs", "dist/components.manifest.json"), "The full records: use, avoid and the classes each example uses"],
-  ["contracts", cdn("components", "dist/index.json"), "Component contracts, schemas and modules. Resolve paths against the index base. For npm check npmOverrides first."],
-  ["trees", cdn("patterns", "dist/index.json"), "Editable source trees and expanded component IDs. Resolve files against the index base. Register common.schema.json from schemaDependencies before validation."],
+  ["contracts", cdn("components", "dist/index.json"), "For props, keyboard behavior and accessibility, fetch the component’s url. The file path starts at the package root, outside dist/. For npm check npmOverrides first."],
+  ["trees", cdn("patterns", "dist/index.json"), "Open a pattern, block or widget’s url for editable source. Resolve file against base at the package root, outside dist/. Register common.schema.json from schemaDependencies before validation."],
   ["nowind.catalog.json", cdn("catalogs", "dist/nowind.catalog.json"), "Runnable A2UI surfaces and schemas. For Sign in use patterns[\"sign-in\"].components and its data. For widgets use sizes.<size>.components and the widget’s data."],
   ["types.d.ts", cdn("components", "dist/types.d.ts"), "TypeScript types: each contract's props and each A2UI node"],
   ["tokens.registry.json", cdn("nowind-ui", "dist/manifests/tokens.registry.json"), "Every token: purpose, derivation, whether it scales, avoid and instead, and the theme's switches"],
@@ -343,7 +349,7 @@ const registries = [
 const examples = EXAMPLES.map((e) => [e.kind, cdn("nowind-ui", `examples/${e.kind}.html`)]);
 const description = "Nowind is a plain CSS design system with theme tokens and utility classes. Link the core stylesheet and write HTML. New elements use the active theme without a build step.";
 const loadModel = `Link ${styles.core} first. Roles and recipes are optional packs. Check the pack field for each class. Add the packs you use after core, in either order. The role flag describes meaning. Both scope and p-surface are role classes. Core includes scope. Add roles for p-surface and recipes for btn. Fonts and Phosphor icons are optional. Load the lens script for .lens. Use the separate A2UI runtime to draw structured surfaces or wire scripted controls.`;
-const lookup = "Find bg-accent-1-9 in classes.manifest.json. Its pack is core and its declaration reads --accent-1-9. Look up that input in tokens.registry.json. Set it in your theme and keep the utility class in the HTML.";
+const lookup = `For keyboard behavior or props, open the contracts index. Find the component by ID and fetch its url. For example, Button is at ${cdn("components", "components/button.json")}\n\nFind bg-accent-1-9 in classes.manifest.json. Its pack is core and its declaration reads --accent-1-9. Look up that input in tokens.registry.json. Set it in your theme and keep the utility class in the HTML.`;
 const pageRecipe = `<!DOCTYPE html>
 <html lang="en">
 <head>

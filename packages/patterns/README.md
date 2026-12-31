@@ -4,7 +4,7 @@
 
 [Nowind](https://nowind.nonoun.io/)'s editable pattern, block and widget sources (sign in, a pricing section, an app shell, a weather card) as trees of the component contracts in `@nowind-ui/components`, with their schemas.
 
-**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.11.1/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.11.1/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
+**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.12.0/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.12.0/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
 
 ```bash
 npm install @nowind-ui/patterns
@@ -20,7 +20,7 @@ npm install @nowind-ui/patterns
 
 ## Load the patterns index
 
-Load `@nowind-ui/patterns/index.json` with npm. For each path listed by `pathFields`, join the package name and the path with a slash. For a browser, resolve `index.base` against the index response URL, then resolve each file or schema path against that base. For earlier indexes use `../` from `dist/index.json` and the same package name. Resolve each `surface` pointer against `index.catalog`.
+Load `@nowind-ui/patterns/index.json` with npm. For each path listed by `pathFields`, join the package name and the path with a slash. In a browser, open a tree’s versioned CDN `url` directly. To use the same host as the index, resolve `index.base` against the index response URL, then resolve each file or schema path against that base. For earlier indexes use `../` from `dist/index.json` and the same package name. Resolve each `surface` pointer against `index.catalog`.
 
 The source schemas refer to `common.schema.json` by filename. Register it under that key using the matching version of `@nowind-ui/components`. The patterns package already installs it. Run this example as a Node ES module to validate Sign in.
 
@@ -43,7 +43,7 @@ console.log(errors);
 
 In a browser fetch the dependency’s `url` directly. For an older index, use the components package at `index.version` and load `schema/common.schema.json`.
 
-From the CDN, with no install: `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.11.1/patterns/sign-in.json`, and the list of every tree at `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.11.1/dist/index.json`. Use these files to edit a design. A source node names a component contract such as `card`. A block can include a whole pattern. Rebuild the catalog after editing the source in a Nowind checkout.
+From the CDN, with no install: `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.12.0/patterns/sign-in.json`, and the list of every tree at `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.12.0/dist/index.json`. Use these files to edit a design. A source node names a component contract such as `card`. A block can include a whole pattern. Rebuild the catalog after editing the source in a Nowind checkout.
 
 To run Sign in, open the full catalog from the matching version of `@nowind-ui/catalogs`. Read `patterns["sign-in"].components` and `patterns["sign-in"].data`. The [catalog example](https://github.com/kimgranlund/nowind/tree/main/packages/catalogs) also shows how to choose a widget size. In this package’s index, `file` points to editable source and `surface` points into `catalog`. Read `dependencies` for the component IDs a pattern or block uses, or `sizes.medium.dependencies` for a medium widget.
 

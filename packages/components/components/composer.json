@@ -75,7 +75,7 @@
         "class": "flex flex-wrap items-center gap-1 ps-4 pe-4 pt-6 select-none",
         "when": "chips",
         "attrs": {
-          "role": "toolbar",
+          "role": "group",
           "aria-label": "Message context"
         },
         "children": [
@@ -375,7 +375,7 @@
   "a11y": {
     "role": "group (form)",
     "name": "Message.",
-    "keyboard": "With the Utility script or A2UI, Enter activates Send for a draft with text. Shift+Enter adds a line."
+    "keyboard": "With A2UI, Enter sends a draft with text and Shift+Enter adds a line. Tab moves from the message field to the toolbar. Use Left and Right to move between actions."
   },
   "alternatives": [
     {

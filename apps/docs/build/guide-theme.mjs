@@ -3,7 +3,7 @@ import { css, gallery, lab, palettesOnly, preview } from "./theme-preview.mjs";
 
 const { example } = JSON.parse(readFileSync(new URL("home.json", import.meta.url), "utf8"));
 const steps = Array.from({ length: 12 }, (_, i) => i + 1);
-// The released core needs the explicit steps. Color and Themes use the same recipe.
+// Color and Themes share the exact library steps, also supported before 1.12.0.
 export const crimsonTokens = {
   ...Object.fromEntries([...steps, ...steps.map(n => "a" + n)].map(step => [`--accent-1-${step}`, `var(--colors-crimson-${step})`])),
   "--accent-1-contrast": "var(--accent-1-contrast-white)",

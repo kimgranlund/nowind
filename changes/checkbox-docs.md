@@ -1,1 +1,0 @@
-- **Checkbox now links to Form controls in the agent index.** The chooser lists it under Forms with the shared page’s guidance. The index includes `a2ui` in the Checkbox entry’s `load` list.

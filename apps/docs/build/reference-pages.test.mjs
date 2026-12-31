@@ -1,4 +1,5 @@
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { changelog, docsLink, ITEMS, RELEASES, wrap_code } from "./templates.mjs";
@@ -117,4 +118,35 @@ test("inline paths offer breaks in WebKit and copied code stays intact", () => {
   const html = wrap_code("<code>" + path + "</code>" + source);
   assert.equal(html.split("<wbr>").length, 3);
   assert.ok(html.endsWith(source));
+});
+
+test("a bare period finds decimal classes and values through the URL filter", () => {
+  const rows = [["p-2.5", "padding: var(--spacing)"], ["opacity-50", "opacity: 0.5"], ["block", "display: block"]]
+    .map(([name, declaration]) => ({ firstElementChild: { firstChild: { textContent: "." + name } },
+      children: [null, { textContent: declaration }], id: name }));
+  const section = { querySelector: () => ({}), querySelectorAll: () => rows };
+  for (const [q, expected] of [[".", [false, false, true]], [".p-2.5", [false, true, true]]]) {
+    const location = new URL("https://example.org/classes.html?q=" + q);
+    const controls = new Map();
+    const document = {
+      querySelectorAll: selector => selector === "[data-classes]" ? [section] : [],
+      createElement: () => ({ remove() {} }),
+      getElementById(id) {
+        if (!id) return null;
+        if (!controls.has(id)) controls.set(id, { addEventListener() {}, getAttribute: () => "roles.html" });
+        return controls.get(id);
+      },
+    };
+    runInNewContext(read("apps/docs/shared/class-filter.js"), { document, window: { addEventListener() {} }, location, URL, URLSearchParams });
+    assert.deepEqual(rows.map(row => row.hidden), expected);
+  }
+});
+
+// WebKit exercises the rendered cases in docs-navigation.py. Guard both narrow exceptions in CI.
+test("layout checks distinguish inline text and hanging punctuation from block overflow", () => {
+  const script = read("apps/docs/shared/site.js");
+  assert.ok(script.includes('cs(k).display !== "inline"'));
+  assert.ok(script.includes('c.hangingPunctuation?.includes("last")'));
+  assert.ok(script.includes("rg.setEnd(n, n.length - 1)"));
+  assert.ok(script.includes("rg.getBoundingClientRect().right <= edge"));
 });

@@ -1,9 +1,12 @@
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { esc } from "../../../packages/components/lib/render.mjs";
+import { agentToolbar } from "./examples-conversation.mjs";
+import { PATTERNS } from "./pattern_docs.mjs";
 import { COMPONENTS, drawnWith } from "./component_docs.mjs";
-import { component_record } from "./templates.mjs";
+import { component_record, example_sources } from "./templates.mjs";
 
 const fields = COMPONENTS.filter(c => c.field);
 const catalog = JSON.parse(readFileSync("packages/catalogs/dist/a2ui.catalog.json", "utf8")).components;
@@ -39,6 +42,49 @@ test("component families offer a measured example for every case", () => {
   }
 });
 
+test("Agent toolbars share local keyboard behavior in live and copied examples", () => {
+  const helper = String(agentToolbar);
+  for (const slug of ["composer", "response-actions"]) {
+    const page = pages.get(slug);
+    assert.ok(page.script.includes(helper), slug);
+    assert.equal(page.catalog.controls, false);
+    const { example, variants, running } = sections({ slug });
+    const source = example.markdown + "\n" + variants.markdown;
+    const copies = [...source.matchAll(/### Utility\n\n```html\n(.*?)\n```/gs)].map(m => m[1]);
+    if (slug === "composer") {
+      assert.match(source, /role="group" aria-label="Message context"/);
+      copies.push(running.source);
+    }
+    for (const copy of copies) assert.ok(copy.includes(helper), slug);
+  }
+  for (const slug of ["agent-session", "floating-agent-session"]) {
+    const { html } = PATTERNS.find(p => p.slug === slug);
+    assert.ok(html.includes(helper), slug);
+    if (slug === "floating-agent-session") {
+      assert.match(html, /role="toolbar" aria-label="Chat actions"/);
+      assert.match(html.split('role="toolbar"')[0], / data-drag-key /);
+    }
+  }
+
+  const events = {};
+  const tools = [{}, { disabled: true }, { hidden: true }, {}];
+  const bar = { querySelectorAll: () => tools, addEventListener: (key, fn) => { events[key] = fn; } };
+  for (const tool of tools) tool.parentElement = bar;
+  tools[3].parentElement = { hidden: false };
+  for (const target of tools) target.focus = () => events.focusin({ target });
+  runInNewContext(`(${helper})(bar)`, {
+    bar, getComputedStyle: () => ({ direction: "ltr" }),
+    MutationObserver: class { constructor(fn) { events.change = fn; } observe() {} },
+  });
+  const stops = () => tools.map(button => button.tabIndex);
+  assert.deepEqual(stops(), [0, -1, -1, -1]);
+  events.keydown({ target: tools[0], key: "ArrowRight", preventDefault() {}, stopPropagation() {} });
+  assert.deepEqual(stops(), [-1, -1, -1, 0]);
+  tools[3].parentElement.hidden = true;
+  events.change();
+  assert.deepEqual(stops(), [0, -1, -1, -1]);
+});
+
 test("copied A2UI entries use required catalog properties and omit HTML slots", () => {
   for (const entry of fields) {
     const { example, variants } = sections(entry);
@@ -49,10 +95,68 @@ test("copied A2UI entries use required catalog properties and omit HTML slots", 
       const schema = catalog[payload.component];
       assert.ok(schema, entry.slug);
       for (const name of schema.required) assert.ok(Object.hasOwn(payload, name), entry.slug + "." + name);
-      for (const name of Object.keys(payload)) assert.ok(Object.hasOwn(schema.properties, name), entry.slug + "." + name);
-      assert.doesNotMatch(json, /<(button|div|input|span|a)\b/);
+      for (const name of Object.keys(payload)) {
+        assert.ok(Object.hasOwn(schema.properties, name), entry.slug + "." + name);
+        // Slots require component IDs. Text properties can legitimately contain HTML, as in Code block.
+        assert.notEqual(schema.properties[name].items?.$ref, "#/$defs/ComponentId", entry.slug + "." + name);
+      }
     }
   }
+});
+
+test("Split rejects HTML in either pane even without an explicit A2UI opt-out", () => {
+  const entry = fields.find(c => c.slug === "split");
+  const first = entry.field.cases[0];
+  for (const [slot, html] of [["start", "<article>Notes</article>"], ["end", '<img alt="" src="preview.png">']]) {
+    const item = { ...first, a2ui: true, props: { id: first.props.id, label: first.props.label, [slot]: [html] } };
+    const page = component_record({ ...entry, field: { ...entry.field, cases: [item] } });
+    assert.doesNotMatch(page.sections.find(s => s.id === "example").markdown, /^### A2UI$/m, slot);
+  }
+});
+
+test("Setup and preview use the controls helper only where required", () => {
+  const requiresHelper = new Set(["password-field", "range-slider", "menubar", "split"]);
+  for (const entry of fields) {
+    const { slug } = entry;
+    const page = pages.get(slug);
+    const setup = sections(entry).example.markdown.split("```html\n")[1].split("```")[0];
+    const required = requiresHelper.has(slug);
+    assert.equal(page.catalog.controls, required, slug);
+    assert.equal(setup.includes("/dist/js/a2ui.bundle.js"), required, slug);
+    for (const [script, expected] of [[page.script, required || slug === "avatar"], [setup, required]]) {
+      assert.equal(script.includes("import { controls }"), expected, slug);
+      assert.equal(script.includes("controls(document)"), expected, slug);
+    }
+  }
+});
+
+test("Avatar adds the controls helper only to the picture", () => {
+  const page = pages.get("avatar");
+  assert.equal(page.catalog.scripted, true);
+  assert.equal(page.catalog.controls, false);
+  const variants = page.sections.find(section => section.id === "variants").markdown;
+  const [picture, group] = [...variants.matchAll(/### Utility\n\n```html\n(.*?)\n```/gs)].map(m => m[1]);
+  assert.match(picture, /<img [^>]*data-fallback/);
+  assert.ok(picture.includes("@nowind-ui/a2ui@" + page.version + "/dist/js/a2ui.bundle.js"));
+  assert.match(picture, /controls\(document\)/);
+  assert.doesNotMatch(group, /<script/);
+});
+
+test("picker lint locations identify the module responsible for each case", () => {
+  const sources = example_sources();
+  for (const entry of fields) {
+    const { source, cases } = entry.field;
+    assert.match(source, /^apps\/docs\/build\/examples-[a-z]+\.mjs$/);
+    assert.ok(existsSync(source), source);
+    for (const item of cases) {
+      assert.ok(sources.some(([where, html]) => where.startsWith(source + " " + entry.slug + " ") && html === item.markup), item.title);
+    }
+  }
+});
+
+test("the static Media card hides the decorative icon", () => {
+  const media = fields.find(c => c.slug === "media-card");
+  assert.match(media.html, /<i [^>]*aria-hidden="true"[^>]*>/);
 });
 
 test("the shared form page separates checkbox, switch and radio examples", () => {

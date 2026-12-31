@@ -1,7 +1,7 @@
 // The initial page, live picker and Markdown all use the same props and renderer.
 // Controls without an interactive picker keep their authored example.
 import { esc, render, renderTree } from "../../../packages/components/lib/render.mjs";
-import { contextFrame, detailsFrame } from "./component_docs.mjs";
+import { contextFrame, detailsFrame, TOOLBAR_SCRIPT } from "./component_docs.mjs";
 
 function fields(contract) {
   const choices = (name) => contract.props[name].values;
@@ -73,8 +73,9 @@ function propsFor(contract, { tone, size, icon, state, action, options, group, l
   if (contract.id === "segmented") return { ...example("range"), value };
   if (contract.id === "action-menu" || contract.id === "context-menu") {
     const sample = example(menu);
-    return { ...sample, id: "doc-" + menu + "-menu", options: sample.options.map(({ icon, ...item }) =>
-      icon && icons !== "hide" ? { ...item, icon } : item) };
+    // Picker changes update the current options. Keep the original order and an untouched sample.
+    const options = icons === "hide" ? sample.options.map(({ icon, ...item }) => item) : sample.options.map(item => ({ ...item }));
+    return { ...sample, id: "doc-" + menu + "-menu", options };
   }
   if (contract.id === "split-button") {
     const sample = action === "export" ? {
@@ -125,17 +126,6 @@ function frame(contract, props) {
   return contract.frames?.[key] ?? ["", ""];
 }
 
-function rove(bar) {
-  const tools = [...bar.querySelectorAll("button:not([disabled])")];
-  function select(tool) {
-    for (const button of tools) button.tabIndex = button === tool ? 0 : -1;
-  }
-  select(tools[0]);
-  bar.addEventListener("focusin", e => {
-    if (tools.includes(e.target)) select(e.target);
-  });
-}
-
 // A bound choice is marked by the tree renderer. A bare render would leave every segment unpressed.
 function drawExample(contract, props) {
   if (contract.id !== "segmented") {
@@ -173,7 +163,7 @@ function sources(contract, props, markup) {
   return src;
 }
 
-function activate(contract, notes) {
+function activate(contract, notes, refreshToolbar) {
   const root = document.getElementById("example");
   const live = root.querySelector("#live");
   const code = root.querySelector("#code code");
@@ -209,7 +199,7 @@ function activate(contract, notes) {
     const markup = format(drawExample(contract, props));
     live.innerHTML = markup;
     if (contract.id === "toolbar") {
-      rove(live.querySelector("[role=toolbar]"));
+      refreshToolbar(document);
       root.querySelector("#pick-dividers").disabled = state.group === "compact";
     }
     if (contract.id === "context-menu") root.querySelector("#pick-icons").disabled = state.menu === "layer";
@@ -300,10 +290,11 @@ function setup(version, menu, weights, segmented, toolbar) {
     }
   }
 </script>`;
-  const focus = toolbar ? `\n  ${rove.toString().replaceAll("\n", "\n  ")}\n  for (const bar of document.querySelectorAll("[role=toolbar]")) rove(bar);` : "";
-  return menu || toolbar ? css + `\n<script type="module">
-  import { controls } from "${cdn}@nowind-ui/a2ui@${version}/dist/js/a2ui.bundle.js";
-  controls(document);${focus}
+  const bundle = cdn + "@nowind-ui/a2ui@" + version + "/dist/js/a2ui.bundle.js";
+  if (toolbar) return css + "\n" + TOOLBAR_SCRIPT.replace("../../packages/a2ui/src/a2ui.js", bundle);
+  return menu ? css + `\n<script type="module">
+  import { controls } from "${bundle}";
+  controls(document);
 </script>` : css;
 }
 
@@ -393,8 +384,7 @@ export function picker(contract, version) {
   const script = [
     'import { render, renderTree } from "../../packages/components/lib/render.mjs";',
     ...(menu || toolbar ? ['import { controls } from "../../packages/a2ui/src/a2ui.js";', "controls(document);"] : []),
-    ...(toolbar ? [rove, 'for (const bar of document.querySelectorAll("#disabled [role=toolbar]")) rove(bar);'] : []),
-    propsFor, format, frame, drawExample, sources, activate, `activate(${js(data)}, ${js(notes)});`,
+    propsFor, format, frame, drawExample, sources, activate, `activate(${js(data)}, ${js(notes)}${toolbar ? ", controls" : ""});`,
   ].join("\n");
   const combinations = menus.reduce((prev, menu) => prev.flatMap(state =>
     menu.options.map(([value]) => ({ ...state, [menu.key]: value }))), [{}]);

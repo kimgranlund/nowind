@@ -1,1 +1,0 @@
-- **Load contracts from the package indexes.** The components and patterns indexes now tell you where their file paths start. The components index gives npm imports for types and icons. The patterns index identifies the matching common schema for validation. Existing paths still work.

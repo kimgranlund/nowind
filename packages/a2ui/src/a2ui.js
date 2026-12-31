@@ -28,19 +28,24 @@ export async function loadCatalog(url = new URL("../../catalogs/dist/a2ui.catalo
   return { catalog, contracts };
 }
 
-// Controls that work without the catalog, wired once per element (a surface, or a docs page): a toolbar's arrow keys
+// Controls that work without the catalog, wired once per element (a surface, or a docs page): a toolbar's single Tab stop, arrow keys
 // and toggles, a password's show key, a picture that failed to load, menus (action menus, context menus and menubars), a
 // range slider's two handles, and a resizable split's handle
 // (drag it, or Left, Right, Home and End on it).
 const WIRED = new WeakSet();
 export function controls(el) {
+  toolbars(el);  // a host may have new markup, even if its handlers are already wired
   if (WIRED.has(el)) return;
   WIRED.add(el);
   menus(el);
+  el.addEventListener("focusin", (e) => {
+    const bar = e.target.closest?.("[role=toolbar]");
+    if (bar) toolbar(bar, e.target);
+  });
   for (const t of ["input", "pointerover"]) el.addEventListener(t, (e) => { const pair = e.target.closest?.(".range-pair"); if (pair) between(pair, e.target); });
   el.addEventListener("click", (e) => {
     const b = e.target.closest?.("[role=toolbar] button[aria-pressed]");
-    if (b) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+    if (b && !b.matches(":disabled, [aria-disabled=true]")) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
     const key = e.target.closest?.("[data-reveal]");
     if (key) reveal(key, key.getAttribute("aria-pressed") !== "true");
   });
@@ -50,12 +55,34 @@ export function controls(el) {
   el.addEventListener("submit", (e) => { for (const key of e.target.querySelectorAll?.("[data-reveal]") ?? []) reveal(key, false); });
   el.addEventListener("keydown", (e) => {
     const bar = e.target.closest?.("[role=toolbar]");
-    if (bar && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
-      const tools = [...bar.querySelectorAll("button:not([disabled])")], i = tools.indexOf(document.activeElement);
-      if (i < 0) return;
+    if (bar && !e.defaultPrevented && e.key === "Tab" && disabledTool(e.target)) {
+      // Native Tab starts at the clicked tool. Suspend the enabled stop until
+      // blur so Tab leaves once and an immediate reverse Tab can get back.
+      // A page that cancels Tab never blurs the tool, so restore on timeout too.
+      const button = e.target;
+      const { buttons, stop } = toolbar(bar);
+      if (stop) {
+        stop.setAttribute("tabindex", "-1");
+        const restore = () => {
+          button.removeEventListener("blur", restore);
+          clearTimeout(timer);
+          if (!buttons.some(b => b.getAttribute("tabindex") === "0")) toolbar(bar, stop);
+        };
+        const timer = setTimeout(restore);
+        button.addEventListener("blur", restore);
+      }
+      return;
+    }
+    if (bar && !e.defaultPrevented && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+      const { buttons, tools } = toolbar(bar, e.target);
+      if (!tools.length || !buttons.includes(e.target)) return;
       const step = (e.key === "ArrowRight") !== (getComputedStyle(bar).direction === "rtl") ? 1 : -1;
       e.preventDefault();
-      (e.key === "Home" ? tools[0] : e.key === "End" ? tools.at(-1) : tools[(i + step + tools.length) % tools.length]).focus();
+      // An aria-disabled button can still receive focus from a click. Start there,
+      // but only move to a usable neighbour, including when wrapping.
+      const order = step > 0 ? buttons : buttons.reverse();
+      const next = order.slice(order.indexOf(e.target) + 1).find(b => tools.includes(b));
+      (e.key === "Home" ? tools[0] : e.key === "End" ? tools.at(-1) : next ?? (step > 0 ? tools[0] : tools.at(-1))).focus();
       return;
     }
     const h = e.target.closest?.("[role=separator][aria-valuenow][aria-controls]");
@@ -259,6 +286,72 @@ function menus(el) {
   });
 }
 const rove = (items, on) => { for (const x of items) x.setAttribute("tabindex", x === on ? "0" : "-1"); };
+const TOOL_OWNER = "[role=toolbar], [popover], [role=menu], [role=menubar], [role=listbox], [role=tablist], [role=radiogroup]";
+function disabledTool(target) {
+  return target.closest?.(TOOL_OWNER)?.matches("[role=toolbar]") && target.closest("button")?.matches("[aria-disabled=true]");
+}
+// One Tab stop per toolbar. A nested menu or listbox owns its own focus. Ignore hidden tools
+// inside a bar, but still prepare a whole bar before its containing panel opens.
+function toolbar(bar, current = bar.getRootNode?.().activeElement) {
+  const buttons = [...bar.querySelectorAll("button")].filter(b => b.closest(TOOL_OWNER) === bar);
+  const eligible = buttons.filter(b => !b.matches(":disabled, [disabled], [aria-disabled=true]") && !bar.contains(b.closest("[hidden], [inert]")));
+  const visible = eligible.filter(b => !b.checkVisibility || b.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true }));
+  // Prepare a stop even when the entire bar is inside a closed panel.
+  const tools = visible.length || !bar.checkVisibility || bar.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true }) ? visible : eligible;
+  const stop = tools.includes(current) ? current : tools.find(b => b.getAttribute("tabindex") === "0") ?? tools[0];
+  rove(buttons, stop);
+  return { buttons, tools, stop };
+}
+// Visibility can change through an ancestor or a media query without a mutation
+// inside the bar or a resize. Refresh before native Tab chooses a destination,
+// including when focus starts outside the host or the toolbar is in a shadow root.
+// A Surface replaces its bars on redraw. The document must not retain them.
+const TAB_BARS = new WeakMap();
+function watchTab(bar) {
+  const doc = bar.ownerDocument;
+  if (!doc) return;
+  if (!TAB_BARS.has(doc)) {
+    const refs = new Set();
+    const release = new FinalizationRegistry(ref => refs.delete(ref));
+    const refresh = () => {
+      for (const ref of refs) {
+        const b = ref.deref();
+        if (!b) refs.delete(ref);
+        else if (b.isConnected !== false) toolbar(b);
+      }
+    };
+    doc.addEventListener("keydown", event => { if (event.key === "Tab") refresh(); }, true);
+    doc.defaultView?.addEventListener("resize", refresh);
+    TAB_BARS.set(doc, { refs, release });
+  }
+  const { refs, release } = TAB_BARS.get(doc);
+  const ref = new WeakRef(bar);
+  refs.add(ref);
+  release.register(bar, ref);
+}
+const WATCHED = new WeakSet();
+function toolbars(el) {
+  const init = bar => {
+    const { buttons } = toolbar(bar);
+    if (WATCHED.has(bar)) return;
+    WATCHED.add(bar);
+    watchTab(bar);
+    if (typeof MutationObserver === "undefined") return;
+    // A breakpoint can hide a button without changing any attributes. Watch the
+    // boxes too, and refresh the observed set when the author replaces a tool.
+    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => toolbar(bar));
+    for (const b of buttons) sizes?.observe(b);
+    new MutationObserver(records => {
+      const current = toolbar(bar);
+      if (sizes && records.some(r => r.type === "childList")) {
+        sizes.disconnect();
+        for (const b of current.buttons) sizes.observe(b);
+      }
+    }).observe(bar, { subtree: true, childList: true, attributeFilter: ["disabled", "aria-disabled", "hidden", "inert", "class", "style"] });
+  };
+  if (el.matches?.("[role=toolbar]")) init(el);
+  for (const bar of el.querySelectorAll?.("[role=toolbar]") ?? []) init(bar);
+}
 // A password's show key: pressed, its field (aria-controls) shows what was typed; a form being sent hides it again, so a
 // browser never saves the password as plain text.
 function reveal(key, on) {
@@ -426,6 +519,7 @@ export class Surface {
       this.#filter(this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`));
     }
     this.#toasts();
+    toolbars(this.el);
     focused?.();
   }
 
@@ -760,6 +854,7 @@ export class Surface {
     this.#send(node, this.#context(node));
   }
   #press(e) {
+    if (disabledTool(e.target)) return;
     const wrap = e.target.closest("[data-a2ui-node]");
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
     if (this.contracts[node?.component]?.a2ui?.action === "enter") return;  // a field's action is its Enter, not its Show password key

@@ -161,7 +161,28 @@ test("second copies keep local references and radio groups separate", () => {
 test("second copies isolate CSS anchor names beyond Docs widgets", () => {
   const source = '<i style="--anchor:--pin"></i><span style="--x: 5%; --anchor: --pin; --anchor-color: --ink">--anchor: --pin</span>';
   assert.equal(secondInstance(source),
-    '<i style="--anchor:--second-pin"></i><span style="--x: 5%; --anchor: --second-pin; --anchor-color: --ink">--anchor: --pin</span>');
+    '<i style="--anchor:--second-pin" data-nw-anchor-copy></i><span style="--x: 5%; --anchor: --second-pin; --anchor-color: --ink" data-nw-anchor-copy>--anchor: --pin</span>');
+});
+
+test("anchor isolation handles either quote style and leaves isolated names alone", () => {
+  const source = `<i style='--anchor:--pin'></i><b style="--x: 1; --anchor: --pin"></b><code>--anchor: --pin</code>`;
+  const copy = secondInstance(source);
+  assert.equal(copy, `<i style='--anchor:--second-pin' data-nw-anchor-copy></i><b style="--x: 1; --anchor: --second-pin" data-nw-anchor-copy></b><code>--anchor: --pin</code>`);
+  assert.equal(secondInstance(copy), copy);
+});
+
+test("copies isolate authored second-prefixed anchors without rewriting code or labels", () => {
+  const text = `<code>&lt;i style='--anchor:--pin'&gt;</code><b title="example style='--anchor:--pin'">label</b>`;
+  const script = `<script>const sample = "<i style='--anchor:--pin'>";</script>`;
+  const source = `<i style="--anchor:--pin"></i><b title="Keep data-nw-anchor-copy here" style='--anchor:--second-pin'></b><em style="--anchor:--pin"></em>`;
+  const copy = secondInstance(text + script + source);
+  assert.ok(copy.startsWith(text + script));
+  const names = [...copy.slice((text + script).length).matchAll(/--anchor:(--[\w-]+)/g)].map(m => m[1]);
+  assert.equal(names.length, 3);
+  assert.equal(names[0], names[2]);
+  assert.notEqual(names[0], names[1]);
+  assert.ok(names.every(name => name !== "--pin" && name !== "--second-pin"));
+  assert.equal(secondInstance(copy), copy);
 });
 
 test("copied widgets isolate their radio groups, tooltip targets and CSS anchors", () => {

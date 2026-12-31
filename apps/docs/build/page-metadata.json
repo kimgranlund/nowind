@@ -141,7 +141,7 @@
     "intro": "Type a message to reveal Send. In these examples, Send clears the draft and Attach shows a filename. The file and message stay on your device. Dictation is disabled."
   },
   "c-context-menu.html": {
-    "description": "Open a context menu with a right-click or press Shift+F10 when the area has focus.",
+    "description": "Offer commands for the item someone points to or focuses. Compare the menus for a canvas and a layer.",
     "intro": "Use a context menu when the commands depend on where someone right-clicks. A canvas offers Paste, while a layer offers Arrange. Use an action menu when a button alone opens the commands.",
     "exampleNote": "Right-click and release, or focus the area and press Shift+F10. The button opens the same menu. Your app supplies the commands and shortcuts."
   },
@@ -339,7 +339,7 @@
     "intro": "A text field asks for one short answer. The label names the input, and the line below it can explain how to answer or what to fix."
   },
   "c-text-trigger.html": {
-    "description": "Open a popover from a plain text button. Try a leading icon, a detail after the label and the disabled state.",
+    "description": "Show file details in a popover without leaving the page. Use a text trigger to keep the label in line with nearby text.",
     "intro": "A text trigger opens a popover without moving you away from the page. Its label lines up with surrounding text and the caret shows when the panel is open."
   },
   "c-textarea.html": {

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { geometry } from "./component-geometry.mjs";
 import { COMPONENTS } from "./component_docs.mjs";
 import { component_record } from "./templates.mjs";
 
@@ -13,7 +14,10 @@ for (const slug of ["text-trigger", "link", "toolbar", "context-menu"]) {
     const source = sections.example.markdown;
     const payload = JSON.parse(source.match(/```json\n(.*?)\n```/s)[1]);
     const item = catalog.components.find(c => c.slug === slug);
-    assert.equal(item.scripted, ["toolbar", "context-menu"].includes(slug));
+    const needsControls = ["toolbar", "context-menu"].includes(slug);
+    assert.equal(item.scripted, needsControls);
+    assert.equal(page.catalog.controls, needsControls);
+    assert.equal(source.includes("controls(document)"), needsControls);
     assert.ok(sections.tokens.rows.length >= 3);
     assert.ok(sections.variants.groups[0].items.length >= 2);
     assert.ok(sections.geometry.html.includes('data-diagram="' + slug + '"'));
@@ -38,6 +42,7 @@ for (const slug of ["text-trigger", "link", "toolbar", "context-menu"]) {
       for (const code of [source, sections.disabled.source]) {
         assert.match(code, /controls\(document\)/);
         assert.match(code, /tabIndex/);
+        assert.doesNotMatch(code, /addEventListener\(["']keydown/);
       }
     } else {
       for (const [code, id] of [[source, "doc-canvas-menu"], [sections.layer.source, "cx-ctx"], [sections.layer.source, "cx-layer"]]) {
@@ -49,3 +54,30 @@ for (const slug of ["text-trigger", "link", "toolbar", "context-menu"]) {
     }
   });
 }
+
+test("Icon button needs controls only in its toolbar example", () => {
+  const page = component_record(COMPONENTS.find(c => c.slug === "icon-button"));
+  assert.equal(page.catalog.controls, false);
+  assert.equal(page.catalog.scripted, true);
+  const { example, toolbar } = Object.fromEntries(page.sections.map(s => [s.id, s]));
+  assert.doesNotMatch(example.markdown, /controls\(document\)/);
+  assert.match(toolbar.source, /controls\(document\)/);
+  assert.match(toolbar.source, /tabIndex/);
+  assert.doesNotMatch(toolbar.source, /addEventListener\(["']keydown/);
+});
+
+test("Action menu preserves option key order in copied JSON", () => {
+  const menu = JSON.parse(readFileSync("packages/components/components/action-menu.json"));
+  const page = component_record(COMPONENTS.find(e => e.slug === menu.id));
+  const source = page.sections.find(s => s.id === "example").markdown;
+  const payload = JSON.parse(source.match(/```json\n(.*?)\n```/s)[1]);
+  assert.equal(JSON.stringify(payload.options), JSON.stringify(menu.examples[0].props.options));
+});
+
+test("Link geometry follows the standalone type utility", () => {
+  const link = JSON.parse(readFileSync("packages/components/components/link.json"));
+  assert.match(geometry(link).markdown, /Standalone text \| 4 \| 16 px/);
+  const kind = link.root.variants.kind;
+  kind.standalone = kind.standalone.replace("text-base", "text-sm");
+  assert.match(geometry(link).markdown, /Standalone text \| 3\.5 \| 14 px/);
+});
