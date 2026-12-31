@@ -333,8 +333,6 @@ export const BREAKS = [
   ["chat that takes a broken connection for the end", "apps/playground/agent-chat/chat.js", (s) => s.replace("if (!view.ended && !ctrl.signal.aborted) throw", "if (false) throw"), "an answer that ends without its last word was broken off"],
   ["chat that forgets its talk on a reload", "apps/playground/agent-chat/chat.js", (s) => s.replace("if (was?.history.length) restore(cur, was.history);", ""), "a reload keeps the talk"],
   ["chat that forgets an answer under way", "apps/playground/agent-chat/chat.js", (s) => s.replace("if (leaving && cur.turn)", "if (false)"), "a page left during an answer keeps what came"],
-  ["chat that sends an answer too long for the server", "apps/playground/agent-chat/talk.js", (s) => s.replace('role === "assistant" && content.length > chars', "false"), "a long talk still gets its answer"],
-  ["chat that sends the public server more than it takes", "apps/playground/agent-chat/chat.js", (s) => s.replace("server ? PUBLIC : HERE", "HERE"), "a long talk still gets its answer"],
   ["chat that sends while a word is composed", "apps/playground/agent-chat/talk.js", (s) => s.replace(" && !e.isComposing && e.keyCode !== 229", ""), "the Enter that ends a composed word doesn't send"],
   ["gateway silent on words cut at the length limit", "apps/playground/playground-agent.mjs", (s) => s.replace("cutOff ? { cut: true }", "false ? { cut: true }"), "complete says it was cut"],
   ["changelog page that hangs on a bold that never closes", "apps/docs/build/templates.mjs", (s) => s.replaceAll("|[^*`]|`(?![^`]*`))+", "|[^*])+"), "read_releases couldn't run (stopped after 20 seconds"],

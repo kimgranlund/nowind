@@ -83,15 +83,14 @@ const said = (t) => ({ type: "delta", text: t });
 const done = { type: "complete", tokens: 9, duration: 1 };
 const settle = () => new Promise((r) => setTimeout(r, 20));
 
-// The chat on its page (far: no local gateway, so the public server), with a tab's storage; answers are played in order, each a function that gives a Response or throws.
-async function chat({ store = new Map(), project = "agent-chat", answers = [], far = false } = {}) {
+// The chat on its page, with a tab's storage; answers are played in order, each a function that gives a Response or throws.
+async function chat({ store = new Map(), project = "agent-chat", answers = [] } = {}) {
   const page = {}, body = new El("body", page), on = {}, sent = [];
   body.innerHTML = `<div data-agent-chat data-session="session.json"><div data-feed></div><div data-composer-slot></div></div><p data-note hidden></p>${project === "studio" ? "<div data-canvas></div>" : ""}`;
   Object.assign(page, { currentScript: { src: pathToFileURL(join(root, `apps/playground/${project}/chat.js`)).href }, activeElement: body, createElement: (tag) => new El(tag, page), querySelector: (s) => body.querySelector(s) });
   const local = (url) => new Response(readFileSync(new URL(url)));
   const fetch = async (url, init) => {
-    if (!String(url).includes("/api/playground/")) return local(url);
-    if (far && String(url).startsWith("/api")) return new Response("", { status: 404 });
+    if (!String(url).startsWith("/api")) return local(url);
     if (/config$/.test(url)) return json({ hasKey: true, models: [{ value: "sonnet-5.6", label: "Sonnet", thinkingOptions: [{ value: "low", label: "Low" }] }] });
     sent.push(JSON.parse(init.body).messages);
     return answers.shift()(init);
@@ -175,18 +174,5 @@ test("a kept talk that isn't one is left alone", () => {
   const store = (v) => ({ getItem: () => v }); for (const v of [null, "{", "{}", '{"history":[{"role":"system","content":"x"}]}', '{"history":[{"role":"user"}]}']) assert.equal(talk.kept("a", store(v)), null);
 });
 test("a long talk sends its newest messages, from a person's on", () => {
-  const m = (role, i) => ({ role, content: String(i), cut: true }), all = [m("user", 0), m("assistant", 1), m("user", 2), m("assistant", 3), m("user", 4)]; assert.deepEqual(talk.sent(all, { most: 4 }).map((x) => x.content), ["2", "3", "4"]);
-});
-test("a very long answer goes with its end, and what doesn't fit stays behind", () => {
-  const m = (role, content) => ({ role, content }), long = `start${"é".repeat(30000)}end`;
-  const [, answer] = talk.sent([m("user", "a"), m("assistant", long), m("user", "b")], { chars: 20000 }); assert.equal(answer.content.length, 20000); assert.match(answer.content, /^\[The start of this answer is left out\.\]\né+end$/);
-  const all = Array.from({ length: 31 }, (_, i) => m(i % 2 ? "assistant" : "user", `${i} ${"é".repeat(2000)}`)), got = talk.sent(all, { most: 20, room: 48 * 1024 });
-  assert.equal(got[0].role, "user"); assert.equal(got.at(-1), got.find((x) => x.content.startsWith("30 "))); assert.ok(got.length >= 9 && new TextEncoder().encode(JSON.stringify(got)).length <= 48 * 1024);
-  assert.deepEqual(talk.sent([m("user", "a"), m("assistant", "b"), m("user", long)], { chars: 20000, room: 10 }), [m("user", long)]);
-});
-test("a long talk still gets its answer", async () => {
-  for (const far of [false, true]) {
-    const c = await chat({ project: "studio", far, answers: Array.from({ length: 6 }, () => () => lines(said("x".repeat(25000)), done)) }); for (const words of ["1", "2", "3", "4", "5", "6"]) await c.say(words);
-    const last = c.sent.at(-1); assert.ok(last.every((x) => x.content.length <= 20000)); assert.deepEqual([last.length, last[0].role, last.at(-1).content], [far ? 5 : 11, "user", "6"]);
-  }
+  const m = (role, i) => ({ role, content: String(i), cut: true }), all = [m("user", 0), m("assistant", 1), m("user", 2), m("assistant", 3), m("user", 4)]; assert.deepEqual(talk.sent(all, 4).map((x) => x.content), ["2", "3", "4"]);
 });
