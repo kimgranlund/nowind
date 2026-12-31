@@ -1,0 +1,100 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { docsLink, ITEMS, RELEASES, wrap_code } from "./templates.mjs";
+
+const read = file => readFileSync(file, "utf8");
+const page = slug => read("apps/docs/docs/" + slug + ".html").split("<main ")[1];
+const manifest = name => JSON.parse(read("packages/core/generated/" + name + ".manifest.json"));
+const search = JSON.parse(read("apps/docs/shared/search.json"));
+
+test("unknown Docs slugs fail before navigation renders", () => {
+  for (const slug of ["missing-guide", "constructor", "__proto__"]) {
+    assert.throws(() => docsLink(slug), /Unknown Docs slug/);
+  }
+});
+
+test("every feature guide has an overview link and a search entry", () => {
+  const cards = page("docs-home").split('id="guides"')[1].split("</section>")[0];
+  for (const slug of ["packages", "cli", "playground", "themes", "palette-seeds", "agents", "a2ui", "surface-tools"]) {
+    const [path, title] = docsLink(slug);
+    assert.ok(cards.includes('href="' + slug + '.html"'), slug);
+    assert.ok(search.some(([label, url, kind]) => url === path && kind === "Page" && label === title), slug);
+    assert.ok(search.some(([, url, kind]) => url.startsWith(path + "#") && kind === "Section"), slug);
+  }
+});
+
+test("the search index lists each widget with its summary", () => {
+  const widgets = search.filter(row => row[2] === "Widget");
+  const entries = ITEMS.filter(([, kind]) => kind === "w");
+  assert.equal(widgets.length, entries.length);
+  for (const [{ slug, name }] of entries) {
+    assert.ok(widgets.some(([title, url, , summary]) => title === name && url === "docs/w-" + slug + ".html" && summary), slug);
+  }
+});
+
+test("each class appears at its manifest target with its stylesheet", () => {
+  const rows = new Map();
+  for (const slug of ["classes", "roles"]) {
+    const html = page(slug);
+    for (const [, id, pack, name] of html.matchAll(/<li id="([^"]+)" data-row data-pack="([^"]+)"[^>]*>\s*<code[^>]*>\.([^< ]+)/g)) {
+      const key = "site/docs/" + slug + ".html#" + id;
+      assert.ok(!rows.has(key), key);
+      rows.set(key, [name, pack]);
+    }
+  }
+  const { classes } = manifest("classes");
+  assert.equal(rows.size, classes.length);
+  for (const c of classes) assert.deepEqual(rows.get(c.page), [c.class, c.pack], c.page);
+});
+
+test("type and space samples follow the generated scales", () => {
+  const html = page("type-space");
+  const rows = html.split("<tr>");
+  for (const t of manifest("theme/theme.typography").sizes) {
+    const cls = "text-" + t.token.slice(7);
+    const row = rows.find(r => r.includes('class="' + cls + '">Aa</span>'));
+    assert.ok(row?.includes(t.minPx + "–" + t.maxPx + "px") && row.includes(">" + t.lineHeight + "</td>"), cls);
+  }
+  for (const t of manifest("theme/theme.space").sizes) {
+    const n = t.multiplier * 4;
+    const row = rows.find(r => r.includes('href="classes.html#class-p-' + n + '"'));
+    assert.ok(row?.includes(" w-" + n + " ") && row.includes(t.minPx + "–" + t.maxPx + "px"), t.token);
+  }
+});
+
+test("Color and Themes include the published accent steps", () => {
+  const html = page("colour");
+  const palettes = JSON.parse(read("packages/core/src/theme/theme.colors.manifest.json")).palettes;
+  for (const name of Object.keys(palettes)) {
+    for (let i = 1; i <= 12; i++) assert.ok(html.includes('title="--' + name + "-" + i + '"'), name);
+  }
+  for (const slug of ["colour", "themes"]) {
+    const code = page(slug).split("<pre").slice(1).map(block => block.split("</pre>")[0]);
+    const override = code.find(s => s.includes("--accent-1-1: var(--colors-crimson-1)"));
+    for (const prefix of ["", "a"]) {
+      for (let i = 1; i <= 12; i++) {
+        const step = prefix + i;
+        assert.ok(override?.includes("--accent-1-" + step + ": var(--colors-crimson-" + step + ")"), slug + " " + step);
+      }
+    }
+  }
+});
+
+test("every release has a dated entry and a jump link", () => {
+  const html = page("changelog");
+  for (const [version, date] of RELEASES) {
+    const id = "v" + version.replaceAll(".", "-");
+    assert.ok(html.includes('href="#' + id + '">' + version + "</a>"), version);
+    const entry = html.split('id="' + id + '"')[1]?.split("</section>")[0];
+    assert.ok(entry?.includes('datetime="' + date + '"'), date);
+  }
+});
+
+test("inline paths offer breaks in WebKit and copied code stays intact", () => {
+  const path = "dist/js/a2ui.bundle.js";
+  const source = "<pre><code>" + path + "</code></pre>";
+  const html = wrap_code("<code>" + path + "</code>" + source);
+  assert.equal(html.split("<wbr>").length, 3);
+  assert.ok(html.endsWith(source));
+});
