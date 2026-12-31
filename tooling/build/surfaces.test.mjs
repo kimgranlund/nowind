@@ -228,12 +228,14 @@ test("docs share the product header actions and one control row", () => {
     assert.match(header, /aria-label="NOWIND"/);
     assert.deepEqual([...header.matchAll(/>([^<]+)<\/a>/g)].map(m => m[1]), ["Docs", "Components", "Patterns", "Playground"]);
     assert.equal(top.match(/data-search-open/g)?.length, 1, path);
-    assert.equal(top.match(/commandfor="site-map" command="show-modal"/g)?.length, 1, path);
+    assert.equal(top.match(/href="[^"]*docs\/site-map\.html"|href="site-map\.html"/g)?.length, 1, path);
     const controls = header.split("</nav>")[1];
     assert.deepEqual([...controls.matchAll(/aria-label="([^"]+)"/g)].map(m => m[1]), ["Site map", "Search", "Display settings", "Nowind on GitHub"]);
     assert.equal(controls.match(/\bsize-8 p-0 rounded-sm\b/g)?.length, 4, path);
-    actions ??= controls;
-    assert.equal(controls, actions, path);
+    // The one address in them that depends on the page.
+    const same = controls.replace(/href="[^"]*site-map\.html"/, 'href="site-map.html"');
+    actions ??= same;
+    assert.equal(same, actions, path);
   }
 });
 
@@ -450,7 +452,7 @@ test("Night Shift shares ticket artwork and copyable theme inputs with all eight
 
 test("each task guide is reachable from Docs, the menu, search and the published sitemap", () => {
   const html = docs("docs-home");
-  const menu = html.split('id="site-map-docs"')[1].split('role="tabpanel"')[0];
+  const menu = docs("site-map");
   const cards = html.split('<section id="guides"')[1].split("</section>")[0];
   const rows = JSON.parse(read("site/shared/search.json"));
   const sitemap = read("sitemap.xml");
@@ -474,6 +476,27 @@ test("each task guide is reachable from Docs, the menu, search and the published
   }
   const home = read("index.html").split('<section id="go"')[1].split("</section>")[0];
   for (const slug of ["packages", "classes", "components-index"]) assert.ok(home.includes('href="site/docs/' + slug + '.html"'), slug);
+});
+
+test("the site map has every page of the site once, in a named group, and its pictures can't act", () => {
+  const html = docs("site-map"), main = html.split("<main")[1].split("</main>")[0];
+  const shown = main.replace(/<template>[\s\S]*?<\/template>/g, "");
+  const links = [...shown.matchAll(/<a href="([^"#]+)" data-map-page/g)].map(m => new URL(m[1], "https://x.org/docs/").pathname.slice(1));
+  const rows = JSON.parse(read("site/shared/search.json")).map(([, url, kind]) => [url.replace(/(^|\/)$/, "$1index.html"), kind]);
+  const pages = new Set(rows.filter(([, kind]) => !["Section", "Class"].includes(kind)).map(([url]) => url));
+  pages.delete("docs/site-map.html");
+  assert.deepEqual(links.map(x => x.replace(/(^|\/)$/, "$1index.html")).sort(), [...pages].sort());
+  assert.ok(shown.includes(`>${pages.size} pages<`));
+  const groups = [...shown.matchAll(/<section id="([^"]+)"[\s\S]*?<\/section>/g)];
+  const side = [...shown.matchAll(/<a href="#([^"]+)"[^>]*>.*?data-map-number[^>]*>(\d+)</g)].map(m => [m[1], Number(m[2])]);
+  assert.deepEqual(side, groups.map(([section, id]) => [id, section.split("data-map-page").length - 1]));
+  for (const [picture] of main.matchAll(/<template>[\s\S]*?<\/template>/g)) {
+    // Tags only: a code sample's text may say href.
+    assert.doesNotMatch(picture.match(/<[a-z](?:"[^"]*"|[^"<>])*>/g).join("\n").replace(/="[^"]*"/g, "="), /<(?:a|script|iframe|video|audio)\b|\s(?:id|name|for|href|popover|popovertarget|commandfor)[=\s>]/, picture.slice(0, 300));
+    assert.doesNotMatch(picture, /\ssrc="(?!data:)/, picture.slice(0, 300));
+  }
+  // The way back works without script, and only here is it an X.
+  assert.match(html, /<a href="docs-home\.html" data-site-map-close [^>]*aria-label="Close site map">/);
 });
 
 test("search offers filters for every kind and can find a widget by its description", async () => {

@@ -17,7 +17,7 @@ export function check(root, { until } = {}) {
   const rel = (p) => relative(root, p);
 
   // 0. A page's own stylesheet (data-page-css) names no Nowind class: its rules are unlayered, so they would beat the
-  // utility of the same name wherever the site's chrome uses it (the site map's grid, for one).
+  // utility of the same name wherever the site's chrome uses it (a guide's grid, for one).
   {
     const bundle = readFileSync(join(root, "packages/core/dist", "nowind.min.css"), "utf8");
     const nowindClasses = new Set([...bundle.matchAll(/\.([a-zA-Z][\w-]*)(?![\w\\-])/g)].map((m) => m[1]));
@@ -252,20 +252,13 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
     if (on?.[0].replace(/\s+/g, " ").trim() !== "on: workflow_dispatch:") errors.push(`${file}: starts by something besides a person (workflow_dispatch alone); its answers are paid for.`);
     if (!/^    if: github\.ref == 'refs\/heads\/main'$/m.test(yml) || !/^    environment: cloudflare$/m.test(yml)) errors.push(`${file}: its job runs off main or outside the environment cloudflare.`);
   }
-  // 11. The home page, and the chrome every page has (the header, site map and footer) as a page in the site map
-  // has it, its own link marked, pass the page lint but for the choices below, each made on purpose and found once on
+  // 11. The home page, and the chrome every page has (the header and footer) as a page in a section has it, the
+  // section's link marked, pass the page lint but for the choices below, each made on purpose and found once on
   // a page: any other finding fails, and so does a line here that no longer names one.
   {
     const CHOICES = [
-      ["dialog: corner rounded-none", "h-dvh", "the site map fills the viewport, so it has no corner"],
-      ["dialog: padding p-0", "h-dvh", "the site map's header and columns pad themselves, so their rule runs edge to edge"],
-      ["dialog title text is text-base", "<h3 class=\"inline-flex items-center w-fit py-1", "a group's heading is a row as its pages are, so the columns share their baselines"],
-      ["<button> is sized by padding", "", "a site map tab is a row as the pages beside it are, and a row is padded so a name that wraps grows it"],
-      ["tab: height min-h-0", "w-fit py-1", "a site map tab, for the same reason"],
-      ["tab: padding py-1 px-0", "w-fit py-1", "a site map tab, for the same reason"],
       ["figure text is text-lg", "font-extrabold", "the wordmark fits one control row"],
       ["sets text-sm but has no kind", "<code class=\"block", "a code block takes the docs' code frames' size, which the size contract doesn't list"],
-      ["title text is text-base", "<a class=\"inline-flex items-center w-fit py-1", "the current page's link in the site map is bold on a row as the others are"],
     ];
     // These exceptions apply only to the product proof, not the shared chrome or hand pages.
     const PRODUCT = [
@@ -316,7 +309,7 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
   ["home page that breaks a rule of the page lint", "apps/docs/index.html", (s) => s.replace("text-lg state hover:border-neutral-7", "text-lg hover:bg-accent-1-4 hover:border-neutral-7"), "the page lint finds: <a> tints its fill"],
-  ["site map's current link that breaks a rule of the page lint", "apps/docs/components.html", (s) => s.replace(/(<a [^>]*aria-current="page"[^>]*class=")inline-flex/, "$1hover:bg-accent-1-4 inline-flex"), "components.html's chrome: the page lint finds: <a> tints its fill"],
+  ["header's current link that breaks a rule of the page lint", "apps/docs/components.html", (s) => s.replace('<a class="fg-neutral-12 no-underline font-medium"', '<a class="hover:bg-accent-1-4 fg-neutral-12 no-underline font-medium"'), "components.html's chrome: the page lint finds: <a> tints its fill"],
   ["second home page code block, which a listed choice would hide", "apps/docs/index.html", (s) => s.replace('<code class="block p-6', '<code class="block mb-2 text-sm">x</code><code class="block p-6'), "the page lint finds again: <code"],
   ["home page choice that no longer applies", "apps/docs/index.html", (s) => s.replace('<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 text-sm ', '<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 '), 'the page lint no longer finds "sets text-sm but has no kind"'],
   ["changelog page that ends a bold name at an asterisk in its code", "apps/docs/build/templates.mjs", (s) => s.replace("first.match(/^\\*\\*((?:`[^`]+`|[^*`]|`(?![^`]*`))+?)", "first.match(/^\\*\\*([^*]+?)"), "read_releases reads a wrapped"],

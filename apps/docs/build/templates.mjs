@@ -12,6 +12,7 @@ import { agentGuides } from "./guide-agents.mjs";
 import { runtimeGuides } from "./guide-runtime.mjs";
 
 import { brandMark, headerActions } from "./home.mjs";
+import { SITE_MAP, site_map_main } from "./site-map.mjs";
 import { compositionRecord } from "./composition-reference.mjs";
 import { componentRecord } from "./component-record.mjs";
 import { article, markdown, variants } from "./component-reference.mjs";
@@ -66,7 +67,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(HERE, "..", "..", "..");
 const mark = brandMark(readFileSync(join(HERE, "nowind.svg"), "utf8"));
 const brand = escape(JSON.parse(readFileSync(join(HERE, "home.json"), "utf8")).identity.home);
-const actions = headerActions(JSON.parse(readFileSync(join(ROOT, "packages/components/icons/phosphor.json"), "utf8")).icons);
+const actions = (path) => headerActions(JSON.parse(readFileSync(join(ROOT, "packages/components/icons/phosphor.json"), "utf8")).icons, rel(SITE_MAP, path), path === SITE_MAP ? rel("docs/docs-home.html", path) : null);
 const pageMetadata = JSON.parse(readFileSync(join(HERE, "page-metadata.json"), "utf8"));
 
 export const OUT = process.argv.length > 2 && !process.argv[2].startsWith("--") ? process.argv[2] : join(HERE, "..", "docs");
@@ -115,7 +116,7 @@ export const TITLES = {"docs/colour.html": "Color", "docs/type-space.html": "Typ
           "docs/materials.html": "Materials", "docs/recipes.html": "Recipes", "docs/resets.html": "Resets", "docs/docs-home.html": "Overview", "docs/guide.html": "Page layout", "docs/reference.html": "Page grid and shell",
           "docs/changelog.html": "Changelog", "docs/index.html": "About these templates", "docs/components-index.html": "Components",
           "components.html": "Showcase", "specimen.html": "Specimen", "utilities.html": "Utilities demo",
-          "docs/classes.html": "Classes", "docs/roles.html": "Role classes"};
+          "docs/site-map.html": "Site map", "docs/classes.html": "Classes", "docs/roles.html": "Role classes"};
 for (const guide of guides) {
   const file = guide.slug + ".html";
   TITLES["docs/" + file] = guide.title;
@@ -210,77 +211,35 @@ export const LENS_SVG = `<svg width="0" height="0" class="absolute" aria-hidden=
 
 export const CUR_SEC = ` aria-current="true"`;
 export const CUR_PAGE = ` aria-current="page"`;
-export const TAB_OFF = ` tabindex="-1"`;
 
-// The full-screen dialog behind the menu button: the sections stay (a strip on a phone, a rail from sm) while
-// one section's pages change beside them, in groups. It opens with focus on the current section tab. Its text is the
-// page's own tier, so nothing in it is smaller than the body. shared/site.js shows one section's panel at a time.
-export function site_map(path) {
-  const cur = (section_of(path) || SECTIONS[0][0]);
-  // Every line, a section, a heading or a page, is one row of one height, so the rail, the headings and the columns
-  // share their baselines, and it is padded, not sized, so a name that wraps grows its row. The row's bottom border is the line hover and the chosen section draw.
-  const row = "inline-flex items-center w-fit py-1 border-b-2 border-transparent text-base";
-  const gap = `<span class="block py-1 border-b-2 border-transparent select-none" aria-hidden="true">&nbsp;</span>`;
-  function link(page) {
-    const [pp, label] = page;
-    const on = pp === path;
-    return `<li class="flex"><a href="${rel(pp, path)}"${(on ? CUR_PAGE : "")} class="${row} no-underline ${(on ? "fg-accent-1-11 border-accent-1-7 font-semibold" : "fg-neutral-11 hover:fg-neutral-12 hover:border-neutral-7 transition-colors")}">${label}</a></li>`.replaceAll((on ? "border-transparent" : "\u0000"), "");
-  }
-  function ul(pages) {
-    return `<ul role="list" class="flex flex-col list-none p-0">${pages.map((x) => link(x)).join("")}</ul>`;
-  }
-  function groups(name, pages) {
-    let lead, widget;
-    if (name === "Docs") return docsGroups.map(([name, slugs]) => [name, slugs.map(docsLink)]);
-    if (name === "Components") {
-      lead = pages.filter((x) => !x[0].startsWith("docs/c-"));
-      return [...[["Overview", lead]], ...GROUP_ORDER.map((g) => [g, BY_GROUP.filter((c) => c["group"] === g).map((c) => [`docs/c-${c["slug"]}.html`, c["name"]])])];
+// The groups of the site map page (site-map.mjs): each section's pages, the long sections split the way readers look.
+export function map_groups() {
+  const about = (text) => unescape(text.replace(/<[^>]+>/g, "").replaceAll("`", "")).trim();
+  const examples = new Map(ITEMS.map(([entry, prefix]) => [`docs/${prefix}-${entry.slug}.html`, { about: about(entry.summary), wide: prefix !== "c", html: prefix === "w" ? _widget_html(entry) : entry.html }]));
+  const described = (path) => (path.startsWith("docs/") ? pageMetadata[posix.basename(path)]?.description : readFileSync(site_file(path), "utf8").match(/<meta name="description" content="([^"]*)"/)?.[1]) ?? "";
+  const page = ([path, name]) => ({ path, name: unescape(name), about: about(described(path)), ...examples.get(path) });
+  return SECTIONS.flatMap(([section, pages]) => {
+    if (section === "Docs") return docsGroups.map(([name, slugs]) => [name, slugs.map(docsLink)]);
+    if (section === "Components") {
+      const lead = pages.filter(([path]) => !path.startsWith("docs/c-"));
+      return [["Components", lead], ...GROUP_ORDER.map((name) => [name, BY_GROUP.filter((c) => c.group === name).map((c) => [`docs/c-${c.slug}.html`, c.name])])];
     }
-    if (name === "Blocks") {
-      widget = (x) => x[0] === "docs/widgets-index.html" || x[0].startsWith("docs/w-");
-      return [["Page sections", pages.filter((x) => !widget(x))], ["Widgets", pages.filter((x) => widget(x))]];
+    if (section === "Blocks") {
+      const widget = ([path]) => /^docs\/(?:w-|widgets-)/.test(path);
+      return [["Page sections", pages.filter((x) => !widget(x))], ["Widgets", pages.filter(widget)]];
     }
-    return [["", pages]];
-  }
-  const tabs = SECTIONS.map(([n, _]) => `<button type="button" role="tab" id="site-map-tab-${n.toLowerCase()}" aria-controls="site-map-${n.toLowerCase()}" aria-selected="${(n === cur ? "true" : "false")}"${(n === cur ? " autofocus" : TAB_OFF)} class="${row} justify-start shrink-0 min-h-0 px-0 rounded-none border-x-0 border-t-0 selected:border-accent-1-7 bg-transparent fg-neutral-11 hover:fg-accent-1-11 hover:border-neutral-7 selected:fg-neutral-12 font-semibold cursor-pointer transition-colors">${n}</button>`).join("");
-  function panel(n, pages) {
-    let size, total, cols, at, run;
-    const gs = groups(n, pages);
-    let stacks = [];
-    if (gs.length === 1) {
-      size = Math.max(6, -Math.floor(-pages.length / 3));
-      stacks = range(0, pages.length, size).map((i) => ul(pages.slice(i, i + size)));
-    } else {
-      [total, cols, at, run] = [gs.map(([_, x]) => x.length + 2).reduce((a, b) => a + b, 0), [[], [], []], 0, 0];
-      for (const g of gs) {
-        size = g[1].length + 2;
-        if ((run + size / 2 > total * (at + 1) / 3 && at < 2)) {
-          at += 1;
-        }
-        cols[at].push(`<div class="flex flex-col min-w-0"><h3 class="${row} font-semibold">${g[0]}</h3>${ul(g[1])}</div>`);
-        run += size;
-      }
-      stacks = cols.filter((x) => x.length).map((x) => x.join(gap));
-    }
-    const body = stacks.map((x) => `<div class="flex flex-col min-w-0">${x}</div>`).join("");
-    return `<div role="tabpanel" id="site-map-${n.toLowerCase()}" aria-labelledby="site-map-tab-${n.toLowerCase()}" class="grid grid-cols-1 @md:grid-cols-3 gap-x-3">${body}</div>`;
-  }
-  return `<dialog id="site-map" aria-labelledby="site-map-title" class="w-full h-dvh max-w-none max-h-none m-0 p-0 border-0 rounded-none bg-neutral-1 fg-neutral-12 overflow-hidden">
-<div class="flex flex-col h-full">
-  <div class="flex items-center justify-between gap-4 px-6 py-2 border-b border-neutral-5">
-    <div class="tier-content"><h2 id="site-map-title" class="text-lg font-semibold">Site map</h2></div>
-    <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent state bg-transparent fg-neutral-12 cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
-  </div>
-  <div class="flex flex-col sm:grid sm:grid-cols-12 sm:gap-x-3 grow min-h-0 px-6">
-    <div class="sm:col-span-3 min-w-0 shrink-0 overflow-x-auto scrollbar-none pt-6"><div class="tier-content flex sm:flex-col items-start gap-6 sm:gap-0" role="tablist" aria-label="Sections">${tabs}</div></div>
-    <div class="sm:col-span-9 grow min-w-0 min-h-0 overflow-y-auto overscroll-contain pt-6 pb-8" data-site-map-pages><div class="tier-content @container">${SECTIONS.map(([n, pages]) => panel(n, pages)).join("")}</div></div>
-  </div>
-</div>
-</dialog>
-`;
+    return [[section, pages]];
+  }).map(([name, pages]) => [name, pages.map(page)]);
 }
 
-// The product page reuses the index page's full header, settings popover and site map.
+function site_map_page() {
+  const main = site_map_main(map_groups(), (path) => rel(path, SITE_MAP));
+  return format(HEAD, { scroll: "", title: "Site map", description: E(pageMetadata["site-map.html"].description),
+    head_extra: HEAD_EXTRA + '<link rel="stylesheet" href="../shared/site-map.css">\n', packs: iconLinks(main, extraWeights).map((link) => link + "\n").join("") })
+    + top(SITE_MAP) + main + bottom(SITE_MAP) + '<script src="../shared/site-map.js" defer></script></body>\n</html>\n';
+}
+
+// The product page reuses the index page's full header and settings popover.
 export function top(path) {
   const current = section_of(path);
   const sections = SECTIONS.filter(([name]) => ["Docs", "Components", "Patterns", "Playground"].includes(name))
@@ -291,7 +250,7 @@ export function top(path) {
     <a data-home-brand href="${rel("index.html", path)}" class="inline-flex items-center gap-1 sm:gap-2 fg-neutral-12 hover:fg-accent-1-11 transition-colors no-underline" aria-label="${brand}">${mark}<span class="font-display font-extrabold text-lg tracking-tight">${brand}</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-center gap-6 ms-8">${sections}</nav>
     <div class="flex items-center ms-auto gap-1.5 sm:gap-1">
-      ${actions}
+      ${actions(path)}
     </div>
   </div>
 </header>
@@ -316,7 +275,7 @@ export function top(path) {
   </div>
 </div>
 </div>
-${site_map(path)}`;
+`;
 }
 
 // The footer and the search script, for the page at site path.
@@ -863,7 +822,7 @@ ${cols}
     ];
   const parts = [
         ["Header", "A sticky wrapper with <code>top-0 z-30</code> keeps navigation in view."],
-        ["Menu", "A <code>commandfor</code> button opens the site map dialog."],
+        ["Menu", "A link opens the site map, a page with every page of the site."],
         ["Search", "A <code>size-8</code> icon button opens the search dialog."],
         ["Main grid", "<code>px-6 lg:px-10 xl:px-12</code> around a <code>tier-product mx-auto max-w-7xl</code> main, inner <code>grid grid-cols-12 gap-x-3</code>"],
         ["Page head", "The title uses <code>text-4xl font-extrabold font-display tracking-tight</code>. Section links follow the introduction."],
@@ -1897,7 +1856,7 @@ export function main() {
   mkdirSync(OUT, { recursive: true });
   const files = {"guide.html": guide(), "reference.html": reference(), "changelog.html": changelog(),
              "docs-home.html": docs_home(), "index.html": index(), "components-index.html": components_index(), "patterns-index.html": patterns_index(), "blocks-index.html": blocks_index(), "widgets-index.html": widgets_index(), "classes.html": classes_page(), "roles.html": classes_page(true),
-             "colour.html": colour_page(), "type-space.html": type_space_page(), "control-layouts.html": control_layouts_page(), "states.html": states_page(), "materials.html": materials_page(), "recipes.html": recipes_page(), "resets.html": resets_page()};
+             "colour.html": colour_page(), "type-space.html": type_space_page(), "control-layouts.html": control_layouts_page(), "states.html": states_page(), "materials.html": materials_page(), "recipes.html": recipes_page(), "resets.html": resets_page(), "site-map.html": site_map_page()};
   for (const guide of guides) files[guide.slug + ".html"] = featurePage(guide);
   const catalog = new Map();
   for (const c of COMPONENTS) {
@@ -1935,6 +1894,7 @@ export function main() {
   }
   // The search index: every page, every block heading, every class. Rows are [title, url, kind, detail], urls relative to site/.
   const rows = SECTIONS.flatMap(([sec, pages]) => pages.map(([pp, label]) => [(TITLES[pp] ?? label), pp, "Page", sec]));
+  rows.push([TITLES[SITE_MAP], SITE_MAP, "Page", "Docs"]);
   for (const c of COMPONENTS) {
     rows.push([c["name"], `docs/c-${c["slug"]}.html`, "Component", unescape(c["summary"].replace(/<[^>]+>/g, ""))]);
   }
