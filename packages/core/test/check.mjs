@@ -570,6 +570,13 @@ export const BREAKS = [
   ["a commit's answer that isn't a list taken for saved", "packages/core/src/signals.js", (s) => s.replace("if (said !== undefined && !Array.isArray(said)) throw", "if (said !== undefined && !Array.isArray(said)) return []; else if (false) throw"), "a commit returns a list or nothing"],
   ["a class or a list turned into a plain object", "packages/core/src/signals.js", (s) => s.replace("if (from && !plain(from)) throw", "if (false) throw"), "update and drafts want a plain object, and set takes any"],
   ["a draft lost when its save is refused", "packages/core/src/signals.js", (s) => s.replace("if (!problems.length) discard(); return problems", "discard(); return problems"), "a draft that isn't valid stays"],
+  ["a list that builds its rows again", "packages/core/src/signals.js", (s) => s.replace("const made = rows.get(id) || build(data, task);", "const made = build(data, task);"), "each builds a row once and runs only what changed"],
+  ["a list that moves every row", "packages/core/src/signals.js", (s) => s.replace("const stay = staying(places);", "const stay = new Set();"), "each moves the fewest rows"],
+  ["a list that moves the row in use", "packages/core/src/signals.js", (s) => s.replace("if (held.length && !waiting) {", "if (false) {"), "each leaves a row in use where it is"],
+  ["a repeated key let through", "packages/core/src/signals.js", (s) => s.replace("      if (next.has(id)) throw", "      if (false) throw"), "each refuses a list it can't draw and changes nothing"],
+  ["a refused list that leaves a new row's effects running", "packages/core/src/signals.js", (s) => s.replace("all([...fresh.map((made) => made.stop), () => { throw error; }]);", "throw error;"), "each refuses a list it can't draw and changes nothing"],
+  ["a row whose effects go on after it left", "packages/core/src/signals.js", (s) => s.replace("for (const made of left) safely(made.stop);", ""), "each builds a row once and runs only what changed"],
+  ["a draft that compares with what a session last told", "packages/core/src/signals.js", (s) => s.replace("Object.is(value, kept())", "Object.is(value, runAs(null, saved))"), "a draft set back to what a session holds is gone"],
 ];
 
 export const SUITE = { name: "core", file: join(repo, "packages/core/test/check.mjs"), check, BREAKS, CHECKERS };

@@ -791,7 +791,7 @@ The scripts need Node 18 or later and have one development dependency, TypeScrip
 
 ## Signals
 
-Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 6 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
+Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 9 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
 
 ```js
 import { signal, computed, effect, batch } from "@nowind-ui/core/signals";
@@ -828,9 +828,31 @@ title.save(); // ["NW-101 needs a title."], and the draft stays
 title.discard();
 ```
 
-- **`set(change)` takes a function that returns the whole next state** from the current one, which is frozen: copy, don't edit. `update(list, id, fields)` changes one row by its `id`, a text or a number (another field with `key`), wherever a filtered or sorted view shows it. Both return the problems, an empty list when it is saved. `update` and drafts need a state that is a plain object with lists in it, and throw when it is a list or an object of your own class.
+- **`set(change)` takes a function that returns the whole next state** from the current one, which is frozen: copy, don't edit. `update(list, id, fields)` changes one row by its `id`, a text or a number (another field with `key`), wherever a filtered or sorted view shows it; the row becomes a new plain object. Both return the problems, an empty list when it is saved. `update` and drafts need a state that is a plain object with lists in it, and throw when it is a list or an object of your own class.
 - **`get`, `set`, `save` and `discard` are a draft's.** It stays through other changes, and everyone who asks for the same row and field shares it.
-- **`createStore({ get, subscribe, commit, check })` works on a session** that keeps the state and its undo history itself. `commit(next, now)` saves at once and returns the problems as a list, or nothing; on any other answer, a promise too, the write throws. The store has no undo of its own.
+- **`createStore({ get, subscribe, commit, check })` works on a session** that keeps the state and its undo history itself. `commit(next, now)` saves at once and returns the problems as a list, or nothing; on any other answer, a promise too, the write throws. The store has no undo of its own, and it freezes only a state it keeps itself.
+
+**A list on the page** follows a signal and keeps its rows: `each` builds an element once for each row's ID, then moves it. What a person typed, the focus and an open popover stay through a new order.
+
+```js
+import { signal, effect, each } from "@nowind-ui/core/signals";
+
+const tickets = signal([{ id: "NW-101", title: "Print the door list" }, { id: "NW-102", title: "Order name badges" }]);
+
+each(document.querySelector("#tickets"), tickets, (ticket) => {
+  const li = document.createElement("li"), open = document.createElement("button");
+  li.append(open);
+  effect(() => { open.textContent = ticket.get().title; }); // runs again when this row changes
+  return li;
+});
+
+tickets.set(tickets.get().toReversed()); // both rows move, neither is built again
+```
+
+- **`ticket.get()` is always that row's data now.** Read it in an effect; what the function reads while it builds a row isn't watched. The effects stop when the row leaves.
+- **Each row needs an `id`,** a text or a number of its own (another field with `key`). A list with a missing or repeated one throws and changes nothing on the page.
+- **Where the browser has no `moveBefore`** (Safari 27), a move would take the focus, so the row in use stays put and the others move around it. If two rows in use would have to pass each other, the old order stays until the person leaves one.
+- **The focus of a row that leaves** goes to the same control in the next row, else the one before, else the list.
 
 ## Stability
 
