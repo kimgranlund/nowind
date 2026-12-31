@@ -62,7 +62,7 @@ export const WIDGETS = [
     {
         "slug": "gallery", "since": "0.24.0", "name": "Photo gallery", "icon": "ph-images-square", "group": "Shopping and travel",
         "summary": "An album at a glance: the photos to swipe through (a carousel in CSS, no script), four in a row, or six in a grid with a link to the rest.",
-        "components": ["image", "carousel"],
+        "components": ["image", "carousel", "link"],
         "use": ["Say how many photos there are, so people know what they're opening.", "Give each photo alt text that says what's in it."],
         "avoid": ["Captions over the photos in a small widget; the album's title is enough."],
     },

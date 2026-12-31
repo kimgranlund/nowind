@@ -12,7 +12,7 @@ npx nowind-lint --page page.html                              # the full page li
 npx nowind find btn hover:bg-accent-1-9 --accent-1-9          # what a recipe, a class or a token is
 ```
 
-Without the install, name the package: `npx -p @nowind-ui/tools nowind find btn`. `npx nowind` alone asks npm for another package.
+Without the install, `npx nowind find btn` runs the same command, from the [`nowind`](https://www.npmjs.com/package/nowind) package at its newest version. For the other two, name the package: `npx -p @nowind-ui/tools nowind-lint src`.
 
 | Import | What it is |
 |---|---|

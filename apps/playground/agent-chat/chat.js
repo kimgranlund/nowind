@@ -5,6 +5,7 @@
 // reader's own looks for an agent again. A page may hold several
 // threads, each its own conversation with its own history and turn, run in parallel (the studio gives each frame one):
 // root.chat.use(id) shows a thread in the panel, and each thread reports its state as a nowind:thread event on the root.
+// A page with a canvas keeps its own threads; any other page's one conversation is kept for a reload of the tab (talk.js).
 (() => {
   const root = document.querySelector("[data-agent-chat]");
   if (!root) return;
@@ -40,6 +41,9 @@
   // Threads: each holds its feed, history, running turn, a repair waiting for that turn, and its state (idle, busy, error).
   // At most MAX_BUSY turns run at once, so parallel threads (and their repair rounds) can't spend without bound.
   const MAX_BUSY = 3;
+  // The newest messages sent with each: what the gateways take (limits.maxMessages in gateway.json).
+  const MOST = 100;
+  const alone = !document.querySelector("[data-canvas]");
   const threads = new Map();
   let syncComposer = () => {};
   // The feed stays pinned to its end while the reader is there; scrolled up, it stays put and Jump to latest appears,
@@ -80,7 +84,8 @@
     el.dataset.thread = id;
     el.hidden = true;
     scroller.insertBefore(el, jump);
-    t = { id, el, history: [], busy: null, pending: null, status: "idle", failed: false, pinned: true, top: 0, fresh: false };
+    // turn: the live turn under way; back: words that weren't answered, until the box takes them back.
+    t = { id, el, history: [], busy: null, turn: null, back: "", pending: null, status: "idle", failed: false, pinned: true, top: 0, fresh: false };
     threads.set(id, t);
     if (session) empty(t);
     return t;
@@ -106,7 +111,7 @@
   };
 
   // The agent's words are Markdown, drawn by markdown.js into a prose box whose blocks, headings and table cells sit closer than a page's.
-  let md;
+  let md, talk;
   const PROSE = 'class="prose text-base max-w-text" style="--flow-gap:var(--space-xs);--prose-heading-gap:var(--space-md);--cell-padding:var(--space-xs)"';
   // The words of a text as a status line says them: no marks, and a code block by name.
   const spoken = (text) => {
@@ -137,8 +142,8 @@
       </div>
     </div>`);
     const el = t.el.lastElementChild;
-    let text = "";
-    const notes = [];
+    let text = "", cut = false, ended = false;
+    const notes = [], drawn = new Map();
     // Links and errors sit below the prose in their own box, since each piece of the answer draws the prose again.
     const addNote = (html) => { const box = el.querySelector("[data-notes]"); box.hidden = false; box.insertAdjacentHTML("beforeend", html); };
     // The trace, drawn by the Trace contract: one line that rolls the steps up (the running step's name while it runs,
@@ -173,8 +178,15 @@
         d.querySelector("summary").addEventListener("click", () => opened.set(i, !d.open));
       });
     };
+    // An answer that stopped partway offers to go on, until the thread's next message.
+    const goOn = (why = true) => { cut = why; if (why === "limit") addNote('<p class="text-base fg-neutral-11">This answer reached its length limit.</p>'); addNote(`<p data-go-on><button type="button" class="${TRIGGER}"><i class="icon ph ph-arrow-down"></i><span>Continue</span></button></p>`); };
     return {
-      el,
+      el, goOn, addNote,
+      get ended() { return ended; },
+      get entry() { return { role: "assistant", content: this.text, ...(cut ? { cut } : {}), ...(drawn.size ? { drawn: [...drawn.values()] } : {}) }; },
+      end(e) { ended = true; this.finish(e.duration); this.done([e.duration && `${e.duration.toFixed(1)} s`, e.tokens && `${e.tokens.toLocaleString("en")} tokens`].filter(Boolean).join(" · ")); if (e.cut) goOn("limit"); },
+      // What went wrong, in the page's words (talk.js); what came of the answer stays, and can go on.
+      wrong(facts) { ended = true; this.error(talk.wrong(facts, !!this.text, session.labels.noKey, !!t.turn?.on)); if (this.text && facts.code !== "limit") goOn(); },
       step(s) { steps.set(s.id, s); paint().then(() => follow(t)); },
       finish(duration) { total = duration ?? 0; paint().then(() => follow(t)); },
       delta(piece) { text += piece; el.querySelector("[data-text]").innerHTML = md(text); follow(t); },
@@ -199,6 +211,8 @@
           canvas.dispatchEvent(new CustomEvent("nowind:surface", { detail: { thread: t.id, surfaceId: e.surfaceId, messages: e.messages } }));
           return;
         }
+        notes.push(`[Drew surface ${e.surfaceId}: ${JSON.stringify(e.messages.find((m) => m.updateComponents).updateComponents.components)}]`);
+        drawn.set(e.surfaceId, { surfaceId: e.surfaceId, messages: e.messages });
         const box = el.querySelector("[data-surfaces]");
         box.hidden = false;
         // A surface drawn again replaces the earlier drawing, so its derived ids (a dialog's, a tab's) stay unique on the page.
@@ -211,7 +225,6 @@
         const { lib, Surface } = await a2ui();
         const surface = new Surface(target, lib, { onAction: (a) => act(a, e.surfaceId, t), onError: (errs) => this.error(errs.join(" ")) });
         for (const m of e.messages) surface.apply(m);
-        notes.push(`[Drew surface ${e.surfaceId}: ${JSON.stringify(e.messages.find((m) => m.updateComponents).updateComponents.components)}]`);
         follow(t);
       },
       get text() { return [text, ...notes].filter(Boolean).join("\n\n"); },
@@ -225,6 +238,7 @@
       <textarea data-input rows="2" class="px-4 py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
       <div class="flex flex-wrap items-center gap-3 px-2 pb-2 select-none" role="toolbar" aria-label="Message actions">
         ${contextPicker()}
+        ${alone ? `<button type="button" data-over class="${GHOST}" aria-label="Start over" hidden><i class="icon ph ph-arrow-counter-clockwise"></i></button>` : ""}
         <span class="grow"></span>
         <span data-mode role="status"></span>
         ${models.length ? `<button type="button" data-pick class="${TRIGGER}" popovertarget="pg-pick" aria-haspopup="listbox"></button>
@@ -294,10 +308,12 @@
       form.querySelector("[data-when=empty]").hidden = !empty || !!cur.busy;
       form.querySelector("[data-when=text]").hidden = empty || !!cur.busy;
       form.querySelector("[data-stop]").hidden = !cur.busy;
+      const over = form.querySelector("[data-over]");
+      if (over) over.hidden = !cur.history.length;
     };
     syncComposer = sync;
     input.addEventListener("input", sync);
-    input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (input.value.trim() && !cur.busy) form.requestSubmit(); } });
+    input.addEventListener("keydown", (e) => { if (talk.sends(e)) { e.preventDefault(); if (input.value.trim() && !cur.busy) form.requestSubmit(); } });
     // Enter in one of the form's own menus would send the draft: there it turns a switch, and does nothing on the slider.
     form.addEventListener("keydown", (e) => {
       if (e.key !== "Enter" || !e.target.matches("input")) return;
@@ -316,6 +332,7 @@
     // A press on Stop leaves the focus where it was until the click: the answer may end in between, and take Stop away.
     form.querySelector("[data-stop]").addEventListener("mousedown", (e) => e.preventDefault());
     form.querySelector("[data-stop]").addEventListener("click", () => { cur.busy?.abort(); input.focus(); });
+    form.querySelector("[data-over]")?.addEventListener("click", () => { cur.busy?.abort(); cur.history = []; cur.turn = null; empty(cur); save(); sync(); input.focus(); });
     wireContext(form);
     if (mode === "replay") prefill();
     sync();
@@ -415,6 +432,9 @@
   }
 
   async function ask(text, shown = text, t = cur, fix = false) {
+    const offers = [...t.el.querySelectorAll("[data-go-on]")], on = text === talk.GO_ON;
+    for (const o of offers) o.hidden = true;
+    t.back = "";
     userBubble(shown, t);
     const view = agentTurn(t);
     view.el.setAttribute("aria-busy", "true");
@@ -429,12 +449,18 @@
       // A page with a canvas may say what the thread's turn is about (the studio's frame, and what is picked in it), so
       // the agent knows what a message means; it goes to the agent with the message, not into the feed.
       const context = document.querySelector("[data-canvas]")?.canvasContext?.(t.id);
-      if (mode === "live") await live(context ? `${text}\n\n${context}` : text, view, ctrl, t, fix);
+      // Only the reader's own words go back in the box: not a pressed button's, nor Continue's, nor what a repair asked.
+      if (mode === "live") { t.turn = { view, on, words: fix || on || text !== shown ? "" : shown }; await live(context ? `${text}\n\n${context}` : text, shown === text ? "" : shown, view, ctrl, t, fix); }
       else await play(view, ctrl);
     } catch (e) {
       if (ctrl.signal.aborted) view.halt(); else view.error(String(e.message || e));
     } finally {
       t.busy = null;
+      if (began === "live" && t.failed && !view.text) t.back = t.turn?.words || "";
+      t.turn = null;
+      // An answer that stopped partway can still go on while it is the talk's last: this turn got no answer.
+      const open = !view.text && t.history.at(-1)?.cut;
+      for (const o of offers) if (open) o.hidden = false; else o.remove();
       view.el.removeAttribute("aria-busy");
       follow(t);
       // One announcement per finished turn, for the thread on screen: its first words, or that it stopped. A failed
@@ -444,13 +470,11 @@
         announce(ctrl.signal.aborted ? `${session.labels.agent}: stopped.` : `${session.labels.agent}: ${words.length > 160 ? words.slice(0, 157) + "…" : words || "done."}`);
       }
       setStatus(t, t.failed ? "error" : "idle");
-      // A message the day's limit turned away goes back in the box; a pressed button's isn't the reader's words.
-      if (mode === "replay") {
-        const input = slot.querySelector("[data-input]");
-        if (began === "live" && t === cur && !fix && text === shown && !view.text && !input.value.trim()) input.value = shown;
-        prefill();
-        syncComposer();
-      }
+      // A message that wasn't answered goes back in the box, unless the reader has typed something else by now.
+      if (t === cur) { giveBack(); t.back = ""; }
+      if (mode === "replay") prefill();
+      syncComposer();
+      save();
       // A repair that waited, this thread's first, then any other thread's, as turns free up.
       // A turn is counted from when it is scheduled, so the cap holds however many repairs wait.
       let free = MAX_BUSY - running();
@@ -460,20 +484,39 @@
     }
   }
 
-  async function live(text, view, ctrl, t, fix) {
+  // The words of the shown thread that weren't answered, back in an empty box (one with the sample's prompt counts as empty).
+  function giveBack() {
+    const input = slot.querySelector("[data-input]");
+    if (!cur.back || !input || (input.value.trim() && input.value !== input.dataset.sample)) return;
+    input.value = cur.back;
+    cur.back = "";
+    syncComposer();
+  }
+
+  // What went wrong with a message, for the page's words about it (talk.js).
+  const trouble = (facts) => Object.assign(new Error("the message wasn't answered"), { facts });
+  // Sends the message and draws the answer. The history keeps what came of an answer, stopped or broken off too; a message
+  // that got nothing leaves it, so the next one isn't sent behind it; one the reader stopped stays, but not Continue's.
+  async function live(text, shown, view, ctrl, t, fix) {
     const history = t.history;
-    history.push({ role: "user", content: text });
+    history.push({ role: "user", content: text, ...(shown ? { shown } : {}) });
+    try { await request(history, view, ctrl, t, fix); }
+    catch (e) { if (!e.facts) throw e; view.wrong(e.facts); }
+    finally { if (view.text) history.push(view.entry); else if (!ctrl.signal.aborted || t.turn?.on) history.pop(); }
+  }
+  async function request(history, view, ctrl, t, fix) {
     const form = slot.querySelector("[data-form]");
     const res = await fetch(api("chat"), {
       method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json", ...passed() },
       // The page's context rides on the newest message only: an older one's is stale, and would be paid for again.
       body: JSON.stringify({ model: form.chosen?.model, thinking: form.chosen?.thinking, context: { sources: attached },
-        messages: history.map((m, i) => (m.role === "user" && i < history.length - 1 ? { ...m, content: m.content.replace(/\n\n\[Canvas:[\s\S]*$/, "") } : m)),
+        messages: talk.sent(history.map((m, i) => (m.role === "user" && i < history.length - 1 ? { ...m, content: m.content.replace(/\n\n\[Canvas:[\s\S]*$/, "") } : m)), MOST),
         surfaces: document.querySelector("[data-canvas]")?.canvasSurfaces?.(t.id), ...(fix ? { repair: true } : {}) }),
-    });
-    if (!res.ok) { const j = await res.json().catch(() => ({})); history.pop(); if (j.code === "limit") await spent(j.error); throw new Error(j.code === "limit" ? "This message wasn't answered." : j.code === "no-key" ? session.labels.noKey : j.error || `Gateway answered ${res.status}`); }
-    await stream(res.body, view, ctrl);
-    if (view.text) history.push({ role: "assistant", content: view.text }); else history.pop();
+    }).catch((e) => { throw ctrl.signal.aborted ? e : trouble({ lost: true }); });
+    if (!res.ok) { const j = await res.json().catch(() => ({})); if (j.code === "limit") await spent(j.error); throw trouble({ status: res.status, code: j.code, error: j.error }); }
+    await stream(res.body, view).catch((e) => { if (view.ended) return; throw ctrl.signal.aborted ? e : trouble(e instanceof SyntaxError ? { silent: true } : { lost: true }); });
+    // An answer ends with its own word for it (complete or error); without one, it broke off on the way.
+    if (!view.ended && !ctrl.signal.aborted) throw trouble({ silent: true });
   }
 
   // The public server has no answers left today: the page goes over to its sample, which the next message plays.
@@ -504,8 +547,8 @@
     if (e.type === "step") view.step(e);
     else if (e.type === "delta") view.delta(e.text);
     else if (e.type === "ui") view.ui(e);
-    else if (e.type === "complete") view.finish(e.duration), view.done([e.duration && `${e.duration.toFixed(1)} s`, e.tokens && `${e.tokens.toLocaleString("en")} tokens`].filter(Boolean).join(" · "));
-    else if (e.type === "error") { view.error(e.code === "limit" ? "The answer stopped at today's limit." : e.message); if (e.code === "limit") return spent(e.message); }
+    else if (e.type === "complete") view.end(e);
+    else if (e.type === "error") { view.wrong({ code: e.code, message: e.message }); if (e.code === "limit") return spent(e.message); }
   };
 
   async function play(view, ctrl) {
@@ -557,6 +600,14 @@
   };
 
   root.addEventListener("click", (e) => {
+    const on = e.target.closest("[data-go-on] button");
+    if (on) {
+      const t = threads.get(on.closest("[data-thread]").dataset.thread);
+      if (t.busy || running() >= MAX_BUSY) capped();
+      else if (mode !== "live") capped("There is no live agent to continue this answer now.");
+      else { toEnd(); ask(talk.GO_ON, talk.GO_ON, t); slot.querySelector("[data-input]").focus(); }
+      return;
+    }
     const r = e.target.closest("[data-reveal]");
     if (r) root.dispatchEvent(new CustomEvent("nowind:reveal", { bubbles: true, detail: { thread: r.closest("[data-thread]").dataset.thread, surfaceId: r.dataset.reveal } }));
   });
@@ -567,13 +618,33 @@
     t.history = history.map((m) => ({ ...m }));
     t.el.innerHTML = "";
     for (const m of t.history) {
-      if (m.role === "user") { userBubble(m.content.replace(/\n\n\[Canvas:[\s\S]*$/, ""), t); continue; }
+      if (m.role === "user") { userBubble(m.shown || m.content.replace(/\n\n\[Canvas:[\s\S]*$/, ""), t); continue; }
       const blocks = m.content.split(/\n\n/), prose = blocks.filter((b) => !b.startsWith("[Drew surface")).join("\n\n");
-      const drawn = document.querySelector("[data-canvas]") ? new Set(blocks.map((b) => b.match(/^\[Drew surface (.+)\]$/)?.[1]).filter(Boolean)) : [];
-      t.el.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-3 max-w-text"><div ${PROSE}>${md(prose)}</div>${[...drawn].map(drewLink).join("")}</div>`);
+      const view = agentTurn(t);
+      view.delta(prose);
+      view.done("");
+      if (!alone) for (const id of new Set(blocks.map((b) => b.match(/^\[Drew surface (.+)\]$/)?.[1]).filter(Boolean))) view.addNote(drewLink(id));
+      else for (const e of m.drawn || []) view.ui(e).catch((err) => console.warn("agent chat: a kept drawing didn't load", err));
+      if (m.cut && m === t.history.at(-1)) view.goOn(m.cut);
     }
     if (!t.history.length) empty(t);
   };
+
+  // The conversation as a reload finds it. On the way out a turn may still run: what came of its answer is kept, to go on
+  // with, and a message with no answer yet goes back in the box.
+  let store = null;
+  try { store = sessionStorage; } catch {}
+  function save(leaving = false) {
+    const input = slot.querySelector("[data-input]");
+    if (!alone || !store || !input) return;
+    let history = cur.history, draft = input.value === input.dataset.sample ? "" : input.value;
+    if (leaving && cur.turn) {
+      const { view, words } = cur.turn;
+      if (view.text) history = [...history, { ...view.entry, ...(view.ended ? {} : { cut: true }) }]; else { history = history.slice(0, -1); draft ||= words; }
+    }
+    if (!talk.keep(session.id, { history, draft }, store)) own(mode, "This conversation is too long for the browser to keep. A reload clears it.");
+  }
+  addEventListener("pagehide", () => save(true));
 
   let ready;
   root.chatReady = new Promise((r) => (ready = r));
@@ -587,6 +658,7 @@
       cur.top = scroller.scrollTop;
       showJump(cur.fresh);
       cur.fresh = false;
+      giveBack();
     },
     status: (id) => threads.get(id)?.status || "idle",
     history: (id) => threads.get(id)?.history || [],
@@ -638,6 +710,7 @@
 
   (async () => {
     ({ markdown: md } = await import(new URL("markdown.js", here)));
+    talk = await import(new URL("talk.js", here));
     session = await (await fetch(new URL(root.dataset.session, here))).json();
     contextFile = await (await fetch(new URL(session.connection.context, new URL(root.dataset.session, here)))).json();
     attached = [...session.context.sources];
@@ -645,8 +718,11 @@
     standing = config?.hasKey ? lively() : resting();
     setMode(config?.hasKey ? "live" : "replay", ...standing);
     if (mode === "replay") await loadReplay();
+    const was = alone && store ? talk.kept(session.id, store) : null;
+    if (was?.history.length) restore(cur, was.history);
     for (const t of threads.values()) if (!t.el.children.length) empty(t);
     composer();
+    if (was?.draft) { slot.querySelector("[data-input]").value = was.draft; syncComposer(); }
     ready();
   })();
 })();

@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileS
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { packStyles } from "../../../tooling/build/packages.mjs";
 import { installGuides } from "./guide-install.mjs";
 import { themeGuides } from "./guide-theme.mjs";
 import { agentGuides } from "./guide-agents.mjs";
@@ -64,6 +65,9 @@ const isLower = (c) => c !== c.toUpperCase() && c === c.toLowerCase();
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(HERE, "..", "..", "..");
+const packFiles = packStyles(ROOT);
+const packCDN = "https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/";
+const packLink = pack => `<link rel="stylesheet" href="${packCDN}${packFiles[pack]}">`;
 const mark = brandMark(readFileSync(join(HERE, "nowind.svg"), "utf8"));
 const brand = escape(JSON.parse(readFileSync(join(HERE, "home.json"), "utf8")).identity.home);
 const actions = headerActions(JSON.parse(readFileSync(join(ROOT, "packages/components/icons/phosphor.json"), "utf8")).icons);
@@ -144,15 +148,16 @@ export function contract_extras(slug) {
   return (_EXTRAS[slug] ?? {"alternatives": [], "donts": []});
 }
 
-// A widget's example is its three trees drawn by tooling/checks/contracts.mjs: small and medium side by side from lg (one column on a phone,
-// a small one half the width below lg), large below, so no size is drawn smaller than a widget is.
+// Label all three trees and cap the compact example independently of the page width.
 function _widget_html(w) {
-  contract_extras(w["slug"]); // loads the extras, which carry each widget drawn at each size
-  const sizes = _EXTRAS["_widgets"][w["slug"]];
-  return `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-  <div>${sizes["small"]}</div>
-  <div class="sm:col-span-2">${sizes["medium"]}</div>
-  <div class="sm:col-span-2">${sizes["large"]}</div>
+  contract_extras(w.slug);
+  const sizes = _EXTRAS._widgets[w.slug];
+  const cards = [["small", "Small", "max-w-80"], ["medium", "Medium", "max-w-xl"], ["large", "Large", "max-w-xl"]];
+  return `<div class="flex flex-col gap-6">
+${cards.map(([size, label, width]) => `  <div class="flex flex-col gap-2 w-full ${width}">
+    <span class="text-sm font-medium fg-neutral-11">${label}</span>
+    ${sizes[size]}
+  </div>`).join("\n")}
 </div>`;
 }
 // Every documented snippet: (entry, page prefix, its source file).
@@ -530,7 +535,7 @@ export function guide() {
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Box office</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">
+  ${packLink("core")}
 </head>
 <body class="bg-page fg-neutral-12">
   <header class="sticky top-0 z-30 bg-page border-b border-neutral-5 px-6 py-4">
@@ -785,7 +790,7 @@ function comparison(filename, items, { frame = false } = {}) {
 function featurePage({ slug, title, description, sections }) {
   const links = sections.map(({ id, title }) => [id, title]);
   const parts = sections.map(({ id, title, blocks }) => section(id, title, ...blocks.map(block =>
-    typeof block === "string" ? p(block) : code(block.file, block.lang, block.source))));
+    typeof block === "string" ? p(block) : block.html ? block.html : code(block.file, block.lang, block.source))));
   return doc_page(slug + ".html", title, [
     readingHead("Guides", title, description, links, ["docs-home.html", "Docs"]),
     ...parts,
@@ -1032,7 +1037,7 @@ export const CLASS_FILTER = `<script>
 `;
 
 export const PACK_FIX = {
-    "roles": "write the utilities it stands for (a palette step, a numeric space step, a text size and weight); role classes are for authors who link the roles pack.",
+    "roles": "write the utilities it stands for (a palette step, a numeric space step, a text size and weight). For your own pages, check the class’s pack with nowind find.",
     "recipes": "write the utility stack the recipe stands for (nowind-ui/manifests/nowind.recipes.manifest.json lists it).",
 };
 let _PACKS = null;
@@ -1144,7 +1149,7 @@ ${rows_html.join("\n")}
   const head = readingHead(kicker_name, title_, `${what} See also <a href="${other}">${other_title}</a>.`,
     [["filter", "Filter"], ["groups", "Class groups"]]);
   const search = `<div id="filter" class="col-span-12 flex flex-col gap-3 pb-5">
-          ${role ? optionalLink("Link the roles pack", "roles.html", `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.roles.min.css">`) : ""}
+          ${role ? optionalLink("Link the roles pack", "roles.html", packLink("roles")) : ""}
           <div class="flex flex-wrap items-center gap-2">
             <input id="class-filter" type="search" placeholder="Class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-neutral-5 hover:border-neutral-7 bg-neutral-2 text-base transition-colors">
             <button type="button" hidden id="clear-filter" class="h-8 px-4 border border-transparent rounded-sm bg-neutral-3 state text-base font-medium">Clear</button>
@@ -1553,8 +1558,8 @@ export function recipes_page() {
   const art = [
         readingHead("Docs", "Recipes", "Use a recipe when you repeat the same set of utilities. Add a utility to change one detail, such as the radius of a button.",
           [["link","Setup"], ...RECIPE_DEMOS.map(([id, label]) => [id, label]), ["defaults","Defaults"], ["all","All recipes"]]),
-        section("link", "Load recipes", p('Link the recipes pack after the <a href="docs-home.html#start">core stylesheet</a>. The examples below use both files.'), code("index.html", "HTML", `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.recipes.min.css">`)),
+        section("link", "Load recipes", p('Link the recipes pack after the <a href="docs-home.html#start">core stylesheet</a>. The examples below use both files.'), code("index.html", "HTML", `${packLink("core")}
+${packLink("recipes")}`)),
         ...demos,
         section("defaults", "Element defaults", p(`For markup with no classes at all, the <a href="resets.html#defaults">Resets</a> page shows the <code>defaults</code> layer, which styles bare buttons, fields and tables from overridable tokens.`)),
         section("all", "Every recipe", p("Every class and the utility stack it is. A size lists only the classes it swaps in for the base's medium size. A utility on the element overrides any part: <code>btn btn-primary rounded-full</code> is a pill."), table(["Class", "Recipe", "Use"], rows)),
@@ -1702,7 +1707,7 @@ export function ALT_NAME(slug) {
   return ([...COMPONENTS, ...PATTERNS].filter((x) => x["slug"] === slug).map((x) => x["name"])[0] ?? slug);
 }
 
-const families = { c: COMPONENTS, p: PATTERNS, b: BLOCKS };
+const families = { c: COMPONENTS, p: PATTERNS, b: BLOCKS, w: WIDGETS };
 const directories = {
   c: ["components-index.html", "Components"], p: ["patterns-index.html", "Patterns"],
   b: ["blocks-index.html", "Blocks"], w: ["widgets-index.html", "Widgets"],
@@ -1714,7 +1719,7 @@ function readerSummary(file, item) {
   return description ? E(description) : item.summary;
 }
 
-const coreLink = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">`;
+const coreLink = packLink("core");
 
 function requirements(html, setup = false) {
   const icons = iconLinks(html);
@@ -1790,49 +1795,7 @@ function referencePage(record) {
 }
 
 export function component_page(c, prefix = "c") {
-  if (prefix === "c") return referencePage(component_record(c));
-  if (prefix === "p" || prefix === "b") return referencePage(composition_record(c, prefix));
-  const name = `${prefix}-${c.slug}.html`;
-  const built = c.components?.length ? c.components : (c.patterns ?? []);
-  const extras = (c["examples"] ?? []);
-  const all_html = c["html"] + extras.map((x) => x["html"]).join("");
-  const chips = classes_of(all_html).map((k) => `<a href="${class_page_of(k.split(":").at(-1))}#${class_id(k.split(":").at(-1))}" class="inline-flex items-center w-fit h-6 px-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm font-mono tabular-nums whitespace-nowrap transition-colors">${E(k)}</a>`).join(" ");
-  const sections = [
-    ["example", "Example"],
-    ...extras.map(({ id, label }) => [id, E(label)]),
-    ["usage", "Usage"],
-    ...(built.length ? [["built-from", "Built from"]] : []),
-    ["classes", "Classes"],
-  ];
-  function example(sid, label, html_, summary = null) {
-    // One module initializes the whole preview. Each menu must also work when copied alone.
-    const standalone = sid !== "example" && ["context-menu", "action-menu"].includes(c.slug)
-      ? html_ + "\n" + CONTROLS_SCRIPT : html_;
-    // Horizontal scrolling also clips vertical overflow. Leave room for the floating label.
-    const frame = html_.includes('role="tooltip"') ? "pb-10" : "overflow-x-auto";
-    return section(sid, label, ...(summary ? [p(summary)] : []),
-          ...requirements(standalone, sid === "example"), `<div data-example class="${ground(html_)} ${frame}">
-${html_}
-          </div>`, code((sid !== "example" ? `${c["slug"]}-${sid}.html` : `${c["slug"]}.html`), "HTML", standalone));
-  }
-  const use = c["use"].map((t) => `            <li class="flex items-first-line gap-1"><i class="icon ph ph-check fg-success-11"></i><span>${t}</span></li>`).join("\n");
-  const avoid = c["avoid"].map((t) => `            <li class="flex items-first-line gap-1"><i class="icon ph ph-x fg-danger-11"></i><span>${t}</span></li>`).join("\n");
-  const art = [
-        readingHead(c.group, c.name, pageMetadata[name]?.intro ?? readerSummary(name, c), sections, directories[prefix]),
-        example("example", "Example", c.html, c.exampleNote ?? pageMetadata[name]?.exampleNote),
-        ...extras.map((x) => example(x["id"], x["label"], x["html"], x["summary"])),
-        section("usage", "Usage", `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="flex flex-col gap-1"><span class="text-sm font-semibold fg-success-11">Use</span><ul role="list" class="flex flex-col gap-3 text-base max-w-text">
-${use}
-            </ul></div>
-            <div class="flex flex-col gap-1"><span class="text-sm font-semibold fg-danger-11">Avoid</span><ul role="list" class="flex flex-col gap-3 text-base max-w-text">
-${avoid}
-            </ul></div>
-          </div>`),
-        ...(built.length ? [section("built-from", "Built from", `<div class="flex flex-wrap gap-2">` + (c["components"] ?? []).flatMap((s) => COMPONENTS.filter((cc) => cc["slug"] === s).map((cc) => `<a href="c-${s}.html" class="inline-flex items-center w-fit max-w-full min-h-6 ps-0 pe-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm transition-colors"><i class="icon ph ${cc["icon"]} fg-accent-1-11 shrink-0 size-6 p-1.5 -ms-px"></i><span>${cc["name"]}</span></a>`)).join(" ") + (c["patterns"] ?? []).flatMap((s) => PATTERNS.filter((pp) => pp["slug"] === s).map((pp) => `<a href="p-${s}.html" class="inline-flex items-center w-fit max-w-full min-h-6 ps-0 pe-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm transition-colors"><i class="icon ph ${pp["icon"]} fg-accent-1-11 shrink-0 size-6 p-1.5 -ms-px"></i><span>${pp["name"]}</span></a>`)).join(" ") + "</div>")] : []),
-        section("classes", "Classes", p("Select a class to see its CSS declaration."), `<div class="flex flex-wrap gap-3.5">${chips}</div>`),
-    ].join("\n        ");
-  return doc_page(name, c.name, art);
+  return referencePage(prefix === "c" ? component_record(c) : composition_record(c, prefix));
 }
 
 // What a registry entry records beyond its prose: the release it shipped in, whether its examples carry a script,
@@ -1906,14 +1869,13 @@ export function main() {
     files[record.file + ".html"] = referencePage(record);
     writeFileSync(join(OUT, record.file + ".md"), markdown(record));
   }
-  for (const prefix of ["p", "b"]) {
+  for (const prefix of ["p", "b", "w"]) {
     for (const entry of families[prefix]) {
       const record = composition_record(entry, prefix);
       files[record.file + ".html"] = referencePage(record);
       writeFileSync(join(OUT, record.file + ".md"), markdown(record));
     }
   }
-  Object.assign(files, Object.fromEntries(WIDGETS.map((x) => [`w-${x["slug"]}.html`, component_page(x, "w")])));
   for (let [name, text] of Object.entries(files)) {
     text = text.replaceAll("<code>--", `<code class="whitespace-nowrap">--`);
     text = text.replaceAll("__VERSION__", () => VERSION);
@@ -1963,7 +1925,7 @@ export function main() {
   console.log("wrote search.json", rows.length, "entries");
   // The component manifest: each component's contract as data, from the same source as its pages.
   const comp = {"file": "site/docs/c-*.html", "generated": "apps/docs/build/templates.mjs from apps/docs/build/component_docs.mjs",
-            "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and recipe lists the recipes (nowind.recipes.css) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.",
+            "description": `Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and recipe lists the recipes (${packFiles.recipes}) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.`,
             "components": BY_GROUP.map(c => catalog.get(c.slug)),
             "patterns": PATTERNS.map((x) => ({"slug": x["slug"], "name": x["name"], "group": x["group"], "page": `site/docs/p-${x["slug"]}.html`,
                           "summary": unescape(x["summary"].replace(/<[^>]+>/g, "")),
@@ -1984,7 +1946,8 @@ export function main() {
                          "avoid": x["avoid"].map((t) => unescape(t.replace(/<[^>]+>/g, ""))),
                          "classes": classes_of(x["html"]), ...entry_extras(x)}))};
   const classes = {"file": "packages/core/generated/nowind.css", "generated": "apps/docs/build/templates.mjs from packages/core/generated/classes.md",
-               "description": "Every base class, one record each: its category (the packages/core/generated/classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles is the opt-in dist/nowind.roles.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, a note where the declaration doesn't say enough, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; packages/core/generated/nowind.manifest.json says which variants each family takes.",
+               "description": `The role flag describes what a class means. The pack field identifies its stylesheet. Load ${packFiles.core} first. Both scope and p-surface are role classes. Core includes scope. For p-surface, also link ${packFiles.roles}. See nowind.recipes.manifest.json for recipes. The file and generated fields refer to the repository.`,
+               "stylesheets": packFiles,
                "classes": read_classes().flatMap(([cat, crows]) => crows.map(([k, decl]) => ({"class": k, "category": cat, "role": is_role(cat, k), "pack": pack_of(k), "declares": decl, ...(CLASS_NOTES[k] ? {"note": CLASS_NOTES[k]} : {}),
                             "page": `site/docs/${CLASS_PAGES[is_role(cat, k)][0]}#${class_id(k)}`})))};
   writeFileSync(join(ROOT, "packages/core/generated/classes.manifest.json"), pyjson(classes, 2) + "\n");

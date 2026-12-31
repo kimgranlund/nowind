@@ -1,0 +1,2 @@
+- **See what a theme does before you copy it.** Palette seeds has six example themes, each with its own colors, fonts, size and corners. Change one with the controls and copy the CSS. Colors are in oklch, and Themes now starts from the seed too. Each rule on both pages shows its result, most of them in light and dark with the palettes they generate.
+- **The example theme writes its color in oklch.** `examples/brand.css` in `nowind-ui` and `@nowind-ui/core` keeps the same pink.

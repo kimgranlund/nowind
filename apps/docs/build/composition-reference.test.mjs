@@ -11,7 +11,7 @@ import { markdown } from "./component-reference.mjs";
 const read = file => readFileSync(file, "utf8");
 const docs = name => read("apps/docs/docs/" + name);
 const load = name => JSON.parse(read("packages/catalogs/dist/" + name + ".json"));
-const families = { p: "pattern", b: "block" };
+const families = { p: "pattern", b: "block", w: "widget" };
 const entries = ITEMS.filter(([, prefix]) => families[prefix]);
 const contracts = Object.fromEntries(loadContracts().map(({ contract }) => [contract.id, contract]));
 const patterns = loadPatterns();
@@ -37,7 +37,7 @@ test("approved introductions and example notes reach both reference formats", ()
 
 test("composition pages share sections, copy and links with Markdown", () => {
   const search = new Set(JSON.parse(read("apps/docs/shared/search.json")).map(row => row[1]));
-  assert.equal(entries.length, 40);
+  assert.equal(entries.length, 55);
   for (const [c, prefix] of entries) {
     const r = composition_record(c, prefix);
     const html = docs(r.file + ".html"), md = docs(r.file + ".md");
@@ -54,7 +54,12 @@ test("composition pages share sections, copy and links with Markdown", () => {
     }
     const copies = [...md.matchAll(/```html\n([\s\S]*?)\n```/g)].map(m => m[1]);
     assert.match(copies[0], /^<!doctype html>[\s\S]*nowind\.min\.css[\s\S]*<body>[\s\S]*<\/body>\n<\/html>$/);
-    assert.doesNotMatch(md, /__VERSION__|\.\.\/\.\.\/packages\//);
+    if (prefix === "w") {
+      assert.ok(html.includes('<div data-example class="tier-product overflow-x-auto">'), r.file);
+      assert.doesNotMatch(md.replaceAll("../../packages/patterns/widgets/" + c.slug + ".json", "")
+        .replaceAll("../../packages/catalogs/dist/nowind.catalog.json", ""), /__VERSION__|\.\.\/\.\.\/packages\//);
+    } else assert.doesNotMatch(md, /__VERSION__|\.\.\/\.\.\/packages\//);
+    assert.doesNotMatch(copies.join(""), /__VERSION__|\.\.\/\.\.\/packages\//);
     const names = copies.flatMap(source => [...source.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
     if (names.length) assert.equal(copies.length, 2, r.file);
     assert.equal(new Set(names).size, names.length, r.file);
@@ -75,33 +80,39 @@ test("composition paths and dependencies match the catalog and agent index", () 
     assert.deepEqual(entry.uses, item.components);
     for (const ext of ["html", "md"]) {
       const page = docs(prefix + "-" + id + "." + ext);
-      assert.ok(page.includes(index.roots.contract[kind] + entry.contract), id);
-      assert.ok(page.includes(index.roots.surface), id);
+      const sourceURL = (prefix === "w" ? "../../packages/patterns/" : index.roots.contract[kind]) + entry.contract;
+      const runtimeURL = prefix === "w" ? "../../packages/catalogs/dist/nowind.catalog.json" : index.roots.surface;
+      for (const [label, url] of [["Editable source", sourceURL], ["A2UI catalog", runtimeURL]]) {
+        assert.ok(page.includes(ext === "md" ? `[${label}](${url})` : `href="${url}"`), id + " " + label);
+      }
       assert.ok(page.includes(entry.surface), id);
+      if (prefix === "w") for (const size of ["small", "medium", "large"]) assert.ok(page.includes("sizes." + size), id);
     }
     const source = JSON.parse(read("packages/patterns/" + entry.contract));
-    const { tree, data, parts, embeds } = compositionTree(source, { contracts, patterns });
-    assert.deepEqual(embeds.map(e => e.pattern), c.patterns ?? []);
-    for (const embed of embeds) {
-      assert.ok(docs(prefix + "-" + id + ".md").includes("](p-" + embed.pattern + ".html#example)"));
-    }
-    assert.deepEqual(data, built.data);
-    assert.deepEqual(tree.map(({ component, ...node }) => ({ ...node, component: contracts[component].a2ui.name })), built.components, id);
-    const ids = [];
-    function walk(node) {
-      ids.push(node.id);
-      for (const ref of childIds(node)) walk(tree.find(n => n.id === ref));
-    }
-    walk(tree.find(n => n.id === "root"));
-    assert.deepEqual(parts.map(part => part.id), ids, id);
-    const md = docs(prefix + "-" + id + ".md");
-    for (const part of parts) {
-      const agent = byId("component", part.component);
-      assert.equal(agent.docs, part.slug ? "site/docs/c-" + part.slug + ".html" : undefined);
-      assert.ok(md.includes("`" + part.path.join(" / ") + "`"), id);
-      if (part.slug) assert.ok(md.includes("](c-" + part.slug + ".html#example)"), id);
-      for (const [key, value] of Object.entries(part.defaults)) {
-        assert.deepEqual(catalog.components[agent.a2ui].properties[key].default, value);
+    for (const size of source.sizes ? ["small", "medium", "large"] : [null]) {
+      const { tree, data, parts, embeds } = compositionTree(source, { contracts, patterns, size });
+      assert.deepEqual(embeds.map(e => e.pattern), c.patterns ?? []);
+      for (const embed of embeds) {
+        assert.ok(docs(prefix + "-" + id + ".md").includes("](p-" + embed.pattern + ".html#example)"));
+      }
+      assert.deepEqual(data, built.data);
+      assert.deepEqual(tree.map(({ component, ...node }) => ({ ...node, component: contracts[component].a2ui.name })), (size ? built.sizes[size] : built).components, id);
+      const ids = [];
+      function walk(node) {
+        ids.push(node.id);
+        for (const ref of childIds(node)) walk(tree.find(n => n.id === ref));
+      }
+      walk(tree.find(n => n.id === "root"));
+      assert.deepEqual(parts.map(part => part.id), ids, id);
+      const md = docs(prefix + "-" + id + ".md");
+      for (const part of parts) {
+        const agent = byId("component", part.component);
+        assert.equal(agent.docs, part.slug ? "site/docs/c-" + part.slug + ".html" : undefined);
+        assert.ok(md.includes("`" + part.path.join(" / ") + "`"), id);
+        if (part.slug) assert.ok(md.includes("](c-" + part.slug + ".html#example)"), id);
+        for (const [key, value] of Object.entries(part.defaults)) {
+          assert.deepEqual(catalog.components[agent.a2ui].properties[key].default, value);
+        }
       }
     }
   }
@@ -138,4 +149,26 @@ test("block embeds preserve overrides, omissions and local data", () => {
 test("second copies keep local references and radio groups separate", () => {
   const source = '<section id="options"><label for="annual">Annual</label><input id="annual" type="radio" name="plan" aria-describedby="options external"><input name="email"><a href="#options">Plans</a><button popovertarget="options">Show</button></section>';
   assert.equal(secondInstance(source), '<section id="second-options"><label for="second-annual">Annual</label><input id="second-annual" type="radio" name="second-plan" aria-describedby="second-options external"><input name="email"><a href="#second-options">Plans</a><button popovertarget="second-options">Show</button></section>');
+});
+
+test("copied widgets isolate their radio groups, tooltip targets and CSS anchors", () => {
+  for (const [c, prefix] of entries) {
+    if (prefix !== "w") continue;
+    const md = docs("w-" + c.slug + ".md");
+    const [first, second] = [...md.matchAll(/```html\n([\s\S]*?)\n```/g)].map(m => m[1]);
+    for (const size of ["Small", "Medium", "Large"]) assert.ok(md.includes("#### " + size));
+    for (const [, id] of first.matchAll(/interestfor="([^"]+)"/g)) {
+      assert.ok(second.includes('interestfor="second-' + id + '"'));
+      assert.ok(second.includes('id="second-' + id + '"'));
+    }
+    for (const [, name] of first.matchAll(/--anchor: --(doc-[\w-]+)/g)) {
+      assert.ok(second.includes("--anchor: --second-" + name));
+      assert.ok(!second.includes("--anchor: --" + name));
+    }
+    for (const [, name] of first.matchAll(/<input[^>]* name="([^"]+)"/g)) {
+      assert.ok(second.includes('name="second-' + name + '"'));
+    }
+  }
+  const bars = JSON.parse(read("packages/patterns/widgets/metric.json")).sizes.large.tree.find(p => p.id === "bars");
+  assert.equal(bars.reference, bars.data.reduce((sum, d) => sum + d.value, 0) / bars.data.length);
 });

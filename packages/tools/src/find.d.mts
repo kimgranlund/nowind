@@ -31,8 +31,8 @@ interface Styled {
  * can be two things: a class Nowind has under a variant it leaves out (dark:bg-neutral-1) is that class and "omitted".
  */
 export type Found =
-  | (Styled & { is: "recipe"; recipe: string; use: string })
-  | (Styled & { is: "class"; category: string; pack: string; declares: string; note?: string; page: string })
+  | (Styled & { is: "recipe"; pack: "recipes"; recipe: string; use: string })
+  | (Styled & { is: "class"; category: string; role: boolean; pack: string; declares: string; note?: string; page: string })
   | { is: "token"; name: string; kind: "input" | "public"; purpose: string | null; derivation: string; reads: string[]; value: TokenValue; dark?: TokenValue; avoid?: string; instead?: string }
   | { is: "removed"; name: string; removedIn: string; use: string }
   | { is: "omitted"; name: string; use: string[]; why: string };

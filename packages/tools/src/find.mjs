@@ -36,7 +36,7 @@ export function find(query, { classes, manifest, recipes, tokens, css }) {
   const at = name.lastIndexOf(":") + 1, variant = name.slice(0, at), base = name.slice(at), variants = [...(variantsOf(css).get(base) || [])];
   const recipe = recipes.classes.find((r) => r.class === base), cls = classes.classes.find((c) => c.class === base);
   const has = variant ? { variant, ships: variants.includes(variant) } : {};
-  if (recipe) exact.push({ ...recipe, is: "recipe", name: base, variants, ...has });
+  if (recipe) exact.push({ ...recipe, pack: recipe.pack ?? "recipes", is: "recipe", name: base, variants, ...has });
   if (cls) exact.push({ ...cls, is: "class", name: base, variants, ...has });
   const known = exact.length > 0;
   // What to write instead: of a class that is gone, or of one Nowind leaves out, by the whole name too, since a variant can

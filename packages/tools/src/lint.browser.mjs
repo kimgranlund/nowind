@@ -29,7 +29,7 @@ const MODIFIERS = new Set(["icon", "icon-xl", "icon-line"]);
 /** @type {("roles" | "recipes")[]} */
 export const PACKS = ["roles", "recipes"];
 const PACK_FIX = {
-  roles: "write the utilities it stands for (a palette step, a numeric space step, a text size and weight); role classes are for authors who link the roles pack.",
+  roles: "write the utilities it stands for (a palette step, a numeric space step, a text size and weight). For your own pages, check the class’s pack with nowind find.",
   recipes: "write the utility stack the recipe stands for (nowind-ui/manifests/nowind.recipes.manifest.json lists it).",
 };
 

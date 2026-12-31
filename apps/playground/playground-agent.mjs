@@ -150,8 +150,9 @@ export function projectSource(source, texts) {
       const all = JSON.parse(t).classes;
       const steps = [...new Set(all.filter(numeric).map((c) => c.class.match(/-(px|[\d.]+)$/)[1]))];
       const pres = [...new Set(all.filter(numeric).map((c) => c.class.replace(/-(px|[\d.]+)$/, "")))];
-      return [`Numeric spacing (Tailwind's): ${pres.join(" ")} take -N for N in ${steps.join(", ")}; each is N × --spacing (a quarter of the base size), px is 1px; p-N also sets --_inset, size-N sets width and height, -m*-N is negative.`,
-        ...all.filter((c) => !numeric(c)).map((c) => `.${c.class}${c.role ? " (role)" : ""} { ${c.declares} }`)];
+      return ["Default pack: core. A role label describes meaning. Load core first, then add only the optional packs used. The recipe btn needs pack=recipes.",
+        `Numeric spacing (Tailwind's): ${pres.join(" ")} take -N for N in ${steps.join(", ")}; each is N × --spacing (a quarter of the base size), px is 1px; p-N also sets --_inset, size-N sets width and height, -m*-N is negative.`,
+        ...all.filter((c) => !numeric(c)).map((c) => `.${c.class}${c.role ? " (role)" : ""}${c.role || (c.pack && c.pack !== "core") ? " pack=" + (c.pack ?? "core") : ""} { ${c.declares} }`)];
     }).join("\n");
   } else if (source.projection === "components") {
     text = texts.flatMap((t) => {
@@ -213,6 +214,8 @@ export async function answer({ session, preamble, provider, model, thinking, mes
     read.push(`${s.label}: ${text.length.toLocaleString("en")} characters${cut ? `, cut at ${s.maxChars.toLocaleString("en")}` : ""}`);
     if (cut) cuts.push(s.label);
   }
+  // An error in the provider's own words says whose they are.
+  const theirs = (yes) => (yes ? { code: "provider" } : {});
   const n = (k, one, many = `${one}s`) => `${k.toLocaleString("en")} ${k === 1 ? one : many}`;
   // A time under a tenth of a second reads in milliseconds, so a quick step says it ran (12 ms), not 0.0 s; under a
   // millisecond it says so, not 0 ms.
@@ -229,7 +232,7 @@ export async function answer({ session, preamble, provider, model, thinking, mes
     .filter(([id, v]) => /^[a-z0-9-]+$/.test(id) && Array.isArray(v?.components) && v.components.every((c) => c && typeof c.id === "string")).map(([id, v]) => [id, { components: v.components, data: v.data && typeof v.data === "object" ? v.data : {} }]));
   const tools = ui ? [renderTool(ui), ...(known.size ? [updateTool(ui)] : [])] : undefined;
   const convo = [...messages];
-  let tokens = 0, surfaces = 0, spoke = false, lastFailed = false, unfinished = false, failed = false, pending = false;
+  let tokens = 0, surfaces = 0, spoke = false, lastFailed = false, unfinished = false, failed = false, pending = false, cutOff = false;
   const rounds = ui ? session.a2ui.maxRounds : 1;
   for (let round = 0; round < rounds; round++) {
     // Step copy: what is happening while it runs, what happened when done; the model sits in the detail column.
@@ -256,7 +259,7 @@ export async function answer({ session, preamble, provider, model, thinking, mes
       try { message = JSON.parse(detail).error?.message || message; } catch {}
       if (budget) { await budget.after(null); message = budget.excuse; }
       send({ type: "step", id: `model-${round}`, label: `${model.label} didn't answer`, status: "failed", time: secs(roundStarted), brief: "no answer", detail: budget ? "" : `${upstream.status} from the provider: ${message}` });
-      send({ type: "error", message });
+      send({ type: "error", message, ...theirs(!budget) });
       failed = true;
       break;
     }
@@ -287,8 +290,10 @@ export async function answer({ session, preamble, provider, model, thinking, mes
       `Wrote ${n(turn.tokens, "token")}`,
       turn.error ? `Stopped by an error: ${turn.error}` : { tool_use: "Stopped to draw a surface", end_turn: "Stopped at the end of its answer", max_tokens: `Stopped at the token limit${unfinished && round + 1 < rounds ? "; the next step draws the rest" : ""}` }[turn.stop] || (turn.stop ? `Stopped: ${turn.stop}` : ""),
     ].filter(Boolean).join("\n") });
-    if (broke) { send({ type: "error", message: broke }); failed = true; break; }
+    if (broke) { send({ type: "error", message: broke, ...theirs(!budget && turn.error) }); failed = true; break; }
     pending = (turn.stop === "tool_use" || unfinished) && calls.length > 0;
+    // Words the limit cut off are an answer, but not all of it: complete says so.
+    cutOff = turn.stop === "max_tokens" && !pending;
     if (!pending) break;
     const results = [];
     for (const call of calls) {
@@ -331,5 +336,5 @@ export async function answer({ session, preamble, provider, model, thinking, mes
   }
   if (pending && !failed) send({ type: "error", message: lastFailed ? "The surface still didn't pass the catalog after the last try." : "The answer ran out of rounds before it finished." });
   const duration = (Date.now() - started) / 1000;
-  if (!failed) send({ type: "complete", tokens, duration, surfaces });
+  if (!failed) send({ type: "complete", tokens, duration, surfaces, ...(cutOff ? { cut: true } : {}) });
 }

@@ -62,9 +62,21 @@ That is the core: the theme, reset, element defaults, every utility and the scop
 | `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.7 KiB |
 | `dist/nowind.all.min.css` | The core, the role classes and the recipes in one file, for a demo or a CodePen | 76 KiB |
 
-Link the packs after the core, in any order among themselves: every file declares the same layers and sublayers, so they cascade as one file would.
+Run `nowind find scope p-surface btn` to see which stylesheets you need. The `role` flag describes what a class means. The `pack` field tells you which file to load. Both `scope` and `p-surface` are role classes. Core includes `scope`. Add the roles pack for `p-surface` and the recipes pack for `btn`.
 
-Link `nowind.min.css` for all the utilities. Add a pack only when the lint names a class from it (`class p-surface is in the roles pack, which this page doesn't link`), the lens script only for `.lens`, and the A2UI runtime only to draw surfaces or wire scripted parts. Each part's record in the components index names what it needs beyond the core (`load`).
+Link core first, then the packs you use in either order. Every file declares the same layer order.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@1.11.1/dist/nowind.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@1.11.1/dist/nowind.roles.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@1.11.1/dist/nowind.recipes.min.css">
+
+<div class="scope p-surface">
+  <button class="btn btn-primary" type="button"><span>Save</span></button>
+</div>
+```
+
+Add the lens script only for `.lens` and the A2UI runtime only to draw surfaces or wire scripted parts. Each part's record in the components index names what it needs beyond the core (`load`).
 
 The links pin release `v1.11.1`. Or copy `dist/nowind.min.css` (and `dist/nowind.fonts.css`) into your project, from the npm package or, in a clone of this repository, after `npm run build` (the built files aren't committed, so a clone has no `dist/` until it builds). The fonts file is the only one that reaches another host: it imports Inter and Inter Tight from Google Fonts, and declares Inter Field on Google's file and Paper Mono, the face of controls, labels and code, on its own file in `dist/fonts/`, so copy that folder with it. To keep every request on your own host, link `dist/nowind.fonts.local.css` in its place: the same faces (latin and latin-ext) read from the `dist/fonts/` folder beside it, with their licences, so copy the folder with it or link both from the CDN. Leave both out to use other fonts (set `--font-body`, `--font-heading`, `--font-display`, `--font-mono` and `--font-field`); without them every face falls back to the system stack. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://nowind.nonoun.io/site/docs/components-index.html), the [showcase](https://nowind.nonoun.io/site/components.html), the [specimen](https://nowind.nonoun.io/site/specimen.html) and the [class list](https://nowind.nonoun.io/site/docs/classes.html) on GitHub Pages.
 
@@ -120,11 +132,12 @@ Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` t
 | `nowind-ui/vite`, `nowind-ui/postcss` | The purge as a Vite or PostCSS plugin, run when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)) |
 | `nowind-ui/manifests/*` | The manifests: classes, recipes, defaults and the theme's |
 
-Nowind is seven packages on npm at one shared version, built from the folders under `packages/` in its repository:
+Nowind is eight packages on npm at one shared version, built from the folders under `packages/` in its repository:
 
 | Package | What it holds |
 |---|---|
 | `nowind-ui` | The easy install: the CSS, the fonts, the manifests and the tools, every path above |
+| `nowind` | The `nowind` command alone, so `npx nowind` works without an install. It runs `nowind-ui`'s |
 | `@nowind-ui/core` | The CSS, the fonts, the manifests, the DTCG tokens and VS Code's class data: `nowind-ui`'s exports but the tools, and [Signals](#signals) at `/signals` |
 | `@nowind-ui/tools` | The purge (`nowind-purge`), the lint (`nowind-lint`), one command for both with a lookup (`nowind`) and the Vite and PostCSS plugins |
 | `@nowind-ui/components` | The component contracts and their schema, with the render, chart-geometry and schema modules |
@@ -138,7 +151,7 @@ The A2UI runtime, its catalogs, the component contracts and the patterns are exp
 2. **Load it once, before your own CSS.** In plain HTML, a `<link>` in the `<head>`. With a bundler, import the copied file from your entry point (`import "./vendor/nowind.min.css";` in Vite or webpack). Link or import `dist/nowind.fonts.css` before it for the default faces; it holds the one remote import (Google Fonts), which bundlers leave as it is.
 3. **Add the icons if you use them.** Link Phosphor's web font ([Buttons, fields and icons](#buttons-fields-and-icons)).
 4. **Write classes in your markup.** Frameworks need nothing special: `className` in React, `class` in Vue, Svelte and templates. State variants read ARIA attributes (`aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open`), so set the attribute and the class follows.
-5. **Optional packs.** Link `dist/nowind.recipes.min.css` after the bundle to write `btn btn-primary` instead of the utility stack ([Recipes](#recipes)), and `dist/nowind.roles.min.css` for the role classes.
+5. **Optional packs.** Link `dist/nowind.recipes.min.css` after the bundle to write `btn btn-primary` instead of the utility stack ([Recipes](#recipes)), and `dist/nowind.roles.min.css` for classes marked `pack=roles`.
 6. **Check a page or a component** with the linter ([Check your page](#check-your-page)); `npx nowind-lint src/` reads JSX and TSX too.
 7. **Cut it to what you use** (optional). `dist/js/nowind.purge.mjs` keeps only the rules whose classes appear in your files; it needs Node and nothing else ([Purge](#purge)). With Vite or PostCSS, a plugin does it when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)).
 
@@ -374,7 +387,7 @@ Two adjustments have no replacement:
 
 ## Reference
 
-Every class and its declarations: [the class list](https://nowind.nonoun.io/site/docs/classes.html), or browse them as [regular](https://nowind.nonoun.io/site/docs/classes.html) and [role](https://nowind.nonoun.io/site/docs/roles.html) classes. Regular classes name a step or a value (`p-md`, `text-lg`, `bg-neutral-3`); role classes name a role (`p-surface`, `fg-weak`, `text-heading-md`). Your markup may use either. The examples here and in the docs use regular classes, so every step they choose is visible.
+Every class and its declarations: [the class list](https://nowind.nonoun.io/site/docs/classes.html), or browse them as [regular](https://nowind.nonoun.io/site/docs/classes.html) and [role](https://nowind.nonoun.io/site/docs/roles.html) classes. Regular classes name a step or a value (`p-md`, `text-lg`, `bg-neutral-3`); role classes name a role (`p-surface`, `fg-weak`, `text-heading-md`). Your markup may use either. The utility examples here and in the docs use regular classes, so every step they choose is visible.
 
 | Group | Examples |
 |---|---|
@@ -527,15 +540,15 @@ Each is generated from its utility stack and checked to render the same in every
 ## Look a name up
 
 ```bash
-npx -p nowind-ui nowind find btn                 # a recipe: the classes it stands for and when to use it
-npx -p nowind-ui nowind find hover:bg-neutral-12  # a class: what it declares, its variants and its docs
-npx -p nowind-ui nowind find --accent-1-9        # a token: its value and whether you may set it
-npx -p nowind-ui nowind find rounded             # anything else: the names that hold it
+npx nowind find btn                  # a recipe: the classes it stands for and when to use it
+npx nowind find hover:bg-neutral-12  # a class: what it declares, its variants and its docs
+npx nowind find --accent-1-9         # a token: its value and whether you may set it
+npx nowind find rounded              # anything else: the names that hold it
 ```
 
 A class Nowind removed, or a Tailwind class it leaves out, answers with what to write instead. It exits 0 when you can write every name as it is, 1 when you can't write one (removed, left out, under a variant Nowind doesn't ship, part of a name, or no name at all) and 2 with no name; `--json` prints the records. In an editor or a page, `import { find } from "nowind-ui/find"` is the same lookup on data you hold: `find("btn", { classes, manifest, recipes, tokens, css })`, four files of `nowind-ui/manifests/` parsed (`classes.manifest.json`, `nowind.manifest.json`, `nowind.recipes.manifest.json`, `tokens.registry.json`) and the text of `nowind.all.min.css`.
 
-`nowind lint` and `nowind purge` are the two commands below under the same name: `nowind-lint` and `nowind-purge` take the same options and give the same output. Keep the `-p nowind-ui`, or install the package first: `npx nowind` alone asks npm for another package, called `nowind`.
+`nowind lint` and `nowind purge` are the two commands below under the same name: `nowind-lint` and `nowind-purge` take the same options and give the same output. With `nowind-ui` in your project, `npx nowind` runs the version you installed. Without it, npm fetches the `nowind` package, which runs the newest.
 
 ## Check your page
 
@@ -668,7 +681,7 @@ Most changes are a token or two, set in `:root` in a stylesheet of your own. To 
 :root { --accent-1-seed: teal; }
 ```
 
-The seeds are `--accent-1-seed` to `--accent-4-seed`, `--danger-seed`, `--warning-seed`, `--success-seed` and `--info-seed`, plus `--paper-seed` for the page and `--ink-seed` for the text, which every grey is mixed from. The seed is step 9, the solid; the other steps, the alpha steps and the text on the solid follow (warning's stays light). Give the paper and the ink a value for each mode, such as `--paper-seed: light-dark(#fffaf0, #1a1712)`. A near-black accent almost disappears on a dark page, and a near-white one on a light page.
+The seeds are `--accent-1-seed` to `--accent-4-seed`, `--danger-seed`, `--warning-seed`, `--success-seed` and `--info-seed`, plus `--paper-seed` for the page and `--ink-seed` for the text, which every grey is mixed from. The seed is step 9, the solid; the other steps, the alpha steps and the text on the solid follow (warning's stays light). Give the paper and the ink a value for each mode, such as `--paper-seed: light-dark(oklch(0.986 0.014 85), oklch(0.206 0.011 81))`. A near-black accent almost disappears on a dark page, and a near-white one on a light page.
 
 For one region, add the class `palette` and set the seeds there. Everything around it stays as it was:
 
@@ -680,7 +693,7 @@ For one region, add the class `palette` and set the seeds there. Everything arou
 <section class="partner palette">…</section>
 ```
 
-A step you set yourself, such as `--accent-1-9: #1f6feb`, wins over its seed on that element, and the steps you leave follow the seed. Remove it and the seed counts again. A `palette` region works its steps out again, so a step set on `:root` stops at its edge: set it on the region too.
+A step you set yourself, such as `--accent-1-9: oklch(0.569 0.202 260)`, wins over its seed on that element, and the steps you leave follow the seed. Remove it and the seed counts again. A `palette` region works its steps out again, so a step set on `:root` stops at its edge: set it on the region too.
 
 At the root:
 
@@ -703,8 +716,8 @@ A theme of your own in place of `nowind-ui/theme.css` sets `color-scheme` too, f
 That order settles two values on the same element. A child takes its parent's value only when nothing sets one on the child itself, and then any value on the child wins, whatever its layer. To change one region, set the token on that region:
 
 ```css
-:root   { --accent-1-9: #1f6feb; }   /* the page */
-.partner { --accent-1-9: #c52916; }  /* this region and everything in it, whatever :root says */
+:root   { --accent-1-9: oklch(0.569 0.202 260); }   /* the page */
+.partner { --accent-1-9: oklch(0.536 0.194 31); }  /* this region and everything in it, whatever :root says */
 ```
 
 | You want | Set |
@@ -860,7 +873,7 @@ From 1.0.0, Nowind follows semantic versioning, and what it promises is names.
 
 | | Packages | What a minor release may change |
 |---|---|---|
-| **Stable** | `nowind-ui`, `@nowind-ui/core`, `@nowind-ui/tools` | It adds names and changes looks. It removes or renames nothing |
+| **Stable** | `nowind-ui`, `nowind`, `@nowind-ui/core`, `@nowind-ui/tools` | It adds names and changes looks. It removes or renames nothing |
 | **Experimental** | `@nowind-ui/a2ui`, `@nowind-ui/catalogs`, `@nowind-ui/components`, `@nowind-ui/patterns` | Anything, breaking changes too. The changelog says what broke; pin an exact version |
 
 - **The names that hold.** Every class, each variant it takes (`hover:bg-neutral-4`, `md:flex-row`) and the file that ships it; the attributes `data-color-mode`, `data-tone` and `data-prose`, and the `nowind.styles` layer; every input and public [token](#the-token-interface); every package's export paths, commands and files in `dist` (the font files aside), so a CDN link keeps working; the functions and flags of the tools; and the functions of [Signals](#signals).
