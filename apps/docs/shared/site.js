@@ -1,4 +1,4 @@
-// Site search: ⌘K or Ctrl+K (or "/") opens a command palette over every page, block heading, component and class.
+// Site search: ⌘K or Ctrl+K (or "/") opens a command palette over every page, section, component, pattern, block, widget and class.
 // The index, search.json beside this script, is written by apps/docs/build/templates.mjs and loaded on first open. Results come
 // in groups by kind, one line each; Tab cycles the filter, ↑↓ move, Enter opens.
 (() => {
@@ -421,7 +421,15 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           if (n.nodeType !== 3 || !n.textContent.trim()) continue;
           const rg = document.createRange(); rg.selectNodeContents(n);
           const t = rg.getBoundingClientRect();
-          if (t.width && t.right > r.right - px(c.paddingRight) - px(c.borderRightWidth) + 1.5 && c.display !== "inline") { out.push({ rule: "text-overflow", where: where(e), detail: `text ends ${(t.right - r.right).toFixed(1)}px past the box` }); break; }
+          const edge = r.right - px(c.paddingRight) - px(c.borderRightWidth) + 1.5;
+          if (!t.width || t.right <= edge || c.display === "inline") continue;
+          // The reset lets closing punctuation hang outside the measure in WebKit.
+          // Still report the overflow if the text before the punctuation spills.
+          if (!n.nextSibling && c.hangingPunctuation?.includes("last") && /\)$/.test(n.data)) {
+            rg.setEnd(n, n.length - 1);
+            if (rg.getBoundingClientRect().right <= edge) continue;
+          }
+          out.push({ rule: "text-overflow", where: where(e), detail: `text ends ${(t.right - r.right).toFixed(1)}px past the box` }); break;
         }
       }
       // carousel-keys: a scroller's ::scroll-button keys float over the neighbouring slides' peeking edges, so where the row
@@ -500,7 +508,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       // start-edge: block children in one column whose text starts off the column's shared edge.
       if ((c.display === "block" || (c.display.includes("flex") && c.flexDirection === "column")) && e.children.length >= 3 && !e.matches("ul, ol, table, tbody, thead, tr, nav")) {
         const textBlock = (k) => k.matches("p, h1, h2, h3, h4, h5, h6, span, label, legend, dt, dd, small, strong, em, a, li") && !k.querySelector("div, p, ul, ol, table, figure");
-        const rows = [...e.children].filter((k) => visible(k) && !isControl(k) && textBlock(k) && cs(k).position !== "absolute").map((k) => {
+        const rows = [...e.children].filter((k) => visible(k) && !isControl(k) && textBlock(k) && cs(k).display !== "inline" && cs(k).position !== "absolute").map((k) => {
           const lead = k.firstElementChild;
           if (lead && lead.matches(".icon, img, svg, input, .rounded-full, .size-8, .size-6, .size-7, .size-9, .size-10, .size-11, kbd")) return null;
           const n = firstText(k); if (!n) return null;

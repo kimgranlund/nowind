@@ -1,3 +1,0 @@
-- **The 15 widget references show all three sizes.** Copy a complete page, add a second instance and check each size’s parts and defaults.
-- **The Steps chart uses the mean of its eight weekly values.** The reference line now marks 9,384.5 steps.
-- **Gallery lists its link dependency.** Follow the link to the component example.

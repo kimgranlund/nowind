@@ -1,2 +1,0 @@
-- **Choose the file to edit or run.** Pattern and block pages link to both the editable source and the A2UI catalog. The patterns index lists the component IDs each expanded surface uses, including each widget size. The agent index identifies Docs reading links separately.
-- **Follow alternatives to the right Docs page.** Grouped controls share their page. Components without a page remain available in the chooser. The contributor guide explains which alternatives appear in catalog descriptions.

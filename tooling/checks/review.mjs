@@ -4,7 +4,7 @@
 //
 // Usage: node tooling/checks/review.mjs [domain] [--pages a,b] [--widths 375,768] [--roots 12,16] [--quick] [--strict] [--jobs n]
 //        node tooling/checks/review.mjs all         the release gate: every domain with --strict (fail on any finding), then the self-test
-//        node tooling/checks/review.mjs --self-test   break the showcase twenty-two ways and confirm the layout, paint, behaviour and vocabulary checks catch each
+//        node tooling/checks/review.mjs --self-test   confirm the layout, paint, behaviour and vocabulary checks catch deliberate regressions
 //   domain  form (type, geometry, layout; the default), paint (colour by step in light and dark) behaviour (hover,
 //           press, focus, on, disabled, targets and motion, forced per element over the DevTools protocol) or vocabulary
 //           (each recipe renders as its utility stack, in every state); one width and root
@@ -473,7 +473,7 @@ async function main() {
   };
   const evIn = (s) => async (expression) => { const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, s); if (exceptionDetails) throw new Error(exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text); return result.value; };
   if (args.includes("--self-test")) {
-    // Break the showcase thirty-two ways (one in the A2UI gallery, four in a closed dialog) and confirm the layout, geometry, paint, behaviour and vocabulary checks report each rule.
+    // Break the showcase deliberately (one in the A2UI gallery, four in a closed dialog) and confirm the layout, geometry, paint, behaviour and vocabulary checks report each rule.
     await send("Emulation.setDeviceMetricsOverride", { width: 768, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
     await go(`${BASE}/site/components.html?audit=layout,paint,geometry`);
     const res = {};
@@ -520,6 +520,14 @@ async function main() {
       const got = (await behaviourPage(send, sessionId)).some((f) => f.rule === rule);
       await ev(`document.getElementById("nwt")?.remove(); document.getElementById("nwt2")?.remove(); 1`);
       res[rule] = got ? "caught" : "missed";
+    }
+    {
+      // Neither box is checked. Only the indeterminate one should count as chosen.
+      const box = '<input type="checkbox" class="nwt-mixed" style="appearance:none;background:transparent;border:0;width:32px;height:32px;box-shadow:none;outline:none">';
+      await ev(`${host}.insertAdjacentHTML("beforeend", '<div id="nwt">${box}${box}</div>'); document.querySelector("#nwt input").indeterminate = true`);
+      const got = (await behaviourPage(send, sessionId)).some(f => f.rule === "on-vs-hover" && f.where.includes("input.nwt-mixed"));
+      await ev('document.getElementById("nwt").remove()');
+      res["mixed-checkbox"] = got ? "caught" : "missed";
     }
     {
       // Overlays: a break inside a closed dialog, or one that won't open, is caught by the layout and behaviour checks.

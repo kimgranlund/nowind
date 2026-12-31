@@ -1,1 +1,0 @@
-- **Find a class and share the result.** Classes and Role classes keep filters in the URL. Role classes shows which stylesheet to load. The guides add working examples, Color shows how to change a whole accent, and the changelog links directly to versions and breaking changes.

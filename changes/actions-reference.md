@@ -1,2 +1,0 @@
-- **Try Text trigger, Link, Toolbar and Context menu in Docs.** Change the example, inspect its measurements and copy the matching HTML, props or A2UI. The Toolbar example includes one Tab stop and a disabled tool. The two Context menus work with a pointer, a keyboard or an actions button.
-- **Link hides decorative arrows from assistive technology.** The link text supplies the accessible name.

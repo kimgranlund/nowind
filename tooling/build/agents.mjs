@@ -53,7 +53,7 @@ const released = (since) => since && since !== "unreleased";
 const status = (since) => (!released(since) ? "unreleased" : since === VERSION ? "new" : "stable");
 
 // What a part needs loaded, read from the classes its examples use: the core, any pack, the lens, the A2UI runtime for
-// a scripted example, and the hosts it fetches from (the icon font).
+// a component example wired with controls() or a scripted composition, and the hosts it fetches from (the icon font).
 function needs(classList, { scripted = false, icons = false } = {}) {
   const load = [];
   const packs = [...new Set(classList.map((c) => classes.get(c.split(":").pop())?.pack).filter((p) => p && p !== "core"))].sort();
@@ -124,7 +124,7 @@ for (const c of Object.values(contracts)) {
   items.push({
     id: c.id, kind: "component", name: c.name, group: d?.group || "Layout", purpose: sentence(d?.summary || c.description), status: status(c.since),
     a2ui: c.a2ui?.name || null, props: propLine(c), ...exampleNodes(c), avoid: d?.avoid?.[0] || c.donts?.[0]?.label || null,
-    ...needs(cls, { scripted: Boolean(d?.scripted), icons: rendered.some(hasIcons) }),
+    ...needs(cls, { scripted: Boolean(d?.controls), icons: rendered.some(hasIcons) }),
     contract: `components/${c.id}.json`, ...(c.a2ui?.name ? { schema: `#/components/${c.a2ui.name}` } : {}),
     ...(d ? { docs: d.page } : {}),
   });
@@ -327,11 +327,11 @@ const readme = read("README.md");
 const rules = (readme.split("Rules that keep generated markup on the system:")[1] || "").split(/\n\n(?!- )/)[0].split("\n").filter((l) => l.startsWith("- ")).map((l) => l.slice(2).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")) || [];
 if (!rules.length) throw new Error("agents: README.md has no rules under \"Rules that keep generated markup on the system:\"");
 const registries = [
-  ["components.index.json", cdn("catalogs", "dist/components.index.json"), "Choose by kind and id. For components use example and exampleChildren. For patterns, blocks and widgets open contract to edit or resolve surface against roots.surface to run. uses lists Docs slugs for further reading."],
+  ["components.index.json", cdn("catalogs", "dist/components.index.json"), "Choose by kind and id. For components use example and exampleChildren. Resolve contract against roots.contract[kind] to edit. For patterns, blocks and widgets resolve surface against roots.surface to run. uses lists Docs slugs for further reading."],
   ["chooser.json", cdn("catalogs", "dist/chooser.json"), "Find a part by job. Match kind and use to the index. An alternative with kind docs is a reading link."],
   ["components.manifest.json", cdn("catalogs", "dist/components.manifest.json"), "The full records: use, avoid and the classes each example uses"],
-  ["contracts", cdn("components", "dist/index.json"), "Component contracts, schemas and modules. Resolve paths against the index base. For npm check npmOverrides first."],
-  ["trees", cdn("patterns", "dist/index.json"), "Editable source trees and expanded component IDs. Resolve files against the index base. Register common.schema.json from schemaDependencies before validation."],
+  ["contracts", cdn("components", "dist/index.json"), "Component contracts, schemas and modules. Resolve file against base, the package root one level above dist/index.json. For npm check npmOverrides first."],
+  ["trees", cdn("patterns", "dist/index.json"), "Editable source trees and expanded component IDs. Resolve file against base, the package root one level above dist/index.json. Register common.schema.json from schemaDependencies before validation."],
   ["nowind.catalog.json", cdn("catalogs", "dist/nowind.catalog.json"), "Runnable A2UI surfaces and schemas. For Sign in use patterns[\"sign-in\"].components and its data. For widgets use sizes.<size>.components and the widget’s data."],
   ["types.d.ts", cdn("components", "dist/types.d.ts"), "TypeScript types: each contract's props and each A2UI node"],
   ["tokens.registry.json", cdn("nowind-ui", "dist/manifests/tokens.registry.json"), "Every token: purpose, derivation, whether it scales, avoid and instead, and the theme's switches"],

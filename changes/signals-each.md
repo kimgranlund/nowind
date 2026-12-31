@@ -1,1 +1,0 @@
-- **Lists that keep their rows, for Signals.** `each(parent, list, row)` from `@nowind-ui/core/signals` builds one element for each row's ID and moves it when the order changes, so typing, the focus and an open popover stay. A row reads its own data from a signal, so a change runs only that row's effects, and they stop when it leaves. [README, Signals](README.md#signals).

@@ -117,6 +117,8 @@ export function check(root, { twice = false, until } = {}) {
       if (/(^|\s)(h|size|min-h)-/.test(r.recipe) && ["button", "input"].includes(partEl.get(r.class)) && !isExempt(r.class))
         errors.push(`packages/core/generated/defaults.css: the recipe ${r.class} sets a height but the defaults' minimum height still applies to it. Fix: add [class~="${r.class}"] to HAS_HEIGHT in tooling/build/utilities.mjs.`);
     }
+    // The glass faces read the palette's steps, so they are worked out wherever the steps are.
+    if (!/:root, \.palette \{\n  --glass-face-frosted:[^}]*--glass-face-clear:/.test(readFileSync(join(root, "packages/core/generated/theme/theme.materials.css"), "utf8"))) errors.push("packages/core/generated/theme/theme.materials.css: the glass faces aren't declared on :root and .palette, so glass in a palette region keeps the page's colour. Fix: declare them there in tooling/build/materials.mjs.");
     // Every role class and every relief is drawn on a docs page that links its stylesheet, so the review renders it.
     const drawn = (f) => { const h = readFileSync(join(root, f), "utf8"); return { h, used: new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/))) }; };
     const roles = drawn("apps/docs/docs/roles.html"), mats = drawn("apps/docs/docs/materials.html");
@@ -613,6 +615,7 @@ const packedIndexes = "packed indexes resolve package paths and shared schemas o
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["glass faces declared on the root alone", "packages/core/generated/theme/theme.materials.css", (s) => s.replace(":root, .palette {\n  --glass-face-frosted", ":root {\n  --glass-face-frosted"), "the glass faces aren't declared on"],
   ["stale home title", "apps/docs/build/home.html", (s) => s.replace("{{title}}", "Old"), "the share card and homepage use the same copy and N"],
   ["missing starter download", "apps/docs/build/home.html", (s) => s.replace('download="theme.css"', ''), "the starter file is the demonstrated theme and the prompt produces the accent class stack"],
   ["old home drops the query", "apps/docs/build/home.mjs", (s) => s.replace("location.search + ", ""), "the product is the canonical root and the former home keeps the query and fragment"],

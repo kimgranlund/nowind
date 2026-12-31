@@ -1,1 +1,0 @@
-- **`npx nowind` works without an install.** The new package `nowind` runs the `nowind` command of `nowind-ui`, so `npx nowind find btn` looks a name up in an empty folder. To use Nowind in a project, still install `nowind-ui`. [README, Look a name up](README.md#look-a-name-up).

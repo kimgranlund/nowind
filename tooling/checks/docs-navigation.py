@@ -1,0 +1,150 @@
+"""Run with Python Playwright and a built Pages stage as the only argument."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from sys import argv
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+
+class StagedSite(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def tab(browser, scripts=True):
+    page = browser.new_page(java_script_enabled=scripts,
+                            viewport={"width": 375, "height": 812})
+    # Only use staged assets. The local font, not a CDN request, controls the swap.
+    page.route("https://**/*", lambda route: route.abort())
+    page.set_default_timeout(10000)
+    return page
+
+
+def delayed_font(browser):
+    page = tab(browser)
+    target = page.locator("#class-w-1-of-5")
+    # Hold the actual font response until the hidden row has been restored.
+    held = []
+    page.route("**/paper-mono.woff2", lambda route: held.append(route))
+    page.goto(docs + "classes.html?q=missing#class-w-1-of-5", wait_until="domcontentloaded")
+    expect(target.locator('a[href="#class-filter"]')).to_be_visible()
+    page.wait_for_function('document.fonts.status === "loading"')
+    before = target.bounding_box()["y"]
+    assert held, "The font was never requested"
+    page.unroute("**/paper-mono.woff2")
+    for route in held:
+        route.continue_()
+    page.wait_for_load_state("load")
+    page.evaluate("""async () => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }""")
+    assert page.evaluate("""[...document.fonts].some(f => f.family.includes("Paper Mono") && f.status === "loaded")""")
+    box = target.bounding_box()
+    print("Fraction target before and after font swap", before, box, flush=True)
+    header = page.locator("[data-home-header]").bounding_box()
+    assert header["y"] + header["height"] <= box["y"] < page.viewport_size["height"] - box["height"]
+    page.close()
+
+
+def navigation(browser):
+    plain = tab(browser, scripts=False)
+    page = tab(browser)
+    for slug, row in [("classes", "class-p-2_5"), ("roles", "class-p-surface")]:
+        url = docs + slug + ".html"
+        plain.goto(url + "?q=missing#" + row)
+        expect(plain.locator("#class-tools")).to_be_hidden()
+        expect(plain.locator("#groups a").first).to_be_visible()
+        expect(plain.locator("#" + row)).to_be_visible()
+
+        # The link wins temporarily. Back to filter and browser history restore
+        # the exact original query, including the stylesheet that excluded the row.
+        shared = url + "?q=missing" + ("&pack=core" if slug == "roles" else "")
+        link = shared + "#" + row
+        page.goto(link)
+        q = page.locator("#class-filter")
+        back = page.locator("#" + row + ' a[href="#class-filter"]')
+        expect(q).to_have_value("")
+        back.click()
+        expect(page).to_have_url(shared + "#class-filter")
+        expect(q).to_have_value("missing")
+        expect(page.locator("#no-matches")).to_be_visible()
+        if slug == "roles":
+            expect(page.locator('[data-filter-pack="core"]')).to_have_attribute("aria-pressed", "true")
+        page.go_back()
+        expect(page).to_have_url(link)
+        expect(back).to_be_visible()
+        expect(q).to_have_value("")
+        page.go_forward()
+        expect(q).to_have_value("missing")
+        page.locator("#clear-filter").click()
+        expect(page).to_have_url(url)
+        expect(page.locator("#" + row)).to_be_visible()
+        page.goto(url + "?q=missing#groups")
+        expect(page.locator("#groups")).to_be_visible()
+        expect(q).to_have_value("")
+
+    page.goto(docs + "classes.html")
+    q = page.locator("#class-filter")
+    q.fill(".")
+    rows = page.locator("[data-row]")
+    assert rows.evaluate_all("""rows => rows.every(row => row.hidden !== (
+        row.children[0].textContent.slice(1).includes(".") || row.children[1].textContent.includes(".")
+    ))"""), "A bare dot must match a literal dot in the class name or declaration"
+    expect(page.locator("#class-p-2_5")).to_be_visible()
+    expect(page.locator("#class-w-1-of-5")).to_be_hidden()
+    q.fill(".p-2.5")
+    expect(page.locator("#class-match")).to_have_attribute("href", "#class-p-2_5")
+    plain.close()
+    page.close()
+
+
+def narrow_layout(browser):
+    page = tab(browser)
+    for slug in ("colour", "packages"):
+        page.goto(docs + slug + ".html?audit=layout")
+        page.wait_for_function("Array.isArray(window.nowindLayoutAudit)")
+        findings = page.evaluate("window.nowindLayoutAudit")
+        assert not findings, (slug, findings)
+    # The audit must still catch a genuinely misaligned paragraph.
+    assert page.evaluate("""() => {
+        const group = document.createElement("div");
+        group.innerHTML = '<p>First line</p><p class="ps-3">Test offset</p><p>Third line</p>';
+        document.body.append(group);
+        return window.nowindRunLayoutAudit().some(f => f.rule === "start-edge" && f.where.includes("Test offset"));
+    }"""), "The layout audit missed a displaced paragraph"
+    page.set_viewport_size({"width": 1280, "height": 900})
+    page.goto(docs + "colour.html?audit=layout")
+    page.wait_for_function("Array.isArray(window.nowindLayoutAudit)")
+    assert not page.evaluate('window.nowindLayoutAudit.filter(f => f.rule === "text-overflow")')
+    assert page.evaluate("""() => {
+        const line = document.createElement("p");
+        line.style.cssText = "width:48px;white-space:nowrap";
+        line.textContent = "Overflowing (example)";
+        document.body.append(line);
+        return window.nowindRunLayoutAudit().some(f => f.rule === "text-overflow" && f.where.includes("Overflowing"));
+    }"""), "Hanging punctuation masked a real overflow"
+    page.close()
+    print("Passed Color and Packages at 375px and caught the displaced paragraph")
+
+
+stage = Path(argv[1]).resolve(strict=True)
+with ThreadingHTTPServer(("127.0.0.1", 0), partial(StagedSite, directory=str(stage))) as server:
+    base = f"http://127.0.0.1:{server.server_port}/"
+    docs = base + "site/docs/"
+    Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with sync_playwright() as pw:
+            for engine in (pw.webkit, pw.chromium):
+                browser = engine.launch()
+                print(engine.name, browser.version, flush=True)
+                if engine == pw.webkit:
+                    narrow_layout(browser)
+                delayed_font(browser)
+                navigation(browser)
+                browser.close()
+                print("Passed delayed fonts, no script, hidden targets, history and filtering")
+    finally:
+        server.shutdown()
