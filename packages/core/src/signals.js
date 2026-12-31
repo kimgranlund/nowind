@@ -621,14 +621,17 @@ export function hydrate(root, options) {
     }
     const kept = [...served.values()];
     keyed(parent, lists[name], (item, gone) => {
-      const id = String(item.get()[key]), found = served.get(id), el = found || pattern.cloneNode(true);
+      const id = String(item.get()[key]), found = served.get(id);
+      // A template's document runs no custom elements: a row is made in the page's, where they are at work before a value is
+      // written. What an element does then, and as it is told a value, is its own, so an effect it starts goes on.
+      const el = found || runAs(null, () => parent.ownerDocument.importNode(pattern, true));
       served.delete(id);
       // What a person did to a field before this script came stays: typed text, and the field they are in.
       for (const { el: part, name: bind, field } of bindings(el)) {
         let last, first = true;
         effect(() => {
           const data = item.get(), value = Object.hasOwn(data, field) ? data[field] : undefined;
-          if (first || !Object.is(value, last)) BINDS[bind](part, value, first && found && (part.matches(":focus") || part.value !== start(part)));
+          if (first || !Object.is(value, last)) runAs(null, () => BINDS[bind](part, value, first && found && (part.matches(":focus") || part.value !== start(part))));
           last = value;
           first = false;
         });

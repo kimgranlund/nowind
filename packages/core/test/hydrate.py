@@ -105,6 +105,21 @@ test = """async (fallback) => {
   hydrate(once, {lists: {rows: signal([{id: 'a', title: 'A'}])}, mount: () => mounts++}); theme.set('dark'); document.removeEventListener('focusin', hear);
   ok(mounts === 1 && order(once) === 'a' && once.contains(document.activeElement), 'mounted once, not ' + mounts); once.remove();
   names.push('once');
+
+  // A custom element is at work in a new row as in one from the server, and an effect it starts itself goes on.
+  const look = signal('light'), stars = document.body.appendChild(document.createElement('ul')), scores = signal([{id: 'a', n: 1, note: ''}, {id: 'b', n: 2, note: ''}]);
+  customElements.define('x-stars', class extends HTMLElement {
+    static observedAttributes = ['aria-pressed'];
+    set value(n) { this.n = n; this.stop?.(); this.stop = effect(() => { this.textContent = n + look.get(); }); }
+    get value() { return this.n ?? ''; }
+    attributeChangedCallback() { this.told?.(); this.told = effect(() => { this.title = look.get(); }); }
+  });
+  stars.innerHTML = '<li data-nw-key="a"><x-stars data-nw-value="n" data-nw-pressed="on"></x-stars><b data-nw-text="note"></b></li><template data-nw-each="scores"><li><x-stars data-nw-value="n" data-nw-pressed="on"></x-stars><b data-nw-text="note"></b></li></template>';
+  const show = () => [...stars.querySelectorAll('x-stars')].map((el) => el.textContent + ' ' + el.title).join(), quit = hydrate(stars, {lists: {scores}});
+  ok(show() === '1light light,2light light', 'custom elements ' + show());
+  scores.set([{id: 'b', n: 2, note: 'x'}, {id: 'a', n: 3, note: 'y'}, {id: 'c', n: 4, note: ''}]); look.set('dark'); ok(show() === '2dark dark,3dark dark,4dark dark', 'they go on ' + show());
+  quit(); look.set('dim'); ok(show() === '2dim dim,3dim dim,4dim dim', 'and after a stop ' + show()); hydrate(stars, {lists: {scores}}); look.set('light'); ok(show() === '2light light,3light light,4light light', 'and a new start ' + show()); stars.remove();
+  names.push('custom elements');
   return names;
 }"""
 

@@ -477,7 +477,7 @@ class El extends Node {
   cloneNode() { return new El(this.doc, this.localName, this.attrs, [this.text, ...this.kids.map((kid) => kid.cloneNode())]); }
 }
 const markup = () => {
-  const doc = { activeElement: null }, h = (tag, attrs = {}, ...kids) => new El(doc, tag, attrs, kids);
+  const doc = { activeElement: null, importNode: (node) => node.cloneNode(true) }, h = (tag, attrs = {}, ...kids) => new El(doc, tag, attrs, kids);
   const row = (id, title = "") => h("li", id ? { "data-nw-key": id } : {}, h("b", { "data-nw-text": "id" }, id || ""), h("input", { "data-nw-value": "title", value: title }), h("button", { "data-nw-pressed": "on" }));
   const template = (attrs, ...kids) => { const el = h("template", attrs); el.content = h("fragment", {}, ...kids); return el; };
   const shown = (ul) => ul.kids.filter((kid) => kid.localName === "li" && kid.hasAttribute("data-nw-key")).map((kid) => kid.kids.map((part) => part.value ?? (part.text || part.attrs["aria-pressed"])).join(":")).join(" ");
@@ -548,4 +548,14 @@ test("a mount that throws in an update reaches the setter, and the page stays", 
 test("hydrate writes a control that has no default", () => { const { h, template } = markup(), meter = (attrs) => { const el = h("li", attrs, h("meter", { "data-nw-value": "level" })); el.kids[0].value = "0.2"; return el; }, ul = h("ul", {}, meter({ "data-nw-key": "a" }), template({ "data-nw-each": "rows" }, meter({}))); hydrate(ul, { lists: { rows: signal([{ id: "a", level: 0.7 }]) } }); assert.equal(ul.kids[0].kids[0].value, "0.7"); });
 test("hydrate in an effect isn't run again by its lists", () => { const { h, row, template } = markup(), rows = signal([{ id: "a" }]), ul = h("ul", {}, template({ "data-nw-each": "rows" }, row())); let runs = 0; effect(() => { runs++; hydrate(ul, { lists: { rows } }); }); rows.set([{ id: "b" }]); assert.equal(runs, 1); });
 test("hydrate counts an ID by its text in an update too", () => { const { h, row, template } = markup(), rows = signal([{ id: 1 }]), ul = h("ul", {}, template({ "data-nw-each": "rows" }, row())); hydrate(ul, { lists: { rows } }); const [el] = ul.kids; rows.set([{ id: "1" }]); assert.equal(ul.kids[0], el); });
+test("hydrate makes a row in the page's document", () => {
+  const { h, row, template } = markup(), ul = h("ul", {}, template({ "data-nw-each": "rows" }, row())); let made = 0; const { importNode } = ul.ownerDocument;
+  ul.ownerDocument.importNode = (node, deep) => { assert.ok(deep); made++; return importNode(node); }; hydrate(ul, { lists: { rows: signal([{ id: "a" }, { id: "b" }]) } }); assert.equal(made, 2);
+});
+test("an effect an element starts as it is told its value goes on", () => {
+  const { h, template } = markup(), theme = signal("light"), rows = signal([{ id: "a", n: 1, note: "" }]), make = (attrs) => h("li", attrs, h("x-n", { "data-nw-value": "n" })), served = make({ "data-nw-key": "a" }), [el] = served.kids; let seen;
+  Object.defineProperty(el, "value", { get: () => el.n ?? "", set(n) { el.n = n; effect(() => { seen = n + theme.get(); }); } });
+  const ul = h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), stop = hydrate(ul, { lists: { rows } }); assert.equal(seen, "1light");
+  rows.set([{ id: "a", n: 1, note: "x" }]); theme.set("dark"); assert.equal(seen, "1dark"); stop(); theme.set("dim"); assert.equal(seen, "1dim");
+});
 test("hydrate again takes up only what is new", () => { const { h, row, template } = markup(), rows = signal([{ id: "a" }]), root = h("div", {}, h("ul", {}, template({ "data-nw-each": "rows" }, row()))); let mounted = 0; const start = () => hydrate(root, { lists: { rows }, mount: () => { mounted++; } }), first = start(); start(); assert.equal(mounted, 1); root.append(h("ul", {}, template({ "data-nw-each": "rows" }, row()))); start(); assert.equal(mounted, 2); first(); start(); assert.equal(mounted, 3); });

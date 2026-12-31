@@ -586,7 +586,7 @@ export const BREAKS = [
   ["a row that is its own list let through", "packages/core/src/signals.js", (s) => s.replace("if (node === el) throw", "if (false) throw"), "each refuses a row that is its list or another row"],
   ["the focus of a row that leaves kept from the same control", "packages/core/src/signals.js", (s) => s.replace("active === from ? row : ", ""), "the focus of a row goes to the same control though the Tab key passes it by"],
   ["the focus of a row that leaves lost", "packages/core/src/signals.js", (s) => s.replace("        passFocus(el, active,", "        if (false) passFocus(el, active,"), "the focus of a row that leaves goes to the next"],
-  ["a served row built again", "packages/core/src/signals.js", (s) => s.replace("found = served.get(id), el = found ||", "found = served.get(id), el ="), "hydrate takes over the rows a server wrote"],
+  ["a served row built again", "packages/core/src/signals.js", (s) => s.replace("const el = found || runAs(", "const el = runAs("), "hydrate takes over the rows a server wrote"],
   ["typed text lost when the script comes", "packages/core/src/signals.js", (s) => s.replace("if (typed) return;", ""), "hydrate takes over the rows a server wrote"],
   ["a field written again at every change of its row", "packages/core/src/signals.js", (s) => s.replace("if (first || !Object.is(value, last))", "if (true)"), "hydrate takes over the rows a server wrote"],
   ["a served row the list doesn't have left on the page", "packages/core/src/signals.js", (s) => s.replace("[...stale, ...served.values()]", "[...stale]"), "hydrate takes over the rows a server wrote"],
@@ -607,6 +607,9 @@ export const BREAKS = [
   ["a control without a default taken for typed", "packages/core/src/signals.js", (s) => s.replace('"defaultValue" in el ? el.defaultValue : el.value', "el.defaultValue"), "hydrate writes a control that has no default"],
   ["a look at the lists that is watched", "packages/core/src/signals.js", (s) => s.replace("identify(runAs(null, () => lists[name].get()), key, true)", "identify(lists[name].get(), key, true)"), "hydrate in an effect isn't run again by its lists"],
   ["an ID that changes its kind builds the row again", "packages/core/src/signals.js", (s) => s.replace("text: true, keep: true", "text: !!template.nope, keep: true"), "hydrate counts an ID by its text in an update too"],
+  ["a row made where custom elements don't run", "packages/core/src/signals.js", (s) => s.replace("parent.ownerDocument.importNode(pattern, true)", "pattern.cloneNode(true)"), "hydrate makes a row in the page's document"],
+  ["a binding that stops an element's own effect", "packages/core/src/signals.js", (s) => s.replace("runAs(null, () => BINDS[bind](part, value, first && found && (part.matches(\":focus\") || part.value !== start(part))));", "BINDS[bind](part, value, first && found && (part.matches(\":focus\") || part.value !== start(part)));"), "an effect an element starts as it is told its value goes on"],
+  ["a mount that throws in an update takes the page along", "packages/core/src/signals.js", (s) => s.replace('} catch (error) { try { made.stop(); } catch (caught) { report(caught); } throw error; }', "} catch (error) { report(error); }"), "a mount that throws in an update reaches the setter, and the page stays"],
   ["a template at work for two lists", "packages/core/src/signals.js", (s) => s.replace("filter((template) => !following.has(template))", "filter(() => true)"), "hydrate again takes up only what is new"],
   ["a draft that compares with what a session last told", "packages/core/src/signals.js", (s) => s.replace("Object.is(value, kept())", "Object.is(value, runAs(null, saved))"), "a draft set back to what a session holds is gone"],
 ];
