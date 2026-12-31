@@ -62,6 +62,13 @@ test = """async (fallback) => {
   list.set(of('fabcde')); ok(!seen.takeRecords().length, 'nothing moves');
   names.push('fewest moves');
 
+  // An open modal dialog in a row stays open while the rows turn around it.
+  const dialog = at('b').appendChild(document.createElement('dialog'));
+  dialog.showModal(); let closed = 0; dialog.addEventListener('close', () => closed++);
+  for (const next of ['bacdef', 'fedcba', 'cdbafe', 'abcdef']) { list.set(of(next)); ok(order() === next && dialog.matches(':modal'), 'modal ' + order()); }
+  await wait(); ok(!closed, 'the dialog closed'); dialog.close(); dialog.remove();
+  names.push('modal dialog');
+
   // Two rows in use cross: native moves both; the fallback waits, still updates and adds, and finishes once one is let go.
   at('a').querySelector('input').focus(); at('e').querySelector('[popover]').showPopover();
   list.set([...of('fecdba').map((t) => t.id === 'd' ? T('d', 'late') : t), T('z')]);
@@ -79,6 +86,8 @@ test = """async (fallback) => {
   at('b').querySelector('button').focus(); list.set(of('ac'));
   ok(document.activeElement === at('c').querySelector('button'), 'to the next row');
   list.set(of('a')); ok(document.activeElement === at('a').querySelector('button'), 'to the one before');
+  list.set(of('ab')); at('b').querySelectorAll('input, button').forEach((el) => el.remove()); at('a').querySelector('button').focus();
+  list.set(of('zab')); list.set(of('zb')); ok(document.activeElement === at('z').querySelector('button'), 'past a row that takes none');
   list.set([]); ok(document.activeElement === ul && ul.tabIndex === -1, 'to the list');
   out.focus(); ok(!ul.hasAttribute('tabindex'), 'no tabindex stays');
   names.push('focus of a removed row');

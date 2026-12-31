@@ -99,7 +99,8 @@ export interface EachOptions {
  * An element whose key stays is moved, never built again, and the fewest elements move. Where the browser has moveBefore they
  * keep all their state. Elsewhere the rows that hold the focus, an open popover or a modal dialog stay put and the others
  * move around them. Would two of those have to cross, the old order stays until one is let go; their data comes at once.
- * The focus of a row that leaves goes to the same control of the row after it, else of the one before, else to parent.
+ * The focus of a row that leaves goes to the row after it, to the same control or else the first, then to the one before, and
+ * to parent when neither can take it.
  *
  * A list with a missing or a repeated key, or a row that can't be built, throws and leaves the page as it was. The next list
  * is drawn again. Stopping, by the function each returns, the signal or the effect it was made in, takes its rows out.

@@ -390,10 +390,21 @@ test("a draft set back to what a session holds is gone, told or not", () => {
   same(s.update("tickets", "a", { title: "new" }), []); d.set("new"); tell(); same(seen, ["Print", "new"]); same(s.update("tickets", "a", { title: "newer" }), []); tell(); assert.equal(d.get(), "newer");
 });
 
-// Enough of a page for each: a parent with children, and what has the focus. test/each.py runs it in browsers.
-class Node { constructor(nodeType, doc) { Object.assign(this, { nodeType, doc, parentNode: null, kids: [], moves: 0 }); } get ownerDocument() { return this.doc; } getRootNode() { return this.doc; } get firstChild() { return this.kids[0] || null; } get nextSibling() { const k = this.parentNode.kids; return k[k.indexOf(this) + 1] || null; } insertBefore(node, before) { node.remove(); node.parentNode = this; this.kids.splice(before ? this.kids.indexOf(before) : this.kids.length, 0, node); node.moves++; } append(node) { this.insertBefore(node, null); } remove() { const k = this.parentNode?.kids; if (k) k.splice(k.indexOf(this), 1); this.parentNode = null; } contains(node) { return node === this; } querySelector() { return null; } matches() { return false; } addEventListener() {} }
-const page = (list, options, more = () => {}) => {
-  const doc = { activeElement: null, createComment: () => new Node(8, doc) }, parent = new Node(1, doc), log = [];
+// Enough of a page for each: a parent with children, what has the focus, and listeners. As in a browser, insertBefore takes the
+// focus from what it moves and moveBefore doesn't. test/each.py runs each in browsers.
+class Node {
+  constructor(nodeType, doc, native) { Object.assign(this, { nodeType, doc, parentNode: null, kids: [], moves: 0, tagName: "LI", tabIndex: 0, on: {} }); if (native) this.moveBefore = (node, before) => this.put(node, before); }
+  get ownerDocument() { return this.doc; } getRootNode() { return this.doc; }
+  get firstChild() { return this.kids[0] || null; } get nextSibling() { const k = this.parentNode.kids; return k[k.indexOf(this) + 1] || null; }
+  put(node, before) { const k = node.parentNode?.kids; if (k) k.splice(k.indexOf(node), 1); node.parentNode = this; this.kids.splice(before ? this.kids.indexOf(before) : this.kids.length, 0, node); node.moves++; }
+  insertBefore(node, before) { node.remove(); this.put(node, before); } append(node) { this.insertBefore(node, null); }
+  remove() { const p = this.parentNode; if (!p) return; p.kids.splice(p.kids.indexOf(this), 1); this.parentNode = null; if (this.doc.activeElement === this) this.doc.activeElement = null; }
+  focus() { if (this.tabIndex >= 0 || this.has) this.doc.activeElement = this; } contains(node) { return node === this; } matches() { return false; }
+  hasAttribute() { return false; } setAttribute() { this.has = true; } removeAttribute() { this.has = false; }
+  querySelector() { return null; } querySelectorAll() { return []; } addEventListener(type, fn) { this.on[type] = fn; }
+}
+const page = (list, options, more = () => {}, native = false) => {
+  const doc = { activeElement: null, createComment: () => new Node(8, doc) }, parent = new Node(1, doc, native), log = [];
   let built = 0; const stop = each(parent, list, (item, gone) => { built++; const el = new Node(1, doc), { id } = item.get(); effect(() => { el.text = item.get().t; log.push(`run ${id}`); return () => log.push(`clean ${id}`); }); gone.addEventListener("abort", () => log.push(`gone ${id}`)); more(item, el); return el; }, options);
   return { doc, parent, log, stop, built: () => built, text: () => parent.kids.filter((k) => k.nodeType === 1).map((k) => k.text).join("") };
 };
@@ -416,3 +427,14 @@ test("each takes 1 and \"1\" for two rows, another key, a signal and the effect 
   const on = signal(true); let q; effect(() => { if (on.get()) q = page(signal(R("ab"))); }); assert.equal(q.text(), "ab"); on.set(false); assert.equal(q.parent.kids.length, 0); assert.equal(q.log.filter((x) => x.startsWith("gone")).length, 2);
 });
 test("each doesn't watch what a row reads while it builds", () => { const other = signal(0), list = signal(R("a")), p = page(list, {}, () => other.get()); p.log.length = 0; other.set(1); same([p.built(), p.log], [1, []]); });
+test("each moves a row in use with moveBefore, so it keeps the focus", () => { const list = signal(R("abcd")), p = page(list, {}, () => {}, true), [a, , , d] = p.parent.kids; for (const el of [a, d]) { p.doc.activeElement = el; for (const next of ["dbca", "abcd", "cadb", "bdac"]) { list.set(R(next)); same([p.text(), p.doc.activeElement === el], [next, true]); } } });
+test("two rows in use that would cross wait until one is let go", async () => {
+  const list = signal(R("abc")), p = page(list), [a, , c] = p.parent.kids; p.doc.activeElement = a; c.matches = () => true;
+  list.set([{ id: "c", t: "C" }, ...R("zba")]); same([p.text(), a.moves, c.moves, p.doc.activeElement === a], ["abCz", 1, 1, true]);
+  p.doc.activeElement = null; p.parent.on.focusout(); assert.equal(p.text(), "abCz"); await new Promise((done) => setTimeout(done, 5)); assert.equal(p.text(), "Czba");
+  p.doc.activeElement = p.parent.kids[3]; list.set(R("abzc")); p.stop(); p.parent.on.focusout(); await new Promise((done) => setTimeout(done, 5)); assert.equal(p.parent.kids.length, 0);
+});
+test("the focus of a row that leaves goes to the next, the one before, then the list", () => {
+  const list = signal(R("abcd")), p = page(list), [a, b, c, d] = p.parent.kids, at = () => p.doc.activeElement; b.focus();
+  list.set(R("acd")); assert.equal(at(), c); d.tabIndex = -1; list.set(R("ad")); assert.equal(at(), a); d.tabIndex = 0; d.focus(); list.set(R("a")); assert.equal(at(), a); list.set([]); same([at() === p.parent, p.parent.has], [true, true]); p.parent.on.blur(); assert.equal(p.parent.has, false);
+});

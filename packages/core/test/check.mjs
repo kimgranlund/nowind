@@ -576,6 +576,10 @@ export const BREAKS = [
   ["a repeated key let through", "packages/core/src/signals.js", (s) => s.replace("      if (next.has(id)) throw", "      if (false) throw"), "each refuses a list it can't draw and changes nothing"],
   ["a refused list that leaves a new row's effects running", "packages/core/src/signals.js", (s) => s.replace("all([...fresh.map((made) => made.stop), () => { throw error; }]);", "throw error;"), "each refuses a list it can't draw and changes nothing"],
   ["a row whose effects go on after it left", "packages/core/src/signals.js", (s) => s.replace("for (const made of left) safely(made.stop);", ""), "each builds a row once and runs only what changed"],
+  ["a row in use moved with insertBefore", "packages/core/src/signals.js", (s) => s.replace("if (native && order[n].parentNode === parent)", "if (false)"), "each moves a row in use with moveBefore, so it keeps the focus"],
+  ["a move that waits for ever", "packages/core/src/signals.js", (s) => s.replace("if (waiting) setTimeout", "if (false) setTimeout"), "two rows in use that would cross wait until one is let go"],
+  ["two rows in use that cross at once", "packages/core/src/signals.js", (s) => s.replace("waiting = held.some((el, n) => n && was(el) < was(held[n - 1]));", "waiting = false;"), "two rows in use that would cross wait until one is let go"],
+  ["the focus of a row that leaves lost", "packages/core/src/signals.js", (s) => s.replace("        passFocus(el, active,", "        if (false) passFocus(el, active,"), "the focus of a row that leaves goes to the next"],
   ["a draft that compares with what a session last told", "packages/core/src/signals.js", (s) => s.replace("Object.is(value, kept())", "Object.is(value, runAs(null, saved))"), "a draft set back to what a session holds is gone"],
 ];
 

@@ -414,10 +414,11 @@ const inUse = (el, active) => {
   try { return !!el.querySelector(":popover-open, :modal") || el.matches(":popover-open, :modal"); } catch { return false; } // An older browser has neither.
 };
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]";
-// The focus of a row that leaves: the same kind of control in the row that takes its place, else that row's first, else the list.
+// The focus of a row that leaves: in the row after it, else the one before, the same kind of control or that row's first;
+// else the list.
 const passFocus = (from, active, to, parent) => {
   const nth = [...from.querySelectorAll(active.tagName)].indexOf(active), root = parent.getRootNode();
-  for (const el of to ? [to.querySelectorAll(active.tagName)[nth], ...to.querySelectorAll(FOCUSABLE), to] : []) {
+  for (const el of to.flatMap((row) => [row.querySelectorAll(active.tagName)[nth], ...row.querySelectorAll(FOCUSABLE), row])) {
     if (!el || el.tabIndex < 0) continue;
     el.focus({ preventScroll: true });
     if (root.activeElement === el) return;
@@ -502,7 +503,7 @@ export function each(parent, list, row, options = {}) {
     for (const { el } of left) {
       if (active && el.contains(active)) {
         const old = [...place.keys()].filter((node) => order.includes(node)), at = was(el);
-        passFocus(el, active, old.find((node) => was(node) > at) || old.reverse().find((node) => was(node) < at) || order[0], parent);
+        passFocus(el, active, [old.find((node) => was(node) > at), old.findLast((node) => was(node) < at), order[0]].filter(Boolean), parent);
       }
       if (el.parentNode === parent) el.remove();
     }

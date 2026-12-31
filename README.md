@@ -846,13 +846,13 @@ each(document.querySelector("#tickets"), tickets, (ticket) => {
   return li;
 });
 
-tickets.set(tickets.get().toReversed()); // both rows move, neither is built again
+tickets.set(tickets.get().toReversed()); // a new order, and neither row is built again
 ```
 
 - **`ticket.get()` is always that row's data now.** Read it in an effect; what the function reads while it builds a row isn't watched. The effects stop when the row leaves.
 - **Each row needs an `id`,** a text or a number of its own (another field with `key`). A list with a missing or repeated one throws and changes nothing on the page.
-- **Where the browser has no `moveBefore`** (Safari 27), a move would take the focus, so the row in use stays put and the others move around it. If two rows in use would have to pass each other, the old order stays until the person leaves one.
-- **The focus of a row that leaves** goes to the same control in the next row, else the one before, else the list.
+- **Where the browser has no `moveBefore`** (Safari), a move would take the focus, so the row in use stays put and the others move around it. If two rows in use would have to pass each other, the old order stays until the person leaves one.
+- **The focus of a row that leaves** goes to the next row, to the same control when it has one, else to the row before, else to the list.
 
 ## Stability
 
