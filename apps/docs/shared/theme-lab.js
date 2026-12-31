@@ -37,11 +37,13 @@
     const chroma = Number(Math.hypot(a, z).toFixed(3)), hue = chroma ? Math.round((Math.atan2(z, a) * 180) / Math.PI + 360) % 360 : 0;
     return `oklch(${Number((0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s).toFixed(3))} ${chroma} ${hue})`;
   };
-  const fill = () => {
+  const wells = () => {
     for (const input of inputs) {
       const [name, mode] = input.dataset.themeInput.split("-");
       input.value = hex(regions[mode === "light" ? 0 : 1], `--${name === "accent" ? "accent-1" : name}-seed`);
     }
+  };
+  const fill = () => {
     for (const face of faces) face.value = fonts.find((font) => font.stack === (tokens[`--font-${face.dataset.themeFont}`] ?? null))?.id ?? "default";
     for (const slide of slides) {
       const [token, usual] = SLIDES[slide.dataset.themeSlide];
@@ -55,6 +57,7 @@
     tokens = { ...themes.find((theme) => theme.id === pick.dataset.themePick).tokens };
     press(pick.dataset.themePick);
     show();
+    wells();
     fill();
   });
   for (const input of inputs) input.addEventListener("input", () => {
@@ -75,12 +78,14 @@
   for (const slide of slides) slide.addEventListener("input", () => {
     const [token] = SLIDES[slide.dataset.themeSlide];
     tokens[token] = slide.value + slide.dataset.unit;
-    if (token === "font-size") tokens["--fluid"] = "0";
+    if (token === "font-size") { tokens["--fluid"] = "0"; tokens["--F"] = tokens[token]; }
     label();
     press(null);
     show();
   });
   tokens = { ...themes.find((theme) => theme.id === "harbor").tokens };
+  // The page wrote the wells' first colors. Read from the regions here, before the stylesheets apply, they can all be the light ones.
+  for (const input of inputs) input.value = input.defaultValue;
   fill();
   lab.hidden = false;
 })();

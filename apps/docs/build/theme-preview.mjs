@@ -20,7 +20,7 @@ const screen = `<div class="flex flex-col gap-4 p-md rounded-md border border-tr
 
 export const ramp = (name, label = name, alpha = false) => `<div class="flex flex-col gap-1">
                 <span class="text-sm fg-neutral-11">${label}</span>
-                <div class="grid grid-cols-12 gap-1" aria-hidden="true">${steps.map((n) => `<span class="block aspect-square border border-neutral-a4 ${n === 9 ? "rounded-full" : "rounded-xs"} bg-${name}-${alpha ? "a" : ""}${n}" title="--${name}-${alpha ? "a" : ""}${n}"></span>`).join("")}</div>
+                <div class="grid grid-cols-12 gap-1" aria-hidden="true">${steps.map((n) => `<span class="block aspect-square border ${n === 9 ? "rounded-full" : "rounded-xs"} bg-${name}-${alpha ? "a" : ""}${n}" title="--${name}-${alpha ? "a" : ""}${n}"></span>`).join("")}</div>
               </div>`;
 
 const region = (mode, tokens, body) => `<div class="${mode} scope palette font-sans text-base flex flex-col gap-4 min-w-0 p-4 rounded-md bg-neutral-2 fg-neutral-12" data-swatches data-theme-region style="${esc(inline(tokens))}">
@@ -48,7 +48,7 @@ const FONTS = [
 ];
 const stack = (id) => FONTS.find((f) => f.id === id).stack;
 const fonts = (body, display = body, control = body) => ({ "--font-body": stack(body), "--font-heading": stack(display), "--font-display": stack(display), "--font-control": stack(control) });
-const size = (px) => ({ "font-size": `${px}px`, "--fluid": "0" });
+const size = (px) => ({ "font-size": `${px}px`, "--fluid": "0", "--F": `${px}px` });
 
 // Whole themes, each a handful of declarations. The first is Nowind as it comes.
 export const THEMES = [
@@ -71,7 +71,7 @@ const slide = (key, label, min, max, value, unit) => `<label class="flex flex-co
 export const lab = () => [
   { html: `<div data-theme-lab hidden class="flex flex-col gap-4">
             <div class="flex flex-wrap gap-2" role="group" aria-label="Start from a theme">${THEMES.map((t) => `<button type="button" class="${button} bg-neutral-a3 fg-neutral-12 pressed:bg-neutral-12 pressed:fg-neutral-1" aria-pressed="${t.id === "harbor"}" data-theme-pick="${t.id}">${t.name}</button>`).join("")}</div>
-            <div class="flex flex-wrap gap-x-6 gap-y-3">${well("accent-light", "Accent, light", "#006761")}${well("accent-dark", "Accent, dark", "#67d9ca")}${well("paper-light", "Paper, light", "#fffaf0")}${well("paper-dark", "Paper, dark", "#1a1712")}${well("ink-light", "Ink, light", "#282119")}${well("ink-dark", "Ink, dark", "#fff4df")}</div>
+            <div class="flex flex-wrap gap-x-6 gap-y-3">${well("accent-light", "Accent, light", "#006761")}${well("accent-dark", "Accent, dark", "#66d9ca")}${well("paper-light", "Paper, light", "#fffaf0")}${well("paper-dark", "Paper, dark", "#1a1712")}${well("ink-light", "Ink, light", "#282119")}${well("ink-dark", "Ink, dark", "#fff4df")}</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-x-4 gap-y-3">
               <label class="flex flex-col gap-1 text-sm"><span>Text font</span><select class="w-full" data-theme-font="body">${FONTS.map((f) => `<option value="${f.id}">${f.name}</option>`).join("")}</select></label>
               <label class="flex flex-col gap-1 text-sm"><span>Headline font</span><select class="w-full" data-theme-font="display">${FONTS.map((f) => `<option value="${f.id}">${f.name}</option>`).join("")}</select></label>

@@ -29,12 +29,12 @@ export const themeGuides = [
     sections: [
       {
         id: "accent", title: "Set the brand color", blocks: [
+          'Seeds are newer than 1.11.1, where the color below has no effect. Use the <a href="palette-seeds.html#build">build from main</a>, or <a href="#palette">set every step</a>.',
           'Save these files together. Load your <code>theme.css</code> after the <a href="packages.html">core stylesheet</a>, outside any layer.',
           { file: "index.html", lang: "HTML", source: page("https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css") },
           { file: "theme.css", lang: "CSS", source: css(brand) },
           preview(brand, { palettes: [["accent-1", "Accent 1, steps 1 to 12"], ["accent-1", "Accent 1, transparent steps a1 to a12", true]] }),
           'One seed makes all 12 steps, their transparent counterparts and the label color, so links, pale fills and borders follow the button. <a href="palette-seeds.html">Palette seeds</a> has controls to try your own, six example themes and the seeds for grays and status colors.',
-          'Seeds are newer than 1.11.1, where this rule has no effect. Use the <a href="palette-seeds.html#build">build from main</a>, or <a href="#palette">set every step</a>.',
         ],
       },
       {
@@ -54,12 +54,13 @@ ${crimson}
           { file: "theme.css", lang: "CSS", source: `:root {
   font-size: 18px;
   --fluid: 0;
+  --F: 18px;
   --font-body: system-ui, sans-serif;
   --font-control: var(--font-body);
   --radius-units: 3;
 }` },
-          preview({ "font-size": "18px", "--fluid": "0", "--font-body": "system-ui, sans-serif", "--font-control": "var(--font-body)", "--radius-units": "3" }, { palettes: [] }),
-          'Inspect the button. At an 18px base, one spacing unit is 4.5px and <code>h-8</code> is 36px tall. Change the root size to 16px and the button becomes 32px tall. Remove <code>--fluid</code> to restore viewport scaling. See <a href="type-space.html">Type and space</a>.',
+          preview({ ...brand, "font-size": "18px", "--fluid": "0", "--F": "18px", "--font-body": "system-ui, sans-serif", "--font-control": "var(--font-body)", "--radius-units": "3" }, { palettes: [] }),
+          'Inspect the button. At an 18px base, one spacing unit is 4.5px and <code>h-8</code> is 36px tall. <code>--F</code> is the size that spacing and controls grow from. Chrome takes it from the root size, but Safari and Firefox need it set. Change both sizes to 16px and the button becomes 32px tall. Remove all three to restore viewport scaling. See <a href="type-space.html">Type and space</a>.',
         ],
       },
       {
@@ -82,7 +83,7 @@ ${example.html}
       {
         id: "modes", title: "Check light and dark", blocks: [
           'Nowind follows the system setting. Add <code>data-color-mode="dark"</code> to <code>&lt;html&gt;</code> or just the partner region. Switch to <code>light</code> to compare, then remove the attribute to follow the system again.',
-          'One seed works in both modes. To choose a color for each, give the seed a pair. The first value applies in light mode and the second in dark mode.',
+          'One seed works in both modes. To choose a color for each, give the seed a pair. The first value applies in light mode and the second in dark mode. In 1.11.1, give each step a pair the same way.',
           { file: "theme.css", lang: "CSS", source: css(pair) },
           preview(pair, { palettes: [["accent-1", "Accent 1, steps 1 to 12"]] }),
         ],
