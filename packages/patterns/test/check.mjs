@@ -10,7 +10,7 @@ import { repo, CHECKERS as SHARED, unitErrors, collect, isMain, main } from "../
 import { checkContracts, loadPatterns } from "../../../tooling/checks/contracts.mjs";
 
 const TESTS = "packages/patterns/test/surfaces.test.mjs";
-const CHECKERS = [...SHARED, TESTS, "apps/playground/playground-agent.mjs"];
+const CHECKERS = [...SHARED, TESTS, "apps/playground/playground-agent.mjs", "apps/playground/studio/context.json"];
 
 export function check(root, { until } = {}) {
   const errors = collect(until);

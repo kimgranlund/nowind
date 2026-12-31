@@ -76,7 +76,9 @@ test("Sign in rejects source IDs and Dashboard rejects a missing embedded child"
 });
 
 test("Studio distinguishes editable trees from runnable examples", () => {
-  const { text } = projectSource({ projection: "catalog", instructions: "", maxChars: Infinity }, [JSON.stringify(full)]);
+  const source = read("apps/playground/studio/context.json").sources.find(s => s.projection === "catalog");
+  const { text, cut } = projectSource(source, source.files.map(path => JSON.stringify(read(path))));
+  assert.equal(cut, false);
   assert.match(text, /editable trees in @nowind-ui\/patterns/);
   assert.ok(text.includes(JSON.stringify(full.patterns["sign-in"].components)));
   assert.ok(text.includes(JSON.stringify(full.blocks.dashboard.components)));
