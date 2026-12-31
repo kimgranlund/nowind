@@ -35,7 +35,19 @@ const playground = createPlaygroundGateway(root);
 
 const NO_CACHE = { "Cache-Control": "no-store, max-age=0", Pragma: "no-cache", Expires: "0" };
 
-createServer(async (req, res) => {
+// Browsers request a single span to seek in a media file. Ignore multipart
+// and malformed requests. A valid span outside the file gets a 416.
+function byteRange(header, size) {
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(header);
+  if (!match || !(match[1] || match[2])) return;
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+  const last = match[1] && match[2] ? Number(match[2]) : size - 1;
+  if (match[1] && match[2] && last < start) return;
+  if (start >= size) return null;
+  return [start, Math.min(last, size - 1)];
+}
+
+const server = createServer(async (req, res) => {
   if (await playground(req, res)) { console.log(`api ${req.method} ${req.url}`); return; }
   const pathname = (req.url ?? "/").split(/[?#]/)[0] || "/";
   let decoded;
@@ -56,11 +68,32 @@ createServer(async (req, res) => {
     if (path === null) throw new Error("not mounted");
     if ((await stat(path)).isDirectory()) path = join(path, "index.html");
     const body = await readFile(path);
-    res.writeHead(200, { "Content-Length": body.length, "Content-Type": TYPES[extname(path)] ?? "application/octet-stream", "X-Nowind-Root": encodeURIComponent(root), ...NO_CACHE });
+    const type = TYPES[extname(path)] ?? "application/octet-stream";
+    const headers = { "Content-Type": type, "X-Nowind-Root": encodeURIComponent(root), ...NO_CACHE };
+    if (type.startsWith("audio/") || type.startsWith("video/")) {
+      headers["Accept-Ranges"] = "bytes";
+      if (req.method === "GET" && req.headers.range && !req.headers["if-range"]) {
+        const span = byteRange(req.headers.range, body.length);
+        if (span === null) {
+          console.log(`416 ${pathname}`);
+          res.writeHead(416, { ...headers, "Content-Range": `bytes */${body.length}`, "Content-Length": 0 }).end();
+          return;
+        }
+        if (span) {
+          const [start, end] = span;
+          console.log(`206 ${pathname}`);
+          res.writeHead(206, { ...headers, "Content-Range": `bytes ${start}-${end}/${body.length}`, "Content-Length": end - start + 1 });
+          res.end(body.subarray(start, end + 1));
+          return;
+        }
+      }
+    }
+    res.writeHead(200, { ...headers, "Content-Length": body.length });
     res.end(req.method === "HEAD" ? undefined : body);
     console.log(`200 ${pathname}`);
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", ...NO_CACHE }).end("Not found");
     console.log(`404 ${pathname}`);
   }
-}).listen(port, "127.0.0.1", () => console.log(`Nowind dev server: http://localhost:${port}/ (no caching)`));
+});
+server.listen(port, "127.0.0.1", () => console.log(`Nowind dev server: http://localhost:${server.address().port}/ (no caching)`));

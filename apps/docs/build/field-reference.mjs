@@ -24,7 +24,8 @@ import contract from "@nowind-ui/components/components/${c.id}.json" with { type
 
 const html = render(contract, ${JSON.stringify(props, null, 2)});`;
     // Child slots in A2UI take component IDs. A literal HTML fragment cannot stand in for a child.
-    if (item.a2ui !== false && !props.children && !props.actions && !props.lead && !props.trail) {
+    const hasSlots = Object.keys(props).some(name => c.props[name]?.type === "children");
+    if (item.a2ui !== false && !hasSlots) {
       const data = { id: "example", component: c.a2ui.name };
       for (const [name, value] of Object.entries(props)) {
         if (!c.props[name]) throw Error("Unknown property " + c.id + "." + name);

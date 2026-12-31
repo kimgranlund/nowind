@@ -20,7 +20,7 @@ import { article, markdown, variants } from "./component-reference.mjs";
 import { geometry, geometryScript } from "./component-geometry.mjs";
 import { picker } from "./component-picker.mjs";
 import { navigation } from "./component-nav.mjs";
-import { COMPONENTS, CONTROLS_SCRIPT, drawn } from "./component_docs.mjs";
+import { COMPONENTS, CONTROLS_SCRIPT, drawn, itemExamples } from "./component_docs.mjs";
 import { PATTERNS } from "./pattern_docs.mjs";
 import { BLOCKS } from "./block_docs.mjs";
 import { WIDGETS } from "./widget_docs.mjs";
@@ -2049,7 +2049,7 @@ export function main() {
   console.log("wrote search.json", rows.length, "entries");
   // The component manifest: each component's contract as data, from the same source as its pages.
   const comp = {"file": "site/docs/c-*.html", "generated": "apps/docs/build/templates.mjs from apps/docs/build/component_docs.mjs",
-            "description": `Every component, pattern, block and widget Nowind documents. Each entry gives its page, purpose, usage guidance and example classes. Patterns, blocks and widgets list their components. Blocks also list their patterns. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and recipe lists the recipes (${packFiles.recipes}) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.`,
+            "description": `Every component, pattern, block and widget Nowind documents. Each entry gives its page, purpose, usage guidance and example classes. Patterns, blocks and widgets list their components. Blocks also list their patterns. The since field names the first release or says unreleased. The scripted flag means an example contains a script. On component records, controls means the primary example imports the A2UI controls helper in Setup. A local script alone does not require that helper. The recipes field lists recipes (${packFiles.recipes}) that can replace a complete set of classes on an element. Examples use regular classes only.`,
             "components": BY_GROUP.map(c => catalog.get(c.slug)),
             "patterns": PATTERNS.map((x) => ({"slug": x["slug"], "name": x["name"], "group": x["group"], "page": `site/docs/p-${x["slug"]}.html`,
                           "summary": unescape(x["summary"].replace(/<[^>]+>/g, "")),
@@ -2114,18 +2114,9 @@ const RESET_EXAMPLES = [
   ["bare", BARE_DEMO], ["defaults", DEFAULTS_DEMO], ["dialog", DIALOG_DEMO],
 ].map(([name, html]) => [`apps/docs/build/templates.mjs resets ${name}`, html]);
 
-// The States guide can keep a compact snippet alongside the picker. Audit both when they differ.
-function itemExamples(c) {
-  const items = [{ id: "example", html: c.html }, ...(c.examples ?? [])];
-  for (const { title, markup } of c.field?.cases ?? []) {
-    if (markup !== c.html) items.push({ id: title, html: markup });
-  }
-  return items;
-}
-
 // (where, html) for examples that specify their own geometry and type.
 export function example_sources() {
-  const out = ITEMS.flatMap(([c, _, src]) => itemExamples(c).map((x) => [`${src} ${c["slug"]} ${x["id"]}`, x["html"]]));
+  const out = ITEMS.flatMap(([c, _, src]) => itemExamples(c).map((x) => [`${x.source ?? src} ${c["slug"]} ${x["id"]}`, x["html"]]));
   out.push(...["breakpoints", "containers"].map((k) => [`apps/docs/build/templates.mjs states ${k}`, STATE_DEMOS[k]]));
   out.push(...RECIPE_DEMOS.map(([k, _, __, html_]) => [`apps/docs/build/templates.mjs recipes ${k}`, expandRecipes(html_)]));
   out.push(...Object.entries(LAYOUT_DEMOS).map(([k, v]) => [`apps/docs/build/templates.mjs layouts ${k}`, v]));
@@ -2139,7 +2130,7 @@ export function lint_examples() {
   const errors = [];
   {
     for (const [c, _, src] of ITEMS) {
-      for (const x of itemExamples(c)) errors.push(...markupRules(x["html"], `${src} ${c["slug"]} ${x["id"]}`, { examples: true }));
+      for (const x of itemExamples(c)) errors.push(...markupRules(x["html"], `${x.source ?? src} ${c["slug"]} ${x["id"]}`, { examples: true }));
     }
     // The registry closes: every built-from reference names an entry, and every entry says which release it shipped in.
     const slugs = { components: new Set(COMPONENTS.map((c) => c["slug"])), patterns: new Set(PATTERNS.map((x) => x["slug"])) };
