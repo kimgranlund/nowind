@@ -11,7 +11,7 @@ export function navigation(record, components, mainId) {
     groups.get(item.group).push(item);
   }
   const entries = [...groups].map(([group, items]) => `<details class="group" name="rail"${group === record.group ? " open" : ""}>
-    <summary class="flex items-center justify-between min-h-8 ps-4 pe-1 rounded-sm state font-semibold cursor-pointer">
+    <summary class="flex items-center justify-between min-h-8 ps-4 pe-1${record.prefix === "w" ? " py-2 text-balance" : ""} rounded-sm state font-semibold cursor-pointer">
       <span>${esc(group)}</span><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>
     </summary>
     <ul role="list" class="mb-2">${items.map(c => c.slug === record.slug

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { docsLink, ITEMS, RELEASES, wrap_code } from "./templates.mjs";
+import { changelog, docsLink, ITEMS, RELEASES, wrap_code } from "./templates.mjs";
 
 const read = file => readFileSync(file, "utf8");
 const page = slug => read("apps/docs/docs/" + slug + ".html").split("<main ")[1];
@@ -69,6 +69,7 @@ test("Color and Themes include the published accent steps", () => {
   assert.ok(accent.includes('href="themes.html#scope"') && accent.includes("<code>scope</code>"));
   const palettes = JSON.parse(read("packages/core/src/theme/theme.colors.manifest.json")).palettes;
   for (const name of Object.keys(palettes)) {
+    assert.ok(html.includes('<code class="wrap-anywhere">fg-' + name + '-contrast</code>'), name);
     for (let i = 1; i <= 12; i++) assert.ok(html.includes('title="--' + name + "-" + i + '"'), name);
   }
   for (const slug of ["colour", "themes"]) {
@@ -80,6 +81,23 @@ test("Color and Themes include the published accent steps", () => {
         assert.ok(override?.includes("--accent-1-" + step + ": var(--colors-crimson-" + step + ")"), slug + " " + step);
       }
     }
+  }
+});
+
+test("breaking links have unique targets and never contain another link", () => {
+  const bullet = 'Breaking change to <a href="packages.html">packages</a>.';
+  const fixture = [[null, bullet, []], ["Breaking", "A second change.", []], [null, "Compatible.", []]];
+  const sample = changelog([["1.0.0", "2026-01-01", true, [], [["", fixture]]]]);
+  assert.ok(sample.includes(bullet));
+  assert.ok(sample.includes("Breaking change to packages.</a>"));
+  for (const html of [page("changelog"), sample]) {
+    const list = html.split('id="breaking"')[1].split("</section>")[0];
+    const targets = [...list.matchAll(/<a href="#(v[\d.-]+-change-\d+)">/g)].map(m => m[1]);
+    const entries = [...html.matchAll(/<li id="(v[\d.-]+-change-\d+)"/g)].map(m => m[1]);
+    assert.doesNotMatch(list, /<a\b(?:(?!<\/a>)[\s\S])*<a\b/);
+    assert.deepEqual(targets, entries);
+    assert.equal(new Set(targets).size, targets.length);
+    assert.equal(targets.length, html === sample ? 2 : Number(list.match(/(\d+) entries marked/)[1]));
   }
 });
 

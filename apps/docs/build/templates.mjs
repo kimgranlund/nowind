@@ -731,13 +731,13 @@ export function read_releases(source = readFileSync(join(ROOT, "CHANGELOG.md"), 
 export const RELEASES = read_releases();
 export const VERSION = (RELEASES.length ? RELEASES[0][0] : "0.0.0");
 
-export function changelog() {
+export function changelog(history = RELEASES) {
   let badge, body, lis, label;
   const releaseId = version => "v" + version.replaceAll(".", "-");
   const versions = new Map();
   const breaking = [];
   const blocks = [];
-  for (const [v, date, latest, intro, groups] of RELEASES) {
+  for (const [v, date, latest, intro, groups] of history) {
     const id = releaseId(v);
     const major = v.split(".")[0];
     if (!versions.has(major)) versions.set(major, []);
@@ -757,7 +757,8 @@ export function changelog() {
         if ([name, text, ...nested].some(line => /(?:^|[.(]\s*)breaking\b/i.test(line))) {
           const target = id + "-change-" + ++change;
           anchor = ` id="${target}"`;
-          const topic = name || text.split(" (breaking)")[0];
+          // The jump link owns the label. Keep any original link in the release entry.
+          const topic = (name || text.split(" (breaking)")[0]).replace(/<\/?a\b[^>]*>/gi, "");
           breaking.push(`<li class="break-words"><a href="#${target}"><span class="font-mono">${v}</span> · ${topic}</a></li>`);
         }
         const more = nested.length ? `<ul class="flex flex-col gap-1 ps-6 list-disc text-base">${nested.map((t) => `<li class="break-words">${t}</li>`).join("")}</ul>` : "";
@@ -1164,10 +1165,11 @@ ${rows_html.join("\n")}
             <div class="flex flex-col gap-3">
               ${role ? `<div role="group" aria-label="Stylesheet" class="flex flex-wrap gap-1">${packButtons}</div>` : ""}
               <div class="flex flex-wrap items-center gap-2">
-                <input id="class-filter" type="search" placeholder="Class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-neutral-5 hover:border-neutral-7 bg-neutral-2 text-base transition-colors">
+                <input id="class-filter" aria-describedby="class-help" type="search" placeholder="Class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-neutral-5 hover:border-neutral-7 bg-neutral-2 text-base transition-colors">
                 <button type="button" hidden id="clear-filter" class="h-8 px-4 border border-transparent rounded-sm bg-neutral-3 state text-base font-medium">Clear</button>
                 <span id="class-count" data-all="${total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">${total} classes</span>
               </div>
+              <p id="class-help" class="text-sm fg-neutral-11">Search with or without the leading dot. A dot by itself finds periods in names and CSS values.</p>
               <a id="class-match" hidden class="text-sm wrap-anywhere"></a>
               <p id="no-matches" hidden class="text-base">Try a shorter name or clear the filter to browse all groups.</p>
             </div>
@@ -1208,7 +1210,7 @@ export function colour_page() {
     ramps.push(`<div class="flex flex-col gap-1">
             <div class="flex flex-wrap items-baseline justify-between gap-3"><span class="text-base font-semibold"><code>${name}</code> · ${E(pal["family"])}</span><span class="text-sm fg-neutral-11">${E(pal["use"])}</span></div>
             <div class="grid grid-cols-12 gap-1 p-inset rounded-md border border-transparent bg-neutral-0" aria-hidden="true" data-swatches>${sw}</div>
-            <span class="text-sm fg-neutral-11">Text on step 9: ${light[0] === light[1] ? `${light[0]} in both modes` : light.join(", then ")} (<code>fg-${name}-contrast</code>)</span>
+            <span class="flex flex-wrap items-baseline gap-x-2 text-sm fg-neutral-11"><span>Text on step 9: ${light[0] === light[1] ? `${light[0]} in both modes` : light.join(", then ")}</span> <code class="wrap-anywhere">fg-${name}-contrast</code></span>
           </div>`);
   }
   const rows = [];
@@ -2047,7 +2049,7 @@ export function main() {
   console.log("wrote search.json", rows.length, "entries");
   // The component manifest: each component's contract as data, from the same source as its pages.
   const comp = {"file": "site/docs/c-*.html", "generated": "apps/docs/build/templates.mjs from apps/docs/build/component_docs.mjs",
-            "description": `Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and recipe lists the recipes (${packFiles.recipes}) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.`,
+            "description": `Every component, pattern, block and widget Nowind documents. Each entry gives its page, purpose, usage guidance and example classes. Patterns, blocks and widgets list their components. Blocks also list their patterns. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and recipe lists the recipes (${packFiles.recipes}) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.`,
             "components": BY_GROUP.map(c => catalog.get(c.slug)),
             "patterns": PATTERNS.map((x) => ({"slug": x["slug"], "name": x["name"], "group": x["group"], "page": `site/docs/p-${x["slug"]}.html`,
                           "summary": unescape(x["summary"].replace(/<[^>]+>/g, "")),
