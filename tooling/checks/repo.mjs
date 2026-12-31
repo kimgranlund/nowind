@@ -396,7 +396,8 @@ export function check(root, { twice = false, until } = {}) {
   }
   // allFiles (tooling/build/build.mjs) lists the built files but not what another ignore rule covers inside a built
   // folder (.DS_Store), and the agent entry files name the package in every npx command (npx -p <package> <command>),
-  // since a bare npx nowind-lint in an empty folder asks the registry for a package of that name.
+  // since a bare npx nowind-lint in an empty folder asks the registry for a package of that name, and a bare npx nowind runs the
+  // newest release, not the one the file describes.
   {
     const tmp = mkdtempSync(join(tmpdir(), "nowind-allfiles-"));
     try {
@@ -428,7 +429,7 @@ export function check(root, { twice = false, until } = {}) {
     } catch (e) { errors.push(`tooling/checks/breaks.mjs: verdict couldn't run (${(e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
     for (const { dir } of PACKAGES) for (const f of ["llms.txt", "agents.json"]) {
       const file = join(root, "packages", dir, f);
-      if (existsSync(file) && /npx nowind\b/.test(readFileSync(file, "utf8"))) errors.push(`packages/${dir}/${f}: runs a command with a bare npx, which with nothing installed fetches whatever package has the command's name. Fix: npx -p <package>@<version> <command> in tooling/build/agents.mjs.`);
+      if (existsSync(file) && /npx nowind\b/.test(readFileSync(file, "utf8"))) errors.push(`packages/${dir}/${f}: runs a command with a bare npx, which with nothing installed fetches the newest version of a package, not the one this file describes. Fix: npx -p <package>@<version> <command> in tooling/build/agents.mjs.`);
     }
   }
   // The next release's changelog entries, one file per PR (tooling/release/changes.mjs), and the fold a release does.

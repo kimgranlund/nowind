@@ -425,7 +425,7 @@ For an A2UI component, put example and all its exampleChildren (if present) in o
 
 ${registries.map(([name, url, what]) => `- [${name}](${url}): ${what}`).join("\n")}
 
-To look one name up (a class, recipe or token, or a piece of one): \`npx -p nowind-ui@${VERSION} nowind find btn --json\`. A removed class or a Tailwind class Nowind leaves out answers with what to write. Keep the -p: without it npm looks for a package called nowind.
+To look one name up (a class, recipe or token, or a piece of one): \`npx -p nowind-ui@${VERSION} nowind find btn --json\`. A removed class or a Tailwind class Nowind leaves out answers with what to write. Keep the -p: it pins the version this file describes; without it npx runs the newest.
 
 ## Whole pages to start from
 
