@@ -10,6 +10,7 @@
 import { writeFileSync, readFileSync, readdirSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { componentTarget } from "./chooser.mjs";
 import { loadContracts, loadPatterns, expandBlock } from "../checks/contracts.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -58,7 +59,10 @@ for (const { file, contract } of loadContracts(root)) {
   const fires = contract.a2ui.action === "enter" ? "submit" : ["press", "navigate"].find((ev) => ev in contract.events);
   if (fires) properties.action = { ...ref("Action"), description: SENDS[fires] };
   // When to pick something else: the alternatives the contract names, so an agent chooses the right component.
-  const instead = (contract.alternatives || []).map((alt) => ` Not for when ${alt.when}: use ${byIdName(alt.use)}.`).join("");
+  const instead = (contract.alternatives || []).map(({ use, when }) => {
+    const target = componentTarget(contractsById, use);
+    return target?.a2ui ? ` If ${when}, use ${target.a2ui}.` : "";
+  }).join("");
   components[name] = { type: "object", description: contract.description + instead, properties, required, additionalProperties: false };
 }
 

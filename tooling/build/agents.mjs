@@ -14,7 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PAGE_KINDS, kindOf } from "./chooser.mjs";
+import { PAGE_KINDS, kindOf, chooserAlternative } from "./chooser.mjs";
 import { PACKAGES } from "./packages.mjs";
 import { loadContracts, loadPatterns, expandBlock } from "../checks/contracts.mjs";
 import { names as iconNames } from "../../packages/components/lib/icons.mjs";
@@ -158,13 +158,13 @@ for (const p of ["packages/catalogs/dist/components.index.json", "packages/a2ui/
 
 // ---- The chooser (#12): jobs to parts, by kind of page ----
 const chooser = {
-  description: `Nowind ${VERSION}: which part for which job, by kind of page. Each job is a part's own one-line purpose; when says when to pick it, and instead the parts to pick in its place and when (a contract's alternatives). Written from the contracts and the components manifest.`,
+  description: `Nowind ${VERSION}: which part for which job, by kind of page. Match each job and its instead entries to components.index.json by kind and use (the ID). Read when to decide which to pick. For an A2UI component, use the mapped a2ui name. If kind is docs, follow docs relative to the index’s roots.docs for reading only.`,
   version: VERSION,
   pages: Object.fromEntries(Object.entries(PAGE_KINDS).map(([k, v]) => [k, {
     what: v.what,
     jobs: items.filter((x) => kindOf(x.group) === k).map((x) => {
       const d = docsFor(x.kind, x.id);
-      const alt = x.kind === "component" ? (contracts[x.id].alternatives || []).map((a) => ({ use: a.use, when: a.when })) : [];
+      const alt = x.kind === "component" ? (contracts[x.id].alternatives || []).map((a) => chooserAlternative(a, contracts, patterns, docs)) : [];
       return { job: x.purpose, use: x.id, kind: x.kind, when: d?.use?.[0] || null, ...(alt.length ? { instead: alt } : {}) };
     }),
   }])),
@@ -288,7 +288,7 @@ const rules = (readme.split("Rules that keep generated markup on the system:")[1
 if (!rules.length) throw new Error("agents: README.md has no rules under \"Rules that keep generated markup on the system:\"");
 const registries = [
   ["components.index.json", cdn("catalogs", "dist/components.index.json"), "Every component, pattern, block and widget, one short record each: purpose, props, an example, what to load, links"],
-  ["chooser.json", cdn("catalogs", "dist/chooser.json"), "Which part for which job, by kind of page"],
+  ["chooser.json", cdn("catalogs", "dist/chooser.json"), "Find a part by job. Match kind and use to the index. An alternative with kind docs is a reading link."],
   ["components.manifest.json", cdn("catalogs", "dist/components.manifest.json"), "The full records: use, avoid and the classes each example uses"],
   ["contracts", cdn("components", "dist/index.json"), "Each component contract (props, parts, variants, states, a11y, don'ts with instead) as components/<id>.json"],
   ["trees", cdn("patterns", "dist/index.json"), "Each pattern, block and widget as an A2UI tree: patterns/<id>.json, blocks/<id>.json, widgets/<id>.json"],

@@ -18,6 +18,12 @@ npm install @nowind-ui/catalogs
 | `@nowind-ui/catalogs/chooser.json` | Which part for which job, by kind of page |
 | `@nowind-ui/catalogs/components.manifest.json` | Every component, pattern and block: summary, use, avoid, docs page and the classes its examples use |
 
+Match each chooser job’s `kind` and `use` to `kind` and `id` in the index. For example, the Calendar component and Calendar widget both use `calendar`. The kind tells you which one to load. Read `when` on each entry in `instead` to decide whether to switch.
+
+- For a component, use its mapped `a2ui` name when drawing it. The component ID `checkbox` maps to `CheckBox` and its Docs page is `form-controls`.
+- For a pattern, follow its index entry to the catalog surface.
+- If `kind` is `docs`, resolve `docs` against the index’s `roots.docs`. For example, Textarea points to Rich text for further reading. Keep that link out of the component list.
+
 Use `[item.example, ...(item.exampleChildren ?? [])]` as the flat components array for one component example. It starts at `root`. Rename IDs and their references when combining examples. An `icons` flag means at least one rendered example uses Phosphor.
 
 From the CDN, with no install: `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.11.1/dist/components.index.json`, `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.11.1/dist/chooser.json` and `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.11.1/dist/nowind.catalog.json`.
