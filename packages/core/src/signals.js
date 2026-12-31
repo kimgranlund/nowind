@@ -412,10 +412,9 @@ const staying = (places) => {
 // By walking up, and rows are taken out by their parent: a control named "remove" or "contains" hides a form's own method.
 const holds = (el, node) => { for (; node; node = node.parentNode) if (node === el) return true; return false; };
 const takeOut = (el) => { el.parentNode?.removeChild(el); };
-// The rows and the templates a list has at work, each with an effect of it, so another list leaves them alone. One whose
-// signal is aborted has let go, though its own turn to hear so may still come.
+// The rows and the templates a list has at work, each with an effect of it, so another list leaves them alone until that
+// stops.
 const running = new WeakMap(), busy = (node) => { const task = running.get(node); return !!task && !over(task); };
-const letGoOf = (node, task) => { if (running.get(node) === task) running.delete(node); };
 // What a move by insertBefore takes from a row: the focus, a popover and a modal dialog.
 const inUse = (el, active) => {
   if (holds(el, active)) return true;
@@ -478,7 +477,7 @@ const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text 
     const item = signal(data), life = new AbortController();
     // Effects made while the row is built are its own. What the row reads then isn't watched: its effects do that.
     const scope = { parent: task, inner: new Set(), inputs: { has: () => true }, live: false, stopped: false };
-    const made = { item, el: null, stop: () => { scope.stopped = true; letGoOf(made.el, scope); batch(() => all([...scope.inner, () => life.abort()])); } };
+    const made = { item, el: null, stop: () => { scope.stopped = true; batch(() => all([...scope.inner, () => life.abort()])); } };
     try {
       made.el = runAs(scope, () => row({ get: item.get }, life.signal));
       if (made.el?.nodeType !== 1) throw new TypeError("A row is one element. Fix: return the element the row is built in.");
@@ -736,7 +735,7 @@ export function hydrate(root, options) {
   // the effect it is called in.
   return effect(() => {
     const filling = settle(), task = reader;
-    const free = () => { filling.abort(); for (const { template } of plans) letGoOf(template, task); };
+    const free = () => filling.abort();
     for (const { template } of plans) running.set(template, task);
     try { batch(() => { for (const plan of plans) if (!over(reader)) draw(plan); }); } catch (error) { free(); throw error; }
     return free;
