@@ -75,11 +75,13 @@ const server = createServer(async (req, res) => {
       if (req.method === "GET" && req.headers.range && !req.headers["if-range"]) {
         const span = byteRange(req.headers.range, body.length);
         if (span === null) {
+          console.log(`416 ${pathname}`);
           res.writeHead(416, { ...headers, "Content-Range": `bytes */${body.length}`, "Content-Length": 0 }).end();
           return;
         }
         if (span) {
           const [start, end] = span;
+          console.log(`206 ${pathname}`);
           res.writeHead(206, { ...headers, "Content-Range": `bytes ${start}-${end}/${body.length}`, "Content-Length": end - start + 1 });
           res.end(body.subarray(start, end + 1));
           return;
