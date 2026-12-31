@@ -624,6 +624,7 @@ export const BREAKS = [
   ["a form's control taken for its method", "packages/core/src/signals.js", (s) => s.replace("{ el.parentNode?.removeChild(el); }", "{ el.remove(); }"), "a row and a list that are forms with a control named as a method"],
   ["a refilled field taken for typed", "packages/core/src/signals.js", (s) => s.replace("refilled ? undefined : start(el)", "start(el)"), "after Back or a reload the data is shown, but not over the field a person is in"],
   ["a field Chromium refills after load left", "packages/core/src/signals.js", (s) => s.replace('addEventListener("pageshow"', 'addEventListener("load"'), "after Back or a reload the data is shown, but not over the field a person is in"],
+  ["a choice list left as the browser filled it in", "packages/core/src/signals.js", (s) => s.replace("else if (!option) el.selectedIndex = -1;", "else if (!option) ;"), "after Back a row built here is put right too"],
   ["another list's rows taken for served ones", "packages/core/src/signals.js", (s) => s.replace(" && !busy(el)) before", ") before"), "a list that runs keeps its rows as a new template comes before its own"],
   ["an inner row's bindings taken for the outer one's", "packages/core/src/signals.js", (s) => s.replace(" && !inner(el, row))", ")"), "a row in a row is another list's"],
   ["a list that heard no abort yet taken for one at work", "packages/core/src/signals.js", (s) => s.replace("return !!task && !over(task); };", "return !!task; };"), "a page starts again as it hears its signal abort"],

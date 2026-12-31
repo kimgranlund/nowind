@@ -596,6 +596,12 @@ test("after Back or a reload the data is shown, but not over the field a person 
     if (type === "navigate" || inside) continue; field.value = "late"; heard.pageshow(); assert.equal(field.value, "data");
   }
 });
+test("after Back a row built here is put right too, a choice list to the option it had", () => {
+  const { doc, h, template } = markup(), heard = {}, options = [{ value: "s" }, { value: "m" }], ul = h("ul", {}, template({ "data-nw-each": "rows" }, h("li", {}, h("input", { "data-nw-value": "t" }), h("select", { "data-nw-value": "v" })))), clone = El.prototype.cloneNode;
+  Object.assign(doc, { readyState: "interactive", addEventListener: () => {} }); Object.assign(doc.defaultView, { performance: { getEntriesByType: () => [{ type: "back_forward" }] }, addEventListener: (name, fn) => { heard[name] = fn; } });
+  El.prototype.cloneNode = function () { const el = clone.call(this); if (el.localName === "select") { for (const o of options) o.parentNode = el; Object.assign(el, { options, selectedIndex: 0 }); Object.defineProperties(el, { value: { get: () => options[el.selectedIndex]?.value ?? "", set: (v) => { el.selectedIndex = options.findIndex((o) => o.value === v); } }, selectedOptions: { get: () => options.filter((o, i) => i === el.selectedIndex) } }); } return el; };
+  try { for (const [v, want] of [["m", 1], ["none", -1]]) { const stop = hydrate(ul, { lists: { rows: signal([{ id: v, t: "data", v }]) } }), [field, select] = ul.kids[0].kids; field.value = "late"; select.selectedIndex = 0; heard.pageshow(); same([field.value, select.selectedIndex], ["data", want]); stop(); ul.kids[0].remove(); } } finally { El.prototype.cloneNode = clone; }
+});
 test("a list that runs keeps its rows as a new template comes before its own", () => {
   const { h, row, template, shown } = markup(), mine = row("a"), ul = h("ul", {}, mine, template({ "data-nw-each": "rows" }, row())), lists = { rows: signal([{ id: "a", title: "A" }]), more: signal([{ id: "b", title: "B" }]) };
   hydrate(ul, { lists }); ul.insertBefore(template({ "data-nw-each": "more" }, row()), ul.kids.at(-1)); hydrate(ul, { lists }); assert.equal(mine.parentNode, ul); assert.equal(shown(ul), "a:A:false b:B:false");

@@ -104,7 +104,8 @@ export interface EachOptions<T extends object = any> {
  * element's own shadow root isn't seen, so a move may close it, in Firefox with moveBefore too. A row whose textarea has the
  * focus stays put everywhere.
  * The focus of a row that leaves goes to the row after it, to the same control or else the first, then to the one
- * before, then to the list's first row, and to parent when none can take it.
+ * before, then to the list's first row, and to parent when none can take it, if parent can. The
+ * page hears of it before the row goes, unless the focus was in a list or a modal dialog of the row.
  *
  * A list with a missing or a repeated key, or a row that can't be built, throws and leaves the page as it was. The next list
  * is drawn again. Stopping, by the function each returns, the signal or the effect it was made in, takes its rows out,
@@ -145,7 +146,8 @@ export interface HydrateOptions<L extends PageLists<L> = PageLists> {
  * this runs. An effect it starts by itself is its own to stop, when it leaves the page. A select whose options mount makes
  * gets its value after mount, now and as the row's data changes. Options that come later need it set again by the page.
  *
- * A bound value is written when its own field changes, over what is typed then: keep what isn't saved in a store's draft.
+ * A bound value is written when its own field changes, over what is typed then: keep what isn't saved in a
+ * store's draft. Only half a number or half a date isn't emptied while the person is in it.
  *
  * root is a page, an element or a shadow root, of a page that is shown: a fragment goes on the page first. Every template, list
  * and ID is looked at before the first row is drawn, so a mistake in one changes nothing. An error in mount while hydrate

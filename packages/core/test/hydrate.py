@@ -194,6 +194,11 @@ test = """async (fallback) => {
     const el = document.body.appendChild(document.createElement('ul')); el.innerHTML = '<template data-nw-each="rows"><li><input></li></template>'; const rows = signal([{id: 'a'}, {id: 'b'}, {id: 'c'}]), heard = [];
     hydrate(el, {lists: {rows}}); el.querySelectorAll('input')[1].focus(); el.addEventListener('focusout', (event) => heard.push(el.contains(event.relatedTarget))); rows.set([{id: 'a'}, {id: 'c'}]); ok(heard.join() === 'true' && el.children[1].contains(document.activeElement), 'the focus goes on without a word: ' + heard); el.remove();
   }
+  {
+    // A page that moves the focus itself as it hears of it has the last word.
+    const el = document.body.appendChild(document.createElement('ul')); el.innerHTML = '<template data-nw-each="rows"><li><input></li></template>'; const rows = signal([{id: 'a'}, {id: 'b'}, {id: 'c'}]);
+    hydrate(el, {lists: {rows}}); el.querySelectorAll('input')[1].focus(); el.addEventListener('focusin', () => document.querySelector('#out').focus()); rows.set([{id: 'a'}, {id: 'c'}]); ok(document.activeElement.id === 'out', "the page's own focus"); el.remove();
+  }
   names.push('testers');
   return names;
 }"""
@@ -258,5 +263,34 @@ hydrate(document, {lists: {tickets: computed(() => store.get().tickets.map((t) =
             shown = page.evaluate("[...document.querySelectorAll('input')].map((el) => el.value).join()")
             assert shown == 'N,A,B2', f'{kind.name} {how} {start}: {shown}'
             print(kind.name, how, start, shown, flush=True)
+
+        # Each kind of field, in rows from the server, built by the script or both, as a first visit shows them.
+        kinds = {'text': ('<input data-nw-value="v">', 'A', 'typed'), 'number': ('<input type="number" data-nw-value="v">', '4', '91'), 'area': ('<textarea data-nw-value="v"></textarea>', 'A', 'typed'), 'date': ('<input type="date" data-nw-value="v">', '2026-01-05', '2026-03-09'),
+            'select': ('<select data-nw-value="v"><option>low<option>mid<option>high</select>', 'mid', 'high'), 'no option': ('<select data-nw-value="v"><option>low<option>mid<option>high</select>', 'urgent', 'high'), 'from mount': ('<select class="fill" data-nw-value="v"></select>', 'mid', 'high'), "mount's own": ('<select class="fill" data-nw-value="v"></select>', 'urgent', 'high')}
+        for name, (field, value, typed) in kinds.items():
+            for by_server in [(), ('a',), ('a', 'b')]:
+                for start in ['start()', 'addEventListener("load", start)']:
+                    def write(*ids):
+                        rows = ''.join(f'<li data-nw-key="{i}">{field}</li>' for i in ids if i in by_server)
+                        served[:] = [f'''<!doctype html><ul>{rows}<template data-nw-each="rows"><li>{field}</li></template></ul><script type="module">import {{signal, hydrate}} from "/signals.js";
+const start = () => {{ hydrate(document, {{lists: {{rows: signal({[{'id': i, 'v': value} for i in ids]})}}, mount: (row) => {{ const box = row.querySelector(".fill"); if (box) {{ box.innerHTML = "<option>low<option>mid<option>high"; box.value = "low"; }} }} }}); }}; {start}</script>''']
+                    see = "[...document.querySelectorAll('li > :first-child')].map((el) => el.value + (el.selectedIndex ?? '')).join()"
+                    write('n', 'a', 'b')
+                    page.goto('http://localhost/')
+                    page.wait_for_timeout(60)
+                    want = page.evaluate(see)
+                    write('a', 'b')
+                    page.goto('http://localhost/')
+                    page.wait_for_timeout(60)
+                    for at in [0, 1]:
+                        box = page.locator('li > :first-child').nth(at)
+                        box.select_option(typed) if '<select' in field else box.fill(typed)
+                    write('n', 'a', 'b')
+                    page.goto('http://localhost/other')
+                    page.go_back()
+                    page.wait_for_timeout(120)
+                    shown = page.evaluate(see)
+                    assert shown == want, f'{kind.name} back, {name}, {by_server} from the server, {start}: {shown}, not {want}'
+        print(kind.name, 'back, each kind of field', flush=True)
         page.close()
         browser.close()
