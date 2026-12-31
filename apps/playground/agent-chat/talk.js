@@ -8,15 +8,17 @@ export const sends = (e) => e.key === "Enter" && !e.shiftKey && !e.isComposing &
 // What a person sends to have an answer that stopped partway go on.
 export const GO_ON = "Continue your last answer where it stopped.";
 
-// What a message that wasn't answered in full says: what happened, then what to do. why is what is known of it: lost (the
-// connection failed), status and error (the server refused, in its words), code, and message (the answer's own error event,
-// the model service's words when code is "provider"); partway, whether some of the answer came. "" when nothing went wrong.
-export function wrong({ lost, status, code, error, message } = {}, partway = false, noKey = "") {
-  const again = partway ? "Press Continue for the rest." : "Your message can be sent again.";
+// What a message that wasn't answered in full says: what happened, then what to do. The first is what is known of it: lost
+// (the connection failed), silent (the server ended without its last word, or garbled it), status and error (the server
+// refused, in its words), code, and message (the answer's own error event, the model service's words when code is
+// "provider"). partway: some of the answer came. on: Continue asked, not the reader's own words. "" when nothing went wrong.
+export function wrong({ lost, silent, status, code, error, message } = {}, partway = false, noKey = "", on = false) {
+  const again = partway ? "Press Continue for the rest." : on ? "Press Continue again." : "Your message can be sent again.";
   const said = (text) => /[.!?]$/.test(text) ? text : `${text}.`;
   if (code === "no-key") return noKey;
-  if (code === "limit") return partway ? "The answer stopped at today's limit." : "This message wasn't answered.";
-  if (lost) return partway ? "The connection was lost partway through the answer. Check it, then press Continue for the rest." : "The agent couldn't be reached. Check your connection, then send your message again.";
+  if (code === "limit") return partway ? "The answer stopped at today's limit." : on ? "The answer couldn't go on." : "This message wasn't answered.";
+  if (lost || (silent && partway)) return partway ? "The connection was lost partway through the answer. Check it, then press Continue for the rest." : `The agent couldn't be reached. Check your connection, then ${on ? "press Continue" : "send your message"} again.`;
+  if (silent) return `The server stopped before it answered. Wait a minute. ${again}`;
   if (code === "provider") return `The model service had a problem${message ? ` and said "${message}"` : ""}. Wait a minute. ${again}`;
   if (message) return `${said(message)} ${again}`;
   if (status >= 500 || (status && !error)) return `${error ? `${said(error)} ` : `The server had a problem (${status}). Wait a minute. `}${again}`;

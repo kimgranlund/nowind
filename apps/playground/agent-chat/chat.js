@@ -179,14 +179,14 @@
       });
     };
     // An answer that stopped partway offers to go on, until the thread's next message.
-    const goOn = () => { cut = true; addNote(`<p data-go-on><button type="button" class="${TRIGGER}"><i class="icon ph ph-arrow-down"></i><span>Continue</span></button></p>`); };
+    const goOn = (why = true) => { cut = why; if (why === "limit") addNote('<p class="text-base fg-neutral-11">This answer reached its length limit.</p>'); addNote(`<p data-go-on><button type="button" class="${TRIGGER}"><i class="icon ph ph-arrow-down"></i><span>Continue</span></button></p>`); };
     return {
       el, goOn, addNote,
       get ended() { return ended; },
       get entry() { return { role: "assistant", content: this.text, ...(cut ? { cut } : {}), ...(drawn.size ? { drawn: [...drawn.values()] } : {}) }; },
-      end(e) { ended = true; this.finish(e.duration); this.done([e.duration && `${e.duration.toFixed(1)} s`, e.tokens && `${e.tokens.toLocaleString("en")} tokens`].filter(Boolean).join(" · ")); if (e.cut) { addNote('<p class="text-base fg-neutral-11">This answer reached its length limit.</p>'); goOn(); } },
+      end(e) { ended = true; this.finish(e.duration); this.done([e.duration && `${e.duration.toFixed(1)} s`, e.tokens && `${e.tokens.toLocaleString("en")} tokens`].filter(Boolean).join(" · ")); if (e.cut) goOn("limit"); },
       // What went wrong, in the page's words (talk.js); what came of the answer stays, and can go on.
-      wrong(facts) { ended = true; this.error(talk.wrong(facts, !!this.text, session.labels.noKey)); if (this.text && facts.code !== "limit") goOn(); },
+      wrong(facts) { ended = true; this.error(talk.wrong(facts, !!this.text, session.labels.noKey, !!t.turn?.on)); if (this.text && facts.code !== "limit") goOn(); },
       step(s) { steps.set(s.id, s); paint().then(() => follow(t)); },
       finish(duration) { total = duration ?? 0; paint().then(() => follow(t)); },
       delta(piece) { text += piece; el.querySelector("[data-text]").innerHTML = md(text); follow(t); },
@@ -432,7 +432,8 @@
   }
 
   async function ask(text, shown = text, t = cur, fix = false) {
-    t.el.querySelectorAll("[data-go-on]").forEach((b) => b.remove());
+    const offers = [...t.el.querySelectorAll("[data-go-on]")], on = text === talk.GO_ON;
+    for (const o of offers) o.hidden = true;
     t.back = "";
     userBubble(shown, t);
     const view = agentTurn(t);
@@ -448,8 +449,8 @@
       // A page with a canvas may say what the thread's turn is about (the studio's frame, and what is picked in it), so
       // the agent knows what a message means; it goes to the agent with the message, not into the feed.
       const context = document.querySelector("[data-canvas]")?.canvasContext?.(t.id);
-      // Only the reader's own words go back in the box: not a pressed button's, nor what a repair asked.
-      if (mode === "live") { t.turn = { view, words: fix || text !== shown ? "" : shown }; await live(context ? `${text}\n\n${context}` : text, view, ctrl, t, fix); }
+      // Only the reader's own words go back in the box: not a pressed button's, nor Continue's, nor what a repair asked.
+      if (mode === "live") { t.turn = { view, on, words: fix || on || text !== shown ? "" : shown }; await live(context ? `${text}\n\n${context}` : text, shown === text ? "" : shown, view, ctrl, t, fix); }
       else await play(view, ctrl);
     } catch (e) {
       if (ctrl.signal.aborted) view.halt(); else view.error(String(e.message || e));
@@ -457,6 +458,9 @@
       t.busy = null;
       if (began === "live" && t.failed && !view.text) t.back = t.turn?.words || "";
       t.turn = null;
+      // An answer that stopped partway can still go on while it is the talk's last: this turn got no answer.
+      const open = !view.text && t.history.at(-1)?.cut;
+      for (const o of offers) if (open) o.hidden = false; else o.remove();
       view.el.removeAttribute("aria-busy");
       follow(t);
       // One announcement per finished turn, for the thread on screen: its first words, or that it stopped. A failed
@@ -492,13 +496,13 @@
   // What went wrong with a message, for the page's words about it (talk.js).
   const trouble = (facts) => Object.assign(new Error("the message wasn't answered"), { facts });
   // Sends the message and draws the answer. The history keeps what came of an answer, stopped or broken off too; a message
-  // that got nothing leaves it, so the next one isn't sent behind it.
-  async function live(text, view, ctrl, t, fix) {
+  // that got nothing leaves it, so the next one isn't sent behind it; one the reader stopped stays, but not Continue's.
+  async function live(text, shown, view, ctrl, t, fix) {
     const history = t.history;
-    history.push({ role: "user", content: text });
+    history.push({ role: "user", content: text, ...(shown ? { shown } : {}) });
     try { await request(history, view, ctrl, t, fix); }
     catch (e) { if (!e.facts) throw e; view.wrong(e.facts); }
-    finally { if (view.text) history.push(view.entry); else if (!ctrl.signal.aborted) history.pop(); }
+    finally { if (view.text) history.push(view.entry); else if (!ctrl.signal.aborted || t.turn?.on) history.pop(); }
   }
   async function request(history, view, ctrl, t, fix) {
     const form = slot.querySelector("[data-form]");
@@ -510,9 +514,9 @@
         surfaces: document.querySelector("[data-canvas]")?.canvasSurfaces?.(t.id), ...(fix ? { repair: true } : {}) }),
     }).catch((e) => { throw ctrl.signal.aborted ? e : trouble({ lost: true }); });
     if (!res.ok) { const j = await res.json().catch(() => ({})); if (j.code === "limit") await spent(j.error); throw trouble({ status: res.status, code: j.code, error: j.error }); }
-    await stream(res.body, view).catch((e) => { if (view.ended) return; throw ctrl.signal.aborted ? e : trouble({ lost: true }); });
+    await stream(res.body, view).catch((e) => { if (view.ended) return; throw ctrl.signal.aborted ? e : trouble(e instanceof SyntaxError ? { silent: true } : { lost: true }); });
     // An answer ends with its own word for it (complete or error); without one, it broke off on the way.
-    if (!view.ended && !ctrl.signal.aborted) throw trouble({ lost: true });
+    if (!view.ended && !ctrl.signal.aborted) throw trouble({ silent: true });
   }
 
   // The public server has no answers left today: the page goes over to its sample, which the next message plays.
@@ -614,14 +618,14 @@
     t.history = history.map((m) => ({ ...m }));
     t.el.innerHTML = "";
     for (const m of t.history) {
-      if (m.role === "user") { userBubble(m.content.replace(/\n\n\[Canvas:[\s\S]*$/, ""), t); continue; }
+      if (m.role === "user") { userBubble(m.shown || m.content.replace(/\n\n\[Canvas:[\s\S]*$/, ""), t); continue; }
       const blocks = m.content.split(/\n\n/), prose = blocks.filter((b) => !b.startsWith("[Drew surface")).join("\n\n");
       const view = agentTurn(t);
       view.delta(prose);
       view.done("");
       if (!alone) for (const id of new Set(blocks.map((b) => b.match(/^\[Drew surface (.+)\]$/)?.[1]).filter(Boolean))) view.addNote(drewLink(id));
       else for (const e of m.drawn || []) view.ui(e).catch((err) => console.warn("agent chat: a kept drawing didn't load", err));
-      if (m.cut && m === t.history.at(-1)) view.goOn();
+      if (m.cut && m === t.history.at(-1)) view.goOn(m.cut);
     }
     if (!t.history.length) empty(t);
   };
@@ -636,7 +640,7 @@
     let history = cur.history, draft = input.value === input.dataset.sample ? "" : input.value;
     if (leaving && cur.turn) {
       const { view, words } = cur.turn;
-      if (view.text) { if (!view.ended) view.goOn(); history = [...history, view.entry]; } else { history = history.slice(0, -1); draft ||= words; }
+      if (view.text) history = [...history, { ...view.entry, ...(view.ended ? {} : { cut: true }) }]; else { history = history.slice(0, -1); draft ||= words; }
     }
     if (!talk.keep(session.id, { history, draft }, store)) own(mode, "This conversation is too long for the browser to keep. A reload clears it.");
   }

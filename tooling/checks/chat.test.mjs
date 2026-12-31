@@ -130,6 +130,20 @@ test("an answer cut at the length limit says so, and Continue goes on with it", 
   await c.say("one"); assert.match(c.feed(), /reached its length limit/); c.find("[data-go-on] button").click(); await settle();
   assert.deepEqual(c.sent[1], [{ role: "user", content: "one" }, { role: "assistant", content: "Half" }, { role: "user", content: talk.GO_ON }]); assert.equal(c.find("[data-go-on]"), null);
 });
+test("Continue stays while an answer can still go on", async () => {
+  const c = await chat({ answers: [() => lines(said("Half"), { ...done, cut: true }), lost, lost, () => lines(), () => lines(said("the rest"), done)] }), on = () => c.find("[data-go-on] button"), offered = () => !c.find("[data-go-on]").hidden;
+  await c.say("one"); c.type("a draft"); on().click(); await settle(); assert.ok(offered()); assert.equal(c.box.value, "a draft"); assert.match(c.feed(), /then press Continue again/);
+  c.type(""); on().click(); assert.ok(!offered()); await settle(); assert.ok(offered()); assert.equal(c.box.value, ""); await c.say("two"); assert.ok(offered()); assert.equal(c.box.value, "two"); assert.match(c.feed(), /server stopped before it answered.*sent again/);
+  c.type(""); on().click(); await settle(); assert.equal(c.find("[data-go-on]"), null); assert.deepEqual(c.sent.at(-1).map((m) => m.content), ["one", "Half", talk.GO_ON]);
+});
+test("a Continue that was stopped can be pressed again", async () => {
+  const wait = (init) => new Promise((_, no) => init.signal.addEventListener("abort", () => no(new Error("stopped")))), c = await chat({ answers: [() => lines(said("Half"), { ...done, cut: true }), wait] });
+  await c.say("one"); c.find("[data-go-on] button").click(); await settle(); c.find("[data-stop]").click(); await settle(); assert.ok(!c.find("[data-go-on]").hidden); assert.equal(c.el.chat.history("main").length, 2);
+});
+test("a reload shows a pressed button and a cut answer as they were", async () => {
+  const history = [{ role: "user", content: 'Pressed "cancel" on surface a. Context: {}', shown: "Pressed cancel" }, { role: "assistant", content: "Half", cut: "limit" }], c = await chat({ store: new Map([["nowind-talk-agent-chat", JSON.stringify({ history, draft: "" })]]) });
+  assert.match(c.feed(), /Pressed cancel.*length limit/); assert.doesNotMatch(c.feed(), /Context/);
+});
 test("an answer that ends without its last word was broken off", async () => {
   const c = await chat({ answers: [() => lines(said("Half"))] }); await c.say("one"); assert.match(c.feed(), /connection was lost partway/); assert.equal(c.box.value, "");
   c.leave(); assert.ok((await c.again()).find("[data-go-on] button"));
