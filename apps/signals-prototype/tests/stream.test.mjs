@@ -17,7 +17,7 @@ test('local gateway, assets, scope, cancellation, incomplete plan and successful
   const origin = String((await once(server.stdout,'data'))[0]).trim()
   const native = globalThis.fetch
   const post = (body,from = origin) => native(origin+'/api/plan',{method:'POST',headers:{Origin:from,'Content-Type':'application/json'},body:JSON.stringify(body)})
-  for (const asset of ['/', '/core/nowind.fonts.local.css','/core/nowind.min.css','/core/fonts/paper-mono.woff2','/gateway.js']) {
+  for (const asset of ['/', '/core/nowind.fonts.local.css','/core/nowind.min.css','/core/fonts/paper-mono.woff2','/core/js/nowind.signals.js','/gateway.js']) {
     const r = await native(origin + asset)
     assert.equal(r.status, 200, asset)
     await r.body.cancel()

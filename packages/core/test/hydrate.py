@@ -1,0 +1,89 @@
+"""Signals' hydrate() on a page the server wrote, in Chromium, WebKit and Firefox, as each comes and without moveBefore. Run: python3 packages/core/test/hydrate.py"""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+source = (Path(__file__).resolve().parents[1] / 'src/signals.js').read_text()
+row = '<li{key}><span data-nw-text="id">{id}</span><input data-nw-value="title" value="{title}"><button data-nw-pressed="pinned" aria-pressed="false">Pin</button><div popover="manual">more</div></li>'
+def li(id='', title=''): return row.format(key=f' data-nw-key="{id}"' if id else '', id=id, title=title)
+html = f'''<!doctype html><button id="out">Outside</button>
+<ul id="one"><li id="head">Head</li>{li('b', 'bravo')}{li('a', 'old')}{li('gone', 'gone')}<li data-nw-key="c"><b>another shape</b></li>
+<template data-nw-each="tickets">{li()}</template><li id="foot">Foot</li></ul>
+<ol id="two"><template data-nw-each="numbers" data-nw-key="n"><li data-nw-text="n"></li></template></ol>
+<div id="bad"><template data-nw-each="none"><p></p></template></div>'''
+test = """async (fallback) => {
+  if (fallback) delete Element.prototype.moveBefore;
+  const {signal, computed, hydrate, each, effect} = await import('/signals.js');
+  const ok = (value, message) => { if (!value) throw Error(message); };
+  const refused = (fn, text) => { try { fn(); } catch (error) { ok(error.message.includes(text), 'wrong error: ' + error.message); return; } throw Error('not refused: ' + text); };
+  const $ = (s) => document.querySelector(s), one = $('#one'), names = [];
+  const order = (el = one) => [...el.children].filter((k) => k.matches('[data-nw-key]:not(template)')).map((k) => k.dataset.nwKey).join('');
+  const row = (id) => one.querySelector('[data-nw-key=' + id + ']');
+  const tickets = signal([{id: 'a', title: 'alpha', pinned: true}, {id: 'b', title: 'bravo'}, {id: 'c', title: 'charlie'}]);
+  const numbers = signal([{n: 1}, {n: 2}]);
+  const lists = {tickets, numbers};
+
+  // Nothing is written until every template and list is in order.
+  const before = document.body.innerHTML;
+  refused(() => hydrate(document, {lists}), 'the list none');
+  refused(() => hydrate(one, {lists: {tickets: signal([{id: 'a'}, {id: 'a'}])}}), 'Two rows have the id a');
+  refused(() => hydrate(one, {lists: {tickets: signal([{id: 1}, {id: '1'}])}}), 'Two rows have the id 1');
+  refused(() => hydrate(one, {}), 'lists by name');
+  ok(document.body.innerHTML === before, 'refused leaves the page');
+  $('#bad').remove();
+  names.push('refused');
+
+  // A person has typed in b and is in a's field before the script comes.
+  const a = row('a'), b = row('b'), field = a.querySelector('input'), typed = b.querySelector('input');
+  typed.value = 'typed'; field.focus(); field.setSelectionRange(1, 2);
+  const mounted = [], left = [], life = new AbortController();
+  const options = {lists, signal: life.signal, mount(el, item, gone, name) { mounted.push(name + item.get()[name === 'tickets' ? 'id' : 'n']); gone.addEventListener('abort', () => left.push(el.dataset.nwKey)); }};
+  const stop = hydrate(document, options);
+  ok(order() === 'abc' && row('a') === a && row('b') === b, 'served rows stay ' + order());
+  ok(typed.value === 'typed' && field.value === 'old' && document.activeElement === field && field.selectionStart === 1, 'typed text stays');
+  ok(a.querySelector('button').ariaPressed === 'true' && row('c').querySelector('input').value === 'charlie', 'drawn from data');
+  ok(one.firstElementChild.id === 'head' && one.lastElementChild.id === 'foot', 'the rest of the list stays');
+  ok(order($('#two')) === '12' && $('#two').textContent.trim() === '12' && mounted.join() === 'ticketsa,ticketsb,ticketsc,numbers1,numbers2', 'two lists ' + mounted);
+  names.push('takes over');
+
+  // Again: nothing is done twice, and a new template joins.
+  hydrate(document, options); ok(mounted.length === 5, 'once');
+  document.body.insertAdjacentHTML('beforeend', '<div id="late"><template data-nw-each="numbers" data-nw-key="n"><p data-nw-text="n"></p></template></div>');
+  const late = hydrate(document, options); ok(order($('#late')) === '12' && mounted.length === 7, 'a late one');
+  names.push('again');
+
+  // Another field's change leaves what is typed; its own writes it. A move keeps all of it.
+  tickets.set([{id: 'c', title: 'charlie'}, {id: 'b', title: 'bravo', pinned: true}, {id: 'a', title: 'alpha'}]);
+  ok(order() === 'cba' && typed.value === 'typed' && field.value === 'old' && document.activeElement === field && field.selectionStart === 1, 'kept in a move');
+  ok(b.querySelector('button').ariaPressed === 'true' && a.querySelector('button').ariaPressed === 'false', 'pressed');
+  tickets.set(tickets.get().map((t) => ({...t, title: t.id + '!'})));
+  ok(typed.value === 'b!' && field.value === 'a!', 'its own change is written');
+  names.push('bindings');
+
+  // Data is text, never markup or a rule.
+  numbers.set([{n: '<img src=x onerror=alert(1)>'}]); ok($('#two').querySelector('img') === null && $('#two').textContent.includes('<img'), 'text only');
+  names.push('text only');
+
+  // The focus of a row that leaves; a stop that leaves the page as it is; a second start on it.
+  tickets.set(tickets.get().filter((t) => t.id !== 'a')); ok(left.includes('a') && document.activeElement === b.querySelector('input'), 'focus passed on');
+  const shown = one.innerHTML; stop(); stop(); late(); tickets.set([]); ok(one.innerHTML === shown && order() === 'cb', 'stop leaves the rows');
+  mounted.length = 0; tickets.set([{id: 'b', title: 'back'}, {id: 'c', title: 'c!'}]); hydrate(document, options);
+  ok(row('b') === b && order() === 'bc' && b.querySelector('input').value === 'b!', 'taken over again: ' + b.querySelector('input').value); 
+  life.abort(); tickets.set([]); ok(order() === 'bc', 'aborted');
+  names.push('stop and start');
+  return names;
+}"""
+
+with sync_playwright() as p:
+    for kind in [p.chromium, p.webkit, p.firefox]:
+        browser = kind.launch()
+        for fallback in [False, True]:
+            page = browser.new_page()
+            errors, warned = [], []
+            page.on('pageerror', lambda e: errors.append(str(e)))
+            page.on('console', lambda m: (errors if m.type == 'error' else warned).append(m.text))
+            page.route('**/*', lambda r: r.fulfill(body=source, content_type='text/javascript') if r.request.url.endswith('.js') else r.fulfill(body=html, content_type='text/html'))
+            page.goto('http://localhost/')
+            print(kind.name, browser.version, page.evaluate(test, fallback), warned, flush=True)
+            assert not errors, errors
+            page.close()
+        browser.close()

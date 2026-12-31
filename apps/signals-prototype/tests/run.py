@@ -13,7 +13,7 @@ try:
     env = {**os.environ, 'PORT': origin.rsplit(':', 1)[1]}
     print('Serving', here.parent, 'at', origin, flush=True)
     failed = []
-    for name, *command in [('stream.test.mjs', 'node', '--test'), *((f, sys.executable) for f in ['core.py', 'app.py', 'review.py', 'journey.py'])]:
+    for name, *command in [('stream.test.mjs', 'node', '--test'), *((f, sys.executable) for f in ['app.py', 'review.py', 'journey.py'])]:
         print('\n#', name, flush=True)
         if subprocess.run([*command, str(here / name)], cwd=here.parent, env=env).returncode:
             failed.append(name)

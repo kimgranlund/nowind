@@ -580,6 +580,12 @@ export const BREAKS = [
   ["a move that waits for ever", "packages/core/src/signals.js", (s) => s.replace("if (waiting) setTimeout", "if (false) setTimeout"), "two rows in use that would cross wait until one is let go"],
   ["two rows in use that cross at once", "packages/core/src/signals.js", (s) => s.replace("waiting = held.some((el, n) => n && was(el) < was(held[n - 1]));", "waiting = false;"), "two rows in use that would cross wait until one is let go"],
   ["the focus of a row that leaves lost", "packages/core/src/signals.js", (s) => s.replace("        passFocus(el, active,", "        if (false) passFocus(el, active,"), "the focus of a row that leaves goes to the next"],
+  ["a served row built again", "packages/core/src/signals.js", (s) => s.replace("found = served.get(id), el = found ||", "found = served.get(id), el ="), "hydrate takes over the rows a server wrote"],
+  ["typed text lost when the script comes", "packages/core/src/signals.js", (s) => s.replace("if (el.value !== text && !typed)", "if (el.value !== text)"), "hydrate takes over the rows a server wrote"],
+  ["a field written again at every change of its row", "packages/core/src/signals.js", (s) => s.replace("if (first || !Object.is(value, last))", "if (true)"), "hydrate takes over the rows a server wrote"],
+  ["a served row the list doesn't have left on the page", "packages/core/src/signals.js", (s) => s.replace("    stale.push(...served.values());\n", ""), "hydrate takes over the rows a server wrote"],
+  ["an inherited name taken for a list", "packages/core/src/signals.js", (s) => s.replace("if (!Object.hasOwn(lists, name))", "if (!lists[name])"), "hydrate draws nothing until every template is in order"],
+  ["a template at work for two lists", "packages/core/src/signals.js", (s) => s.replace("filter((template) => !following.has(template))", "filter(() => true)"), "hydrate again takes up only what is new"],
   ["a draft that compares with what a session last told", "packages/core/src/signals.js", (s) => s.replace("Object.is(value, kept())", "Object.is(value, runAs(null, saved))"), "a draft set back to what a session holds is gone"],
 ];
 

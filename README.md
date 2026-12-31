@@ -791,7 +791,7 @@ The scripts need Node 18 or later and have one development dependency, TypeScrip
 
 ## Signals
 
-Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 9 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
+Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 10 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
 
 ```js
 import { signal, computed, effect, batch } from "@nowind-ui/core/signals";
@@ -853,6 +853,33 @@ tickets.set(tickets.get().toReversed()); // a new order, and neither row is buil
 - **Each row needs an `id`,** a text or a number of its own (another field with `key`). A list with a missing or repeated one throws and changes nothing on the page.
 - **Where the browser has no `moveBefore`** (Safari), a move would take the focus, so the row in use stays put and the others move around it. If two rows in use would have to pass each other, the old order stays until the person leaves one.
 - **The focus of a row that leaves** goes to the next row, to the same control when it has one, else to the row before, else to the list.
+
+**A list written in HTML.** `hydrate` runs templates, so the markup needs no function, and rows the server wrote are taken over instead of built again.
+
+```html
+<ul id="tickets">
+  <li data-nw-key="NW-101"><input data-nw-value="title" value="Print the door list" aria-label="Title"></li>
+  <template data-nw-each="tickets" data-nw-key="id">
+    <li><input data-nw-value="title" aria-label="Title"></li>
+  </template>
+</ul>
+```
+
+```js
+import { signal, hydrate } from "@nowind-ui/core/signals";
+
+const tickets = signal([{ id: "NW-101", title: "Print the door list" }, { id: "NW-102", title: "Order name badges" }]);
+
+hydrate(document, {
+  lists: { tickets },
+  mount: (row, ticket, gone) => row.addEventListener("click", () => console.log(ticket.get().id), { signal: gone }),
+});
+```
+
+- **`data-nw-each` names the list and `data-nw-key` the field with the ID.** On a row the server wrote, `data-nw-key` holds the ID itself.
+- **`data-nw-text`, `data-nw-value` and `data-nw-pressed`** name the field for an element's text, value and pressed state. They only name a field: there are no expressions, and data is never read as HTML.
+- **What a person typed before the script came stays.** After that a field is written when its own data changes, so keep unsaved text in a draft.
+- **A served row the list doesn't have,** or one that differs from the template, is taken out with a warning in the console.
 
 ## Stability
 

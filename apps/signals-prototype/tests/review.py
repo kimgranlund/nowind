@@ -38,10 +38,10 @@ def run(engine):
   p.click('#run')
   for i in range(3):p.keyboard.press('Shift+Tab')
   p.wait_for_function('document.querySelector("#result").textContent.includes("paused")')
-  assert p.locator('li').first.get_attribute('data-key')=='NW-101' and 'Revision 0' in p.inner_text('#count')
+  assert p.locator('li').first.get_attribute('data-nw-key')=='NW-101' and 'Revision 0' in p.inner_text('#count')
   p.keyboard.press('Escape')
   done()
-  assert p.locator('li').first.get_attribute('data-key')=='NW-104'
+  assert p.locator('li').first.get_attribute('data-nw-key')=='NW-104'
   assert p.is_visible('#receipt')
   print('PASS',engine,'fallback paused before commit, released on Escape, receipt visible')
   p.click('#undo')

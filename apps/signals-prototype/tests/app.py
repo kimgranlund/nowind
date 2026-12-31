@@ -20,9 +20,9 @@ def run(test):
   p.goto(base+'tickets.html'+('?fallback=1' if fallback else ''))
   p.click('#mode')
   p.click('#mode')
-  def first():return p.locator('li').first.get_attribute('data-key')
+  def first():return p.locator('li').first.get_attribute('data-nw-key')
   def done():p.wait_for_function('document.querySelector("#stop").hidden')
-  inp=p.locator('[data-key="NW-104"] input')
+  inp=p.locator('[data-nw-key="NW-104"] input')
   p.click('#run')
   assert p.evaluate('document.activeElement.value.substring(document.activeElement.selectionStart)')=='monitors'
   p.keyboard.type('levels')
@@ -58,9 +58,9 @@ def run(test):
   p.uncheck('input[name=fault]')
   p.click('#request button')
   done()
-  assert p.is_visible('#apply') and not p.locator('[data-key="NW-104"].closed').count()
+  assert p.is_visible('#apply') and not p.locator('[data-nw-key="NW-104"].closed').count()
   p.click('#apply')
-  assert p.locator('[data-key="NW-104"].closed').count()
+  assert p.locator('[data-nw-key="NW-104"].closed').count()
   p.click('#filters button:last-child')
   assert p.locator('li').count()==2
   p.select_option('#sort','title')

@@ -36,7 +36,7 @@
   &lt;/template&gt;
 &lt;/ul&gt;</code></pre>
 <p>Each title belongs to an ID, even when a filter hides earlier rows. Bindings read named fields. The application handles writes by ID and keeps unsaved edits separate from committed titles.</p>
-<pre><code>import { signal, computed, hydrate } from './signals.js'
+<pre><code>import { signal, computed, hydrate } from '@nowind-ui/core/signals'
 
 const owner = new AbortController()
 const tickets = signal([{ id: 'NW-104', title: 'Check the doors' }])
@@ -48,10 +48,10 @@ hydrate(document.querySelector('#tickets'), {
 <dl>
 <dt>signal / computed</dt><dd>Write a new snapshot with <code>set</code>. Read a derived list with <code>get</code>. Sorting and filtering leave the original order intact.</dd>
 <dt>effect / batch</dt><dd>Run a subscriber after related writes finish. Validate the whole change first. A batch groups notifications and cannot roll back a failed write.</dd>
-<dt>hydrate</dt><dd>Match rows by <code>data-key</code> under one parent. Clone one element per new key. A missing or repeated ID stops the update before the first move.</dd>
+<dt>hydrate</dt><dd>Match rows by <code>data-nw-key</code> under one parent. Clone one element per new key. A missing or repeated ID stops the update before the first move.</dd>
 <dt>AbortSignal</dt><dd>Scope the list to the page, each listener to its row and each request to its own controller. Moving a row must keep its listeners alive.</dd>
 </dl>
-<p><a href="signals.js">Read the prototype module ↗</a></p></section>
+<p><a href="/core/js/nowind.signals.js">Read the module ↗</a></p></section>
 <section id="move"><h2>Keeping your place</h2>
 <p>The queue includes a pre-rendered ticket so you can test hydration. During a move, check the actual input node, focus, selection range and native popover. A saved title and a new position are separate changes with separate Undo entries.</p>
 <div class="pair"><div><h3>Native move</h3><p>Use <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore">moveBefore</a> when available. Keep the same node connected to its parent.</p><a href="tickets.html">Try the default path →</a></div>

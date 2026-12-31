@@ -10,8 +10,8 @@ ENGINES = os.environ.get('SIGNALS_ENGINES', 'chromium webkit firefox').split()
 # the browser paints it. The result's observer catches a success message that comes before the row is in place.
 WATCH = """() => {
   const list = document.querySelector('#tickets'), result = document.querySelector('#result')
-  const first = () => list.querySelector('li').dataset.key
-  const node = document.querySelector('[data-key="NW-104"] input')
+  const first = () => list.querySelector('li').dataset.nwKey
+  const node = document.querySelector('[data-nw-key="NW-104"] input')
   const seen = window.seen = {moves: [], early: [], calls: 0}
   for (const name of ['moveBefore', 'insertBefore']) {
     const own = list[name]
@@ -21,7 +21,7 @@ WATCH = """() => {
   new MutationObserver(() => {
     if (first() === order) return
     order = first()
-    const input = document.querySelector('[data-key="NW-104"] input')
+    const input = document.querySelector('[data-nw-key="NW-104"] input')
     seen.moves.push({first: order, sameNode: input === node, focus: document.activeElement === input, value: input.value,
       range: input.value.slice(input.selectionStart, input.selectionEnd), start: input.selectionStart, end: input.selectionEnd,
       details: input.closest('li').querySelector('[popover]').matches(':popover-open'), domMoves: seen.calls})
@@ -44,8 +44,8 @@ class Queue:
 
     def watch(self): self.page.evaluate(WATCH)
     def seen(self): return self.page.evaluate('window.seen')
-    def order(self): return self.page.eval_on_selector_all('#tickets li', 'rows => rows.map(r => r.dataset.key.slice(3)).join(" ")')
-    def title(self, id): return self.page.locator(f'[data-key="{id}"] input')
+    def order(self): return self.page.eval_on_selector_all('#tickets li', 'rows => rows.map(r => r.dataset.nwKey.slice(3)).join(" ")')
+    def title(self, id): return self.page.locator(f'[data-nw-key="{id}"] input')
     def said(self): return self.page.inner_text('#result')
     def revision(self): return int(self.page.inner_text('#count').rsplit(' ', 1)[1])
     def key(self, *keys): [self.page.keyboard.press(k) for k in keys]
@@ -161,8 +161,8 @@ def pause_rows_that_would_cross(browser, fallback):
     focus_leaves = lambda q: q.key('Shift+Tab', 'Shift+Tab', 'Shift+Tab')
     # Closing NW-104's details for NW-103's, with the focus back in NW-104's title.
     details_leave = lambda q: q.page.evaluate("""() => {
-      document.querySelector('[data-key="NW-103"] .more').click()
-      document.querySelector('[data-key="NW-104"] input').focus()
+      document.querySelector('[data-nw-key="NW-103"] .more').click()
+      document.querySelector('[data-nw-key="NW-104"] input').focus()
     }""")
     # The title saved meanwhile is in a row that keeps the two apart: any row above for the first, NW-104 itself for the second.
     for arrange, saved in [(focus_leaves, 'NW-102'), (details_leave, 'NW-104')]:
@@ -273,8 +273,8 @@ def edit_by_id_and_by_name(browser, fallback):
     p.click('#filters button:has-text("All")')
     p.select_option('#sort', 'new')
     # The draft came back to its own ticket, unsaved, and nothing entered the history.
-    assert q.title('NW-102').input_value() == 'Test the lamps' and q.revision() == 0 and p.is_visible('[data-key="NW-102"] .save')
-    p.click('[data-key="NW-102"] .save')
+    assert q.title('NW-102').input_value() == 'Test the lamps' and q.revision() == 0 and p.is_visible('[data-nw-key="NW-102"] .save')
+    p.click('[data-nw-key="NW-102"] .save')
     named('button', 'Closed NW-102').click()
     assert named('button', 'Closed NW-102').get_attribute('aria-pressed') == 'true'
     named('button', 'Closed NW-102').click()
@@ -290,14 +290,14 @@ def edit_by_id_and_by_name(browser, fallback):
     assert q.revision() == 4 and q.undo_all() == 4 and q.order() == QUEUED and q.title('NW-102').input_value() == 'Test the booth lights'
     q.title('NW-101').fill('A draft')
     p.click('#reset')
-    p.wait_for_function('document.querySelector("#tickets [data-key=\\"NW-101\\"] input").value === "Print the door list"')
+    p.wait_for_function('document.querySelector("#tickets [data-nw-key=\\"NW-101\\"] input").value === "Print the door list"')
     assert q.revision() == 0 and p.is_disabled('#undo')
     q.close()
 
 
 def read_without_scripts(browser, fallback):
     q = Queue(browser, fallback, java_script_enabled=False)
-    row = q.page.locator('[data-key="NW-101"]')
+    row = q.page.locator('[data-nw-key="NW-101"]')
     assert q.page.locator('#tickets li').count() == 1 and row.is_visible() and 'Box office' in row.inner_text()
     assert row.locator('input').input_value() == 'Print the door list' and 'Enable JavaScript' in q.page.inner_text('noscript')
     q.page.close()

@@ -106,3 +106,30 @@ export interface EachOptions {
  * is drawn again. Stopping, by the function each returns, the signal or the effect it was made in, takes its rows out.
  */
 export declare function each<T extends object>(parent: Element | ShadowRoot, list: ReadonlySignal<readonly T[]>, row: (item: ReadonlySignal<T>, gone: AbortSignal) => Element, options?: EachOptions): Stop;
+
+/** The lists of a page by the names its templates use. */
+export type PageLists = Record<string, ReadonlySignal<readonly object[]>>;
+export interface HydrateOptions<L extends PageLists> {
+  /** A signal for each name a data-nw-each asks for. A name that isn't here is refused. */
+  lists: L;
+  /** Runs once for each row, one that was on the page already or a new one: put its listeners and effects here. gone aborts
+   * when the row leaves or the page is stopped, and list is the name of its list. */
+  mount?: (row: Element, item: ReadonlySignal<{ [K in keyof L]: L[K] extends ReadonlySignal<readonly (infer T)[]> ? T : never }[keyof L]>, gone: AbortSignal, list: string) => void;
+  /** Aborting it stops every list, as calling what hydrate returns does. */
+  signal?: AbortSignal;
+}
+/**
+ * Runs the lists written in a page's HTML: <template data-nw-each="tickets" data-nw-key="id"> in root holds one element, the
+ * row, and the rows stand before it, kept as each keeps them. In a row data-nw-text, data-nw-value and data-nw-pressed name
+ * the field that gives an element its text, its value and its aria-pressed. They only name a field: no path, no expression,
+ * and what data holds is never read as HTML. An ID counts by its text, so 1 and "1" are the same row here.
+ *
+ * A row the server wrote carries data-nw-key with its ID and is taken over, not built again. Its fields are set from the
+ * data, but not one a person has changed or is in. One whose ID isn't in the list, comes twice or that differs from the
+ * template is taken out, with a warning in the console. Other children stay.
+ *
+ * A bound value is written when its own field changes, over what is typed then: keep what isn't saved in a store's draft.
+ * Every template and name is looked at before the first row is drawn, and an error stops all of them. Calling it again takes
+ * up only templates that have come since. Stopping leaves the rows on the page.
+ */
+export declare function hydrate<L extends PageLists>(root: Document | Element | ShadowRoot | DocumentFragment, options: HydrateOptions<L>): Stop;
