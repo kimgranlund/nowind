@@ -20,7 +20,7 @@ import { article, markdown, variants } from "./component-reference.mjs";
 import { geometry, geometryScript } from "./component-geometry.mjs";
 import { picker } from "./component-picker.mjs";
 import { navigation } from "./component-nav.mjs";
-import { COMPONENTS, CONTROLS_SCRIPT, drawn } from "./component_docs.mjs";
+import { COMPONENTS, CONTROLS_SCRIPT, drawn, itemExamples } from "./component_docs.mjs";
 import { PATTERNS } from "./pattern_docs.mjs";
 import { BLOCKS } from "./block_docs.mjs";
 import { WIDGETS } from "./widget_docs.mjs";
@@ -2112,18 +2112,9 @@ const RESET_EXAMPLES = [
   ["bare", BARE_DEMO], ["defaults", DEFAULTS_DEMO], ["dialog", DIALOG_DEMO],
 ].map(([name, html]) => [`apps/docs/build/templates.mjs resets ${name}`, html]);
 
-// The States guide can keep a compact snippet alongside the picker. Audit both when they differ.
-function itemExamples(c) {
-  const items = [{ id: "example", html: c.html }, ...(c.examples ?? [])];
-  for (const { title, markup } of c.field?.cases ?? []) {
-    if (markup !== c.html) items.push({ id: title, html: markup });
-  }
-  return items;
-}
-
 // (where, html) for examples that specify their own geometry and type.
 export function example_sources() {
-  const out = ITEMS.flatMap(([c, _, src]) => itemExamples(c).map((x) => [`${src} ${c["slug"]} ${x["id"]}`, x["html"]]));
+  const out = ITEMS.flatMap(([c, _, src]) => itemExamples(c).map((x) => [`${x.source ?? src} ${c["slug"]} ${x["id"]}`, x["html"]]));
   out.push(...["breakpoints", "containers"].map((k) => [`apps/docs/build/templates.mjs states ${k}`, STATE_DEMOS[k]]));
   out.push(...RECIPE_DEMOS.map(([k, _, __, html_]) => [`apps/docs/build/templates.mjs recipes ${k}`, expandRecipes(html_)]));
   out.push(...Object.entries(LAYOUT_DEMOS).map(([k, v]) => [`apps/docs/build/templates.mjs layouts ${k}`, v]));
@@ -2137,7 +2128,7 @@ export function lint_examples() {
   const errors = [];
   {
     for (const [c, _, src] of ITEMS) {
-      for (const x of itemExamples(c)) errors.push(...markupRules(x["html"], `${src} ${c["slug"]} ${x["id"]}`, { examples: true }));
+      for (const x of itemExamples(c)) errors.push(...markupRules(x["html"], `${x.source ?? src} ${c["slug"]} ${x["id"]}`, { examples: true }));
     }
     // The registry closes: every built-from reference names an entry, and every entry says which release it shipped in.
     const slugs = { components: new Set(COMPONENTS.map((c) => c["slug"])), patterns: new Set(PATTERNS.map((x) => x["slug"])) };

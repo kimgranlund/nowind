@@ -116,3 +116,15 @@ test("decorative glyphs leave the action name to the button", () => {
     for (const icon of icons) assert.match(icon, /aria-hidden="true"/, slug + " " + icon);
   }
 });
+
+test("component index loads A2UI only for primary examples that wire controls", () => {
+  const index = JSON.parse(readFileSync("packages/catalogs/dist/components.index.json", "utf8"));
+  const components = index.items.filter(entry => entry.kind === "component" && entry.docs);
+  assert.ok(components.some(entry => entry.id === "toolbar"));
+  for (const entry of components) {
+    const md = read(entry.docs.split("/").at(-1).replace(".html", ".md"));
+    const example = md.split(/^## /m).find(section => section.startsWith("Example\n"));
+    assert.ok(example, entry.id);
+    assert.equal(entry.load?.includes("a2ui") ?? false, example.includes("controls(document)"), entry.id);
+  }
+});

@@ -242,6 +242,7 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
   errors.push(...unitErrors(root, "tooling/checks/chat.test.mjs", until));
   // 10c. The playground gateway (apps/playground/playground-gateway.mjs) ends each chat answer as its unit tests say.
   errors.push(...unitErrors(root, "tooling/checks/gateway.test.mjs", until));
+  errors.push(...unitErrors(root, "tooling/checks/serve.test.mjs", until));
   // 10e. The Signals fixture's stream (apps/signals-prototype/) refuses what is cut short, out of order or too long, as its unit tests say.
   errors.push(...unitErrors(root, "apps/signals-prototype/tests/stream.test.mjs", until));
   // 10d. The studio's public server (apps/playground/server/) holds its limits as its unit tests say, and its bundle gathers.
@@ -422,8 +423,26 @@ export const BREAKS = [
   ["Color button without its height", "apps/docs/build/templates.mjs", (s) => s.replace('["Neutral", \'<button type="button" class="inline-flex items-center justify-center h-8', '["Neutral", \'<button type="button" class="inline-flex items-center justify-center'), "color Neutral: control: no height class"],
   ["unknown utility in reset comparison", "apps/docs/build/templates.mjs", (s) => s.replace('class="rounded-none">Save', 'class="rounded-unknown">Save'), "resets rounded-none: class rounded-unknown"],
   ["code frame shows a different field case", "apps/docs/build/field-reference.mjs", (s) => s.replace("source: first.sources.utilities", "source: cases.at(-1).sources.utilities"), "component families offer a measured example for every case"],
-  ["A2UI entry includes a raw HTML slot", "apps/docs/build/field-reference.mjs", (s) => s.replace("if (item.a2ui !== false && !props.children && !props.actions && !props.lead && !props.trail)", "if (true)"), "copied A2UI entries use required catalog properties and omit HTML slots"],
-  ["radio picker case off the size contract", "apps/docs/build/examples-choices.mjs", (s) => s.replace('text-base cursor-pointer"><input type="radio" name="doc-period"', 'text-sm cursor-pointer"><input type="radio" name="doc-period"'), "form-controls Radio buttons: option label"],
+  ["standalone button requires the runtime", "packages/catalogs/dist/components.index.json", s => {
+    const index = JSON.parse(s);
+    index.items.find(x => x.kind === "component" && x.id === "button").load = ["a2ui"];
+    return JSON.stringify(index);
+  }, "component index loads A2UI only for primary examples that wire controls"],
+  ["two component contracts claim a page", "packages/components/components/link.json", s => s.replace('"id": "link",', '"id": "link", "docs": "button",'), "Multiple component contracts claim Docs page button"],
+  ...["text-trigger", "link", "toolbar", "context-menu"].map(slug => [slug + " loses its script flag", "packages/catalogs/dist/components.manifest.json", s => {
+    const data = JSON.parse(s);
+    const row = data.components.find(c => c.slug === slug);
+    row.scripted = !row.scripted;
+    return JSON.stringify(data);
+  }, slug + " keeps its example, copyable code and catalog entry in sync"]),
+  ["action options reorder their keys", "apps/docs/build/component-picker.mjs", s => s.replace("sample.options.map(item => ({ ...item }))", "sample.options.map(({ icon, ...item }) => ({ ...item, icon }))"), "Action menu preserves option key order in copied JSON"],
+  ["fixed standalone Link size", "apps/docs/build/component-geometry.mjs", s => s.replace('parseFloat(token("--" + size))', "16"), "Link geometry follows the standalone type utility"],
+  ["password field loses controls", "apps/docs/build/examples-fields.mjs", s => s.replace("measure, controls: true,", "measure, controls: false,"), "Setup and preview use the controls helper only where required"],
+  ["split slot omitted from schema check", "apps/docs/build/field-reference.mjs", s => s.replace("&& !hasSlots", "&& !props.children && !props.actions"), "Split rejects HTML in either pane even without an explicit A2UI opt-out"],
+  ["decorative Media card icon exposed", "apps/docs/build/component_docs.mjs", s => s.replace('aria-hidden="true" class="icon ph-light ph-mountains size-6"', 'class="icon ph-light ph-mountains size-6"'), "the static Media card hides the decorative icon"],
+  ["wrong Docs audio MIME type", "apps/playground/serve.mjs", s => s.replace("audio/wav", "text/plain"), "Docs audio and video support full responses, HEAD and seeking"],
+  ["A2UI entry includes a raw HTML slot", "apps/docs/build/field-reference.mjs", (s) => s.replace("if (item.a2ui !== false && !hasSlots)", "if (true)"), "copied A2UI entries use required catalog properties and omit HTML slots"],
+  ["radio picker case off the size contract", "apps/docs/build/examples-choices.mjs", (s) => s.replace('text-base cursor-pointer"><input type="radio" name="doc-period"', 'text-sm cursor-pointer"><input type="radio" name="doc-period"'), "apps/docs/build/examples-choices.mjs form-controls Radio buttons: option label"],
   ["Markdown drops a component section", "apps/docs/docs/c-split-button.md", (s) => s.replace("## Geometry", "### Geometry"), "component pages and Markdown follow the same ordered sections"],
   ["code frame missing its fill", "apps/docs/build/templates.mjs", (s) => s.replace("rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden", "rounded-sm border border-neutral-3 overflow-hidden"), "templates.mjs: border-neutral-3 on a frame with no fill"],
   ["picker preview uses a fill step as its border", "apps/docs/build/component-picker.mjs", (s) => s.replace("p-4 rounded-sm border border-neutral-3 bg-neutral-1", "p-4 rounded-sm border border-neutral-4 bg-neutral-1"), "component-picker.mjs: border-neutral-4 on the site's own frame"],
@@ -455,7 +474,7 @@ export const BREAKS = [
 ];
 
 // The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.
-const OWN = [...CHECKERS, "apps/docs/build/reference-pages.test.mjs", "apps/docs/build/composition-reference.test.mjs", "tooling/checks/component-reference.test.mjs", "apps/docs/build/component-actions.test.mjs", "apps/docs/build/field-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/chat.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
+const OWN = [...CHECKERS, "apps/docs/build/reference-pages.test.mjs", "apps/docs/build/composition-reference.test.mjs", "tooling/checks/component-reference.test.mjs", "apps/docs/build/component-actions.test.mjs", "apps/docs/build/field-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/chat.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/serve.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS: OWN };
 

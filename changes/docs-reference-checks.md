@@ -1,0 +1,3 @@
+- **The component index lists what each example needs.** Load A2UI for the examples that call `controls()`. Local scripts such as the Button picker work without it. The agent guide explains where to resolve component and pattern files.
+- **The examples and their copies agree.** Action menu preserves option order in JSON. Link reads its size from the type scale. Text trigger and Context menu explain when to use them. The Media card hides its decorative icon from screen readers.
+- **Preview servers support seeking.** The local server returns byte ranges for the Audio player and Video examples.

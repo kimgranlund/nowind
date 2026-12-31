@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { esc } from "../../../packages/components/lib/render.mjs";
 import { COMPONENTS, drawnWith } from "./component_docs.mjs";
-import { component_record } from "./templates.mjs";
+import { component_record, example_sources } from "./templates.mjs";
 
 const fields = COMPONENTS.filter(c => c.field);
 const catalog = JSON.parse(readFileSync("packages/catalogs/dist/a2ui.catalog.json", "utf8")).components;
@@ -49,10 +49,56 @@ test("copied A2UI entries use required catalog properties and omit HTML slots", 
       const schema = catalog[payload.component];
       assert.ok(schema, entry.slug);
       for (const name of schema.required) assert.ok(Object.hasOwn(payload, name), entry.slug + "." + name);
-      for (const name of Object.keys(payload)) assert.ok(Object.hasOwn(schema.properties, name), entry.slug + "." + name);
-      assert.doesNotMatch(json, /<(button|div|input|span|a)\b/);
+      for (const name of Object.keys(payload)) {
+        assert.ok(Object.hasOwn(schema.properties, name), entry.slug + "." + name);
+        // Slots require component IDs. Text properties can legitimately contain HTML, as in Code block.
+        assert.notEqual(schema.properties[name].items?.$ref, "#/$defs/ComponentId", entry.slug + "." + name);
+      }
     }
   }
+});
+
+test("Split rejects HTML in either pane even without an explicit A2UI opt-out", () => {
+  const entry = fields.find(c => c.slug === "split");
+  const first = entry.field.cases[0];
+  for (const [slot, html] of [["start", "<article>Notes</article>"], ["end", '<img alt="" src="preview.png">']]) {
+    const item = { ...first, a2ui: true, props: { id: first.props.id, label: first.props.label, [slot]: [html] } };
+    const page = component_record({ ...entry, field: { ...entry.field, cases: [item] } });
+    assert.doesNotMatch(page.sections.find(s => s.id === "example").markdown, /^### A2UI$/m, slot);
+  }
+});
+
+test("Setup and preview use the controls helper only where required", () => {
+  const requiresHelper = new Set(["password-field", "avatar", "range-slider", "menubar", "split"]);
+  for (const entry of fields) {
+    const { slug } = entry;
+    const page = pages.get(slug);
+    const setup = sections(entry).example.markdown.split("```html\n")[1].split("```")[0];
+    const required = requiresHelper.has(slug);
+    assert.equal(page.catalog.controls, required, slug);
+    assert.equal(setup.includes("/dist/js/a2ui.bundle.js"), required, slug);
+    for (const script of [page.script, setup]) {
+      assert.equal(script.includes("import { controls }"), required, slug);
+      assert.equal(script.includes("controls(document)"), required, slug);
+    }
+  }
+});
+
+test("picker lint locations identify the module responsible for each case", () => {
+  const sources = example_sources();
+  for (const entry of fields) {
+    const { source, cases } = entry.field;
+    assert.match(source, /^apps\/docs\/build\/examples-[a-z]+\.mjs$/);
+    assert.ok(existsSync(source), source);
+    for (const item of cases) {
+      assert.ok(sources.some(([where, html]) => where.startsWith(source + " " + entry.slug + " ") && html === item.markup), item.title);
+    }
+  }
+});
+
+test("the static Media card hides the decorative icon", () => {
+  const media = fields.find(c => c.slug === "media-card");
+  assert.match(media.html, /<i [^>]*aria-hidden="true"[^>]*>/);
 });
 
 test("the shared form page separates checkbox, switch and radio examples", () => {

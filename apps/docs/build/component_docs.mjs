@@ -486,11 +486,11 @@ ${CONTROLS_SCRIPT}`},
     },
     {
         "slug": "text-trigger", "since": "0.27.0", "name": "Text trigger", "icon": "ph-caret-circle-down", "group": "Actions",
-        "summary": "Open a popover from a label that lines up with nearby text. The caret turns while the popover is open.",
+        "summary": "Show details in a popover when a reader needs a quick answer without leaving the page.",
         "html": detailsFrame(drawnWith("text-trigger", { label: "File details", controls: "doc-file-details" })),
         "examples": [
             {"id": "parts", "label": "Icon, detail and disabled",
-             "summary": "Open each label to see which caret turns. The funnel identifies the filters and the detail shows the current model setting. The disabled trigger stays in place and skips keyboard focus.",
+             "summary": "Open each label to see which caret turns. Match each popovertarget to its panel ID and wrap each pair in a separate group. The disabled trigger skips keyboard focus.",
              "html": `<div class="flex flex-wrap items-center gap-8">
   <div class="group inline-block">
     ${drawnWith("text-trigger", { label: "Filters", icon: "funnel", controls: "doc-filters" })}
@@ -507,7 +507,7 @@ ${CONTROLS_SCRIPT}`},
   ${drawn("text-trigger", "disabled")}
 </div>`},
         ],
-        "use": ["Keep the label flush with nearby text. <code>px-0</code> removes side padding and <code>h-8</code> keeps the full button height.", "Match <code>popovertarget</code> to the panel ID. Put each button and its popover in a separate <code>group</code> so only its caret turns."],
+        "use": ["Use a text trigger for details that belong beside a label, such as a file’s size or a filter’s current value.", "Line up the label with nearby text. Keep the full button height so the label stays easy to press."],
         "avoid": ["Use Button for an immediate command such as Save. Use Link to take someone to a file or page.", "Leave space between adjacent triggers so each label reads as a separate control."],
     },
     {
@@ -1168,7 +1168,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "summary": "Place an image or icon above the title on narrow cards and beside it on wider cards.",
         "html": `<div class="@container">
 <article class="flex flex-col @md:flex-row rounded-md bg-neutral-0 border border-transparent overflow-hidden">
-  <div class="aspect-video @md:basis-1/3 shrink-0 flex items-center justify-center bg-accent-2-a4 fg-accent-2-11"><i class="icon ph-light ph-mountains size-6"></i></div>
+  <div class="aspect-video @md:basis-1/3 shrink-0 flex items-center justify-center bg-accent-2-a4 fg-accent-2-11"><i aria-hidden="true" class="icon ph-light ph-mountains size-6"></i></div>
   <div class="flex flex-col gap-2 p-6">
     <span class="text-xs font-mono uppercase tracking-widest fg-accent-2-11">Case study</span>
     <h3 class="text-lg font-semibold">Rebuilding a design system in a week</h3>
@@ -1537,17 +1537,17 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "context-menu", "since": "0.21.0", "name": "Context menu", "icon": "ph-cursor-click", "group": "Actions",
-        "summary": "Open commands for a canvas or layer with a right-click, Shift+F10 or the Menu key.",
+        "summary": "Offer different commands for each part of a workspace, such as a canvas and its layers.",
         "html": contextMenuExample("canvas") + "\n" + CONTROLS_SCRIPT,
         "examples": [
             {"id": "layer", "label": "Canvas and layer menus",
-             "summary": "Give each menu a unique ID. Match it in the area’s data-context-menu and the button’s popovertarget. Open the layer menu and press Space to toggle Visible. Press Escape, then open the canvas menu to find Cut and Copy.",
+             "summary": "Focus an area and press Shift+F10 or the Menu key. Compare the layer’s Visible setting with Cut and Copy on the canvas. Give each menu a unique ID and match it in data-context-menu and popovertarget.",
              "html": `<div class="space-y-4">
 ${contextMenuExample("canvas")}
 ${contextMenuExample("layer")}
 </div>`},
         ],
-        "use": ["Right-click and release to open the menu near the pointer. With the area focused, Shift+F10 or the Menu key opens it near the centre. Escape returns focus to the area.", "Offer a visible button for touch and for people who don’t know to right-click. Both the button and the area open the same menu.", "Connect commands and shortcuts to your app. The examples update checkmarks and open submenus, but they don’t edit a canvas or register shortcuts."],
+        "use": ["Use a context menu when the commands depend on the target. A canvas might offer Paste and a layer might offer Arrange.", "Offer a visible button for touch and for people who don’t know to right-click. Both the button and the area open the same menu.", "Connect commands and shortcuts to your app. The examples update checkmarks and open submenus, but they don’t edit a canvas or register shortcuts."],
         "avoid": ["Replacing the browser’s menu on text people may want to copy or look up.", "Hiding a frequent command such as Save. Keep it visible in a toolbar."],
     },
     {
@@ -2018,7 +2018,10 @@ for (const entry of COMPONENTS) {
   let spec;
   for (const group of groups) {
     spec = group(c, entry, { BTN, BTN_PRIMARY, BTN_SECONDARY, FIELD, drawnWith, composer });
-    if (spec) break;
+    if (spec) {
+      spec.source = `apps/docs/build/examples-${group.name}.mjs`;
+      break;
+    }
   }
   if (!Array.isArray(spec?.cases) || spec.cases.length < 3) {
     throw new Error(`Missing component examples for ${entry.slug}. Supply at least three cases in apps/docs/build/examples-*.mjs.`);
@@ -2026,4 +2029,14 @@ for (const entry of COMPONENTS) {
   entry.field = spec;
   for (const item of spec.cases) item.markup = item.html ?? render(c, item.props);
   entry.html ??= spec.cases[0].markup;
+}
+
+// Guides can keep a compact snippet alongside the picker. Audit both when they differ.
+export function itemExamples(c) {
+  const items = [{ id: "example", html: c.html }, ...(c.examples ?? [])];
+  for (const { title, markup } of c.field?.cases ?? []) {
+    if (markup === c.html) items[0].source = c.field.source;
+    else items.push({ id: title, html: markup, source: c.field.source });
+  }
+  return items;
 }
