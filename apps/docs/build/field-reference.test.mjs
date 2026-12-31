@@ -1,7 +1,10 @@
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { esc } from "../../../packages/components/lib/render.mjs";
+import { agentToolbar } from "./examples-conversation.mjs";
+import { PATTERNS } from "./pattern_docs.mjs";
 import { COMPONENTS, drawnWith } from "./component_docs.mjs";
 import { component_record, example_sources } from "./templates.mjs";
 
@@ -37,6 +40,49 @@ test("component families offer a measured example for every case", () => {
     const file = readFileSync("apps/docs/docs/c-" + entry.slug + ".md", "utf8");
     for (const code of utilities) assert.ok(file.includes(code), entry.slug);
   }
+});
+
+test("Agent toolbars share local keyboard behavior in live and copied examples", () => {
+  const helper = String(agentToolbar);
+  for (const slug of ["composer", "response-actions"]) {
+    const page = pages.get(slug);
+    assert.ok(page.script.includes(helper), slug);
+    assert.equal(page.catalog.controls, false);
+    const { example, variants, running } = sections({ slug });
+    const source = example.markdown + "\n" + variants.markdown;
+    const copies = [...source.matchAll(/### Utility\n\n```html\n(.*?)\n```/gs)].map(m => m[1]);
+    if (slug === "composer") {
+      assert.match(source, /role="group" aria-label="Message context"/);
+      copies.push(running.source);
+    }
+    for (const copy of copies) assert.ok(copy.includes(helper), slug);
+  }
+  for (const slug of ["agent-session", "floating-agent-session"]) {
+    const { html } = PATTERNS.find(p => p.slug === slug);
+    assert.ok(html.includes(helper), slug);
+    if (slug === "floating-agent-session") {
+      assert.match(html, /role="toolbar" aria-label="Chat actions"/);
+      assert.match(html.split('role="toolbar"')[0], / data-drag-key /);
+    }
+  }
+
+  const events = {};
+  const tools = [{}, { disabled: true }, { hidden: true }, {}];
+  const bar = { querySelectorAll: () => tools, addEventListener: (key, fn) => { events[key] = fn; } };
+  for (const tool of tools) tool.parentElement = bar;
+  tools[3].parentElement = { hidden: false };
+  for (const target of tools) target.focus = () => events.focusin({ target });
+  runInNewContext(`(${helper})(bar)`, {
+    bar, getComputedStyle: () => ({ direction: "ltr" }),
+    MutationObserver: class { constructor(fn) { events.change = fn; } observe() {} },
+  });
+  const stops = () => tools.map(button => button.tabIndex);
+  assert.deepEqual(stops(), [0, -1, -1, -1]);
+  events.keydown({ target: tools[0], key: "ArrowRight", preventDefault() {}, stopPropagation() {} });
+  assert.deepEqual(stops(), [-1, -1, -1, 0]);
+  tools[3].parentElement.hidden = true;
+  events.change();
+  assert.deepEqual(stops(), [0, -1, -1, -1]);
 });
 
 test("copied A2UI entries use required catalog properties and omit HTML slots", () => {

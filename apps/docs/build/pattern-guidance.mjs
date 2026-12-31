@@ -149,13 +149,13 @@ export const patternGuidance = {
     task: "Let readers inspect how the agent prepared a release summary.",
     adapt: "Add open to the outer details element above the agent’s answer. Leave the two nested details elements unchanged.",
     result: "Both steps and their durations appear above the answer. Each step still expands to show its own details.",
-    behavior: "The browser toggles the trace. The script updates the model label and clears the draft on submit.",
+    behavior: "Expand the trace to see each step. Tab into a toolbar, then use the arrow keys to move between actions. The script updates the model label and clears the draft on submit.",
   },
   "floating-agent-session": {
     task: "Give people a movable help chat they can reopen without losing a draft.",
     adapt: "Change the title bar text to “Project help” and the launcher’s aria-label to “Open project help”. Open the panel, type a draft, press Escape and reopen it.",
     result: "The panel shows “Project help” and the unsent draft is still in the message field.",
-    behavior: "The browser opens and closes the popover. The scripts handle movement and composer controls. Your app sends messages and opens the full-page chat.",
+    behavior: "Use the arrow keys on the grip to move the chat. In a toolbar, the same keys move between actions. Your app sends messages and opens the full-page chat.",
   },
   "connections": {
     task: "Show that a member has finished linking Dropbox.",

@@ -112,7 +112,7 @@ console.log(JSON.stringify([draw("/a~1b", { "a/b": "Hi" }).includes(">Hi<"), dra
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
-  ["decorative image that drops its alt", "packages/components/lib/render.mjs", (s) => s.replace('v !== "" || decorative', 'v !== ""'), "Image defaults to decorative alt text and keeps supplied descriptions"],
+  ["decorative image that drops its alt", "packages/components/lib/render.mjs", (s) => s.replace('v !== "" || k === "alt"', 'v !== ""'), "the raw renderer preserves alt for older callers"],
   ["selected chip border that overrides focus", "packages/components/components/choice-group.json", (s) => s.replace("has-checked:bg-neutral-12", "has-checked:border-neutral-8 has-checked:bg-neutral-12"), "a checked chip leaves the border for keyboard focus"],
   ["alternative points to a contract ID instead of its grouped page", "tooling/checks/contracts.mjs", s =>
     s.replace("use: slug || alt.use", "use: alt.use"), "alternative IDs keep their identity when Docs groups or omits a page"],
@@ -178,6 +178,19 @@ export const BREAKS = [
   }, "chooser.json: checkbox does not match its docs entry"],
   ["broken label after the first picker case", "apps/docs/build/component_docs.mjs", s => s.replace("entry.html ??=", `if (entry.slug === "text-field") spec.cases[1].markup = spec.cases[1].markup.replace('for="doc-project-name"', 'for="unknown-field"');\n  entry.html ??=`), "for names unknown-field, an id nothing drawn has"],
   ["extra class after the first picker case", "apps/docs/build/component_docs.mjs", s => s.replace("entry.html ??=", `if (entry.slug === "badge") spec.cases[1].markup = spec.cases[1].markup.replace("inline-flex", "inline-flex opacity-50");\n  entry.html ??=`), "adds opacity-50, which the recipe doesn't make"],
+  ["Image with an implicit decorative default", "packages/components/components/image.json", s => {
+    const image = JSON.parse(s);
+    image.props.alt.default = "";
+    return JSON.stringify(image);
+  }, "Image requires alt in the source contract and generated types"],
+  ["Image that accepts a missing alt", "packages/catalogs/dist/nowind.catalog.runtime.json", s => {
+    const catalog = JSON.parse(s);
+    const image = catalog.components.Image;
+    image.required = image.required.filter(k => k !== "alt");
+    return JSON.stringify(catalog);
+  }, "Image validation rejects missing alt"],
+  ["optional alt in the Image props", "packages/components/dist/types.d.ts", s => s.replace("alt: string;", "alt?: string;"), "Image requires alt in the source contract and generated types"],
+  ["optional alt in the Image node", "packages/components/dist/types.d.ts", s => s.replace("alt: DynamicString;", "alt?: DynamicString;"), "Image requires alt in the source contract and generated types"],
 ];
 
 export { CHECKERS };

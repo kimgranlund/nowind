@@ -14,16 +14,32 @@ const details = (label, body) => `<details class="group min-w-0">
   <div class="flex flex-col gap-3 pt-2">${body}</div></details>`;
 const link = (name, url) => `<a class="fg-accent-1-11 hover:fg-neutral-12" href="${url}">${esc(name)}</a>`;
 
+// Only inspect actual attributes in the generated HTML. Code samples, scripts and
+// labels may contain literal style examples. A prefix alone cannot mark a copy
+// because the original may already use that prefix.
+function isolateAnchors(html) {
+  if (!html.includes("--anchor")) return html;
+  let prefix = "second-";
+  for (let n = 2; html.includes("--" + prefix); n++) prefix = "second" + n + "-";
+  const tags = /<!--[\s\S]*?-->|<(script|style|textarea|title)\b[^>]*>[\s\S]*?<\/\1\s*>|<[a-z](?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
+  return html.replace(tags, (tag, raw) => {
+    if (raw || tag.startsWith("<!--") || /\sdata-nw-anchor-copy(?=[\s>])/.test(tag.replace(/"[^"]*"|'[^']*'/g, ""))) return tag;
+    return tag.replace(/(\s[\w:-]+\s*=\s*)(["'])(.*?)\2/gs, (attr, name, quote, value) => {
+      if (!/^\sstyle\s*=/i.test(name)) return attr;
+      const css = value.replace(/((?:^|;)\s*--anchor\s*:\s*)--(?=[\w-])/g, "$1--" + prefix);
+      return css === value ? attr : name + quote + css + quote + " data-nw-anchor-copy";
+    });
+  });
+}
+
 // Rewrite references as well as their targets, including the floating chat's drag handle.
 // Field submission names stay intact. Radio groups need independent names in a shared form.
 export function secondInstance(html) {
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
   const next = id => ids.has(id) ? "second-" + id : id;
-  return html.replace(/\s(?:id|for|list|form|aria-(?:controls|describedby|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)="[^"]*"/g,
+  return isolateAnchors(html).replace(/\s(?:id|for|list|form|aria-(?:controls|describedby|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)="[^"]*"/g,
     attr => attr.replace(/"([^"]*)"/, (_, value) => '"' + value.split(" ").map(next).join(" ") + '"'))
     .replace(/href="#([^"]+)"/g, (_, id) => 'href="#' + next(id) + '"')
-    .replace(/(\sstyle\s*=\s*)(["'])(.*?)\2/gs, (_, attr, quote, css) =>
-      attr + quote + css.replace(/((?:^|;)\s*--anchor\s*:\s*)--(?!second-)(?=[\w-])/g, "$1--second-") + quote)
     .replace(/<input\b[^>]+>/g, input => input.includes('type="radio"') ? input.replace(' name="', ' name="second-') : input);
 }
 

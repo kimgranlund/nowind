@@ -1,0 +1,3 @@
+- **Breaking change for experimental Image users.** The generated types and A2UI validation require `alt` on Image. Describe the information the picture adds or pass `alt: ""` for decoration. The raw HTML renderer still accepts older calls.
+- **Tab enters each Agent toolbar once.** In Composer, Response actions, Agent session and Floating agent session, use the arrow keys to move between tools. Home and End reach the first and last available tools. The same keys work in copied examples.
+- **Copied examples keep their own CSS anchors.** Even names that start with `--second-` stay separate from the original. Code and labels keep their text.
