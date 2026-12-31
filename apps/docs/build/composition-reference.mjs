@@ -111,10 +111,12 @@ export function compositionRecord(c, ui) {
   const unit = compositionTree(ui.source, { contracts, patterns });
   const embedded = includedPatterns(unit.embeds);
   const resolved = catalog(unit);
-  const note = ui.drawn
+  const preview = ui.drawn
     ? "The preview renders this catalog tree. Each path identifies a part and its position in the tree."
     : "The preview uses hand-written HTML. The catalog gives agents a separate version of this " + kind.toLowerCase() + ". Its parts and settings can differ from the preview.";
+  const note = preview + ` To run this ${kind.toLowerCase()}, open the A2UI catalog at #/${folder}/${c.slug} and use its components and data.`;
   const source = `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@${ui.version}/${folder}/${c.slug}.json`;
+  const runtime = `https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@${ui.version}/dist/nowind.catalog.json`;
   const related = c.components.map(slug => ui.related(slug));
   const sections = [
     example(c, guide, ui),
@@ -130,5 +132,5 @@ export function compositionRecord(c, ui) {
     { id: "classes", title: "Classes", kind: "classes", items: ui.classes(c.html) },
   ];
   return { file, slug: c.slug, name: c.name, group: c.group, version: ui.version, intro: ui.intro,
-    status: kind + " · since " + c.since, links: { "Catalog source": source }, sections, prefix, directory: ui.directory };
+    status: kind + " · since " + c.since, links: { "Editable source": source, "A2UI catalog": runtime }, sections, prefix, directory: ui.directory };
 }

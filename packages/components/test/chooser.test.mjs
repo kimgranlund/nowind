@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { docsAlternatives } from "../../../tooling/checks/contracts.mjs";
 import { projectSource } from "../../../apps/playground/playground-agent.mjs";
 import { PAGE_KINDS, kindOf, chooserAlternative } from "../../../tooling/build/chooser.mjs";
 
@@ -30,6 +31,15 @@ test("alternatives distinguish pattern IDs, reading links and missing targets", 
   assert.deepEqual(pick({}, { [use]: {} }), { use, when, kind: "pattern" });
   assert.deepEqual(pick({ [use]: {} }, {}), { use, when, kind: "component" });
   assert.throws(() => pick({}, {}), /Unknown chooser alternative/);
+});
+
+test("alternative IDs keep their identity when Docs groups or omits a page", () => {
+  const contracts = built("nowind.catalog").contracts;
+  const byId = Object.fromEntries(Object.values(contracts).map(c => [c.id, c]));
+  const alternatives = ["checkbox", "column", "rich-text", "sign-in"].map(use => ({ use, when: "needed" }));
+  assert.deepEqual(docsAlternatives(alternatives, byId).map(a => a.use), ["form-controls", "rich-text", "sign-in"]);
+  assert.equal(chooserAlternative(alternatives[0], byId).a2ui, "CheckBox");
+  assert.equal(chooserAlternative(alternatives[1], byId).a2ui, "Column");
 });
 
 test("chooser alternatives retain their source and identify one target", () => {

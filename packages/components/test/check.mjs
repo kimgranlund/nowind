@@ -14,7 +14,7 @@ import { inlineIcons } from "../lib/icons.mjs";
 import { kindOf } from "../../../tooling/build/chooser.mjs";
 
 const TESTS = "packages/components/test/chooser.test.mjs";
-const CHECKERS = [...SHARED, TESTS, "tooling/build/chooser.mjs"];
+const CHECKERS = [...SHARED, TESTS, "tooling/build/chooser.mjs", "apps/playground/playground-agent.mjs"];
 
 export function check(root, { until } = {}) {
   const errors = collect(until);
@@ -109,6 +109,8 @@ console.log(JSON.stringify([draw("/a~1b", { "a/b": "Hi" }).includes(">Hi<"), dra
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["alternative points to a contract ID instead of its grouped page", "tooling/checks/contracts.mjs", s =>
+    s.replace("use: slug || alt.use", "use: alt.use"), "alternative IDs keep their identity when Docs groups or omits a page"],
   ["renderTree reading a bound path without JSON pointer escapes", "packages/components/lib/render.mjs", (s) => s.replace("const at = (path) => getAt(data, path);", 'const at = (path) => path.split("/").slice(1).reduce((o, k) => (o == null ? undefined : o[k]), data);'), "renderTree reads a bound data path unlike the runtime"],
   ["types missing a contract's props", "packages/components/dist/types.d.ts", (s) => s.replace("export interface ButtonProps {", "export interface ButtonProp {"), "has no ButtonProps"],
   ["inline icon missing for a drawn glyph", "packages/components/icons/phosphor.json", (s) => s.replace(/\n    "check-bold": [^\n]*/, ""), "lacks check-bold"],
