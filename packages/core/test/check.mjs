@@ -590,6 +590,7 @@ export const BREAKS = [
   ["a field written again at every change of its row", "packages/core/src/signals.js", (s) => s.replace("if (first || !Object.is(value, last))", "if (true)"), "hydrate takes over the rows a server wrote"],
   ["a served row the list doesn't have left on the page", "packages/core/src/signals.js", (s) => s.replace("    stale.push(...served.values());\n", ""), "hydrate takes over the rows a server wrote"],
   ["an inherited name taken for a list", "packages/core/src/signals.js", (s) => s.replace("if (!Object.hasOwn(lists, name))", "if (!lists[name])"), "hydrate draws nothing until every template is in order"],
+  ["a hydrated list whose stop takes its rows and template out", "packages/core/src/signals.js", (s) => s.replace("if (!keep) { takeOut(next.values()); end.remove(); }", "takeOut(next.values()); end.remove();"), "hydrate stopped in the middle of an update leaves the rows and the template"],
   ["a template at work for two lists", "packages/core/src/signals.js", (s) => s.replace("filter((template) => !following.has(template))", "filter(() => true)"), "hydrate again takes up only what is new"],
   ["a draft that compares with what a session last told", "packages/core/src/signals.js", (s) => s.replace("Object.is(value, kept())", "Object.is(value, runAs(null, saved))"), "a draft set back to what a session holds is gone"],
 ];

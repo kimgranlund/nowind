@@ -498,4 +498,9 @@ test("hydrate draws nothing until every template is in order", () => {
   const ul = h("ul", {}, row("1"), ok()), [served] = ul.kids; assert.throws(() => hydrate(ul, { lists: { rows: signal([{ id: 1 }, { id: "1" }]) } }), /Two rows have the id 1/); same([ul.kids.length, ul.kids[0] === served], [2, true]); assert.throws(() => hydrate(ul), /lists by name/);
   hydrate(ul, { lists: { rows: signal([{ id: 1 }]) } }); assert.equal(ul.kids[0], served);
 });
+test("hydrate stopped in the middle of an update leaves the rows and the template", () => {
+  const { h, row, template } = markup(), rows = signal([{ id: "a" }, { id: "b" }]), ul = h("ul", {}, template({ "data-nw-each": "rows" }, row())); let stop;
+  const start = () => { stop = hydrate(ul, { lists: { rows }, mount: (el, item, gone) => { if (item.get().id === "a") gone.addEventListener("abort", () => stop()); } }); };
+  start(); const [, b] = ul.kids; rows.set([{ id: "b" }]); assert.ok(ul.kids.includes(b) && ul.kids.some((kid) => kid.localName === "template")); rows.set([{ id: "b" }, { id: "c" }]); assert.equal(ul.kids.length, 2); start(); same([ul.kids.length, ul.kids[0] === b], [3, true]);
+});
 test("hydrate again takes up only what is new", () => { const { h, row, template } = markup(), rows = signal([{ id: "a" }]), root = h("div", {}, h("ul", {}, template({ "data-nw-each": "rows" }, row()))); let mounted = 0; const start = () => hydrate(root, { lists: { rows }, mount: () => { mounted++; } }), first = start(); start(); assert.equal(mounted, 1); root.append(h("ul", {}, template({ "data-nw-each": "rows" }, row()))); start(); assert.equal(mounted, 2); first(); start(); assert.equal(mounted, 3); });
