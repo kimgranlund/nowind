@@ -6,19 +6,45 @@
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { repo, CHECKERS, collect, isMain, main } from "../../../tooling/checks/breaks.mjs";
-import { checkContracts } from "../../../tooling/checks/contracts.mjs";
+import { repo, CHECKERS as SHARED, unitErrors, collect, isMain, main } from "../../../tooling/checks/breaks.mjs";
+import { checkContracts, loadPatterns } from "../../../tooling/checks/contracts.mjs";
+
+const TESTS = "packages/patterns/test/surfaces.test.mjs";
+const CHECKERS = [...SHARED, TESTS, "apps/playground/playground-agent.mjs"];
 
 export function check(root, { until } = {}) {
   const errors = collect(until);
   // 9. Component contracts (packages/components/components/*.json) pass their schema and themselves, render lint-clean in every
   // combination, and match the docs examples (tooling/checks/contracts.mjs).
   if (existsSync(join(root, "packages", "components", "components"))) { try { checkContracts(root, { parts: ["trees"], errors }); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
+  errors.push(...unitErrors(root, TESTS, until));
   return errors;
 }
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["Sign in supplied as an editable tree", "packages/catalogs/dist/nowind.catalog.json", s => {
+    const catalog = JSON.parse(s);
+    catalog.patterns["sign-in"].components = loadPatterns(repo)["sign-in"].tree;
+    return JSON.stringify(catalog);
+  }, "each expanded surface validates with its own data, IDs and component dependencies"],
+  ["Dashboard missing an embedded child", "packages/catalogs/dist/nowind.catalog.json", s => {
+    const catalog = JSON.parse(s);
+    const block = catalog.blocks.dashboard;
+    const child = block.components.find(n => n.id === "header").children[0];
+    block.components = block.components.filter(n => n.id !== child);
+    return JSON.stringify(catalog);
+  }, "each expanded surface validates with its own data, IDs and component dependencies"],
+  ["widget size omits dependency", "packages/patterns/dist/index.json", s => {
+    const index = JSON.parse(s);
+    index.widgets[0].sizes.medium.dependencies.pop();
+    return JSON.stringify(index);
+  }, "each expanded surface validates with its own data, IDs and component dependencies"],
+  ["Docs slugs described as components", "packages/catalogs/dist/components.index.json", s => {
+    const index = JSON.parse(s);
+    index.compositions.uses.kind = "component";
+    return JSON.stringify(index);
+  }, "editable sources and Docs links resolve separately from runtime dependencies"],
   ["pattern tree naming a missing child", "packages/patterns/patterns/sign-in.json", (s) => s.replace('"google",\n        "apple",', '"google",\n        "apples",'), "child apples isn't a component"],
   ["pattern tree using a component its docs entry doesn't name", "packages/patterns/patterns/details-panel.json", (s) => s.replace('"component": "badge"', '"component": "tag"').replace('"tone": "success"', '"face": "tinted"'), "which its docs entry doesn't name"],
   ["widget tree whose root is the wrong size", "packages/patterns/widgets/weather.json", (s) => s.replace('"size": "large",', '"size": "medium",'), "make root a widget with size large"],
