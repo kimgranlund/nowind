@@ -449,6 +449,9 @@ export const BREAKS = [
   ["a core role names the wrong pack", "apps/docs/docs/roles.html", s => s.replace('id="class-scope" data-row data-pack="core"', 'id="class-scope" data-row data-pack="roles"'), "each class appears at its manifest target with its stylesheet"],
   ["spacing sample has the wrong width", "apps/docs/docs/type-space.html", s => s.replace("block h-2 w-1 bg-accent-1-9", "block h-2 w-2 bg-accent-1-9"), "type and space samples follow the generated scales"],
   ["missing accent alpha step", "apps/docs/docs/colour.html", s => s.replaceAll("--colors-crimson-a12", "--colors-crimson-a11"), "Color and Themes include the published accent steps"],
+  ["local accent omits scope", "apps/docs/docs/colour.html", s => s.replace('add the <code>scope</code> class', 'add the <code>palette</code> class'), "Color and Themes include the published accent steps"],
+  ["missing release jump", "apps/docs/docs/changelog.html", s => s.replace(/href="#v([0-9-]+)">([0-9.]+)<\/a>/g, 'href="#wrong">$2</a>'), "every release has a dated entry and a jump link"],
+  ["inline path loses break opportunities", "apps/docs/build/templates.mjs", s => s.replace('join("<wbr>")', 'join("")'), "inline paths offer breaks in WebKit and copied code stays intact"],
 ];
 
 // The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.

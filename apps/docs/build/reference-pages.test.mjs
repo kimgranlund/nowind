@@ -65,6 +65,8 @@ test("type and space samples follow the generated scales", () => {
 
 test("Color and Themes include the published accent steps", () => {
   const html = page("colour");
+  const accent = html.split('id="accent"')[1].split("</section>")[0];
+  assert.ok(accent.includes('href="themes.html#scope"') && accent.includes("<code>scope</code>"));
   const palettes = JSON.parse(read("packages/core/src/theme/theme.colors.manifest.json")).palettes;
   for (const name of Object.keys(palettes)) {
     for (let i = 1; i <= 12; i++) assert.ok(html.includes('title="--' + name + "-" + i + '"'), name);
