@@ -31,9 +31,9 @@
   const line = () => one("[data-map-bar]").getBoundingClientRect().bottom;
   let last = null;
   function at() {
-    const y = line(), open = groups.filter((g) => !g.el.hidden).map((g) => ({ g, box: g.el.getBoundingClientRect() }));
-    // At the end of the page the last groups can't reach the line, so the one last shown counts.
-    if (last && !last.el.hidden && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) return last;
+    const y = line(), seen = last && !last.el.hidden && last.el.getBoundingClientRect(), open = groups.filter((g) => !g.el.hidden).map((g) => ({ g, box: g.el.getBoundingClientRect() }));
+    // At the end of the page the last groups can't reach the line, so the one last shown counts while it is in view.
+    if (seen && seen.bottom > y && seen.top < innerHeight && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) return last;
     if (map.dataset.map === "tiles") return open.find(({ box }) => box.bottom > y + 8)?.g;
     const off = ({ g, box }) => Math.abs(box.top - y) - (g === last ? 8 : 0);
     return open.sort((a, b) => off(a) - off(b))[0]?.g;
@@ -133,6 +133,9 @@
     if (target.matches("[data-map-page]:focus-visible") && target.getBoundingClientRect().top < line()) target.scrollIntoView({ block: "start", behavior: "instant" });
   }));
 
+  // On a phone the groups are a strip that scrolls sideways.
+  one("[data-map-rail]").addEventListener("focusin", ({ target }) => target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" }));
+
   for (const el of all("[data-map-tools]")) el.hidden = false;
   // The two bars that stay above the pages grow with the text size and wrap on a phone.
   const bars = { "--map-top": document.querySelector("[data-home-header]").parentElement, "--map-bar": one("[data-map-bar]") };
@@ -142,7 +145,14 @@
   measure();
   look(kept.get("nowind-site-map") === "list" ? "list" : "tiles", false);
   const returned = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
-  if (location.hash) { const g = groups.find((x) => "#" + x.el.id === location.hash); if (g && !returned) show(g); }
-  else if (here && !returned) { const g = groups.find((x) => x.pages.includes(here)); if (g !== groups[0]) show(g); }
+  const first = returned ? null : location.hash ? groups.find((g) => "#" + g.el.id === location.hash) : groups.find((g, i) => i && g.pages.includes(here));
+  if (first) {
+    show(first);
+    // WebKit runs this before the stylesheets apply, so the place is only known once the page has loaded. A person who has
+    // moved by then stays where they are.
+    let moved = document.readyState === "complete";
+    for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(type, () => { moved = true; }, { once: true, passive: true, capture: true });
+    addEventListener("load", () => { if (!moved) requestAnimationFrame(() => { measure(); show(first); }); }, { once: true });
+  }
   if (matchMedia("(hover: hover)").matches && !returned) input.focus({ preventScroll: true });
 })();
