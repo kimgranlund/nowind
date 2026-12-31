@@ -432,11 +432,26 @@ const passFocus = (from, active, to, parent, ended = () => false) => {
   if (parent.ownerDocument.activeElement === list || list.getRootNode().activeElement === list) list.addEventListener("blur", bare, { once: true }); else bare();
 };
 
-// The one renderer. Its rows go before end, a node of hydrate's or one of its own. With text, an ID counts by its text, as an
-// attribute holds it; with keep, a stop leaves the rows on the page.
+// Each row's data by its ID. A list no page can show is refused here, before anything is drawn. With text, an ID counts by its
+// text, as an attribute holds it.
+const identify = (items, key, text) => {
+  if (!Array.isArray(items)) throw new TypeError("A list on the page takes a signal that holds an array.");
+  const rows = new Map();
+  for (const [i, data] of items.entries()) {
+    let id = data?.[key];
+    if (typeof id !== "string" && (typeof id !== "number" || Number.isNaN(id))) throw new TypeError(`Row ${i} has no ${String(key)} that is a text or a number.`);
+    if (text) id = String(id);
+    if (rows.has(id)) throw new TypeError(`Two rows have the ${String(key)} ${id}. Fix: give each row one of its own.`);
+    rows.set(id, data);
+  }
+  return rows;
+};
+const listed = (list) => { if (typeof list?.get !== "function") throw new TypeError("A list on the page takes a signal that holds an array. Fix: signal([...])."); };
+// The one renderer. Its rows go before end, a node of hydrate's or one of its own. With keep, a stop
+// leaves the rows on the page.
 /** @param {any} parent @param {any} list @param {any} row @param {{ key?: string, signal?: AbortSignal, end?: any, text?: boolean, keep?: boolean }} options */
 const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text = false, keep = false }) => {
-  if (typeof list?.get !== "function") throw new TypeError("A list on the page takes a signal that holds an array. Fix: signal([...]).");
+  listed(list);
   if (!parent?.ownerDocument) throw new TypeError("A list on the page takes the element its rows go in. Fix: each(document.querySelector(…), list, row).");
   if (typeof row !== "function") throw new TypeError("A list on the page takes a function that builds a row. Fix: each(parent, list, (item) => …).");
   const root = () => parent.getRootNode(), again = signal(0);
@@ -461,25 +476,19 @@ const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text 
   };
 
   const draw = (items, end, task) => {
-    if (!Array.isArray(items)) throw new TypeError("A list on the page takes a signal that holds an array.");
+    // Stopped: by what this list's effect is in too, which counts before its own cleanup has run.
+    const halted = () => ended || over(task);
     // This draw does what was put off, or is refused: then the next list does.
     waiting = null;
     watcher?.disconnect();
     // Every key first, then every new row, so a list that can't be drawn changes nothing.
-    const next = new Map(), fresh = [];
-    for (const [i, data] of items.entries()) {
-      let id = data?.[key];
-      if (typeof id !== "string" && (typeof id !== "number" || Number.isNaN(id))) throw new TypeError(`Row ${i} has no ${String(key)} that is a text or a number.`);
-      if (text) id = String(id);
-      if (next.has(id)) throw new TypeError(`Two rows have the ${String(key)} ${id}. Fix: give each row one of its own.`);
-      next.set(id, data);
-    }
+    const next = identify(items, key, text), fresh = [];
     try {
       for (const [id, data] of next) {
         const made = rows.get(id) || build(data, task);
         if (!rows.has(id)) fresh.push(made);
         next.set(id, made);
-        if (ended) break;
+        if (halted()) break;
       }
       const old = new Set([...rows.values()].map((made) => made.el));
       for (const { el } of fresh) {
@@ -490,7 +499,7 @@ const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text 
     } catch (error) { all([...fresh.map((made) => made.stop), () => { throw error; }]); }
 
     // Whatever an author's code runs in may stop the list. Then this draw goes no further.
-    if (ended) return all(fresh.map((made) => made.stop));
+    if (halted()) return all(fresh.map((made) => made.stop));
 
     const left = [...rows].filter(([id]) => !next.has(id)).map(([, made]) => made), last = rows;
     rows = next;
@@ -524,19 +533,21 @@ const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text 
     }
     const stay = staying(places);
     for (let n = order.length - 1, before = end; n >= 0; before = order[n--]) {
-      if (ended) return leave();
+      if (halted()) return leave();
       if (stay.has(n)) continue;
       if (native && order[n].parentNode === parent) parent.moveBefore(order[n], before); else parent.insertBefore(order[n], before);
     }
     for (const { el } of left) {
-      if (ended) break;
+      if (halted()) break;
       if (active && el.contains(active)) {
         const old = [...place.keys()].filter((node) => order.includes(node)), at = was(el);
-        passFocus(el, active, [old.find((node) => was(node) > at), old.findLast((node) => was(node) < at), order[0]].filter(Boolean), parent, () => ended);
+        passFocus(el, active, [old.find((node) => was(node) > at), old.findLast((node) => was(node) < at), order[0]].filter(Boolean), parent, halted);
       }
       if (el.parentNode === parent) el.remove();
     }
-    if (ended) return leave();
+    if (halted()) return leave();
+    // Firefox takes the focus from a textarea that moveBefore moves.
+    if (active && order.some((el) => el.contains(active)) && [null, parent.ownerDocument.body].includes(root().activeElement)) active.focus({ preventScroll: true });
     if (waiting) watcher?.observe(parent, { childList: true, subtree: true });
     if (errors.length) all(errors.map((error) => () => { throw error; }));
   };
@@ -568,12 +579,14 @@ const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text 
 export const each = (parent, list, row, options) => keyed(parent, list, row, { key: options?.key, signal: options?.signal });
 
 const EACH = "data-nw-each", KEY = "data-nw-key";
-// Whether a person changed a field since the page came. A choice list starts on the option marked selected, else on its first.
-const touched = (el) => el.value !== (el.options ? ([...el.options].find((option) => option.defaultSelected) || el.options[0])?.value : el.defaultValue);
+// Whether a person changed a field: since a list last wrote it, or since the page came. A choice list starts on the option
+// marked selected, else on its first.
+const written = new WeakMap();
+const start = (el) => written.has(el) ? written.get(el) : el.options ? ([...el.options].find((option) => option.defaultSelected) || el.options[0])?.value : "defaultValue" in el ? el.defaultValue : el.value;
 // What a row's attributes can bind: a field of its data, to the text, the value or the pressed state of an element.
 const BINDS = {
   "data-nw-text": (el, value) => { const text = String(value ?? ""); if (el.textContent !== text) el.textContent = text; },
-  "data-nw-value": (el, value, typed) => { const text = String(value ?? ""); if (el.value !== text && !typed) el.value = text; },
+  "data-nw-value": (el, value, typed) => { if (typed) return; const text = String(value ?? ""); if (el.value !== text) el.value = text; written.set(el, el.value); },
   "data-nw-pressed": (el, value) => { const text = String(!!value); if (el.getAttribute("aria-pressed") !== text) el.setAttribute("aria-pressed", text); },
 };
 const bindings = (row) => Object.keys(BINDS).flatMap((name) => [row, ...row.querySelectorAll(`[${name}]`)].filter((el) => el.hasAttribute(name)).map((el) => ({ el, name, field: el.getAttribute(name) })));
@@ -581,36 +594,41 @@ const shape = (row) => [row.localName, ...bindings(row).map(({ name, field }) =>
 const following = new WeakSet(); // The templates a list is at work for.
 
 /** @param {any} root @param {any} options */
-export function hydrate(root, { lists, mount, signal: owner } = /** @type {any} */ ({})) {
+export function hydrate(root, options) {
+  const { lists, mount, signal: owner } = options ?? {};
+  if (typeof root?.querySelectorAll !== "function") throw new TypeError("hydrate takes the part of the page its templates are in. Fix: hydrate(document, { lists }).");
   if (typeof lists !== "object" || !lists) throw new TypeError("hydrate takes the page's lists by name. Fix: hydrate(root, { lists: { tickets } }).");
-  if (owner?.aborted) return () => {};
-  const templates = [...root.querySelectorAll(`template[${EACH}]`)].filter((template) => !following.has(template)), life = new AbortController();
-  // All of them are looked at before the first is drawn.
+  if (mount !== undefined && typeof mount !== "function") throw new TypeError("mount is a function. Fix: mount: (row, item, gone) => ….");
+  const templates = [...root.querySelectorAll(`template[${EACH}]`)].filter((template) => !following.has(template));
+  // All templates, lists and IDs are looked at before the first is drawn.
   const plans = templates.map((template) => {
-    const name = template.getAttribute(EACH), pattern = template.content.firstElementChild;
+    const name = template.getAttribute(EACH), key = template.getAttribute(KEY) || "id", pattern = template.content.firstElementChild;
     if (!Object.hasOwn(lists, name)) throw new Error(`The page has a template for the list ${name}, which lists doesn't have.`);
     if (template.content.childElementCount !== 1) throw new Error(`The template of ${name} holds one element, the row.`);
     if (pattern.querySelector(`template[${EACH}]`)) throw new Error(`The template of ${name} holds another list's. Fix: call each on the inner one, in mount.`);
-    return { template, name, pattern, key: template.getAttribute(KEY) || undefined };
+    listed(lists[name]);
+    identify(runAs(null, () => lists[name].get()), key, true);
+    return { template, name, pattern, key };
   });
-  const stop = () => { life.abort(); for (const { template } of plans) following.delete(template); owner?.removeEventListener("abort", stop); };
   const draw = ({ template, name, pattern, key }) => {
-    const parent = template.parentNode, served = new Map(), stale = [], like = shape(pattern);
+    const parent = template.parentNode, like = shape(pattern);
+    let served = new Map(), stale = [];
     for (const el of parent.children) {
       if (el === template) break;
-      if (!el.hasAttribute(KEY)) continue;
-      const id = el.getAttribute(KEY);
-      if (served.has(id) || shape(el) !== like) stale.push(el); else served.set(id, el);
+      // Before another list's template stand that list's rows.
+      if (el.localName === "template" && el.hasAttribute(EACH)) { served = new Map(); stale = []; }
+      else if (el.hasAttribute(KEY)) { const id = el.getAttribute(KEY); if (served.has(id) || shape(el) !== like) stale.push(el); else served.set(id, el); }
     }
+    const kept = [...served.values()];
     keyed(parent, lists[name], (item, gone) => {
-      const id = String(item.get()[key || "id"]), found = served.get(id), el = found || pattern.cloneNode(true);
+      const id = String(item.get()[key]), found = served.get(id), el = found || pattern.cloneNode(true);
       served.delete(id);
-      // What a person did to a served field before this script came stays: typed text, and the field they are in.
+      // What a person did to a field before this script came stays: typed text, and the field they are in.
       for (const { el: part, name: bind, field } of bindings(el)) {
         let last, first = true;
         effect(() => {
           const data = item.get(), value = Object.hasOwn(data, field) ? data[field] : undefined;
-          if (first || !Object.is(value, last)) BINDS[bind](part, value, first && found && (part.matches(":focus") || touched(part)));
+          if (first || !Object.is(value, last)) BINDS[bind](part, value, first && found && (part.matches(":focus") || part.value !== start(part)));
           last = value;
           first = false;
         });
@@ -618,15 +636,20 @@ export function hydrate(root, { lists, mount, signal: owner } = /** @type {any} 
       el.setAttribute(KEY, id);
       mount?.(el, item, gone, name);
       return el;
-    }, { key, signal: life.signal, end: template, text: true, keep: true });
-    // The list says what is there. A served row it doesn't have, or one built from another template, goes.
-    stale.push(...served.values());
-    const active = parent.getRootNode().activeElement;
-    for (const el of stale) { if (active && el.contains(active)) passFocus(el, active, [...parent.children].filter((other) => other.hasAttribute(KEY) && !stale.includes(other)), parent); el.remove(); }
-    if (stale.length) console.warn(`${name}: ${stale.length} of the page's rows didn't match the list or its template and were taken out.`);
+    }, { key, end: template, text: true, keep: true });
+    if (over(reader)) return;
+    // The list says what is there. A served row it doesn't have, or one built from another template, goes for good.
+    const out = [...stale, ...served.values()], active = parent.getRootNode().activeElement;
+    served.clear();
+    for (const el of out) { if (active && el.contains(active)) passFocus(el, active, kept.filter((other) => !out.includes(other)), parent); el.remove(); }
+    if (out.length) console.warn(`${name}: ${out.length} of the page's rows didn't match the list or its template and were taken out.`);
   };
-  for (const { template } of plans) following.add(template);
-  try { batch(() => { for (const plan of plans) draw(plan); }); } catch (error) { stop(); throw error; }
-  owner?.addEventListener("abort", stop, { once: true });
-  return stop;
+  // One effect holds the lists, so they stop, and can be started again, together: by this function's answer, the signal or
+  // the effect it is called in.
+  return effect(() => {
+    const free = () => { for (const { template } of plans) following.delete(template); };
+    for (const { template } of plans) following.add(template);
+    try { batch(() => { for (const plan of plans) if (!over(reader)) draw(plan); }); } catch (error) { free(); throw error; }
+    return free;
+  }, { signal: owner });
 }

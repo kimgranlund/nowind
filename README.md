@@ -804,7 +804,7 @@ The scripts need Node 18 or later and have one development dependency, TypeScrip
 
 ## Signals
 
-Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 11 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
+Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 12 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
 
 ```js
 import { signal, computed, effect, batch } from "@nowind-ui/core/signals";
@@ -889,10 +889,11 @@ hydrate(document, {
 });
 ```
 
-- **`data-nw-each` names the list and `data-nw-key` the field with the ID.** On a row the server wrote, `data-nw-key` holds the ID itself.
+- **`data-nw-each` names the list and `data-nw-key` the field with the ID,** `id` unless you set it. On a row the server wrote, `data-nw-key` holds the ID itself.
 - **`data-nw-text`, `data-nw-value` and `data-nw-pressed`** name the field for an element's text, value and pressed state. They only name a field: there are no expressions, and data is never read as HTML.
-- **What a person typed before the script came stays.** After that a field is written when its own data changes, so keep unsaved text in a draft.
+- **What a person typed before the script came stays,** and so does what the browser filled in again after a reload. After that a field is written when its own data changes, so keep unsaved text in a draft.
 - **A served row the list doesn't have,** or one that differs from the template, is taken out with a warning in the console.
+- **A mistake in one template or list** throws before anything on the page changes. An error in `mount` stops every list, and what was drawn until then stays.
 
 ## Stability
 
@@ -903,10 +904,10 @@ From 1.0.0, Nowind follows semantic versioning, and what it promises is names.
 | **Stable** | `nowind-ui`, `nowind`, `@nowind-ui/core`, `@nowind-ui/tools` | It adds names and changes looks. It removes or renames nothing |
 | **Experimental** | `@nowind-ui/a2ui`, `@nowind-ui/catalogs`, `@nowind-ui/components`, `@nowind-ui/patterns` | Anything, breaking changes too. The changelog says what broke; pin an exact version |
 
-- **The names that hold.** Every class, each variant it takes (`hover:bg-neutral-4`, `md:flex-row`) and the file that ships it; the attributes `data-color-mode`, `data-tone` and `data-prose`, and the `nowind.styles` layer; every input and public [token](#the-token-interface); every package's export paths, commands and files in `dist` (the font files aside), so a CDN link keeps working; the functions and flags of the tools; and the functions of [Signals](#signals).
+- **The names that hold.** Every class, each variant it takes (`hover:bg-neutral-4`, `md:flex-row`) and the file that ships it; the attributes `data-color-mode`, `data-tone` and `data-prose`, those of [Signals](#signals) (`data-nw-each`, `data-nw-key`, `data-nw-text`, `data-nw-value` and `data-nw-pressed`), and the `nowind.styles` layer; every input and public [token](#the-token-interface); every package's export paths, commands and files in `dist` (the font files aside), so a CDN link keeps working; the functions and flags of the tools; and the functions of [Signals](#signals).
 - **Looks may change.** A length, a colour or a shadow behind a name may move in a minor release, with a line in the [changelog](CHANGELOG.md). Pin a version, or keep a screenshot test, where a pixel matters.
 - **Not promised:** internal tokens, the other layers and the selectors inside the CSS, what a manifest holds beyond the names above, and which problems the lint reports.
-- **A name leaves in two steps.** It is deprecated first, with what to use instead, and still ships until the next major release. [`names.lock.json`](packages/core/src/names.lock.json) and [`tokens.lock.json`](packages/core/src/theme/tokens.lock.json) hold the names, and the checks fail a change that drops one early. The values of `data-tone`, the tools' functions and flags, the functions of Signals, and what an export path points to, are held by review.
+- **A name leaves in two steps.** It is deprecated first, with what to use instead, and still ships until the next major release. [`names.lock.json`](packages/core/src/names.lock.json) and [`tokens.lock.json`](packages/core/src/theme/tokens.lock.json) hold the names, and the checks fail a change that drops one early. The values of `data-tone`, the tools' functions and flags, the functions and attributes of Signals, and what an export path points to, are held by review.
 
 ## Browser support
 

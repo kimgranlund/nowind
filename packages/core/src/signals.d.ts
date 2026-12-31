@@ -122,16 +122,20 @@ export interface HydrateOptions<L extends PageLists> {
 }
 /**
  * Runs the lists written in a page's HTML: <template data-nw-each="tickets" data-nw-key="id"> in root holds one element, the
- * row, and the rows stand before it, kept as each keeps them. In a row data-nw-text, data-nw-value and data-nw-pressed name
- * the field that gives an element its text, its value and its aria-pressed. They only name a field: no path, no expression,
- * and what data holds is never read as HTML. An ID counts by its text, so 1 and "1" are the same row here.
+ * row, and the rows stand before it, kept as each keeps them. Without data-nw-key the ID is in the field "id". In a row
+ * data-nw-text, data-nw-value and data-nw-pressed name the field that gives an element its text, its value and its
+ * aria-pressed. They only name a field: no path, no expression, and what data holds is never read as HTML. An ID counts by
+ * its text, so 1 and "1" are the same row here.
  *
  * A row the server wrote carries data-nw-key with its ID and is taken over, not built again. Its fields are set from the
- * data, but not one a person has changed or is in. One whose ID isn't in the list, comes twice or that differs from the
- * template is taken out, with a warning in the console. Other children stay.
+ * data, but not one a person has changed or is in; a form the browser filled in again counts as changed. One whose ID isn't
+ * in the list, comes twice or that differs from the template is taken out, with a warning in the console. Other children
+ * stay.
  *
  * A bound value is written when its own field changes, over what is typed then: keep what isn't saved in a store's draft.
- * Every template and name is looked at before the first row is drawn, and an error stops all of them. Calling it again takes
- * up only templates that have come since. Stopping leaves the rows on the page.
+ * Every template, list and ID is looked at before the first row is drawn, so a mistake in one changes nothing. An error in
+ * mount stops all of them, with what was drawn until then on the page. Calling it again takes up only templates that have
+ * come since. Stopping, by the function hydrate returns, the signal or the effect it was called in, leaves the rows on the
+ * page.
  */
 export declare function hydrate<L extends PageLists>(root: Document | Element | ShadowRoot | DocumentFragment, options: HydrateOptions<L>): Stop;

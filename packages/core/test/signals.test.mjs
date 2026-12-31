@@ -398,7 +398,7 @@ class Node {
   get firstChild() { return this.kids[0] || null; } get nextSibling() { const k = this.parentNode.kids; return k[k.indexOf(this) + 1] || null; }
   put(node, before) { const k = node.parentNode?.kids; if (k) k.splice(k.indexOf(node), 1); node.parentNode = this; this.kids.splice(before ? this.kids.indexOf(before) : this.kids.length, 0, node); node.moves++; }
   insertBefore(node, before) { node.remove(); this.put(node, before); } append(node) { this.insertBefore(node, null); }
-  remove() { const p = this.parentNode; if (!p) return; p.kids.splice(p.kids.indexOf(this), 1); this.parentNode = null; if (this.doc.activeElement === this) this.doc.activeElement = null; }
+  remove() { const p = this.parentNode; if (!p) return; p.kids.splice(p.kids.indexOf(this), 1); this.parentNode = null; if (this.doc.activeElement === this) { this.doc.activeElement = null; this.doc.lost = true; } }
   focus() { if (this.tabIndex >= 0 || this.has) this.doc.activeElement = this; } contains(node) { return node === this; } matches(what) { return what.startsWith('[tabindex') && this.tabIndex < 0; }
   hasAttribute() { return false; } setAttribute() { this.has = true; } removeAttribute() { this.has = false; }
   querySelector() { return null; } querySelectorAll() { return []; } addEventListener(type, fn) { this.on[type] = fn; }
@@ -427,7 +427,8 @@ test("each takes 1 and \"1\" for two rows, another key, a signal and the effect 
   const on = signal(true); let q; effect(() => { if (on.get()) q = page(signal(R("ab"))); }); assert.equal(q.text(), "ab"); on.set(false); assert.equal(q.parent.kids.length, 0); assert.equal(q.log.filter((x) => x.startsWith("gone")).length, 2);
 });
 test("each doesn't watch what a row reads while it builds", () => { const other = signal(0), list = signal(R("a")), p = page(list, {}, () => other.get()); p.log.length = 0; other.set(1); same([p.built(), p.log], [1, []]); });
-test("each moves a row in use with moveBefore, so it keeps the focus", () => { const list = signal(R("abcd")), p = page(list, {}, () => {}, true), [a, , , d] = p.parent.kids; for (const el of [a, d]) { p.doc.activeElement = el; for (const next of ["dbca", "abcd", "cadb", "bdac"]) { list.set(R(next)); same([p.text(), p.doc.activeElement === el], [next, true]); } } });
+test("each moves a row in use with moveBefore, so it keeps the focus", () => { const list = signal(R("abcd")), p = page(list, {}, () => {}, true), [a, , , d] = p.parent.kids; for (const el of [a, d]) { p.doc.activeElement = el; for (const next of ["dbca", "abcd", "cadb", "bdac"]) { list.set(R(next)); same([p.text(), p.doc.activeElement === el, p.doc.lost], [next, true, undefined]); } } });
+test("each gives the focus back when moveBefore takes it, as Firefox does from a textarea", () => { const list = signal(R("abc")), p = page(list, {}, () => {}, true), [a] = p.parent.kids; p.parent.moveBefore = (node, before) => { p.parent.put(node, before); p.doc.activeElement = null; }; a.focus(); list.set(R("cba")); same([p.text(), p.doc.activeElement === a], ["cba", true]); });
 test("two rows in use that would cross wait until one is let go", async () => {
   const list = signal(R("abc")), p = page(list), [a, , c] = p.parent.kids; p.doc.activeElement = a; c.matches = () => true;
   list.set([{ id: "c", t: "C" }, ...R("zba")]); same([p.text(), a.moves, c.moves, p.doc.activeElement === a], ["abCz", 1, 1, true]);
@@ -494,7 +495,7 @@ test("hydrate takes over the rows a server wrote, with what a person typed", () 
 });
 test("hydrate draws nothing until every template is in order", () => {
   const { h, row, template } = markup(), ok = () => template({ "data-nw-each": "rows" }, row()), rows = signal([{ id: "a" }]);
-  for (const [bad, why] of [[template({ "data-nw-each": "none" }, row()), /the list none/], [template({ "data-nw-each": "toString" }, row()), /the list toString/], [template({ "data-nw-each": "rows" }), /one element/], [template({ "data-nw-each": "rows" }, row(), row()), /one element/], [template({ "data-nw-each": "rows" }, h("li", {}, ok())), /holds another list's/]]) { const root = h("div", {}, h("ul", {}, ok()), h("ul", {}, bad)); assert.throws(() => hydrate(root, { lists: { rows } }), why); assert.equal(root.kids[0].kids.length, 1); }
+  for (const [bad, why] of [[template({ "data-nw-each": "none" }, row()), /the list none/], [template({ "data-nw-each": "toString" }, row()), /the list toString/], [template({ "data-nw-each": "plain" }, row()), /takes a signal/], [template({ "data-nw-each": "text" }, row()), /holds an array/], [template({ "data-nw-each": "rows", "data-nw-key": "n" }, row()), /Row 0 has no n/], [template({ "data-nw-each": "rows" }), /one element/], [template({ "data-nw-each": "rows" }, row(), row()), /one element/], [template({ "data-nw-each": "rows" }, h("li", {}, ok())), /holds another list's/]]) { const root = h("div", {}, h("ul", {}, ok()), h("ul", {}, bad)); assert.throws(() => hydrate(root, { lists: { rows, plain: [], text: signal("ab") } }), why); assert.equal(root.kids[0].kids.length, 1); }
   const ul = h("ul", {}, row("1"), ok()), [served] = ul.kids; assert.throws(() => hydrate(ul, { lists: { rows: signal([{ id: 1 }, { id: "1" }]) } }), /Two rows have the id 1/); same([ul.kids.length, ul.kids[0] === served], [2, true]); assert.throws(() => hydrate(ul), /lists by name/);
   hydrate(ul, { lists: { rows: signal([{ id: 1 }]) } }); assert.equal(ul.kids[0], served);
 });
@@ -502,5 +503,33 @@ test("hydrate stopped in the middle of an update leaves the rows and the templat
   const { h, row, template } = markup(), rows = signal([{ id: "a" }, { id: "b" }]), ul = h("ul", {}, template({ "data-nw-each": "rows" }, row())); let stop;
   const start = () => { stop = hydrate(ul, { lists: { rows }, mount: (el, item, gone) => { if (item.get().id === "a") gone.addEventListener("abort", () => stop()); } }); };
   start(); const [, b] = ul.kids; rows.set([{ id: "b" }]); assert.ok(ul.kids.includes(b) && ul.kids.some((kid) => kid.localName === "template")); rows.set([{ id: "b" }, { id: "c" }]); assert.equal(ul.kids.length, 2); start(); same([ul.kids.length, ul.kids[0] === b], [3, true]);
+});
+test("hydrate keeps two lists in one parent apart", () => {
+  const { h, row, template, shown } = markup(), a = signal([{ id: 1, title: "one" }]), b = signal([{ id: 1, title: "two" }]), ul = h("ul", {}, row("1", "one"), template({ "data-nw-each": "a", "data-nw-key": "id" }, row()), row("1", "two"), template({ "data-nw-each": "b", "data-nw-key": "id" }, row())), kids = [...ul.kids];
+  same(quiet(() => hydrate(ul, { lists: { a, b } })), []); same(ul.kids.every((kid, i) => kid === kids[i]), true); a.set([{ id: 1, title: "ONE" }]); assert.equal(shown(ul), "1:ONE:false 1:two:false"); b.set([]); assert.equal(shown(ul), "1:ONE:false"); assert.equal(ul.kids.length, 3);
+});
+test("hydrate stops with its signal and its effect, and starts again", () => {
+  const { h, row, template, shown } = markup(), page = () => h("div", {}, h("ul", {}, row("a", "A"), row("b", "B"), template({ "data-nw-each": "rows" }, row())), h("ul", {}, row("z", "Z"), template({ "data-nw-each": "more" }, row()))), more = signal([{ id: "z", title: "Z" }]);
+  for (const how of ["signal", "effect"]) {
+    const root = page(), rows = signal([{ id: "a", title: "A" }, { id: "b", title: "B" }, { id: "c", title: "C" }]), life = new AbortController(), on = signal(true), end = () => how === "signal" ? life.abort() : on.set(false); let stop = () => {};
+    const start = (mount) => { if (how === "signal") stop = hydrate(root, { lists: { rows, more }, signal: life.signal, mount }); else stop = effect(() => { if (on.get()) hydrate(root, { lists: { rows, more }, mount }); }, { signal: life.signal }); };
+    start((el, item) => { if (item.get().id === "b") life.abort(); }); same([how, shown(root.kids[0]), shown(root.kids[1])], [how, "a:A:false b:B:false", "z:Z:"]);
+    rows.set([{ id: "a", title: "new" }]); assert.equal(shown(root.kids[0]), "a:A:false b:B:false"); stop();
+    let mounted = 0; hydrate(root, { lists: { rows, more }, mount: () => { mounted++; } }); same([mounted, shown(root.kids[0])], [2, "a:new:false"]);
+  }
+  const root = page(), rows = signal([{ id: "a", title: "A" }]), on = signal(0); let mounted = 0; quiet(() => effect(() => { on.get(); hydrate(root, { lists: { rows, more }, mount: () => { mounted++; } }); })); on.set(1); assert.equal(mounted, 4); rows.set([{ id: "a", title: "on" }]); assert.equal(shown(root.kids[0]), "a:on:false");
+});
+test("hydrate writes what it wrote itself, and nothing a person typed", () => {
+  const { h, row, template, shown } = markup(), rows = signal([{ id: "a", title: "A" }, { id: "b", title: "B" }, { id: "c", title: "C" }]), ul = h("ul", {}, row("a", "old"), template({ "data-nw-each": "rows" }, row())), start = () => hydrate(ul, { lists: { rows } });
+  start()(); ul.kids[2].kids[1].value = "typed"; rows.set([{ id: "a", title: "A2" }, { id: "b", title: "B2" }, { id: "c", title: "C2" }]); start(); assert.equal(shown(ul), "a:A2:false b:B2:false c:typed:false");
+});
+test("hydrate takes a stale row out for good", () => { const { h, row, template } = markup(), rows = signal([]), old = row("a", "server"), ul = h("ul", {}, old, template({ "data-nw-each": "rows" }, row())); quiet(() => hydrate(ul, { lists: { rows } })); rows.set([{ id: "a", title: "new" }]); assert.ok(ul.kids[0] !== old); });
+test("a list that can't take the focus stays bare", () => { const list = signal(R("a")), p = page(list), [a] = p.parent.kids; a.focus(); p.parent.focus = () => { p.doc.activeElement = null; }; list.set([]); assert.equal(p.parent.has, false); });
+test("a list refused while an order waits is refused once", async () => {
+  const list = signal(R("abc")), p = page(list), [a, , c] = p.parent.kids, uncaught = []; p.doc.activeElement = a; c.matches = () => true; list.set(R("cba")); assert.equal(p.text(), "abc"); assert.throws(() => list.set([{}]), /Row 0/);
+  const hear = (error) => uncaught.push(error); process.on("uncaughtException", hear); p.doc.activeElement = null; p.parent.on.focusout(); await new Promise((done) => setTimeout(done, 5)); process.off("uncaughtException", hear); same(uncaught, []); list.set(R("cab")); assert.equal(p.text(), "cab");
+});
+test("each and hydrate say what they take", () => {
+  const p = page(signal(R("a"))), { h } = markup(); for (const [fn, why] of [[() => each(null, signal([]), () => p.parent), /takes the element its rows go in/], [() => each(p.parent, signal([]), null), /takes a function that builds a row/], [() => hydrate(null, { lists: {} }), /takes the part of the page/], [() => hydrate(h("ul"), null), /lists by name/], [() => hydrate(h("ul"), { lists: {}, mount: "x" }), /mount is a function/]]) assert.throws(fn, why);
 });
 test("hydrate again takes up only what is new", () => { const { h, row, template } = markup(), rows = signal([{ id: "a" }]), root = h("div", {}, h("ul", {}, template({ "data-nw-each": "rows" }, row()))); let mounted = 0; const start = () => hydrate(root, { lists: { rows }, mount: () => { mounted++; } }), first = start(); start(); assert.equal(mounted, 1); root.append(h("ul", {}, template({ "data-nw-each": "rows" }, row()))); start(); assert.equal(mounted, 2); first(); start(); assert.equal(mounted, 3); });

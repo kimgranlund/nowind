@@ -86,6 +86,16 @@ test = """async (fallback) => {
   hydrate(box, {lists: {sizes}}); ok(order(box) === 'cna', 'started again ' + order(box));
   box.querySelector('template').remove(); sizes.set([{id: 'a', size: 's'}, {id: 'c', size: 's'}]); ok(order(box) === 'ac', 'without its template');
   names.push('stopped in an update');
+
+  // Two lists in one parent, each with its own rows; and a start in an effect, which starts again when the effect does.
+  const both = document.body.appendChild(document.createElement('ul')), T2 = (name) => '<template data-nw-each="' + name + '" data-nw-key="id"><li data-nw-text="title"></li></template>';
+  both.innerHTML = '<li data-nw-key="1" data-nw-text="title">One</li>' + T2('open') + '<li data-nw-key="1" data-nw-text="title">Two</li>' + T2('closed');
+  const kids = [...both.children], open = signal([{id: 1, title: 'One'}]), closed = signal([{id: 1, title: 'Two'}]), again = signal(0);
+  const halt2 = effect(() => { again.get(); hydrate(both, {lists: {open, closed}}); }); again.set(1);
+  ok([...both.children].every((el, i) => el === kids[i]), 'two lists stay ' + both.innerHTML);
+  open.set([{id: 2, title: 'New'}, {id: 1, title: 'One!'}]); closed.set([]); ok(both.textContent === 'NewOne!', 'two lists ' + both.textContent);
+  halt2(); open.set([]); ok(both.textContent === 'NewOne!', 'stopped with its effect'); hydrate(both, {lists: {open, closed}}); ok(both.textContent === '', 'and started again');
+  names.push('two in one parent');
   return names;
 }"""
 
