@@ -489,7 +489,6 @@ export function each(parent, list, row, options) {
     let i = 0;
     for (const [id, made] of next) { if (last.has(id)) made.item.set(items[i]); i++; }
 
-    if (ended) return leave();
 
     watcher?.disconnect();
     if (end.parentNode !== parent) parent.append(end);
