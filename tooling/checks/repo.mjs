@@ -231,7 +231,8 @@ export function check(root, { twice = false, until } = {}) {
       const text = readFileSync(join(root, file), "utf8"), budget = 96 * 1024;  // about 24k tokens
       if (Buffer.byteLength(text) > budget) errors.push(`${file}: ${Buffer.byteLength(text)} bytes, over its budget of ${budget}, so it no longer fits a prompt. Fix: shorten its records in tooling/build/agents.mjs.`);
       const index = JSON.parse(text);
-      if (!index.requires?.icons?.includes("@nowind-ui/components/icons/index.js") || !index.requires.icons.includes("@nowind-ui/a2ui"))
+      if (!index.requires?.icons?.includes('import { icons } from "@nowind-ui/components/icons/index.js"') ||
+          !index.requires.icons.includes('import { inlineIcons } from "@nowind-ui/a2ui"'))
         errors.push(`${file}: incorrect icon import guidance. Use the npm exports in tooling/build/agents.mjs.`);
       checkAgentExamples(index, JSON.parse(readFileSync(join(root, "packages/catalogs/dist/nowind.catalog.json"), "utf8")), errors);
       for (const x of index.items || []) {
@@ -605,6 +606,8 @@ const editExample = (id, change) => (s) => {
   return JSON.stringify(index);
 };
 const agentIndex = "packages/catalogs/dist/components.index.json";
+const patternsIndex = "packages/patterns/dist/index.json";
+const packedIndexes = "packed indexes resolve package paths and shared schemas on npm and Pages";
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
@@ -674,8 +677,32 @@ export const BREAKS = [
   ["agent icon helper missing from bundle", "packages/a2ui/dist/js/a2ui.bundle.js", (s) => s.replace("export { inlineIcons };", ""), "agent icon exports must render an inline SVG"],
   ["agent instructions omit the helper import", "packages/tools/llms.txt", (s) => s.replace('import { inlineIcons } from "@nowind-ui/a2ui"', "missing"), "missing inlineIcons import"],
   ["agent index names an unexported icon path", agentIndex, (s) => s.replace("@nowind-ui/components/icons/index.js", "@nowind-ui/components/dist/icons/index.js"), "incorrect icon import guidance"],
+  ["icon helper named elsewhere but imported from the wrong subpath", agentIndex, s => {
+    const index = JSON.parse(s);
+    index.requires.icons = index.requires.icons.replace('"@nowind-ui/a2ui"', '"@nowind-ui/a2ui/dist/js/a2ui.bundle.js"') + ' See "@nowind-ui/a2ui".';
+    return JSON.stringify(index);
+  }, "incorrect icon import guidance"],
   ["agent icon npm export removed", "packages/components/package.json", (s) => s.replace('"./icons/*"', '"./missing/*"'), "agent icon exports must render an inline SVG"],
   ["agent entry file missing", "packages/tools/agents.json", () => null, "packages/tools/agents.json: missing"],
+  ["component files resolved from dist", "packages/components/dist/index.json", s => s.replace('"base": "../"', '"base": "./"'), packedIndexes],
+  ["pattern index lists a missing file", patternsIndex, s => s.replace("patterns/sign-in.json", "patterns/sign-in-missing.json"), packedIndexes],
+  ["patterns omit the common schema", patternsIndex, s => {
+    const data = JSON.parse(s);
+    delete data.schemaDependencies["common.schema.json"];
+    return JSON.stringify(data);
+  }, packedIndexes],
+  ["patterns reference another schema version", patternsIndex, s => {
+    const data = JSON.parse(s);
+    data.schemaDependencies["common.schema.json"].version = "0.0.0";
+    return JSON.stringify(data);
+  }, packedIndexes],
+  ["component index uses a different package version", "packages/components/dist/index.json", s => {
+    const data = JSON.parse(s);
+    data.version = "0.0.0";
+    return JSON.stringify(data);
+  }, packedIndexes],
+  ["index gives an unexported npm subpath for icons", "packages/components/dist/index.json", s =>
+    s.replace("@nowind-ui/components/icons/index.js", "@nowind-ui/components/dist/icons/index.js"), packedIndexes],
   ["agent index linking a file no package ships", "packages/catalogs/dist/components.index.json", (s) => s.replace('"schema": "https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@', '"schema": "https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.0.0/dist/nowind.catalogue.json", "x": "'), "links dist/nowind.catalogue.json on the CDN"],
   ["chooser missing a part", "packages/catalogs/dist/chooser.json", (s) => s.replace(/,\s*\{\s*"job": "[^"]*",\s*"use": "button",[\s\S]*?\n {8}\}/, ""), "no job picks the component button"],
   ["agent component without an A2UI mapping", agentIndex, (s) => {
