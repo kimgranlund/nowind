@@ -566,8 +566,9 @@ export const BREAKS = [
   ["a check whose answer isn't a list let through", "packages/core/src/signals.js", (s) => s.replace(/    if \(!Array\.isArray\(problems\)\) throw.*\n/, ""), "a check that answers with anything but a list saves nothing"],
   ["a look counted across the effects that ran", "packages/core/src/signals.js", (s) => s.replace("      looks.clear();\n", ""), "a chain of effects may look at one many times"],
   ["a state marked as held before all of it is frozen", "packages/core/src/signals.js", (s) => s.replace("Object.freeze(one);\n  for (const one of found) held.add(one);", "held.add(Object.freeze(one));"), "a long list is held whole"],
-  ["a symbol taken for a field's name", "packages/core/src/signals.js", (s) => s.replace("    texts(list, ...Reflect.ownKeys(fields));\n", ""), "a list and a field have a text for a name"],
+  ["a symbol taken for a field's name", "packages/core/src/signals.js", (s) => s.replace("    texts(Reflect.ownKeys(fields));\n", ""), "a list and a field have a text for a name"],
   ["a commit's answer that isn't a list taken for saved", "packages/core/src/signals.js", (s) => s.replace("if (said !== undefined && !Array.isArray(said)) throw", "if (said !== undefined && !Array.isArray(said)) return []; else if (false) throw"), "a commit returns a list or nothing"],
+  ["a class or a list turned into a plain object", "packages/core/src/signals.js", (s) => s.replace("if (from && !plain(from)) throw", "if (false) throw"), "update and drafts want a plain object, and set takes any"],
   ["a draft lost when its save is refused", "packages/core/src/signals.js", (s) => s.replace("if (!problems.length) discard(); return problems", "discard(); return problems"), "a draft that isn't valid stays"],
 ];
 

@@ -1,6 +1,7 @@
 // Nowind Signals: what each function promises. Run: node --test packages/core/test/signals.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 import { signal, computed, effect, batch, adapt, createStore } from "../src/signals.js";
 
 const same = assert.deepEqual;
@@ -353,7 +354,7 @@ test("a check that answers with anything but a list saves nothing", () => {
   assert.throws(() => createStore({ value: { n: 0 }, check: () => "no" }), /a list of problems/);
 });
 test("a store wants a value or a whole session, and a state is an object", () => {
-  for (const options of [{}, { value: 1 }, { value: null }, { get: () => ({}), subscribe: () => () => {} }, { commit() {} }, { value: {}, commit() {} }, undefined]) assert.throws(() => createStore(options), /a value to hold, or a session/); const s = queue(); for (const next of [null, 1, "x"]) assert.throws(() => s.set(() => next), /whole next state/);
+  for (const options of [{}, { value: 1 }, { value: null }, { get: () => ({}), subscribe: () => () => {} }, { commit() {} }, { value: {}, commit() {} }, undefined, null]) assert.throws(() => createStore(options), /a value to hold, or a session/); const s = queue(); for (const next of [null, 1, "x"]) assert.throws(() => s.set(() => next), /whole next state/);
 });
 test("a commit returns a list or nothing", () => {
   let doc = { n: 0 }, said; const s = createStore({ get: () => doc, subscribe: () => () => {}, commit(next) { doc = next; return said; } }); for (said of [undefined, []]) same(s.set((now) => ({ n: now.n + 1 })), []); assert.equal(doc.n, 2); said = ["no"]; s.set(() => ({ n: 3 })).push("mine"); same(said, ["no"]); for (said of [3, true, false, null, "no", {}, Promise.resolve()]) assert.throws(() => s.set(() => ({ n: 9 })), /a list of problems, or nothing/);
@@ -371,3 +372,16 @@ test("a list and a field have a text for a name", () => {
   const f = Symbol("a"), s = createStore({ value: { rows: [{ id: 1, 5: "five", [f]: "A" }], [f]: [] } }), before = s.get(); for (const write of [() => s.update("rows", 1, { [f]: "x" }), () => s.update(f, 1, {}), () => s.draft("rows", 1, f), () => s.draft(f, 1, "t")]) assert.throws(write, /not a symbol/);
   for (const fields of [null, undefined, "t"]) assert.throws(() => s.update("rows", 1, fields), /the fields to change/); assert.equal(s.get(), before); s.draft("rows", 1, 5).set("typed"); assert.equal(s.draft("rows", 1, "5").get(), "typed");
 });
+test("update and drafts want a plain object, and set takes any", () => {
+  class Doc { constructor(rows) { this.rows = rows; } with(rows) { return new Doc(rows); } }
+  const row = { id: "a", t: "A" }, list = Object.assign([1], { rows: [row] }), odd = Object.create({ mine: 1 }); odd.rows = [row];
+  for (const value of [new Doc([row]), list, odd]) {
+    const own = createStore({ value }), kept = new Kept(value), session = createStore(kept);
+    for (const s of [own, session]) { const d = s.draft("rows", "a", "t"); for (const write of [() => s.update("rows", "a", { t: "B" }), () => s.update("rows", "a", {}), () => s.update("none", "a", {}), d.get, () => d.set("B")]) assert.throws(write, /plain object/); assert.equal(s.get(), value); }
+    assert.equal(kept.history.length, 0);
+  }
+  const later = createStore({ value: { rows: [row] } }), typed = later.draft("rows", "a", "t"); typed.set("B"); later.set(() => new Doc([row])); assert.throws(typed.save, /plain object/); assert.equal(later.get().rows[0].t, "A"); later.set(() => ({ rows: [row] })); same(typed.save(), []);
+  const s = createStore({ value: new Doc([row]) }); same(s.set((now) => now.with([])), []); assert.ok(s.get() instanceof Doc);
+  for (const value of [Object.assign(Object.create(null), { rows: [row] }), runInNewContext("({ rows: [{ id: 'a', t: 'A' }] })")]) { const p = createStore({ value }); same(p.update("rows", "a", { t: "B" }), []); assert.equal(p.get().rows[0].t, "B"); }
+});
+test("update takes a row with very many fields", () => { const s = createStore({ value: { rows: [{ id: 1 }] } }), many = Object.fromEntries(Array.from({ length: 300000 }, (_, i) => [`f${i}`, i])); same(s.update("rows", 1, many), []); assert.equal(s.get().rows[0].f299999, 299999); });

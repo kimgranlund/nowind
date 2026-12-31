@@ -828,9 +828,9 @@ title.save(); // ["NW-101 needs a title."], and the draft stays
 title.discard();
 ```
 
-- **`set(change)` takes a function that returns the whole next state** from the current one, which is frozen: copy, don't edit. `update(list, id, fields)` changes one row by its `id`, a text or a number (another field with `key`), wherever a filtered or sorted view shows it. Both return the problems, an empty list when it is saved.
+- **`set(change)` takes a function that returns the whole next state** from the current one, which is frozen: copy, don't edit. `update(list, id, fields)` changes one row by its `id`, a text or a number (another field with `key`), wherever a filtered or sorted view shows it. Both return the problems, an empty list when it is saved. `update` and drafts need a state that is a plain object with lists in it, and throw when it is a list or an object of your own class.
 - **`get`, `set`, `save` and `discard` are a draft's.** It stays through other changes, and everyone who asks for the same row and field shares it.
-- **`createStore({ get, subscribe, commit, check })` works on a session** that keeps the state and its undo history itself. `commit(next, now)` returns the problems. The store has no undo of its own.
+- **`createStore({ get, subscribe, commit, check })` works on a session** that keeps the state and its undo history itself. `commit(next, now)` saves at once and returns the problems as a list, or nothing; on any other answer, a promise too, the write throws. The store has no undo of its own.
 
 ## Stability
 

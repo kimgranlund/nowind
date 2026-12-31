@@ -281,14 +281,14 @@ export function adapt(outside) {
 
 // What the store holds can't be changed in place: a change nobody was told of, or half of a refused one. Plain objects and
 // lists only; anything else in the state is left as it is.
+const plain = (value) => { const kind = Object.getPrototypeOf(value); return kind === null || (Object.getPrototypeOf(kind) === null && Object.hasOwn(kind, "isPrototypeOf")); };
 const held = new WeakSet();
 const hold = (value) => {
   const open = [value], found = new Set();
   while (open.length) {
     const next = open.pop();
     if (typeof next !== "object" || !next || held.has(next) || found.has(next)) continue;
-    const kind = Object.getPrototypeOf(next);
-    if (!Array.isArray(next) && kind !== null && Object.getPrototypeOf(kind) !== null) continue;
+    if (!Array.isArray(next) && !plain(next)) continue;
     found.add(next);
     for (const inner of Object.values(next)) open.push(inner); // Not spread into one call: a long list has too many.
   }
@@ -300,6 +300,7 @@ const hold = (value) => {
 
 /** @param {any} options */
 export function createStore(options = {}) {
+  options ??= {};
   const { key = "id" } = options, parts = [options.get, options.subscribe, options.commit].filter((part) => typeof part === "function").length, outside = parts === 3;
   const check = (next, now) => {
     const problems = options.check ? runAs(null, () => options.check(next, now)) : [];
@@ -315,7 +316,11 @@ export function createStore(options = {}) {
   let changing = false;
   // A write builds on what a session holds, not on what it last told.
   const now = () => runAs(null, () => (outside ? options.get() : own.get()));
-  const rows = (from, list) => (from && Object.hasOwn(from, list) && Array.isArray(from[list]) ? from[list] : null);
+  const rows = (from, list) => {
+    // A row is written into a new plain object, which a list or a class of its own would silently become.
+    if (from && !plain(from)) throw new TypeError("update and draft work on a state that is a plain object with lists in it. Fix: hold { rows: [...] }, or write the whole state with set.");
+    return from && Object.hasOwn(from, list) && Array.isArray(from[list]) ? from[list] : null;
+  };
   // The one row of that ID. None, when two have it: a write must not have to guess.
   const row = (from, list, id) => {
     const found = rows(from, list)?.filter((r) => r?.[key] === id);
@@ -327,7 +332,7 @@ export function createStore(options = {}) {
   };
   const named = (id) => { if (typeof id !== "string" && typeof id !== "number") throw new TypeError(`A row's ${key} is a text or a number, not ${id === null ? "null" : typeof id}.`); };
   // A symbol has no place in a draft's name, and a store doesn't freeze what it names.
-  const texts = (...names) => { if (names.some((name) => typeof name === "symbol")) throw new TypeError("A store's lists and fields have a text for a name, not a symbol."); };
+  const texts = (names) => { if (names.some((name) => typeof name === "symbol")) throw new TypeError("A store's lists and fields have a text for a name, not a symbol."); };
   const write = (before, change) => {
     let next, problems;
     changing = true;
@@ -354,7 +359,8 @@ export function createStore(options = {}) {
     refuse();
     named(id);
     if (typeof fields !== "object" || !fields) throw new TypeError("update takes the fields to change, by their names.");
-    texts(list, ...Reflect.ownKeys(fields));
+    texts([list]);
+    texts(Reflect.ownKeys(fields));
     const from = now(), old = row(from, list, id);
     if (!rows(from, list)) return [`There is no list ${String(list)}.`];
     if (!old) return [`${String(list)} has ${rows(from, list).some((r) => r?.[key] === id) ? "more than one row" : "no row"} with the ${key} ${String(id)}.`];
@@ -364,7 +370,7 @@ export function createStore(options = {}) {
   };
   const draft = (list, id, field) => {
     named(id);
-    texts(list, field);
+    texts([list, field]);
     const name = JSON.stringify([String(list), typeof id, String(id), String(field)]);
     const saved = () => { const r = row(state.get(), list, id); return r && Object.hasOwn(r, field) ? r[field] : undefined; };
     const text = computed(() => { const all = drafts.get(); return all.has(name) ? all.get(name) : saved(); });
