@@ -15,7 +15,7 @@
 // a value @prop compares with another prop (item.value=@value: this item is the chosen one). prop~value holds when the
 // prop is that value or a list with it in it (value~@item: this option is chosen, or one of those chosen).
 // An attribute whose template is exactly {prop} for a boolean prop is present only when the prop is true, and any
-// empty attribute is left out except an explicit alt="" for a decorative image.
+// empty attribute is left out except alt. Keep alt="" for decorative images, unresolved bindings and older callers.
 // A variants key may carry a condition, prop|cond: the class set applies
 // only when cond holds (inheritSize|size!=icon). A part with a slot holds the children prop it names: an array of
 // already-rendered HTML strings (the A2UI runtime renders each child component first); with wrap, each child sits in
@@ -114,8 +114,7 @@ function renderPart(contract, part, props, item) {
     if (whole && contract.props[whole[1]]?.type === "boolean") { if (props[whole[1]] === true) attrs.push(k); continue; }
     if (k !== "alt" && whole && props[whole[1]] === "none") continue;
     const v = fill(t, props, item);
-    const decorative = k === "alt" && (t === "" || (whole && props[whole[1]] === ""));
-    if (v !== "" || decorative) attrs.push(`${k}="${esc(v)}"`);
+    if (v !== "" || k === "alt") attrs.push(`${k}="${esc(v)}"`);
   }
   const element = tag(contract, part, props), open = `<${element}${attrs.length ? " " + attrs.join(" ") : ""}>`;
   if (["input", "img", "br", "hr"].includes(element)) return open;

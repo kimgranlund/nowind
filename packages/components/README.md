@@ -22,6 +22,8 @@ npm install @nowind-ui/components
 | `@nowind-ui/components/index.json` | Every contract id with its file, the schemas, modules, types and icons |
 | `@nowind-ui/components/types.d.ts` | Each contract's props and each A2UI node, as TypeScript |
 
+Every Image needs an `alt` prop. Describe what the image tells the reader. For a decorative image, pass `alt: ""`. The raw HTML renderer still emits `alt=""` for callers that omit the prop. The generated types and A2UI validation require it.
+
 ## Load the component index
 
 With npm, load `@nowind-ui/components/index.json`. The entries in `pathFields` describe the paths to contracts, schemas, modules, types and icons. For an npm specifier, use `index.npmOverrides?.[path] ?? index.package + "/" + path`. For example, `dist/icons/index.js` ships as `@nowind-ui/components/icons/index.js` and `dist/types.d.ts` as `@nowind-ui/components/types.d.ts`.

@@ -2,7 +2,7 @@
 // (sign in, change a setting, filter a list). Same shape as component_docs.mjs, plus "components": the component slugs it
 // is built from, linked from its page. Utility classes only.
 
-import { BTN, BTN_PRIMARY, BTN_SECONDARY, BOX, BARE, CARD, GHOST_ICON, response_actions, trace_step, trace_rolled, composer, otp, drawn, drawnWith, CONTROLS_SCRIPT } from "./component_docs.mjs";
+import { BTN, BTN_PRIMARY, BTN_SECONDARY, BOX, BARE, CARD, GHOST_ICON, response_actions, trace_step, trace_rolled, composer, otp, drawn, drawnWith, CONTROLS_SCRIPT, AGENT_TOOLBARS } from "./component_docs.mjs";
 
 export const LABEL = "text-sm font-medium";
 export const HELP = "text-sm fg-neutral-11";
@@ -658,7 +658,8 @@ ${trace_rolled("Read the changelog, wrote 24 words", "2.1 s", [trace_step("done"
     </div>
   </div>
   ${composer({ context: false, ident: "pat-agent-composer" })}
-</section>`,
+</section>
+${AGENT_TOOLBARS}`,
         "use": [`The messages in a <code>role="log"</code>, so new ones are announced.`, "Actions only on the latest finished answer."],
         "avoid": ["Bubbles for the agent's long answers; they read better as plain text the width of the column."],
     },
@@ -670,11 +671,13 @@ ${trace_rolled("Read the changelog, wrote 24 words", "2.1 s", [trace_step("done"
   <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent bg-neutral-12 fg-neutral-1 shadow-lg cursor-pointer" popovertarget="pat-float" aria-label="Open chat"><i class="icon ph ph-chat-circle-dots size-8 p-1.5 -m-px"></i></button>
   <div id="pat-float" popover class="anchor-bottom-end w-full max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-xl">
     <div class="flex flex-col gap-3">
-      <div class="flex items-center gap-1 cursor-grab touch-none select-none" role="toolbar" aria-label="Chat actions" data-drag="pat-float">
+      <div class="flex items-center gap-1 cursor-grab touch-none select-none" data-drag="pat-float">
         <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-grab hover:fg-neutral-12 touch-none" data-drag-key aria-label="Move chat" aria-describedby="pat-float-move-help"><i class="icon ph ph-dots-six-vertical size-8 p-1.5 -m-px"></i></button>
         <span class="grow text-lg font-semibold">Chat</span>
-        <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Open as a page"><i class="icon ph ph-arrows-out-simple size-8 p-1.5 -m-px"></i></button>
-        <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" popovertarget="pat-float" popovertargetaction="hide" aria-label="Minimise"><i class="icon ph ph-minus size-8 p-1.5 -m-px"></i></button>
+        <div class="flex items-center gap-1" role="toolbar" aria-label="Chat actions">
+          <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Open as a page"><i class="icon ph ph-arrows-out-simple size-8 p-1.5 -m-px"></i></button>
+          <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" popovertarget="pat-float" popovertargetaction="hide" aria-label="Minimise"><i class="icon ph ph-minus size-8 p-1.5 -m-px"></i></button>
+        </div>
       </div>
       <span id="pat-float-move-help" class="sr-only">Drag the title bar, or use the arrow keys here; Home puts the chat back.</span>
       <div class="flex flex-col gap-4 px-4" role="log" aria-label="Chat messages">
@@ -685,6 +688,7 @@ ${trace_rolled("Read the changelog, wrote 24 words", "2.1 s", [trace_step("done"
     </div>
   </div>
 </div>
+${AGENT_TOOLBARS}
 ${DRAG_SCRIPT}`,
         "use": ["A <code>popover</code> opened by <code>popovertarget</code>: it closes on Escape and outside clicks, with no script.", "Keep the draft when the panel closes.", "Its title bar is the handle: drag it to move the panel, or focus the grip at its start and use the arrow keys (Shift for bigger steps); Home puts the panel back by its launcher. The script stores the place in <code>--x</code> and <code>--y</code>, read by <code>start-(--x) top-(--y)</code> with <code>inset-auto</code>, in place of the anchor class."],
         "avoid": ["Covering the page's own primary action with the launcher."],

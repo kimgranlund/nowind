@@ -22,7 +22,7 @@ import { popups } from "./examples-popups.mjs";
 import { wayfinding } from "./examples-wayfinding.mjs";
 import { navigation } from "./examples-navigation.mjs";
 import { composites } from "./examples-composites.mjs";
-import { conversation } from "./examples-conversation.mjs";
+import { agentToolbar, conversation } from "./examples-conversation.mjs";
 import { evidence } from "./examples-evidence.mjs";
 import { activity } from "./examples-activity.mjs";
 import { status } from "./examples-status.mjs";
@@ -184,6 +184,10 @@ function rove(bar) {
 export const TOOLBAR_SCRIPT = CONTROLS_SCRIPT.replace("</script>", `${rove}
 for (const bar of document.querySelectorAll("[role=toolbar]")) rove(bar);
 </script>`);
+
+export const AGENT_TOOLBARS = `<script>
+document.currentScript.previousElementSibling.querySelectorAll("[role=toolbar]").forEach(${agentToolbar});
+</script>`;
 
 export const COMPOSER_SCRIPT = `<script>
 document.querySelectorAll("[data-composer]:not([data-composer-ready])").forEach((form) => {
@@ -1392,7 +1396,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "slug": "image", "since": "0.21.0", "name": "Image", "icon": "ph-image", "group": "Media",
         "summary": "Fit an image to a frame and describe what matters in the picture.",
         "use": [
-            "Describe the information the image adds in this context. Check that the description still matches the crop.",
+            "Every Image needs <code>alt</code>. Describe the information the image adds in this context. Check that the description still matches the crop.",
             "Set <code>alt=\"\"</code> when the image is decorative or nearby text already describes it.",
         ],
         "avoid": [
@@ -1723,7 +1727,7 @@ ${groupedButtons("button-group", "zoom", 1)}
         "examples": [
             {"id": "running", "label": "While answering",
              "summary": "This static example shows the controls during a reply. Connect Stop to the request that generates the reply.",
-             "html": composer({ running: true, context: false, ident: "doc-composer-running", value: "Summarize the changes in this release." })},
+             "html": composer({ running: true, context: false, ident: "doc-composer-running", value: "Summarize the changes in this release." }) + "\n" + AGENT_TOOLBARS},
         ],
         "use": [
             "Give the text area an accessible name. Use the placeholder for a writing prompt.",

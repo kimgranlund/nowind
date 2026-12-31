@@ -1,3 +1,5 @@
+import { agentExample } from "./examples-conversation.mjs";
+
 // The inline mark and the list row link to the same page, even when a claim repeats.
 const guide = { title: "Container queries", site: "MDN", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries" };
 const support = { title: "Browser support", site: "Can I use", url: "https://caniuse.com/css-container-queries" };
@@ -36,17 +38,6 @@ function responseActions(root) {
     }
   }
   show();
-
-  // Keep the optional document-level controls helper from handling these keys and toggles twice.
-  toolbar.addEventListener("keydown", event => {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const buttons = [...toolbar.querySelectorAll("button:enabled")];
-    const step = (event.key === "ArrowRight") !== (getComputedStyle(toolbar).direction === "rtl") ? 1 : -1;
-    const next = (buttons.indexOf(event.target) + step + buttons.length) % buttons.length;
-    buttons[event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : next].focus();
-  });
 
   toolbar.addEventListener("click", async event => {
     const button = event.target.closest("button");
@@ -146,11 +137,11 @@ export function evidence(c, entry, { drawnWith }) {
       "--neutral-12": "Fills the selected rating and colors idle icons on hover.",
       "--neutral-1": "Colors the selected rating’s icon.",
     },
-    enhance: responseActions,
+    enhance: agentExample(responseActions),
     cases: [
       {
         title: "One answer",
-        note: "Use Tab or the arrow keys to reach Copy. Press Enter to copy the visible answer. Retry cycles through sample answers locally.",
+        note: "Tab enters the toolbar once. Use Left and Right to reach Copy. Press Enter to copy the visible answer. Retry cycles through sample answers locally.",
         props: { meta: "Sample answer" },
       },
       {
