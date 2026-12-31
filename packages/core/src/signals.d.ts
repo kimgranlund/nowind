@@ -101,7 +101,8 @@ export interface EachOptions<T extends object = any> {
  * move keeps the focus, typed text, open details, popovers and dialogs, but not a selection of text on the page. Elsewhere the
  * rows that hold the focus, an open popover or a modal dialog stay put and the others move around them. Would two of those
  * have to cross, the old order stays until one is let go; their data comes at once. A popover or a dialog inside a custom
- * element's own shadow root isn't seen, so a move may close it, in Firefox with moveBefore too.
+ * element's own shadow root isn't seen, so a move may close it, in Firefox with moveBefore too. A row whose textarea has the
+ * focus stays put everywhere.
  * The focus of a row that leaves goes to the row after it, to the same control or else the first, then to the one
  * before, then to the list's first row, and to parent when none can take it.
  *
@@ -113,7 +114,7 @@ export declare function each<T extends object>(parent: Element | ShadowRoot, lis
 
 /** The lists of a page by the names its templates use. */
 export type PageLists<L = Record<string, unknown>> = { [K in keyof L]: ReadonlySignal<readonly object[]> };
-export interface HydrateOptions<L extends PageLists<L>> {
+export interface HydrateOptions<L extends PageLists<L> = PageLists> {
   /** A signal for each name a data-nw-each asks for. A name that isn't here is refused. */
   lists: L;
   /** Runs once for each row, one that was on the page already or a new one: put its listeners and effects here. gone aborts
@@ -127,7 +128,8 @@ export interface HydrateOptions<L extends PageLists<L>> {
  * row, and the rows stand before it, kept as each keeps them. Without data-nw-key the ID is in the field "id". In a row
  * data-nw-text, data-nw-value and data-nw-pressed name the field that gives an element its text, its value and its
  * aria-pressed. They only name a field: no path, no expression, and what data holds is never read as HTML. An ID counts by
- * its text, so 1 and "1" are the same row here.
+ * its text, so 1 and "1" are the same row here. A template inside a row on the page belongs to that row and is left alone:
+ * run it in mount.
  *
  * A row the server wrote carries data-nw-key with its ID and is taken over, not built again. Its fields are set from the
  * data, but not one a person has changed or is in. After Back or a reload the data is shown, except in the field a person is

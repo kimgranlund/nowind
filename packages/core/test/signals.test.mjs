@@ -471,7 +471,7 @@ class El extends Node {
   get children() { return this.kids; } get firstElementChild() { return this.kids[0]; } get childElementCount() { return this.kids.length; }
   get textContent() { return this.text; } set textContent(text) { this.text = text; }
   hasAttribute(name) { return name in this.attrs; } getAttribute(name) { return this.attrs[name] ?? null; } setAttribute(name, value) { this.attrs[name] = String(value); } removeAttribute(name) { delete this.attrs[name]; }
-  contains(node) { return node === this || this.kids.some((kid) => kid.contains(node)); } matches(what) { return what === ":focus-within" && this.contains(this.doc.activeElement); }
+  contains(node) { return node === this || this.kids.some((kid) => kid.contains(node)); } matches(what) { return (what === ":focus" && this.doc.activeElement === this) || (what === ":focus-within" && this.contains(this.doc.activeElement)); }
   querySelectorAll(what) { const [, tag, name] = /^(\w*)\[([\w-]+)\]$/.exec(what) || []; return name ? this.kids.flatMap((kid) => [...((!tag || kid.localName === tag) && kid.hasAttribute(name) ? [kid] : []), ...kid.querySelectorAll(what)]) : []; }
   querySelector(what) { return this.querySelectorAll(what)[0] || null; }
   cloneNode() { return new El(this.doc, this.localName, this.attrs, [this.text, ...this.kids.map((kid) => kid.cloneNode())]); }
@@ -618,7 +618,7 @@ test("a value an element threw at counts as told, and half a number as typed", (
   Object.defineProperty(served.kids[0], "value", { get: () => "", set(v) { told.push(v); if (v === "9") throw Error("nine"); } }); hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows } });
   assert.throws(() => rows.set([{ id: "a", n: 9 }]), /nine/); rows.set([{ id: "a", n: 9, x: 1 }]); rows.set([{ id: "a", n: 1 }]); same(told, ["1", "9", "1"]);
   const half = make({ "data-nw-key": "a" }, "input"), [field] = half.kids, more = signal([{ id: "a", n: 7 }]); let text = "-"; Object.defineProperty(field, "value", { get: () => "", set(v) { text = v; } }); field.validity = { badInput: true };
-  hydrate(h("ul", {}, half, template({ "data-nw-each": "more" }, make({}, "input"))), { lists: { more } }); assert.equal(text, "-"); more.set([{ id: "a", n: null }]); assert.equal(text, "");
+  hydrate(h("ul", {}, half, template({ "data-nw-each": "more" }, make({}, "input"))), { lists: { more } }); assert.equal(text, "-"); half.doc.activeElement = field; more.set([{ id: "a", n: null }]); assert.equal(text, "-"); half.doc.activeElement = null; more.set([{ id: "a", n: 7 }]); text = "-"; more.set([{ id: "a", n: "" }]); assert.equal(text, "");
 });
 test("hydrate makes the custom elements of its root before it draws", () => {
   const { doc, h, row, template } = markup(), served = row("a"), ul = h("ul", {}, served, template({ "data-nw-each": "rows" }, row())), seen = []; doc.defaultView.customElements = { upgrade: (root) => seen.push(root === ul, served.kids[1].value) };

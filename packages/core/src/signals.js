@@ -95,7 +95,7 @@ function flush() {
       if (task.ran && !changed(task)) return;
       runs.set(task, (runs.get(task) || 0) + 1);
       // Each row of a long list may change it once, so more effects at work may run more often.
-      if (runs.get(task) > Math.max(100, runs.size * 2)) { all([task.stop, () => { throw new Error("An effect keeps changing what it reads, so it was stopped after 100 runs."); }]); }
+      if (runs.get(task) > Math.max(100, runs.size * 2)) { all([task.stop, () => { throw new Error(`An effect keeps changing what it reads, so it was stopped after ${runs.get(task) - 1} runs.`); }]); }
       looks.clear();
       task.run();
     } catch (error) { errors.push(error); }
@@ -421,18 +421,22 @@ const inUse = (el, active) => {
   try { return !!el.querySelector(":popover-open, :modal") || el.matches(":popover-open, :modal"); } catch { return false; } // An older browser has neither.
 };
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]";
-// The focus of a row that leaves, looked at before it goes and passed on after: in the first of the rows given that takes it,
+// The focus of a row that leaves, looked at before anything of the row stops, and passed on: in the first of the rows given that takes it,
 // the same kind of control or that row's first; else the list. Only the same control may be one the Tab key passes by, such
 // as an option of a listbox.
 const spotOf = (from, active) => ({ tag: active.tagName, nth: active === from ? -1 : [...from.querySelectorAll(active.tagName)].indexOf(active) });
-const passFocus = ({ tag, nth }, to, parent, ended = () => false) => {
-  const root = parent.getRootNode();
-  if (root.activeElement && root.activeElement !== parent.ownerDocument.body) return; // The page has moved it already.
+// Called while the row is there, so the page hears where the focus goes, and once more when it is gone: until then a modal
+// dialog in it lets nothing else take the focus.
+const passFocus = (from, { tag, nth }, to, parent, ended = () => false) => {
+  const root = parent.getRootNode(), now = root.activeElement;
+  if (now && now !== parent.ownerDocument.body && !holds(from, now)) return; // It has gone on already.
   for (const el of to.flatMap((row) => [nth < 0 ? row : row.querySelectorAll(tag)[nth], ...[...row.querySelectorAll(FOCUSABLE), row].filter((el) => !el.matches('[tabindex^="-"]'))])) {
     if (!el) continue;
     el.focus({ preventScroll: true });
     if (root.activeElement === el || ended()) return;
   }
+  // A host that hands its focus on would leave it in the row.
+  if (parent.nodeType === 11 && from.parentNode === parent) return;
   const list = parent.nodeType === 11 ? parent.host : parent, had = list.hasAttribute("tabindex");
   if (!had) list.setAttribute("tabindex", "-1");
   list.focus({ preventScroll: true });
@@ -554,13 +558,13 @@ const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text 
       if (halted()) return leave();
       if (native && el.parentNode === parent) parent.moveBefore(el, before); else parent.insertBefore(el, before);
     }
+    const old = spot && [...place.keys()].filter((node) => order.includes(node)), at = spot && was(from);
+    const pass = () => { if (spot) passFocus(from, spot, [old.find((node) => was(node) > at), old.findLast((node) => was(node) < at), order[0]].filter(Boolean), parent, halted); };
+    pass();
+    if (halted()) return leave();
     clearOut(left);
     if (halted()) return leave();
-    // Once the row is gone, and with it a modal dialog in it, which lets nothing else take the focus.
-    if (spot) {
-      const old = [...place.keys()].filter((node) => order.includes(node)), at = was(from);
-      passFocus(spot, [old.find((node) => was(node) > at), old.findLast((node) => was(node) < at), order[0]].filter(Boolean), parent, halted);
-    }
+    pass();
     if (halted()) return leave();
     if (waiting) watcher?.observe(parent, { childList: true, subtree: true });
     if (errors.length) all(errors.map((error) => () => { throw error; }));
@@ -621,8 +625,9 @@ const BINDS = {
   [VALUE]: (el, value, typed) => {
     if (typed) return void written.set(el, null);
     const text = String(value ?? "");
-    // An option without a value of its own follows its text, and half a number looks empty.
-    if (el.value !== text || own(el) || el.validity?.badInput || (el.localName === "option" && !el.hasAttribute("value"))) el.value = text;
+    // An option without a value of its own follows its text, and half a number looks empty, also to the page that keeps a draft
+    // of it as a person types.
+    if (el.value !== text || own(el) || (el.validity?.badInput && !el.matches(":focus")) || (el.localName === "option" && !el.hasAttribute("value"))) el.value = text;
     written.set(el, String(el.value));
   },
   "data-nw-pressed": (el, value) => { const text = String(!!value); if (el.getAttribute("aria-pressed") !== text) el.setAttribute("aria-pressed", text); },
@@ -714,7 +719,8 @@ export function hydrate(root, options) {
     if (from) for (let el = template.previousElementSibling, side = 0; el; el = el.previousElementSibling) if (el === from) side = 1; else if (drawn.has(el)) near[side].push(el);
     served.clear();
     // An author's code that hears a row go isn't watched, or what it reads would start all the lists again.
-    runAs(null, () => { for (const el of out) takeOut(el); if (spot) passFocus(spot, [near[0].at(-1), near[1][0], near[1].at(-1)].filter(Boolean), parent); });
+    const pass = () => { if (spot) passFocus(from, spot, [near[0].at(-1), near[1][0], near[1].at(-1)].filter(Boolean), parent); };
+    runAs(null, () => { pass(); for (const el of out) takeOut(el); pass(); });
     if (out.length) console.warn(`${name}: ${out.length} of the page's rows didn't match the list or its template and were taken out.`);
   };
   // In a part that isn't on the page yet a custom element may wait to be made one: a value set before that would hide its own.
@@ -722,11 +728,12 @@ export function hydrate(root, options) {
   // Chromium fills the fields in only after load. What it put there goes again, but not what a person types meanwhile.
   const settle = () => {
     const doc = root.ownerDocument ?? root, life = new AbortController(), typed = new Set(), { signal } = life;
-    if (!refilled || doc.readyState === "complete") return life;
+    // In a load listener the page is complete, and the browser's turn is still to come.
+    if (!refilled || (doc.readyState === "complete" && doc.defaultView.performance.getEntriesByType("navigation")[0].loadEventEnd)) return life;
     const parts = [...root.querySelectorAll(`[${VALUE}]`)].filter((el) => !own(el));
     doc.addEventListener("input", (event) => typed.add(event.composedPath()[0]), { capture: true, signal });
     doc.defaultView.addEventListener("pageshow", () => {
-      for (const el of parts) { const text = written.get(el); if (typeof text === "string" && el.value !== text && !typed.has(el) && !el.matches(":focus")) el.value = text; }
+      for (const el of parts) { const text = written.get(el); if (typeof text === "string" && el.value !== text && (el.localName !== "select" || [...el.options].some((option) => option.value === text)) && !typed.has(el) && !el.matches(":focus")) el.value = text; }
       life.abort();
     }, { signal });
     return life;

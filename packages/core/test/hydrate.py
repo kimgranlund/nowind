@@ -189,6 +189,11 @@ test = """async (fallback) => {
   box = put(T('<li data-nw-text="sum"></li>')); const many = signal(Array.from({length: 150}, (_, id) => ({id, n: 1, sum: 0}))); hydrate(box, {lists: {rows: many}, mount: (row, item) => { effect(() => { const {id, n, sum} = item.get(); if (sum !== n) many.set(many.get().map((r) => (r.id === id ? {...r, sum: n} : r))); }); }});
   many.set(many.get().map((r) => ({...r, n: 2}))); ok([...box.children].filter((li) => li.textContent === '2').length === 150, 'a long list'); box.remove();
   }
+  {
+    // The page hears where the focus of a row that leaves goes.
+    const el = document.body.appendChild(document.createElement('ul')); el.innerHTML = '<template data-nw-each="rows"><li><input></li></template>'; const rows = signal([{id: 'a'}, {id: 'b'}, {id: 'c'}]), heard = [];
+    hydrate(el, {lists: {rows}}); el.querySelectorAll('input')[1].focus(); el.addEventListener('focusout', (event) => heard.push(el.contains(event.relatedTarget))); rows.set([{id: 'a'}, {id: 'c'}]); ok(heard.join() === 'true' && el.children[1].contains(document.activeElement), 'the focus goes on without a word: ' + heard); el.remove();
+  }
   names.push('testers');
   return names;
 }"""
@@ -207,24 +212,51 @@ with sync_playwright() as p:
             assert not errors, errors
             page.close()
 
+        # A list right in a shadow root whose host hands its focus on, emptied and filled again, is reached by the Tab key.
+        page = browser.new_page()
+        page.route('**/*', lambda r: r.fulfill(body=source, content_type='text/javascript') if r.request.url.endswith('.js') else r.fulfill(body='<!doctype html><button>before</button><div></div>', content_type='text/html'))
+        page.goto('http://localhost/')
+        page.evaluate('''async () => { const {signal, hydrate} = await import('/signals.js'), root = document.querySelector('div').attachShadow({mode: 'open', delegatesFocus: true}), rows = signal([{id: 'a'}]);
+          root.innerHTML = '<template data-nw-each="rows"><li><input></li></template>'; hydrate(root, {lists: {rows}}); root.querySelector('input').focus(); rows.set([]); await new Promise((done) => setTimeout(done, 50)); rows.set([{id: 'b'}]); document.querySelector('button').focus(); }''')
+        page.keyboard.press('Tab')
+        assert page.evaluate("document.activeElement.localName + document.querySelector('div').getAttribute('tabindex')") == 'divnull', f'{kind.name}: the list in a shadow root is out of reach'
+        page.close()
+
+        # Half a number, with each key kept in a draft and written back, as the README does it.
+        page = browser.new_page()
+        page.route('**/*', lambda r: r.fulfill(body=source, content_type='text/javascript') if r.request.url.endswith('.js') else r.fulfill(body='''<!doctype html><ul><template data-nw-each="tickets"><li><input type="number" data-nw-value="n"><input type="text" data-nw-value="title"></li></template></ul>
+<script type="module">import {hydrate, computed, createStore} from "/signals.js"; const store = createStore({value: {tickets: [{id: "a", n: 3, title: "old"}]}});
+hydrate(document, {lists: {tickets: computed(() => store.get().tickets.map((t) => ({...t, n: store.draft("tickets", t.id, "n").get(), title: store.draft("tickets", t.id, "title").get()})))},
+  mount: (row, item) => { for (const [i, name] of ["n", "title"].entries()) row.querySelectorAll("input")[i].addEventListener("input", (event) => store.draft("tickets", "a", name).set(event.target.value)); }}); window.ready = true;</script>''', content_type='text/html'))
+        page.goto('http://localhost/')
+        page.wait_for_function('window.ready')
+        for keys in ['-7', '1e3', '-1.5']:
+            page.locator('input').first.click(click_count=3)
+            page.keyboard.type(keys)
+            assert page.locator('input').first.input_value() == keys, f"{kind.name}: {keys} became {page.locator('input').first.input_value()}"
+        page.locator('input').nth(1).click(click_count=3)
+        page.keyboard.type('new text')
+        assert page.locator('input').nth(1).input_value() == 'new text'
+        page.close()
+
         # Back and a reload: the browser fills the fields in by their place, and the rows have moved since. A field a person is in stays.
         page = browser.new_page()
         served = []
-        def write(*rows):
+        def write(start, *rows):
             field = lambda v: f'<input data-nw-value="v" value="{v}">'
-            served[:] = ['<!doctype html><ul>' + ''.join(f'<li data-nw-key="{i}">{field(v)}</li>' for i, v in rows) + f'<template data-nw-each="rows"><li>{field("")}</li></template></ul><script type="module">import {{signal, hydrate}} from "/signals.js"; hydrate(document, {{lists: {{rows: signal([' + ','.join(f'{{id: "{i}", v: "{v}"}}' for i, v in rows) + '])}});</script>']
+            served[:] = ['<!doctype html><ul>' + ''.join(f'<li data-nw-key="{i}">{field(v)}</li>' for i, v in rows) + f'<template data-nw-each="rows"><li>{field("")}</li></template></ul><script type="module">import {{signal, hydrate}} from "/signals.js"; const start = () => hydrate(document, {{lists: {{rows: signal([' + ','.join(f'{{id: "{i}", v: "{v}"}}' for i, v in rows) + '])}}); ' + start + '</script>']
         page.route('**/*', lambda r: r.fulfill(body=source, content_type='text/javascript') if r.request.url.endswith('.js') else r.fulfill(body='other' if r.request.url.endswith('other') else served[0], content_type='text/html', headers={'cache-control': 'no-store'}))
-        for how in ['reload', 'back']:
-            write(('a', 'A'), ('b', 'B'))
+        for how, start in [(how, start) for how in ['reload', 'back'] for start in ['start()', 'addEventListener("load", start)', 'addEventListener("load", () => setTimeout(start))', 'addEventListener("pageshow", start)']]:
+            write(start, ('a', 'A'), ('b', 'B'))
             page.goto('http://localhost/')
             page.locator('input').nth(1).fill('typed')
-            write(('n', 'N'), ('a', 'A'), ('b', 'B2'))
+            write(start, ('n', 'N'), ('a', 'A'), ('b', 'B2'))
             if how == 'back':
                 page.goto('http://localhost/other')
             page.reload() if how == 'reload' else page.go_back()
             page.wait_for_timeout(200)
             shown = page.evaluate("[...document.querySelectorAll('input')].map((el) => el.value).join()")
-            assert shown == 'N,A,B2', f'{kind.name} {how}: {shown}'
-            print(kind.name, how, shown, flush=True)
+            assert shown == 'N,A,B2', f'{kind.name} {how} {start}: {shown}'
+            print(kind.name, how, start, shown, flush=True)
         page.close()
         browser.close()
