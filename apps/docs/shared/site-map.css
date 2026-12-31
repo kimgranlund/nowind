@@ -7,7 +7,7 @@ html{scroll-padding-top:0}
 [data-map-rail] a[data-empty]{display:none}
 [data-map-page]{scroll-margin-top:calc(var(--map-top) + var(--map-bar) + 8px)}
 [data-map-group]{scroll-margin-top:calc(var(--map-top) + var(--map-bar) + 4px);break-inside:avoid-column;padding-bottom:24px}
-[data-map-groups]{columns:4 180px;column-gap:24px}
+[data-map-groups]{columns:4 180px;column-gap:24px;overflow-anchor:none}
 [data-map-group][data-map-chosen] h2{color:var(--accent-1-11)}
 [data-map-page][aria-current] [data-map-name]{font-weight:600}
 [data-map-line],[data-map-here]{display:block}

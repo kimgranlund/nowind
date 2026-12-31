@@ -26,8 +26,8 @@
     }
   }, { rootMargin: "400px" });
 
-  // The group being read, so a change of view keeps it at the top. The list has columns, where several groups cross that
-  // line: there it is the one that starts nearest to it.
+  // The group being read, so a change of view keeps it at the top. In a list with columns several groups cross that line:
+  // there it is the one that starts nearest to it.
   const line = () => one("[data-map-bar]").getBoundingClientRect().bottom;
   let last = null, stood = 0;
   function at() {
@@ -37,8 +37,8 @@
     if (seen && Math.abs(scrollY - stood) < 2) return last;
     // At the end of the page the last groups can't reach the line, so the one last shown counts while it is in view.
     if (seen && seen.bottom > y && seen.top < innerHeight && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) return last;
-    // A group with less of its tiles in view than a name takes has been read: the next one is on the page then.
-    if (map.dataset.map === "tiles") return (open.find(({ g }) => g.el.querySelector("ul").getBoundingClientRect().bottom > y + 40) || open.at(-1))?.g;
+    // A group with less of its pages in view than a name takes has been read: the next one is on the page then.
+    if (new Set(open.map(({ box }) => Math.round(box.left))).size < 2) return (open.find(({ g }) => g.el.querySelector("ul").getBoundingClientRect().bottom > y + 40) || open.at(-1))?.g;
     const off = ({ g, box }) => Math.abs(box.top - y) - (g === last ? 8 : 0);
     return open.sort((a, b) => off(a) - off(b))[0]?.g;
   }
@@ -141,8 +141,12 @@
     if (over || box.bottom > innerHeight) target.scrollIntoView({ block: over ? "start" : "end", behavior: "instant" });
   }));
 
-  // On a phone the groups are a strip that scrolls sideways.
-  one("[data-map-rail]").addEventListener("focusin", ({ target }) => target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" }));
+  // On a phone the groups are a strip that scrolls sideways. On a wide page the end of the page pushes them up under the bars.
+  one("[data-map-rail]").addEventListener("focusin", ({ target }) => {
+    target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    const over = line() + 4 - target.getBoundingClientRect().top;
+    if (over > 0 && target.matches(":focus-visible")) scrollBy({ top: -over, behavior: "instant" });
+  });
 
   for (const el of all("[data-map-tools]")) el.hidden = false;
   // The two bars that stay above the pages grow with the text size and wrap on a phone.
