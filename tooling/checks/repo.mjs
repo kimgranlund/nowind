@@ -429,7 +429,7 @@ export function check(root, { twice = false, until } = {}) {
     } catch (e) { errors.push(`tooling/checks/breaks.mjs: verdict couldn't run (${(e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
     for (const { dir } of PACKAGES) for (const f of ["llms.txt", "agents.json"]) {
       const file = join(root, "packages", dir, f);
-      if (existsSync(file) && /npx nowind\b/.test(readFileSync(file, "utf8"))) errors.push(`packages/${dir}/${f}: runs a command with a bare npx, which with nothing installed fetches the newest package of the command's name, not this version. Fix: npx -p <package>@<version> <command> in tooling/build/agents.mjs.`);
+      if (existsSync(file) && /npx nowind\b/.test(readFileSync(file, "utf8"))) errors.push(`packages/${dir}/${f}: runs a command with a bare npx, which with nothing installed fetches the newest version of a package, not the one this file describes. Fix: npx -p <package>@<version> <command> in tooling/build/agents.mjs.`);
     }
   }
   // The next release's changelog entries, one file per PR (tooling/release/changes.mjs), and the fold a release does.

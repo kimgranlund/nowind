@@ -31,7 +31,7 @@ export function check(root, { until } = {}) {
       const ours = run(join(modules, "nowind", pkg.bin?.nowind || ""), args), theirs = run(own, args);
       const said = ["nowind", ...args].join(" ");
       if (theirs.code !== code) errors.push(`nowind-ui: ${said} exits ${theirs.code}, not ${code}, so this check compares nothing. Fix: the call here, or packages/tools/src/cli.mjs.`);
-      if (JSON.stringify(ours) !== JSON.stringify(theirs)) errors.push(`packages/nowind/bin/nowind.mjs: ${said} doesn't answer as nowind-ui's command does (exit ${ours.code}, not ${theirs.code}${ours.err ? `; ${ours.err.split("\n").find((l) => /Error/.test(l)) || ours.err.split("\n")[0]}` : ""}). Fix: hand over to nowind-ui/dist/js/nowind.cli.mjs.`);
+      if (JSON.stringify(ours) !== JSON.stringify(theirs)) errors.push(`packages/nowind/bin/nowind.mjs: ${said} doesn't answer as nowind-ui's command does (exit ${ours.code}, theirs ${theirs.code}${ours.err ? `; ${ours.err.split("\n").find((l) => /Error/.test(l)) || ours.err.split("\n")[0]}` : ""}). Fix: hand over to nowind-ui/dist/js/nowind.cli.mjs.`);
     }
   } finally { rmSync(tmp, { recursive: true, force: true }); }
   return errors;

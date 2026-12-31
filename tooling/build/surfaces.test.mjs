@@ -11,6 +11,7 @@ import { execFileSync } from "node:child_process";
 import { publicationErrors } from "../checks/links.mjs";
 import { projectSource } from "../../apps/playground/playground-agent.mjs";
 import { stage } from "./pages.mjs";
+import { PACKAGES } from "./packages.mjs";
 import { component_page, kind_index } from "../../apps/docs/build/templates.mjs";
 import { loadContracts } from "../checks/contracts.mjs";
 import { render, renderTree } from "../../packages/components/lib/render.mjs";
@@ -111,7 +112,7 @@ test("packed CSS agrees with the class, recipe and agent guides", t => {
   assert.ok(code("recipes").includes(lines[0] + "\n" + lines[2]));
   const catalog = JSON.parse(read("packages/catalogs/dist/components.manifest.json"));
   assert.ok(catalog.description.includes(new URL(urls.recipes).pathname.split("/").pop()));
-  for (const dir of ["nowind-ui", "core", "tools", "components", "patterns", "catalogs", "a2ui"]) {
+  for (const { dir } of PACKAGES) {
     const { load, page } = JSON.parse(read("packages/" + dir + "/agents.json"));
     assert.equal(load.css, urls.core);
     assert.deepEqual(load.packs, { roles: urls.roles, recipes: urls.recipes });
