@@ -87,5 +87,7 @@
   // The page wrote the wells' first colors. Read from the regions here, before the stylesheets apply, they can all be the light ones.
   for (const input of inputs) input.value = input.defaultValue;
   fill();
+  // Back on the page, Chromium can put a reader's old choices into the controls after this has run.
+  addEventListener("pageshow", () => { wells(); fill(); });
   lab.hidden = false;
 })();
