@@ -1,0 +1,2 @@
+- **The playground's chats keep your words.** When a message isn't answered, it goes back in the box, and the chat says what happened and what to do. An answer that was cut at its length limit, or lost partway, says so and offers Continue. Enter that confirms a Japanese or Chinese word no longer sends the message.
+- **Agent chat keeps the conversation over a reload.** It holds for the tab, drawings and unsent words included. Start over clears it.
