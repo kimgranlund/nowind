@@ -141,8 +141,17 @@ for (const [kind, trees, dir] of [["pattern", patterns, "patterns"], ["block", b
   }
 }
 const index = {
-  description: `Nowind ${VERSION}: every component, pattern, block and widget, one short record each, for an agent picking a part. props is name: type (* when required, a|b for its values); example is the root A2UI node. Include exampleChildren, when present, in the same flat components array. The status is stable, new (this release) or unreleased. Every part needs load.css; load lists anything more (keys of load below), and icons: true means at least one example draws Phosphor icons (requires.icons). contract is a path under roots.contract[kind]; schema and surface are fragments of roots.schema; docs a path under roots.docs. The full records: components.manifest.json beside this file, and each contract.`,
+  description: `Nowind ${VERSION}: every component, pattern, block and widget, one short record each, for an agent picking a part. props is name: type (* when required, a|b for its values); example is the root A2UI node. Include exampleChildren, when present, in the same flat components array. The status is stable, new (this release) or unreleased. Every part needs load.css; load lists anything more (keys of load below), and icons: true means at least one example draws Phosphor icons (requires.icons). Resolve contract under roots.contract[kind], schema against roots.schema and docs under roots.docs. For patterns, blocks and widgets, contract opens editable source. Resolve surface against roots.surface for runnable A2UI. The full records: components.manifest.json beside this file, and each contract.`,
   version: VERSION,
+  compositions: {
+    source: "contract",
+    runtime: "surface",
+    data: "data",
+    components: { pattern: "components", block: "components", widget: "sizes.<size>.components" },
+    sizes: ["small", "medium", "large"],
+    uses: { kind: "docs", path: "site/docs/c-<slug>.html" },
+    dependencies: "Read each expanded node's component. Match it to a component item's a2ui to get the contract ID. A node id identifies one instance within the surface. DOM IDs belong to the rendered document.",
+  },
   roots: {
     contract: { component: cdn("components"), pattern: cdn("patterns"), block: cdn("patterns"), widget: cdn("patterns") },
     schema: cdn("catalogs", "dist/nowind.catalog.json"), surface: cdn("catalogs", "dist/nowind.catalog.json"), docs: SITE,
@@ -181,12 +190,27 @@ writeJson("packages/components/dist/index.json", {
   types: "dist/types.d.ts",
   icons: "dist/icons/index.js",
 });
+// The Docs list can include grouped examples and omit layout primitives.
+// Collect the actual dependencies after expanding patterns, separately for each size.
+function sourceEntries(dir, trees) {
+  const dependencies = ({ components }) => [...new Set(components.map(({ component }) => {
+    const id = byName.get(component);
+    if (!id) throw new Error(`Unknown catalog component ${component} in ${dir}`);
+    return id;
+  }))].sort();
+  return Object.values(trees).map(({ id, name }) => {
+    const entry = catalog[dir][id];
+    const sizes = entry.sizes && Object.fromEntries(Object.entries(entry.sizes).map(([size, part]) => [size, { dependencies: dependencies(part) }]));
+    return { id, name, file: `${dir}/${id}.json`, surface: `#/${dir}/${id}`, ...(sizes ? { sizes } : { dependencies: dependencies(entry) }) };
+  });
+}
 writeJson("packages/patterns/dist/index.json", {
-  description: `@nowind-ui/patterns ${VERSION}: every pattern, block and widget tree this package ships.`,
+  description: `@nowind-ui/patterns ${VERSION}. Open file under the package root to edit a source tree. Resolve surface against catalog for runnable A2UI. dependencies lists component contract IDs after expansion, per size for widgets.`,
   version: VERSION,
-  patterns: Object.values(patterns).map((t) => ({ id: t.id, name: t.name, file: `patterns/${t.id}.json` })),
-  blocks: Object.values(blocks).map((t) => ({ id: t.id, name: t.name, file: `blocks/${t.id}.json` })),
-  widgets: Object.values(widgets).map((t) => ({ id: t.id, name: t.name, file: `widgets/${t.id}.json` })),
+  catalog: index.roots.surface,
+  patterns: sourceEntries("patterns", patterns),
+  blocks: sourceEntries("blocks", blocks),
+  widgets: sourceEntries("widgets", widgets),
   schemas: readdirSync(join(root, "packages/patterns/schema")).sort().map((n) => `schema/${n}`),
 });
 
@@ -287,12 +311,12 @@ const readme = read("README.md");
 const rules = (readme.split("Rules that keep generated markup on the system:")[1] || "").split(/\n\n(?!- )/)[0].split("\n").filter((l) => l.startsWith("- ")).map((l) => l.slice(2).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")) || [];
 if (!rules.length) throw new Error("agents: README.md has no rules under \"Rules that keep generated markup on the system:\"");
 const registries = [
-  ["components.index.json", cdn("catalogs", "dist/components.index.json"), "Every component, pattern, block and widget, one short record each: purpose, props, an example, what to load, links"],
+  ["components.index.json", cdn("catalogs", "dist/components.index.json"), "Choose by kind and id. For components use example and exampleChildren. For patterns, blocks and widgets open contract to edit or resolve surface against roots.surface to run. uses lists Docs slugs for further reading."],
   ["chooser.json", cdn("catalogs", "dist/chooser.json"), "Find a part by job. Match kind and use to the index. An alternative with kind docs is a reading link."],
   ["components.manifest.json", cdn("catalogs", "dist/components.manifest.json"), "The full records: use, avoid and the classes each example uses"],
   ["contracts", cdn("components", "dist/index.json"), "Each component contract (props, parts, variants, states, a11y, don'ts with instead) as components/<id>.json"],
-  ["trees", cdn("patterns", "dist/index.json"), "Each pattern, block and widget as an A2UI tree: patterns/<id>.json, blocks/<id>.json, widgets/<id>.json"],
-  ["nowind.catalog.json", cdn("catalogs", "dist/nowind.catalog.json"), "The A2UI catalog: a JSON Schema per component, the message shapes and worked surfaces"],
+  ["trees", cdn("patterns", "dist/index.json"), "Editable source trees with component contract IDs. Blocks may embed patterns. Read dependencies here for the expanded list of component IDs."],
+  ["nowind.catalog.json", cdn("catalogs", "dist/nowind.catalog.json"), "Runnable A2UI surfaces and schemas. For Sign in use patterns[\"sign-in\"].components and its data. For widgets use sizes.<size>.components and the widget’s data."],
   ["types.d.ts", cdn("components", "dist/types.d.ts"), "TypeScript types: each contract's props and each A2UI node"],
   ["tokens.registry.json", cdn("nowind-ui", "dist/manifests/tokens.registry.json"), "Every token: purpose, derivation, whether it scales, avoid and instead, and the theme's switches"],
   ["nowind.tokens.json", cdn("nowind-ui", "dist/nowind.tokens.json"), "The tokens as W3C DTCG JSON"],

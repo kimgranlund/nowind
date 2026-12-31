@@ -381,7 +381,7 @@ export function checkContracts(root = defaultRoot, { parts: only = ["contracts",
       }
       // Alternatives and don'ts: each names a real component or pattern; a don't renders, and one with a rule must be
       // flagged by the examples lint with that rule (checked below, one page per don't).
-      for (const alt of contract.alternatives || []) if (!slugs.has(alt.use)) errors.push(`${file}: alternative ${alt.use} isn't a component or pattern.`);
+      for (const alt of contract.alternatives || []) if (!Object.hasOwn(byId, alt.use) && !slugs.has(alt.use)) errors.push(`${file}: alternative ${alt.use} isn't a component or pattern.`);
       for (const d of contract.donts || []) {
         if (d.instead && !slugs.has(d.instead)) errors.push(`${file}: don't ${d.id} says use ${d.instead} instead, which isn't a component or pattern.`);
         const forms = ["props", "tree", "html"].filter((k) => d[k] !== undefined);
@@ -478,6 +478,14 @@ export function checkContracts(root = defaultRoot, { parts: only = ["contracts",
   return errors;
 }
 
+// Keep the original ID for the chooser. Only Docs needs a page slug.
+export function docsAlternatives(alternatives, byId) {
+  return alternatives.flatMap(alt => {
+    const slug = Object.hasOwn(byId, alt.use) ? byId[alt.use].docs : undefined;
+    return slug === "none" ? [] : [{ ...alt, use: slug || alt.use }];
+  });
+}
+
 // For the docs (apps/docs/build/templates.mjs): contracts with their alternatives and rendered don'ts, by docs slug.
 export function docsExtras(root = defaultRoot) {
   const all = loadContracts(root);
@@ -496,7 +504,7 @@ export function docsExtras(root = defaultRoot) {
     if (Object.hasOwn(out, slug)) throw new Error(`Multiple component contracts claim Docs page ${slug}`);
     out[slug] = {
       contract,
-      alternatives: contract.alternatives || [],
+      alternatives: docsAlternatives(contract.alternatives || [], byId),
       donts: (contract.donts || []).map((d) => ({ ...d, html: d.html ?? (d.tree ? renderTree(d.tree, byId) : render(contract, d.props)) })),
     };
   }

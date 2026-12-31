@@ -73,6 +73,12 @@ test("composition paths and dependencies match the catalog and agent index", () 
     assert.equal(entry.docs, "site/docs/" + prefix + "-" + id + ".html");
     assert.equal(entry.docs, item.page);
     assert.deepEqual(entry.uses, item.components);
+    for (const ext of ["html", "md"]) {
+      const page = docs(prefix + "-" + id + "." + ext);
+      assert.ok(page.includes(index.roots.contract[kind] + entry.contract), id);
+      assert.ok(page.includes(index.roots.surface), id);
+      assert.ok(page.includes(entry.surface), id);
+    }
     const source = JSON.parse(read("packages/patterns/" + entry.contract));
     const { tree, data, parts, embeds } = compositionTree(source, { contracts, patterns });
     assert.deepEqual(embeds.map(e => e.pattern), c.patterns ?? []);
