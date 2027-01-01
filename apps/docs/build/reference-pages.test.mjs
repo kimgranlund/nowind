@@ -26,6 +26,46 @@ test("Site map keeps the result count with search and names both view buttons", 
   }
 });
 
+// Exercise the search dialog before the index loads. The browser check covers native focus order.
+test("Search leaves both Tab directions to the browser when the compact filter is visible", () => {
+  let visible = true;
+  const input = { value: "", addEventListener(type, fn) { this[type] = fn; } };
+  const select = { value: "", getClientRects: () => visible ? [{}] : [], addEventListener() {} };
+  const dialog = {
+    setAttribute() {}, querySelectorAll: () => [], addEventListener() {},
+    querySelector: key => key === "input" ? input : key === "select" ? select : { addEventListener() {} },
+  };
+  const document = {
+    currentScript: { src: "https://example.org/site/shared/site.js" },
+    createElement: () => dialog, body: { append() {} }, addEventListener() {}, querySelectorAll: () => [],
+  };
+  const searchScript = read("apps/docs/shared/site.js").match(/^[\s\S]*?^\}\)\(\);/m)[0];
+  runInNewContext(searchScript, { document, URL });
+  function tab(shiftKey) {
+    let prevented = false;
+    input.keydown({ key: "Tab", shiftKey, preventDefault() { prevented = true; } });
+    return [prevented, select.value];
+  }
+  assert.deepEqual(tab(false), [false, ""]);
+  assert.deepEqual(tab(true), [false, ""]);
+  visible = false;
+  assert.deepEqual(tab(false), [true, "Page"]);
+  assert.deepEqual(tab(true), [true, ""]);
+  visible = true;
+  assert.deepEqual(tab(false), [false, ""]);
+});
+
+test("Search field shows a neutral hover border and keeps its focus border", () => {
+  const field = read("apps/docs/shared/site.js").match(/<label [^>]+>(?=[^<]*<i [^>]*ph-magnifying-glass)/)?.[0];
+  assert.match(field, /\bhover:border-neutral-7\b/);
+  assert.match(field, /\bfocus-within:border-accent-1-8\b/);
+});
+
+test("Optional fonts uses the accent on hover", () => {
+  const summary = read("apps/docs/build/home.html").match(/<summary [^>]+>Optional fonts<\/summary>/)?.[0];
+  assert.match(summary, /\bhover:fg-accent-1-11\b/);
+});
+
 test("Palette seeds offers every Night Shift poster in one editor", () => {
   const guide = page("palette-seeds");
   assert.equal(guide.match(/data-theme-lab/g)?.length, 1);

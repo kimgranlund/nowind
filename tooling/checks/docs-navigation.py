@@ -49,6 +49,33 @@ def delayed_font(browser):
     page.close()
 
 
+def search_keyboard(browser):
+    page = tab(browser)
+    page.goto(base)
+    page.keyboard.press("Control+k")
+    dialog = page.get_by_role("dialog", name="Search Nowind")
+    search = dialog.get_by_role("combobox", name="Search")
+    compact = dialog.locator("select")
+    expect(search).to_be_focused()
+    expect(compact).to_be_visible()
+    # Some engines include the scrollable results list in the tab order.
+    for key, target in [("Tab", compact), ("Shift+Tab", search)]:
+        for _ in range(3):
+            page.keyboard.press(key)
+            if target.evaluate("el => el === document.activeElement"):
+                break
+        expect(target).to_be_focused()
+        expect(compact).to_have_value("")
+    page.set_viewport_size({"width": 960, "height": 812})
+    expect(compact).to_be_hidden()
+    for key, value in [("Tab", "Page"), ("Shift+Tab", "")]:
+        page.keyboard.press(key)
+        expect(search).to_be_focused()
+        expect(compact).to_have_value(value)
+    page.close()
+    print("Passed compact Search focus order and wide filter shortcuts")
+
+
 def navigation(browser):
     plain = tab(browser, scripts=False)
     page = tab(browser)
@@ -143,6 +170,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StagedSite, directory=str(sta
                 if engine == pw.webkit:
                     narrow_layout(browser)
                 delayed_font(browser)
+                search_keyboard(browser)
                 navigation(browser)
                 browser.close()
                 print("Passed delayed fonts, no script, hidden targets, history and filtering")

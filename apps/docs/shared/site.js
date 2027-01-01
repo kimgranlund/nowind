@@ -1,6 +1,6 @@
 // Site search: ⌘K or Ctrl+K (or "/") opens a command palette over every page, section, component, pattern, block, widget and class.
 // The index, search.json beside this script, is written by apps/docs/build/templates.mjs and loaded on first open. Results come
-// in groups by kind, one line each; Tab cycles the filter, ↑↓ move, Enter opens.
+// in groups by kind, one line each; Tab cycles the wide filter or moves focus on compact screens, ↑↓ move, Enter opens.
 (() => {
   const here = new URL(".", document.currentScript.src);
   const base = new URL("..", here);  // result urls are relative to site/
@@ -24,7 +24,7 @@
     <div class="scope flex flex-col h-full overflow-hidden rounded-lg border border-neutral-5 bg-neutral-1 shadow-lg">
       <div class="flex flex-col gap-2 shrink-0 p-2 border-b border-neutral-3">
         <div class="flex items-center gap-2">
-          <label class="flex items-center flex-1 min-w-0 h-8 ps-0 pe-4 rounded-full border border-transparent bg-neutral-a2 focus-within:border-accent-1-8 cursor-text">
+          <label class="flex items-center flex-1 min-w-0 h-8 ps-0 pe-4 rounded-full border border-transparent bg-neutral-a2 hover:border-neutral-7 focus-within:border-accent-1-8 cursor-text">
             <i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px shrink-0 fg-neutral-11" aria-hidden="true"></i>
             <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list"
               placeholder="Search Nowind" aria-label="Search"
@@ -138,7 +138,11 @@
   input.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
-    else if (e.key === "Tab") { e.preventDefault(); const n = FILTERS.findIndex(([k]) => k === filter); setFilter(FILTERS[(n + (e.shiftKey ? -1 : 1) + FILTERS.length) % FILTERS.length][0]); }
+    else if (e.key === "Tab" && !compact.getClientRects().length) {
+      e.preventDefault();
+      const n = FILTERS.findIndex(([k]) => k === filter);
+      setFilter(FILTERS[(n + (e.shiftKey ? -1 : 1) + FILTERS.length) % FILTERS.length][0]);
+    }
     else if (e.key === "Enter" && hits[active]) { e.preventDefault(); location.href = new URL(hits[active][1], base); dialog.close(); }
   });
   compact.addEventListener("change", () => setFilter(compact.value));
