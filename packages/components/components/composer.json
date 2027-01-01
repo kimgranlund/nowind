@@ -75,7 +75,7 @@
         "class": "flex flex-wrap items-center gap-1 ps-4 pe-4 pt-6 select-none",
         "when": "chips",
         "attrs": {
-          "role": "toolbar",
+          "role": "group",
           "aria-label": "Message context"
         },
         "children": [

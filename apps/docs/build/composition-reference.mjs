@@ -14,16 +14,40 @@ const details = (label, body) => `<details class="group min-w-0">
   <div class="flex flex-col gap-3 pt-2">${body}</div></details>`;
 const link = (name, url) => `<a class="fg-accent-1-11 hover:fg-neutral-12" href="${url}">${esc(name)}</a>`;
 
+// Only inspect actual attributes in the generated HTML. Code samples, scripts and
+// labels may contain literal style examples. A prefix alone cannot mark a copy
+// because the original may already use that prefix.
+function isolateAnchors(html, final) {
+  if (!html.includes("--anchor")) return html;
+  // Keep the marker only for intermediate fragments that may pass through again.
+  const marker = final ? "" : " data-nw-anchor-copy";
+  let prefix = "second-";
+  for (let n = 2; html.includes("--" + prefix); n++) prefix = "second" + n + "-";
+  const tags = /<!--[\s\S]*?-->|<(script|style|textarea|title)\b[^>]*>[\s\S]*?<\/\1\s*>|<[a-z](?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
+  return html.replace(tags, (tag, raw) => {
+    if (raw || tag.startsWith("<!--")) return tag;
+    if (tag.includes("data-nw-anchor-copy")) {
+      // Ignore marker text in quoted labels. Strip the private attribute on output.
+      const clean = tag.replace(/"[^"]*"|'[^']*'|\sdata-nw-anchor-copy(?=[\s/>])/g,
+        match => match.startsWith('"') || match.startsWith("'") ? match : "");
+      if (clean !== tag) return final ? clean : tag;
+    }
+    return tag.replace(/(\s[\w:-]+\s*=\s*)(["'])(.*?)\2/gs, (attr, name, quote, value) => {
+      if (!/^\sstyle\s*=/i.test(name)) return attr;
+      const css = value.replace(/((?:^|;)\s*--anchor\s*:\s*)--(?=[\w-])/g, "$1--" + prefix);
+      return css === value ? attr : name + quote + css + quote + marker;
+    });
+  });
+}
+
 // Rewrite references as well as their targets, including the floating chat's drag handle.
 // Field submission names stay intact. Radio groups need independent names in a shared form.
-export function secondInstance(html) {
+export function secondInstance(html, { final = false } = {}) {
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
   const next = id => ids.has(id) ? "second-" + id : id;
-  return html.replace(/\s(?:id|for|list|form|aria-(?:controls|describedby|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)="[^"]*"/g,
+  return isolateAnchors(html, final).replace(/\s(?:id|for|list|form|aria-(?:controls|describedby|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)="[^"]*"/g,
     attr => attr.replace(/"([^"]*)"/, (_, value) => '"' + value.split(" ").map(next).join(" ") + '"'))
     .replace(/href="#([^"]+)"/g, (_, id) => 'href="#' + next(id) + '"')
-    .replace(/(\sstyle\s*=\s*)(["'])(.*?)\2/gs, (_, attr, quote, css) =>
-      attr + quote + css.replace(/((?:^|;)\s*--anchor\s*:\s*)--(?!second-)(?=[\w-])/g, "$1--second-") + quote)
     .replace(/<input\b[^>]+>/g, input => input.includes('type="radio"') ? input.replace(' name="', ' name="second-') : input);
 }
 
@@ -41,7 +65,7 @@ ${setup}
 ${c.html}
 </body>
 </html>`;
-  const second = secondInstance(c.html);
+  const second = secondInstance(c.html, { final: true });
   const repeat = second !== c.html
     ? "Paste this fragment after the first example inside the same body. The second copy has its own identifiers."
     : "To show two instances, repeat the contents of the body.";

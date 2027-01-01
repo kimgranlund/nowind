@@ -1,3 +1,37 @@
+// The copied agent examples work without a page-wide controls() script.
+// Include grouped version buttons, but leave model options to the listbox.
+export function agentToolbar(bar) {
+  const tools = [...bar.querySelectorAll(":scope > button, :scope > [role=group] > button")];
+  function sync(current) {
+    const enabled = tools.filter(button => !button.disabled && !button.hidden &&
+      (button.parentElement === bar || !button.parentElement.hidden));
+    const active = enabled.includes(current) ? current : enabled.find(button => button.tabIndex === 0) ?? enabled[0];
+    for (const button of tools) button.tabIndex = button === active ? 0 : -1;
+    return enabled;
+  }
+  sync();
+  bar.addEventListener("focusin", event => sync(event.target));
+  // Send replaces Dictate as the draft changes. At either end of the version list one arrow is disabled.
+  new MutationObserver(() => sync()).observe(bar, { subtree: true, attributes: true, attributeFilter: ["hidden", "disabled"] });
+  bar.addEventListener("keydown", event => {
+    if (!tools.includes(event.target) || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const buttons = sync(event.target);
+    const step = (event.key === "ArrowRight") !== (getComputedStyle(bar).direction === "rtl") ? 1 : -1;
+    const next = (buttons.indexOf(event.target) + step + buttons.length) % buttons.length;
+    buttons[event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : next]?.focus();
+  });
+}
+
+// Serialize the handlers into the live picker and each standalone Utility example.
+export function agentExample(...handlers) {
+  return `root => {
+  ${handlers.map(handler => `(${handler})(root);`).join("\n  ")}
+  root.querySelectorAll("[role=toolbar]").forEach(${agentToolbar});
+}`;
+}
+
 // These handlers run in the live example and in the copied Utility snippet.
 function compose(root) {
   const form = root.querySelector("form");
@@ -13,18 +47,6 @@ function compose(root) {
   form.querySelector('[aria-label="Attach"]').addEventListener("click", () => file.click());
   file.addEventListener("change", () => {
     status.textContent = file.files.length ? "Selected " + file.files[0].name + " locally." : "";
-  });
-
-  const actions = send.parentElement;
-  actions.addEventListener("keydown", event => {
-    // Ignore the popovers, and keep a page-wide toolbar handler from moving focus twice.
-    if (event.target.parentElement !== actions || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const buttons = [...actions.querySelectorAll(":scope > button:enabled:not([hidden])")];
-    const step = (event.key === "ArrowRight") !== (getComputedStyle(actions).direction === "rtl") ? 1 : -1;
-    const next = (buttons.indexOf(event.target) + step + buttons.length) % buttons.length;
-    buttons[event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : next].focus();
   });
 
   function sync() {
@@ -63,12 +85,33 @@ function compose(root) {
       context.setAttribute("aria-label", "Context: " + count + " of " + sources.length + " sources on");
     });
   }
+}
 
-  const trigger = form.querySelector("[aria-haspopup=listbox]");
-  const options = [...form.querySelectorAll("[role=option]")];
+// Use the same keyboard path in Composer and the two Agent session patterns.
+export function modelPicker(root) {
+  const trigger = root.querySelector("[aria-haspopup=listbox]");
+  if (!trigger) return;
+  const options = [...root.querySelectorAll("[role=option]")];
   const menu = options[0].closest("[popover]");
+  const focusSelected = () => menu.querySelector("[aria-selected=true]").focus();
   menu.addEventListener("toggle", () => {
-    if (menu.matches(":popover-open")) menu.querySelector("[aria-selected=true]").focus();
+    if (menu.matches(":popover-open")) focusSelected();
+  });
+  trigger.addEventListener("keydown", event => {
+    if (event.key !== "Tab" || !menu.matches(":popover-open")) return;
+    if (event.shiftKey) return menu.hidePopover();
+    event.preventDefault();
+    focusSelected();
+  });
+  menu.addEventListener("keydown", event => {
+    if (event.key !== "Escape" && event.key !== "Tab") return;
+    // Resume native Tab traversal from the toolbar, even inside a floating chat.
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    menu.hidePopover();
+    trigger.focus();
   });
   options.forEach((option, i) => {
     option.addEventListener("keydown", event => {
@@ -142,11 +185,11 @@ export function conversation(c, entry, { composer, drawnWith }) {
       "--accent-1-8": "Highlights the border when focus moves inside the form.",
       "--neutral-12": "Fills the Send button.",
     },
-    enhance: compose,
+    enhance: agentExample(compose, modelPicker),
     cases: [
       {
         title: "New message",
-        note: "Type to reveal Send. With the Utility script, Enter runs Send and clears the draft locally. Shift+Enter adds a line. Attach shows a local filename and Dictate is disabled.",
+        note: "Tab enters the actions once. Use Left and Right to move between them. Type to reveal Send. With the Utility script, Enter runs Send and clears the draft locally. Shift+Enter adds a line. Attach shows a local filename and Dictate is disabled.",
         props: { id: "doc-message", placeholder: "Ask about the release" },
       },
       {
@@ -161,7 +204,7 @@ export function conversation(c, entry, { composer, drawnWith }) {
       },
       {
         title: "Persistent sources",
-        note: "Open Context and toggle a switch with Space. Send clears the draft but keeps your choices. Open the model list and use the arrow keys and Enter to choose a model. Both menus work locally.",
+        note: "Open Context and toggle a switch with Space. Send clears the draft but keeps your choices. Open the model list to focus the current choice. Use the arrow keys and Enter to choose a model, or Escape to cancel. Tab leaves the list.",
         html: composer({ ident: "doc-sources", script: false }),
       },
     ],
