@@ -308,7 +308,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           cs(child).display === "contents" ? visibleParts(child) : R(child).width && !child.matches("[popover]") ? [child] : []);
         const parts = visibleParts(el);
         if (parts.length < 2) continue;
-        const local = token === "--control-part-gap" && el.matches("button") ? "--button-gap" :
+        const local = token === "--control-part-gap" && el.matches("button, .btn") ? "--button-gap" :
           token === "--control-gap" && !row ? "--button-row-gap" : "";
         const explicit = row && el.dataset.nwGap !== "auto" && [...el.classList].find(cls => /^gap-\d+$/.test(cls));
         probe.style.width = explicit ? `calc(${explicit.slice(4)} * ${c.getPropertyValue("--step")})` :
