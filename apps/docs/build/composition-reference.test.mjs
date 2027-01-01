@@ -153,6 +153,19 @@ test("block embeds preserve overrides, omissions and local data", () => {
   assert.equal(signup.data.news.email, "");
 });
 
+test("App shell wires Message actions in the preview and both copies", () => {
+  const [shell] = entries.find(([c, prefix]) => prefix === "b" && c.slug === "app-shell");
+  const { html, markdown } = composition_record(shell, "b").sections.find(s => s.id === "example");
+  const copies = [...markdown.matchAll(/\x60{3}html\n([\s\S]*?)\n\x60{3}/g)].map(m => m[1]);
+  assert.equal(copies.length, 2);
+  assert.ok(html.includes(shell.html));
+  for (const source of [shell.html, ...copies]) {
+    assert.match(source, /role="toolbar" aria-label="Message actions"/);
+    assert.match(source, /document\.currentScript\.previousElementSibling.*function agentToolbar/);
+    assert.doesNotMatch(source, /controls\(document\)/);
+  }
+});
+
 test("second copies keep local references and radio groups separate", () => {
   const source = '<section id="options"><label for="annual">Annual</label><input id="annual" type="radio" name="plan" aria-describedby="options external"><input name="email"><a href="#options">Plans</a><button popovertarget="options">Show</button></section>';
   assert.equal(secondInstance(source), '<section id="second-options"><label for="second-annual">Annual</label><input id="second-annual" type="radio" name="second-plan" aria-describedby="second-options external"><input name="email"><a href="#second-options">Plans</a><button popovertarget="second-options">Show</button></section>');
@@ -183,6 +196,22 @@ test("copies isolate authored second-prefixed anchors without rewriting code or 
   assert.notEqual(names[0], names[1]);
   assert.ok(names.every(name => name !== "--pin" && name !== "--second-pin"));
   assert.equal(secondInstance(copy), copy);
+});
+
+test("self-closing anchors stay isolated on a second pass and publish without metadata", () => {
+  const source = '<path style="--anchor:--pin"/><use style="--anchor:--pin" />';
+  const copy = secondInstance(source);
+  assert.equal(secondInstance(copy), copy);
+  for (const input of [source, copy]) {
+    assert.equal(secondInstance(input, { final: true }), source.replaceAll("--pin", "--second-pin"));
+  }
+  for (const slug of ["metric", "stocks"]) {
+    for (const ext of ["md", "html"]) {
+      const page = docs("w-" + slug + "." + ext);
+      assert.match(page, /--anchor: --second-/);
+      assert.doesNotMatch(page, /data-nw-anchor-copy/);
+    }
+  }
 });
 
 test("copied widgets isolate their radio groups, tooltip targets and CSS anchors", () => {

@@ -2,7 +2,7 @@
 // shell) put together from the components and patterns. Same shape as pattern_docs.mjs: "components" and "patterns" are
 // the slugs it is built from, linked from its page. Utility classes only.
 
-import { BTN_PRIMARY, BTN_SECONDARY, CARD, GHOST_ICON, BOX, BARE } from "./component_docs.mjs";
+import { AGENT_TOOLBARS, BTN_PRIMARY, BTN_SECONDARY, CARD, GHOST_ICON, BOX, BARE } from "./component_docs.mjs";
 import { tier, HELP, BADGE, AVATAR } from "./pattern_docs.mjs";
 
 export const KICKER = "text-xs font-mono uppercase tracking-widest fg-neutral-11";
@@ -431,7 +431,8 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 </div>
 </div>
 </div>
-</div>`,
+</div>
+${AGENT_TOOLBARS}`,
         "use": ["Keep the sidebar's brand bar, the page's bar and the panel's bar one height (padding bar on each), and the user's row one height with the shell's footer, so the rules line up across the columns.", "In a real app give the sidebar <code>w-sidebar</code>; narrower than <code>@lg</code> of the shell its links move to the menu in the bar.", "Use the side panel for a copilot chat or other content about the page; narrower than <code>@2xl</code> it hides."],
         "avoid": ["The page title repeated as the breadcrumb's last step right above it.", "Navigation in the side panel; the sidebar holds the links."],
     },
