@@ -620,5 +620,8 @@
   },
   "widgets-index.html": {
     "description": "Compare small, medium and large versions of Nowind widgets for weather, events, messages and other updates."
+  },
+  "site-map.html": {
+    "description": "Find any page of the Nowind site. Browse guides, components, patterns and demos as pictures or as a list, or search them all."
   }
 }

@@ -652,7 +652,7 @@ for (const type of ["gesturestart", "gesturechange"]) board.addEventListener(typ
 // a level (the pick's parent, then out of picking, then the board), ⌘D duplicate, ⌘Z and ⇧⌘Z versions, Delete, + and −
 // zoom, Shift+0 is 100% and Shift+1 fits every frame. None while typing or in an open list, and Enter and Space press a
 // button or link reached with the keyboard; one that was clicked leaves them to the canvas. None under a modal dialog
-// (the search, the site map), which the keys would act behind. Keys pressed inside a frame arrive as messages.
+// (the search), which the keys would act behind. Keys pressed inside a frame arrive as messages.
 const typing = (el) => el && (el.isContentEditable || el.closest("input, textarea, select"));
 // Whether focus got where it is by Tab, from inside a frame too, not a press. :focus-visible can't say: a key pressed
 // after a click turns it on.
