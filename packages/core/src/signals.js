@@ -429,11 +429,11 @@ const spotOf = (from, active) => ({ tag: active.tagName, nth: active === from ? 
 // dialog in it lets nothing else take the focus.
 const passFocus = (from, { tag, nth }, to, parent, ended = () => false) => {
   const root = parent.getRootNode(), now = root.activeElement, { body } = parent.ownerDocument;
-  // Whether the page has put it somewhere itself, in a root around the list's shadow root too: each of those names the host inside.
+  // Whether the page has put it somewhere itself, in a root around the list's shadow root too, or on a host: nothing inside has it then.
   const moved = () => {
     const at = root.activeElement;
     if (at) return at !== body && at !== now;
-    for (let { host } = root, out; host; { host } = out) { out = host.getRootNode(); const el = out.activeElement; if (el && el !== body && el !== host) return true; }
+    for (let { host } = root, out; host; { host } = out) { out = host.getRootNode(); const el = out.activeElement; if (el) return el !== body; }
     return false;
   };
   if (moved() || (now && now !== body && !holds(from, now))) return; // It has gone on already.
@@ -609,7 +609,8 @@ const own = (el) => el.localName.includes("-"); // A custom element.
 // makes of the same element anew: a copy of a choice list (one of an input keeps what is typed), a new input with the same
 // attributes (a color is written small, a range has a middle). An element without a default can't tell.
 // One that was kept as a person left it is theirs until its own data changes, also when they put the first value back.
-const written = new WeakMap();
+const written = new WeakMap(), named = new WeakMap(); // What it shows since, and what the data names: null while a person's counts.
+const filling = new WeakSet(), typedSince = new WeakSet(); // Pages the browser is still to fill in, and the fields a person typed in there.
 const start = (el) => {
   if (el.localName === "select") return el.cloneNode(true).value;
   if (el.localName !== "input") return el.localName === "textarea" ? el.defaultValue.replace(/\r\n?/g, "\n") : el.defaultValue;
@@ -618,10 +619,12 @@ const start = (el) => {
   return plain.value;
 };
 // refilled: the page came by Back or a reload, where the browser fills fields in by their place, so perhaps with another row's.
+// Until it has had its turn, only what was heard counts.
 const typedIn = (el, bind, refilled) => {
   if (el.matches(":focus-within")) return true;
   if (bind !== VALUE || (own(el) && !("defaultValue" in el))) return false;
   if (el.validity?.badInput) return true; // Half a number or a date: its value is empty.
+  if (filling.has(el.ownerDocument)) return typedSince.has(el);
   if (written.has(el)) return String(el.value) !== written.get(el);
   const first = refilled ? undefined : start(el);
   return first !== undefined && String(el.value) !== String(first);
@@ -630,8 +633,9 @@ const typedIn = (el, bind, refilled) => {
 const BINDS = {
   "data-nw-text": (el, value, typed) => { if (typed && el.isContentEditable) return; const text = String(value ?? ""); if (el.textContent !== text) el.textContent = text; },
   [VALUE]: (el, value, typed) => {
-    if (typed) return void written.set(el, null);
+    if (typed) return void [written, named].forEach((map) => map.set(el, null));
     const text = String(value ?? "");
+    named.set(el, text); // First, since an element may throw as it is told.
     // An option without a value of its own follows its text, and half a number looks empty, also to the page that keeps a draft
     // of it as a person types.
     if (el.value !== text || own(el) || (el.validity?.badInput && !el.matches(":focus")) || (el.localName === "option" && !el.hasAttribute("value"))) el.value = text;
@@ -649,7 +653,6 @@ const at = (data, field) => (Object.hasOwn(data, field) || !(field in Object.pro
 const same = (a, b) => Object.is(a, b) || (typeof a === "object" && typeof b === "object" && !!a && !!b && String(a) === String(b));
 // A choice list can't take a value before it has the option, which mount may make, now or as the row's data changes. So its
 // effect comes after mount's. chosen: what a person chose before.
-const named = new WeakMap(), typedSince = new WeakSet(); // What the data names, unless a person chose; the fields they were in.
 const follow = (el, read, write, chosen) => {
   const has = (text) => [...el.options].some((option) => option.value === text);
   let last, option, first = true, theirs = chosen !== null;
@@ -735,30 +738,31 @@ export function hydrate(root, options) {
   };
   // In a part that isn't on the page yet a custom element may wait to be made one: a value set before that would hide its own.
   runAs(null, () => (root.ownerDocument ?? root).defaultView.customElements?.upgrade(root));
-  // Chromium fills the fields in late, perhaps only after load. What it put there goes again, but not what a person types meanwhile.
+  // Chromium fills the fields in late, perhaps only after load, and an element of the page's own as it likes. What it put
+  // there goes again, but not what a person types meanwhile. It goes on when the lists stop: they may start again before.
   const settle = () => {
     const doc = root.ownerDocument ?? root, life = new AbortController(), { signal } = life;
     // In a load listener the page is complete, and the browser's turn may be still to come.
-    if (!refilled || (doc.readyState === "complete" && doc.defaultView.performance.getEntriesByType("navigation")[0].loadEventEnd)) return life;
-    root.addEventListener("input", (event) => typedSince.add(event.composedPath()[0]), { capture: true, signal });
+    if (!refilled || (doc.readyState === "complete" && doc.defaultView.performance.getEntriesByType("navigation")[0].loadEventEnd)) return;
+    filling.add(doc);
+    root.addEventListener("input", (event) => { for (const el of event.composedPath()) typedSince.add(el); }, { capture: true, signal });
     doc.defaultView.addEventListener("pageshow", () => {
-      for (const el of root.querySelectorAll(`[${VALUE}]`)) {
-        const pick = el.localName === "select", text = (pick ? named : written).get(el);
-        if (typeof text !== "string" || (!pick && el.value === text) || own(el) || typedSince.has(el) || el.matches(":focus")) continue;
-        // Of two options with the same value the first, as when it was written.
-        if (!pick || [...el.options].some((option) => option.value === text)) el.value = text;
-      }
+      filling.delete(doc);
       life.abort();
-    }, { signal });
-    return life;
+      for (const el of root.querySelectorAll(`[${VALUE}]`)) {
+        const text = named.get(el);
+        if (typeof text !== "string" || (el.value === text && !own(el)) || typedSince.has(el) || el.matches(":focus-within")) continue;
+        if (el.localName === "select" && ![...el.options].some((option) => option.value === text)) continue;
+        try { el.value = text; } catch (error) { setTimeout(() => { throw error; }); } // One that throws doesn't keep the others.
+      }
+    }, { capture: true, signal });
   };
   // One effect holds the lists, so they stop, and can be started again, together: by this function's answer, the signal or
   // the effect it is called in.
+  settle();
   return effect(() => {
-    const filling = settle(), task = reader;
-    const free = () => filling.abort();
+    const task = reader;
     for (const { template } of plans) running.set(template, task);
-    try { batch(() => { for (const plan of plans) if (!over(reader)) draw(plan); }); } catch (error) { free(); throw error; }
-    return free;
+    batch(() => { for (const plan of plans) if (!over(reader)) draw(plan); });
   }, { signal: owner });
 }

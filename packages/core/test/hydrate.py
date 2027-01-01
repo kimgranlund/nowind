@@ -273,8 +273,11 @@ hydrate(document, {lists: {tickets: computed(() => store.get().tickets.map((t) =
         three, choices = '<option>low<option>mid<option>high', (['mid', 'low', 'high'], ['high', 'mid'])
         kinds = {'text': ('<input data-nw-value="v">', ['N', 'A', 'B'], ['typed', 'more']), 'number': ('<input type="number" data-nw-value="v">', [1, 2, 3], ['91', '92']), 'area': ('<textarea data-nw-value="v"></textarea>', ['N', 'A', 'B'], ['typed', 'more']),
             'date': ('<input type="date" data-nw-value="v">', ['2026-01-01', '2026-01-02', '2026-01-03'], ['2026-03-09', '2026-03-10']), 'select': (select('', three), *choices), 'from mount': (select('class="fill"', ''), *choices), 'by a promise': (select('class="soon"', ''), *choices), 'late': (select('class="late"', ''), *choices),
-            'no option': (select('', three), ['urgent', 'none', 'x'], ['high', 'mid']), "mount's own": (select('class="fill"', ''), ['urgent', 'none', 'x'], ['high', 'mid'])}
-        starts = {'at once': 'start()', 'in a load listener': 'addEventListener("load", start)', 'set again before load': 'start(); setTimeout(() => rows.set(rows.get().map((r) => ({...r}))), 60)'}
+            'own element': ('<x-field data-nw-value="v"></x-field>', ['N', 'A', 'B'], ['typed', 'more']), 'no option': (select('', three), ['urgent', 'none', 'x'], ['high', 'mid']), "mount's own": (select('class="fill"', ''), ['urgent', 'none', 'x'], ['high', 'mid'])}
+        starts = {'at once': 'start()', 'in a load listener': 'addEventListener("load", start)', 'set again before load': 'start(); setTimeout(() => rows.set(rows.get().map((r) => ({...r}))), 60)',
+            'again in a load listener': 'start(); addEventListener("load", () => { stop(); start(); })', 'again before load': 'start(); setTimeout(() => { stop(); start(); }, 60)', 'again at pageshow': 'start(); stop(); addEventListener("pageshow", start)', 'again after it': 'start(); stop(); addEventListener("pageshow", () => setTimeout(start))'}
+        # An element of the page's own in a form, which the browser gives back what it held.
+        own = '<script>customElements.define("x-field", class extends HTMLElement { static formAssociated = true; #in = this.attachInternals(); #v = ""; get value() { return this.#v; } set value(v) { this.#v = v; this.#in.setFormValue(v); } formStateRestoreCallback(state) { this.value = state; } })</script>'
         see = "[...document.querySelectorAll('li > :first-child')].map((el) => el.value + (el.selectedIndex ?? '')).join()"
         def arrive(go):
             slow.clear()
@@ -293,9 +296,9 @@ hydrate(document, {lists: {tickets: computed(() => store.get().tickets.map((t) =
                     def write(*ids):
                         rows = ''.join(f'<li data-nw-key="{i}">{field}</li>' for i in ids if i in by_server)
                         data = [{'id': i, 'v': values['nab'.index(i)]} for i in ids]
-                        served[:] = [f'''<!doctype html><img src="/slow.png"><ul>{rows}<template data-nw-each="rows"><li>{field}</li></template></ul><script type="module">import {{signal, hydrate}} from "/signals.js"; const rows = signal({data});
+                        served[:] = [f'''<!doctype html>{own}<img src="/slow.png"><ul>{rows}<template data-nw-each="rows"><li>{field}</li></template></ul><script type="module">import {{signal, hydrate}} from "/signals.js"; const rows = signal({data});
 const fill = (box, v) => {{ box.innerHTML = "{three}"; box.value = v; }}, mount = (row, item) => {{ const box = row.firstChild, {{v}} = item.get(); if (box.matches(".fill")) fill(box, "low"); if (box.matches(".soon")) Promise.resolve().then(() => fill(box, v)); if (box.matches(".late")) setTimeout(() => fill(box, v), 30); }};
-const start = () => {{ hydrate(document, {{lists: {{rows}}, mount}}); }}; {code}</script>''']
+let stop; const start = () => {{ stop = hydrate(document, {{lists: {{rows}}, mount}}); }}; {code}</script>''']
                     write('n', 'a', 'b')
                     want = arrive(lambda: page.goto('http://localhost/', wait_until='commit'))
                     for how in ['reload', 'back']:
@@ -303,7 +306,7 @@ const start = () => {{ hydrate(document, {{lists: {{rows}}, mount}}); }}; {code}
                         arrive(lambda: page.goto('http://localhost/', wait_until='commit'))
                         for at in [0, 1]:
                             box = page.locator('li > :first-child').nth(at)
-                            box.select_option(typed[at]) if '<select' in field else box.fill(typed[at])
+                            box.select_option(typed[at]) if '<select' in field else box.evaluate('(el, v) => { el.value = v; }', typed[at]) if '<x-' in field else box.fill(typed[at])
                         write('n', 'a', 'b')
                         if how == 'back':
                             page.goto('http://localhost/other')

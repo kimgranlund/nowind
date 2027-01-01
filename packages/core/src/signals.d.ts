@@ -136,11 +136,15 @@ export interface HydrateOptions<L extends PageLists<L> = PageLists> {
  * data, but not one a person has changed or is in. After Back or a reload the data is shown, except in the field a person is
  * in: the browser fills fields in again by their place, perhaps with another row's text. A select without an option for its
  * data may keep what the browser chose. A row whose ID isn't in the list or comes twice, or whose element or bound fields
- * aren't the template's, is taken out, with a warning in the console; that the rest of it is the same is up to the page. Other children stay. A field that a row's data doesn't have is shown as empty.
+ * aren't the template's, is taken out, with a warning in the console; that the rest of it is the same is up to the page.
+ * Other children stay. A field that a row's data doesn't have is shown as empty.
  *
  * What a person typed can't be told in an editable element with data-nw-text once they have left it, nor in a custom element
  * without a defaultValue property: there the data is shown. A form's reset goes to what the server wrote, and to empty in a
  * new row.
+ *
+ * While a page comes by Back or a reload, until its pageshow event, only what fires input counts as typed. So a custom
+ * element fires it for what a person does there, and what a script puts in a bound field in that time gives way to the data.
  *
  * data-nw-value sets an element's value property, to text, and to "" for null. A custom element's too: define yours before
  * this runs. An effect it starts by itself is its own to stop, when it leaves the page. A select whose options mount makes
