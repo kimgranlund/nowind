@@ -3,11 +3,14 @@ import { pageLinks } from "../build/discovery.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { allFiles } from "../build/build.mjs";
 import { createInterface } from "node:readline";
 
-async function preview(t) {
-  const server = spawn(process.execPath, ["apps/playground/serve.mjs", "0"], { stdio: ["ignore", "pipe", "inherit"] });
+async function preview(t, cwd = process.cwd()) {
+  const server = spawn(process.execPath, ["apps/playground/serve.mjs", "0"], { cwd, stdio: ["ignore", "pipe", "inherit"] });
   t.after(() => server.kill());
   const lines = createInterface({ input: server.stdout });
   const { value } = await lines[Symbol.asyncIterator]().next();
@@ -45,6 +48,28 @@ test("the dev server serves the Pages homepage, redirects and published routes",
   for (const path of ["/apps/docs/index.html", "/site/build/home.html", "/site/playground/serve.mjs",
     "/packages/tools/fixtures/", "/brand-system/logo-approval.md", "/missing"]) {
     assert.equal((await fetch(base + path)).status, 404, path);
+  }
+});
+
+test("the preview follows repeated atomic saves of root files", { timeout: 30000 }, async t => {
+  // Exercise real editor-style replacements without ever changing a working copy.
+  mkdirSync("review", { recursive: true });
+  const fixture = mkdtempSync(join(process.cwd(), "review", "root-save-"));
+  t.after(() => rmSync(fixture, { recursive: true, force: true }));
+  for (const file of allFiles(process.cwd())) cpSync(file, join(fixture, file));
+  const base = await preview(t, fixture);
+  const read = async () => (await fetch(base + "/llms.txt")).text();
+  assert.equal(await read(), readFileSync("llms.txt", "utf8"));
+  for (const text of ["first save", "second save", "third save"]) {
+    writeFileSync(join(fixture, "incoming"), text);
+    renameSync(join(fixture, "incoming"), join(fixture, "llms.txt"));
+    let actual;
+    for (let i = 0; i < 30; i++) {
+      await delay(100);
+      actual = await read();
+      if (actual === text) break;
+    }
+    assert.equal(actual, text);
   }
 });
 

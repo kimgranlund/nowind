@@ -61,7 +61,11 @@ function watchInputs(dir) {
   }
 }
 for (const folder of ["apps", "packages"]) watchInputs(join(root, folder));
-for (const file of ["LICENSE", "llms.txt", "index.html"]) watch(join(root, file), invalidate);
+// Atomic saves replace the file and detach a watch on its old inode.
+const rootInputs = new Set(["LICENSE", "llms.txt", "index.html"]);
+watch(root, (_event, name) => {
+  if (!name || rootInputs.has(name)) invalidate();
+});
 
 function refresh() {
   if (!dirty) return;

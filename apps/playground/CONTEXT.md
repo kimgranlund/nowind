@@ -13,7 +13,7 @@ The class projection in `playground-agent.mjs` uses core by default and keeps ex
 
 After `npm run build`, run `npm run dev` and open `http://localhost:8765/`. The server uses the same [Pages stage](../../tooling/build/pages.mjs) as production, including the product, guides, Night Shift and sitemap. The legacy /site/ URL forwards to the root. The gateway still handles local API requests first.
 
-The server refreshes its private copy under review/ on the next request after a source edit. Rebuild generated assets after editing their inputs. Restart the server after changing an imported server or generator module. Only requesting the share PNG needs a browser.
+The server refreshes its private copy under review/ on the next request after a source edit. It watches the root directory for editors that replace files on save. Rebuild generated assets after editing their inputs. Restart the server after changing an imported server or generator module. Only requesting the share PNG needs a browser.
 
 ## The public server
 
