@@ -74,13 +74,13 @@ export function site_map_main(groups, href) {
   <div data-map-bar class="flex flex-wrap items-baseline gap-x-6 gap-y-2 py-4 bg-page">
     <h1 class="text-2xl font-bold font-display tracking-tight">Site map</h1>
     <div class="flex grow items-baseline gap-4 min-w-0" data-map-tools hidden>
-      <label class="flex grow items-center h-8 min-w-0 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-a2 text-base cursor-text transition"><i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px fg-neutral-11" aria-hidden="true"></i><input type="search" data-map-search autocomplete="off" spellcheck="false" placeholder="Find a page or a component" aria-label="Find a page or a component" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12"></label>
+      <label class="flex grow items-center gap-1 h-8 min-w-0 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-a2 text-base cursor-text transition"><i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px -me-1 fg-neutral-11" aria-hidden="true"></i><input type="search" data-map-search autocomplete="off" spellcheck="false" placeholder="Find a page or a component" aria-label="Find a page or a component" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12"></label>
       <span role="status" data-map-count class="shrink-0 text-sm fg-neutral-11">${count} pages</span>
     </div>
     <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="View" data-map-tools data-map-views hidden>${view("Tiles", "squares-four")}${view("List", "list-bullets")}</div>
   </div>
   <div data-map-body>
-    <nav aria-label="On this page" data-map-rail class="overflow-x-auto scrollbar-none">${groups.map(([name, pages]) => `<a href="#${slug(name)}" class="flex items-center justify-between gap-2 px-2 py-1 rounded-sm text-sm fg-neutral-11 hover:fg-neutral-12 no-underline state"><span>${name}</span><span data-map-number class="tabular-nums">${pages.length}</span></a>`).join("")}</nav>
+    <nav aria-label="On this page" data-map-rail class="overflow-x-auto scrollbar-none">${groups.map(([name, pages]) => `<a href="#${slug(name)}" class="flex items-center justify-between gap-1 min-h-8 px-4 py-1 rounded-sm border border-transparent text-base fg-neutral-11 hover:fg-neutral-12 no-underline state"><span>${name}</span><span data-map-number class="tabular-nums">${pages.length}</span></a>`).join("")}</nav>
     <div data-map-groups>${groups.map(([name, pages]) => `<section id="${slug(name)}" aria-labelledby="${slug(name)}-title" data-map-group><h2 id="${slug(name)}-title" class="pb-2 text-base font-semibold">${name}</h2><ul role="list" class="m-0 p-0 list-none">${pages.map(tile).join("")}</ul></section>`).join("\n")}
       <p data-map-none hidden class="text-base fg-neutral-11"></p></div>
   </div>

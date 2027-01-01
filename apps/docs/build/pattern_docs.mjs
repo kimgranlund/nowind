@@ -462,7 +462,7 @@ ${comment("AL", "accent-2", "Ada Lovelace", "Monday, 10:40", "After returns. I'v
         "components": ["table", "form-controls", "button"],
         "summary": "A table with a checkbox on each row. While rows are selected a bar across the top of the table says how many, and holds what can be done to all of them.",
         "html": `<div class="overflow-x-auto rounded-md bg-neutral-0 border border-transparent">
-  <div class="flex flex-wrap items-center gap-2 ps-5 pe-5 py-1.5 bg-accent-1-3 border-b border-neutral-2" role="region" aria-label="Selection">
+  <div class="flex flex-wrap items-center gap-3 ps-5 pe-5 py-1.5 bg-accent-1-3 border-b border-neutral-2" role="region" aria-label="Selection">
     <span class="grow text-base fg-accent-1-12 tabular-nums" role="status">2 folders selected</span>
     <button class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer ps-0 pe-3.5"><i class="icon ph ph-archive size-7 p-1 -ms-px"></i><span>Archive</span></button>
     <button class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer ps-0 pe-3.5"><i class="icon ph ph-trash size-7 p-1 -ms-px"></i><span>Delete</span></button>
@@ -698,7 +698,7 @@ ${DRAG_SCRIPT}`,
         "components": ["card", "button", "icon-button"],
         "summary": "The services an account is linked to, one per row: the service's mark with a check on its corner once connected, its name and state, and one action, Use or Connect.",
         "html": `<section class="flex flex-col max-w-form rounded-md bg-neutral-1 border border-transparent" aria-labelledby="pat-conn">
-  <div class="flex items-center gap-1 ps-6 pe-3 py-3">
+  <div class="flex items-center gap-3 ps-6 pe-3 py-3">
     <h3 id="pat-conn" class="grow text-lg font-semibold">Your connectors</h3>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Browse connectors"><i class="icon ph ph-squares-four size-8 p-1.5 -m-px"></i></button>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Close"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>

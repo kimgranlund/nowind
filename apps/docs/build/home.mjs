@@ -11,7 +11,7 @@ const block = (html, start, end) => {
   return html.slice(i, j).trimEnd();
 };
 
-const iconRenderer = (icons) => (key, size = "size-5") => icons[key].replace("<svg ", `<svg aria-hidden="true" class="${size} shrink-0" `);
+const iconRenderer = (icons) => (key, size = "size-8 p-1.5 -m-px max-w-none") => icons[key].replace("<svg ", `<svg aria-hidden="true" class="${size} shrink-0" `);
 
 export const brandMark = (logo) => logo.trim().replace('role="img" aria-label="Nowind"', 'aria-hidden="true" class="size-5"');
 

@@ -307,16 +307,16 @@ export function pickerFrame({ name, menus, src, button, help, head, setupNote, m
   ground = "tier-product flex flex-col items-center justify-center min-h-36 p-4 rounded-sm border border-neutral-3 bg-neutral-1" }) {
   const compact = Object.keys(src).map(way => `<option value="${way}">${labels[way]}</option>`).join("");
   const tabs = Object.keys(src).map(way =>
-    `<button type="button" data-way="${way}" aria-pressed="${way === "utilities"}" class="inline-flex items-center h-full px-2.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>${labels[way]}</span></button>`).join("");
+    `<button type="button" data-way="${way}" aria-pressed="${way === "utilities"}" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>${labels[way]}</span></button>`).join("");
   return `<details class="group">
-    <summary class="flex items-center gap-1 w-fit text-sm font-mono fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${help}</summary>
+    <summary class="flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent w-fit text-sm font-mono fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${help}</summary>
     <div class="pt-2 flex flex-col gap-2"><p class="text-base max-w-text">${setupNote} <a href="docs-home.html#start">Get started</a></p>
     <figure data-doc-code class="flex flex-col min-w-0 rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden">
       <figcaption class="flex items-center justify-between gap-2 ps-4 pe-1 py-1 border-b border-neutral-3"><span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">head.html</span><span class="inline-flex items-center h-8 pe-3 text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span></figcaption>
       <pre class="px-4 py-3 whitespace-pre-wrap wrap-anywhere text-sm font-mono"><code>${esc(head)}</code></pre>
     </figure></div>
   </details>
-  <div data-picker-only hidden class="grid ${caseNote ? "grid-cols-1 max-w-form w-full" : "grid-cols-4"} gap-3">${menus.map(select).join("")}</div>${caseNote ? `
+  <div data-picker-only hidden class="grid ${caseNote ? "grid-cols-1 max-w-form w-full" : "grid-cols-4"} gap-4">${menus.map(select).join("")}</div>${caseNote ? `
   <noscript><p class="fg-neutral-11 max-w-text">This preview shows the starting state. Enable JavaScript to switch examples and try the scripted behavior.</p></noscript>
   <p data-picker-only hidden data-case-note class="fg-neutral-11 max-w-text">${esc(caseNote)}</p>` : ""}
   <div data-example id="live" class="${ground}">${markup}</div>
@@ -355,7 +355,7 @@ export function picker(contract, version) {
       link: "These links go to real destinations. External opens the Nowind repository in a new tab.",
       toolbar: "Tab into the row. Use the arrow keys to move and Space to toggle a format. Insert and Link only report your choice.",
       "context-menu": "Right-click the area, focus it and press Shift+F10, or use the actions button. Choose Layer to try checks and a submenu.",
-      button: "Change the classes to adjust the button.",
+      button: "Choose an icon, then change Size. The square cell grows with the button while the glyph stays the same size.",
       "split-button": "The arrow opens the menu. Give each menu a unique id and match its button’s popovertarget. Connect data-action to your own handler.",
       "button-group": "Try each action. The group has one name and each button has its own command.",
       "icon-button": "Press the icon to check its accessible name. Choosing Danger switches the action to Delete.",
