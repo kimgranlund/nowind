@@ -1,0 +1,1 @@
+- **Copied Docs examples keep their own links.** When you paste a second example, buttons target its dialogs, table cells point to its headers, and SVG fills and filters use its own definitions. Links to other files stay intact.

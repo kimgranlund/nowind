@@ -496,13 +496,22 @@ export const BREAKS = [
   ["selection leaves the old model label", "apps/docs/build/examples-conversation.mjs", s => s.replace('textContent = option.dataset.value;', 'textContent = "Fast";'), "Composer and Agent sessions focus the selected model and let Tab leave"],
   ["SVG link points at the original", "apps/docs/build/composition-reference.mjs",
     s => s.replace(' || name === "xlink:href"', ''), "copy prefixes ignore prose and preserve SVG and empty fragment links"],
-  // Run the browser break wherever the component suite drives Chrome.
+  ["copied dialog command targets the first instance", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('|commandfor|', '|'), "copied commands and descriptions resolve local IDs across whitespace"],
+  ["copied attribute names become case sensitive", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('name.toLowerCase()', 'name'), "copied inputs preserve attribute case and unquoted values"],
+  ["copied SVG paint targets the first instance", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('before + next(id) + after', 'before + id + after'), "copied CSS and SVG URLs point to local definitions"],
+  // Run the browser breaks wherever the component suite drives Chrome.
   ...(process.env.GITHUB_JOB === "gates" || process.env.NOWIND_CHROME ? [
     ["Escape closes the outer chat with the model list", "apps/docs/docs/p-floating-agent-session.md",
       s => s.replace('if (event.key === "Escape") {', 'if (event.key === "Escape") { trigger.closest("[popover]").hidePopover();'),
       "Floating agent session selects a model and closes its popovers in order"],
     ["Shift+Tab from the trigger enters the list instead of leaving", "apps/docs/docs/p-floating-agent-session.md",
       s => s.replace("if (event.shiftKey) return menu.hidePopover();", ""),
+      "Floating agent session selects a model and closes its popovers in order"],
+    ["Escape bubbles to the second floating chat", "apps/docs/docs/p-floating-agent-session.md",
+      s => s.replace(/(### Second instance[\s\S]*?if \(event.key === "Escape"\) \{\s*event.preventDefault\(\);)\s*event.stopPropagation\(\);/, "$1"),
       "Floating agent session selects a model and closes its popovers in order"],
   ] : []),
 ];
