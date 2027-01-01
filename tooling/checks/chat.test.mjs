@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
 import * as talk from "../../apps/playground/agent-chat/talk.js";
+import { LIMITS } from "../../apps/playground/server/server.mjs";
 import { markdown } from "../../apps/playground/agent-chat/markdown.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -183,6 +184,19 @@ test("a very long answer goes with its end, and what doesn't fit stays behind", 
   const all = Array.from({ length: 31 }, (_, i) => m(i % 2 ? "assistant" : "user", `${i} ${"é".repeat(2000)}`)), got = talk.sent(all, { most: 20, room: 48 * 1024 });
   assert.equal(got[0].role, "user"); assert.equal(got.at(-1), got.find((x) => x.content.startsWith("30 "))); assert.ok(got.length >= 9 && new TextEncoder().encode(JSON.stringify(got)).length <= 48 * 1024);
   assert.deepEqual(talk.sent([m("user", "a"), m("assistant", "b"), m("user", long)], { chars: 20000, room: 10 }), [m("user", long)]);
+});
+test("a talk fits in what each server takes, with what goes beside it", () => {
+  const m = (role, content) => ({ role, content }), gateways = ["agent-chat", "studio"].map((name) => JSON.parse(readFileSync(join(root, `apps/playground/${name}/gateway.json`), "utf8")).limits);
+  for (const { maxMessages: most, maxMessageChars: chars, maxRequestBytes: bytes } of gateways) assert.deepEqual(talk.HERE, { most, chars, bytes });
+  assert.deepEqual([talk.PUBLIC.most, talk.PUBLIC.bytes, talk.PUBLIC.chars], [LIMITS.maxMessages, LIMITS.maxBytes, gateways[1].maxMessageChars]);
+  for (const limits of [talk.HERE, talk.PUBLIC]) for (const drawing of [0, 50000]) for (const letter of ["x", "é", "あ", "\n", "😀"]) for (const long of [3000, 15000, 30000]) {
+    const beside = { model: "m", surfaces: { a: "x".repeat(drawing) } }, all = Array.from({ length: 99 }, (_, i) => m(i % 2 ? "assistant" : "user", i % 2 ? letter.repeat(long / letter.length) : `${i}`)), got = talk.sent(all, limits, beside);
+    const size = Buffer.byteLength(JSON.stringify({ ...beside, messages: got })); assert.ok(size <= limits.bytes, `${letter} ${long}: ${size}`); assert.ok(got.length > 2, `${letter} ${long}: ${got.length}`); assert.equal(got[0].role, "user"); assert.equal(got.at(-1).content, "98"); assert.ok(got.every((x) => x.content.length <= limits.chars));
+  }
+});
+test("the end of an answer goes along when its question is too long", () => {
+  const m = (role, content) => ({ role, content }), long = (n) => `${"あ".repeat(n)}end`;
+  for (const [asked, answered] of [[6000, 11000], [10, 16500]]) { const got = talk.sent([m("user", long(asked)), m("assistant", long(answered)), m("user", talk.GO_ON)], talk.PUBLIC); assert.deepEqual(got.map((x) => x.role), ["user", "assistant", "user"]); assert.match(got[1].content, /あend$/); assert.ok(Buffer.byteLength(JSON.stringify(got)) <= talk.PUBLIC.room); }
 });
 test("a long talk still gets its answer", async () => {
   for (const far of [false, true]) {

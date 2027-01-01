@@ -1,1 +1,1 @@
-- **A long chat in the playground keeps going.** One very long answer, or a long talk on the public server, no longer makes every later message fail. The agent gets the newest part that fits.
+- **A long chat in the playground keeps going.** One very long answer, or a long talk in all, no longer makes every later message fail. The agent gets the newest part that fits.
