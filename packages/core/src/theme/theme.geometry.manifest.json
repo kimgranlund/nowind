@@ -8,7 +8,16 @@
       "--radius-units",
       "--corner-factor",
       "--corner-shape",
-      "--border-width"
+      "--border-width",
+      "--control-height-steps",
+      "--control-side-padding-units",
+      "--control-icon-padding-units",
+      "--control-part-gap-units",
+      "--control-radius-units",
+      "--control-thirds",
+      "--layout-factor",
+      "--label-line",
+      "--body-line"
     ],
     "public": [
       "--radius-{2xs,xs,sm,md,lg,xl}",
@@ -24,10 +33,69 @@
       "--control-height-{sm,lg}",
       "--control-padding",
       "--icon-{sm,md,lg}",
-      "--icon-box"
+      "--icon-box",
+      "--step",
+      "--control-unit",
+      "--control-side-padding",
+      "--control-icon-padding",
+      "--control-part-gap",
+      "--control-radius",
+      "--layout-unit",
+      "--control-gap",
+      "--field-label-gap",
+      "--field-group-gap",
+      "--card-content-inset",
+      "--page-content-inset",
+      "--icon-small",
+      "--icon-medium",
+      "--icon-large",
+      "--medium-icon-outer-inset",
+      "--medium-icon-clearance"
     ]
   },
   "source": "affine-ui tokens/control, tokens/levels, tokens/tiers, tokens/radius",
+  "linked": {
+    "version": "linked-spacing-examples-v1",
+    "decision": "https://github.com/kimgranlund/affine-ui/issues/190",
+    "owner": "Affine UI maintainers, D265",
+    "reference": "https://github.com/kimgranlund/affine-ui/blob/6f2661825c6732e8be2a65fa1e6d56283fff339b/tokens/control/linked-spacing-cases.json",
+    "selector": "[data-spacing=\"linked\"]",
+    "migration": "Start new themes with data-spacing=\"linked\". Omission keeps classic geometry. Remove the attribute to undo. Numeric utilities keep counting text steps.",
+    "scope": "Inputs inherit. Set them on the linked region, a scope, tier, toolbar or control. The local body sets the text step, including fluid and tier changes. Layout uses that step without another tier multiplier.",
+    "inputs": [
+      {"token": "--control-height-steps", "value": 8, "use": "Text steps in the linked minimum height. Choose 7, 8, 9, 10 or 12. Nested actions use 6."},
+      {"token": "--control-side-padding-units", "value": 2, "use": "Control units inside each text end when thirds is off."},
+      {"token": "--control-icon-padding-units", "value": 2, "use": "Control units inside each icon end."},
+      {"token": "--control-part-gap-units", "value": 2, "use": "Control units between adjacent parts in a linked control."},
+      {"token": "--control-radius-units", "value": 1.5, "use": "Linked corner in control units. Use 0 for square or 4 for a pill."},
+      {"token": "--control-thirds", "value": 0, "use": "Set 1 to pad exposed text ends by one third of height plus capped radius. Set 0 for unit padding."},
+      {"token": "--layout-factor", "value": 1, "use": "Text steps per layout unit. Use 0.75 for compact, 1 for standard or 1.25 for roomy."},
+      {"token": "--label-line", "value": 1.25, "use": "Line-height ratio for linked control text."},
+      {"token": "--body-line", "value": 1.5, "use": "Line-height ratio for reading text."}
+    ],
+    "roles": [
+      {"term": "Text step", "token": "--step", "classic": "--spacing", "unit": "local body ÷ 4", "scope": "type", "change": "alias", "use": "Text step in linked spacing (type), local body ÷ 4."},
+      {"term": "Control height", "token": "--control-height", "classic": "--control-height", "unit": "8 steps by default", "scope": "control", "change": "changed", "use": "Control height in linked spacing (control), 8 steps by default."},
+      {"term": "Control unit", "token": "--control-unit", "classic": null, "unit": "height ÷ 8", "scope": "control", "change": "new", "use": "Control unit in linked spacing (control), height ÷ 8."},
+      {"term": "Side padding", "token": "--control-side-padding", "classic": "--control-padding", "unit": "2 control units or thirds", "scope": "text end", "change": "changed", "use": "Side padding in linked spacing (text end), 2 control units or thirds."},
+      {"term": "Icon padding", "token": "--control-icon-padding", "classic": "--control-icon-padding", "unit": "2 control units", "scope": "icon end", "change": "changed", "use": "Icon padding in linked spacing (icon end), 2 control units."},
+      {"term": "Part gap", "token": "--control-part-gap", "classic": "--gutter", "unit": "2 control units", "scope": "adjacent parts", "change": "changed", "use": "Part gap in linked spacing (adjacent parts), 2 control units."},
+      {"term": "Corner radius", "token": "--control-radius", "classic": "--radius-sm", "unit": "1.5 control units, capped at half the height", "scope": "control", "change": "changed", "use": "Corner radius in linked spacing (control), 1.5 control units, capped at half the height."},
+      {"term": "Layout unit", "token": "--layout-unit", "classic": null, "unit": "step × layout factor", "scope": "layout", "change": "new", "use": "Layout unit in linked spacing (layout), step × layout factor."},
+      {"term": "Control gap", "token": "--control-gap", "classic": "--row-gap", "unit": "2 layout units", "scope": "row", "change": "changed", "use": "Control gap in linked spacing (row), 2 layout units."},
+      {"term": "Field label gap", "token": "--field-label-gap", "classic": "--field-gap", "unit": "1 step", "scope": "field", "change": "changed", "use": "Field label gap in linked spacing (field), 1 step."},
+      {"term": "Field group gap", "token": "--field-group-gap", "classic": "--group-gap", "unit": "4 layout units", "scope": "group", "change": "changed", "use": "Field group gap in linked spacing (group), 4 layout units."},
+      {"term": "Card content inset", "token": "--card-content-inset", "classic": "--surface-padding", "unit": "6 layout units", "scope": "card", "change": "changed", "use": "Card content inset in linked spacing (card), 6 layout units."},
+      {"term": "Page content inset", "token": "--page-content-inset", "classic": "--page-margin", "unit": "8 layout units", "scope": "page", "change": "changed", "use": "Page content inset in linked spacing (page), 8 layout units."},
+      {"term": "Label line", "token": "--label-line", "classic": null, "unit": "1.25 × local text", "scope": "control", "change": "new", "use": "Label line in linked spacing (control), 1.25 × local text."},
+      {"term": "Reading line", "token": "--body-line", "classic": null, "unit": "1.5 × local text", "scope": "type", "change": "new", "use": "Reading line in linked spacing (type), 1.5 × local text."},
+      {"term": "Small icon", "token": "--icon-small", "classic": null, "unit": "4 steps", "scope": "control glyph", "change": "new", "use": "Small icon in linked spacing (control glyph), 4 steps."},
+      {"term": "Medium icon", "token": "--icon-medium", "classic": null, "unit": "5 steps", "scope": "control glyph", "change": "new", "use": "Medium icon in linked spacing (control glyph), 5 steps."},
+      {"term": "Large icon", "token": "--icon-large", "classic": null, "unit": "6 steps", "scope": "control glyph", "change": "new", "use": "Large icon in linked spacing (control glyph), 6 steps."},
+      {"term": "Medium icon outer inset", "token": "--medium-icon-outer-inset", "classic": null, "unit": "(height − medium icon) ÷ 2", "scope": "square button", "change": "new", "use": "Medium icon outer inset in linked spacing (square button), (height − medium icon) ÷ 2."},
+      {"term": "Medium icon clearance", "token": "--medium-icon-clearance", "classic": null, "unit": "outer inset − border", "scope": "square button", "change": "new", "use": "Medium icon clearance in linked spacing (square button), outer inset − border."}
+    ]
+  },
   "scopes": {
     "selector": ":root, .scope, .tier-product, .tier-content, .tier-brand",
     "rule": "--F is declared twice: :root { --F: var(--text-base) } follows the fluid type scale; .scope { --F: 1em } follows the scope's font-size. Everything derived is declared on :root and on every .scope, so it recomputes in both. --F is registered with @property as a <length>, so it resolves to px."
@@ -656,6 +724,7 @@
     "use": "Masks for the drawn indicators: the caret class, the select's picker icon and the selected option's checkmark. Each is painted in currentColor at --icon-sm."
   },
   "geometryContract": {
+    "linked": "Use linked.roles inside data-spacing=linked. One gap per pair. Measure each exposed end inside its border. A square icon-only button centers a glyph without adding padding or another gap. Height is a minimum for text.",
     "description": "Which height, padding, gap and corner each kind of part in an example takes, so every part of one kind is built the same way. The rows read the Affine geometry above: control height 8 spacing units (2n), margin M, inset M − border, radii one M × --corner-factor apart. A lint and a rendered pass (?audit=geometry) will check the examples against it. Every row is written in regular (primitive) classes, the ones examples use: control lengths, space steps, radius steps and rounded-inner.",
     "kinds": [
       {
@@ -840,6 +909,7 @@
     ]
   },
   "layoutContract": {
+    "linked": "Independent controls take one control gap. Joined actions touch. Field labels use one text step. Groups, cards and pages follow layout, independently of height.",
     "description": "How parts sit on the page at every width and root size. ?audit=layout measures each rule on the rendered page; node tooling/checks/review.mjs form runs it over every page at 375, 768 and 1280px and 12, 16 and 18px roots.",
     "rules": [
       {

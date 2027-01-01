@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { loadContracts } from "../checks/contracts.mjs";
+import { linkedDefaults, linkedIcons, linkedControls } from "./linked.mjs";
 import { packStyles } from "./packages.mjs";
 import { partClasses, withDefaults } from "../../packages/components/lib/render.mjs";
 import { dirname, join } from "node:path";
@@ -732,6 +733,7 @@ const DEFAULTS_CSS = [
   `:where(button[data-tone]) { background-color: var(--_tone-solid, ${DT["button-bg"]}); color: var(--_tone-on, ${DT["button-fg"]}); }`,
   `@media (hover: hover) { :where(button[data-tone]):where(:not(:disabled)):hover { background-color: var(--_tone-solid-hover, ${DT["button-bg-hover"]}); } }`,
   `:where(button[data-tone]):where(:not(:disabled)):active { background-color: var(--_tone-solid-hover, ${DT["button-bg-active"]}); }`,
+  linkedDefaults(BUTTONS, TEXT_INPUT),
 ].map((r) => "  " + r).join("\n");
 
 // The focus ring is the main accent, which hardly shows on an accent band: what sits on one takes the black that stays put
@@ -1038,6 +1040,7 @@ out.push(`  .state:active::after { opacity: var(--state-active); }`);
 out.push(`  .state:is(:disabled, [aria-disabled="true"])::after { opacity: 0; }`);
 out.push(`  .focus\\:not-sr-only:focus, .focus-visible\\:not-sr-only:focus-visible { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }`);
 out.push("  :where(.icon) { width: var(--icon-box); height: var(--icon-box); }");
+out.push(linkedIcons(), linkedControls("contracts"));
 out.push("  .icon::before { font-size: 100cqmin; }");
 out.push("  .icon > svg { width: 100%; height: 100%; fill: currentColor; }");
 out.push("  .items-first-line > .icon { height: var(--first-line); }");

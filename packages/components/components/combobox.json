@@ -59,7 +59,8 @@
           "id": "{id}",
           "list": "{id}-list",
           "value": "{value}",
-          "placeholder": "{placeholder}"
+          "placeholder": "{placeholder}",
+          "data-nw-control": "input"
         }
       },
       {
@@ -79,7 +80,10 @@
           }
         ]
       }
-    ]
+    ],
+    "attrs": {
+      "data-nw-field": true
+    }
   },
   "states": {
     "focus": {

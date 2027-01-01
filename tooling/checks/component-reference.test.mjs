@@ -11,6 +11,7 @@ import { markdown } from "../../apps/docs/build/component-reference.mjs";
 // GitHub runner's Chrome and whenever a local Chrome binary is supplied.
 if (process.env.GITHUB_JOB === "gates" || process.env.NOWIND_CHROME) {
   await import("./model-picker.test.mjs");
+  await import("./linked-spacing.test.mjs");
 }
 
 const record = slug => component_record(COMPONENTS.find(c => c.slug === slug));

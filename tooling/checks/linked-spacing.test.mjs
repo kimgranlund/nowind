@@ -1,0 +1,367 @@
+// Run after npm run build. The CI gates job supplies Chrome.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { browser } from "./chrome.mjs";
+import { render, renderTree } from "../../packages/components/lib/render.mjs";
+
+const read = (path) => readFileSync(path, "utf8");
+const json = (path) => JSON.parse(read(path));
+const fixture = json("tooling/checks/linked-spacing-cases.json");
+const core = "packages/core/dist";
+const catalog = json("packages/catalogs/dist/nowind.catalog.runtime.json");
+const contracts = Object.fromEntries(Object.values(catalog.contracts).map(c => [c.id, c]));
+const component = (id, props) => render(contracts[id], props || json(`packages/components/components/${id}.json`).examples[0].props);
+
+function page() {
+  const pattern = json("packages/patterns/patterns/invite-form.json");
+  const text = (props, i) => component("text-field", { id: "field" + i, label: "Amount", ...props });
+  const rows = [
+    { icon: "plus", prefix: "USD", suffix: "kg", endIcon: "minus" },
+    { prefix: "USD", endIcon: "minus" },
+    { icon: "plus", suffix: "kg" },
+    { icon: "plus", children: ['<button type="button" popovertarget="tags">Tag</button>'], suffix: "kg" },
+  ];
+  const svg = '<svg width="20" height="20" aria-hidden="true"></svg>';
+  const action = (cls) => `<button type="button" class="${cls}">${svg}<span>Add</span></button>`;
+  const controls = [
+    action(""), action("btn"), component("button", { label: "Add", icon: "plus" }),
+    component("button", { label: "Add", endIcon: "plus" }),
+    component("button", { label: "Add", icon: "plus", endIcon: "plus" }),
+    component("button", { label: "Add" }),
+  ];
+  const layouts = [undefined, "auto", "none", "3xs", "2xs", "xs", "sm", "md", "lg"].map((gap, i) =>
+    component("row", { gap, children: [controls[2], controls[5]] }) +
+    component("column", { gap, children: [text({}, "a" + i), text({}, "b" + i)] })).join("");
+  return `<!doctype html><style>${read(core + "/nowind.all.min.css")}</style>
+  <main><div id="legacy" class="scope" style="font-size:16px">${action("")}</div>
+  <div id="profile" class="scope" data-spacing="linked">
+    <div id="buttons">${controls.join("")}</div>
+    <div id="mixed" style="--control-thirds:1">
+      <button aria-label="Add teammate">${svg}Add teammate</button>
+      <button><svg hidden></svg><span>Add</span><svg class="hidden"></svg></button>
+      <button style="--button-radius:16px"><span>Add</span></button>
+      <input aria-label="Amount" style="--field-radius:9999px">
+    </div>
+    <div id="squares"><button aria-label="Add">${svg}</button><button class="icon-btn" aria-label="Add">${svg}</button>${component("icon-button", { label: "Add", icon: "plus" })}</div>
+    <div id="fields"><input aria-label="Amount"><div class="field"><input class="p-0 border-0" aria-label="Amount"></div>${text({}, 4)}</div>
+    <div id="native"><select aria-label="Unit"><option>kg</option></select><textarea aria-label="Note"></textarea></div>
+    <div id="parts">${rows.map(text).join("")}</div>
+    <div id="tags" popover>Tags</div>
+    <div id="more">${["number-field", "password-field", "combobox", "select", "tag-input", "button-group", "split-button"].map(id => component(id)).join("")}</div>
+    <div id="invite">${renderTree(pattern.tree, contracts, { data: pattern.data })}</div>
+    <div id="runtime"></div>
+    <template id="extra">
+      <div id="layouts">${layouts}</div>
+      <div id="narrow" style="width:130px">${text({ prefix: "Verrechnungskonto", suffix: "Einzeltransaktionsbetrag", value: "123456789" }, 5)}</div>
+      <div id="conditional" style="--control-thirds:1">${text({ endIcon: "minus" }, 6)}</div>
+      <form id="plain">
+        <input type="hidden" name="session">
+        <label for="amount">Amount</label><input id="amount">
+        <label for="option">Option</label><select id="option"><option>One</option></select>
+        <div><label for="wrapped">Wrapped</label><input id="wrapped"></div>
+        <label for="note">Note</label><textarea id="note"></textarea>
+      </form>
+      <form id="groups">
+        <div><label for="first">First</label><input id="first"></div>
+        <div><label for="second">Second</label><input id="second"></div>
+      </form>
+    </template>
+    <div role="toolbar" aria-label="Edit" style="--control-height-steps:10;--control-part-gap-units:3">${action("")}${action("")}</div>
+    <button class="h-8 px-4 gap-2">Literal</button>
+  </div></main>`;
+}
+
+// This function runs in the browser against the packaged CSS and rendered HTML.
+function measure(cases) {
+  const one = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
+  const root = one("#profile"), style = el => getComputedStyle(el), r = el => el.getBoundingClientRect();
+  const probe = document.createElement("div");
+  root.append(probe);
+  const length = token => {
+    probe.style.width = token.endsWith("line") ? `calc(var(--${token}) * 1em)` : `var(--${token})`;
+    return r(probe).width;
+  };
+  const errors = [];
+  let name = "", count = 0;
+  const check = (label, value, want, tolerance = 0.02) => {
+    count++;
+    if (!Number.isFinite(value) || Math.abs(value - want) > tolerance) errors.push(`${name} ${label}: ${value}, expected ${want}`);
+  };
+  const gap = (a, b) => style(a).direction === "rtl" ? r(a).left - r(b).right : r(b).left - r(a).right;
+  const tokens = {
+    textStep: "step", controlHeight: "control-height", controlUnit: "control-unit", layoutUnit: "layout-unit",
+    labelLine: "label-line", bodyLine: "body-line", iconSmall: "icon-small", iconMedium: "icon-medium", iconLarge: "icon-large",
+    mediumIconOuterInset: "medium-icon-outer-inset", mediumIconClearance: "medium-icon-clearance", controlRadius: "control-radius",
+    textEnd: "control-side-padding", iconEnd: "control-icon-padding", partGap: "control-part-gap", controlGap: "control-gap",
+    fieldLabelGap: "field-label-gap", fieldGroupGap: "field-group-gap", cardInset: "card-content-inset", pageInset: "page-content-inset",
+  };
+  for (const { id, inputs: i, expectedPx: expected } of cases) {
+    name = id;
+    root.style.cssText = `font-size:${i.bodyPx}px;--control-height-steps:${i.heightSteps};--layout-factor:${i.layoutFactor};--border-width:${i.borderPx}px;--control-radius-units:${{ linked: 1.5, square: 0, pill: 4 }[i.corner]};--control-thirds:${+(i.textPadding === "thirds")};--control-part-gap-units:${i.partGapUnits}`;
+    for (const [key, token] of Object.entries(tokens)) check(key, length(token), expected[key]);
+    for (const dir of ["ltr", "rtl"]) {
+      root.dir = dir;
+      name = id + " " + dir;
+      for (const [index, el] of all("#buttons > *, #fields > input, #fields > .field, #fields [data-nw-control]").entries()) {
+        const s = style(el), parts = [...el.children];
+        check(index + " height", r(el).height, expected.controlHeight);
+        check(index + " radius", parseFloat(s.borderTopLeftRadius), expected.controlRadius);
+        check(index + " line", parseFloat(s.lineHeight), expected.labelLine);
+        check(index + " start", parseFloat(s.paddingInlineStart), parts[0]?.matches("svg,.icon") ? expected.iconEnd : expected.textEnd);
+        check(index + " end", parseFloat(s.paddingInlineEnd), parts.at(-1)?.matches("svg,.icon") ? expected.iconEnd : expected.textEnd);
+        for (const [j, el] of parts.entries()) if (j) check(index + " gap", gap(parts[j - 1], el), expected.partGap);
+      }
+      for (const el of all("#native > *")) {
+        for (const side of ["paddingInlineStart", "paddingInlineEnd"]) check(el.localName + " " + side, parseFloat(style(el)[side]), expected.textEnd);
+      }
+      for (const el of all("#squares > *")) {
+        const glyph = el.firstElementChild;
+        check("name", +!!el.getAttribute("aria-label"), 1);
+        check("square", r(el).width, r(el).height);
+        check("target", r(el).height, expected.controlHeight);
+        check("glyph", r(glyph).width, expected.iconMedium);
+        check("center", r(glyph).left - r(el).left, expected.mediumIconOuterInset);
+      }
+      for (const [j, box] of all("#parts [data-nw-control]").entries()) {
+        const kids = [...box.children].map(el => el.matches(".contents") ? el.firstElementChild : el);
+        check("part height " + j, r(box).height, expected.controlHeight);
+        check("parts " + j, kids.length, [5, 3, 3, 4][j]);
+        for (let k = 1; k < kids.length; k++) check("pair " + j + "/" + k, gap(kids[k-1], kids[k]), expected.partGap);
+      }
+      for (const el of all("[data-nw-field]")) check("label gap", parseFloat(style(el).gap), expected.fieldLabelGap);
+      for (const el of all("[data-nw-joined]")) check("joined", gap(el.children[0], el.children[1]), 0);
+      check("invite row keeps xs", parseFloat(style(one("#invite [data-nw-layout=row]")).gap), 3 * i.bodyPx / 4);
+    }
+  }
+  name = "inheritance";
+  root.style.cssText = "font-size:16px;--border-width:0px";
+  const linked = one("#buttons button"), classic = one("#legacy button"), toolbar = one("[role=toolbar]");
+  check("scoped", parseFloat(style(toolbar.firstElementChild).gap), 15);
+  check("outside", parseFloat(style(linked).gap), 8);
+  toolbar.removeAttribute("style");
+  root.style.setProperty("--control-height-steps", "12");
+  check("inherit", parseFloat(style(toolbar.firstElementChild).gap), 12);
+  check("borderless", r(linked).height, 48);
+  const literal = style(one(".h-8.px-4.gap-2"));
+  check("h-8", parseFloat(literal.height), 32);
+  check("px-4", parseFloat(literal.paddingInlineStart), 16);
+  check("gap-2", parseFloat(literal.columnGap), 8);
+  // Classic padding follows the theme even next to a linked region.
+  one("#legacy").append(probe);
+  const classicPadding = length("control-padding");
+  root.append(probe);
+  check("classic padding start", parseFloat(style(classic).paddingInlineStart), classicPadding);
+  check("classic padding end", parseFloat(style(classic).paddingInlineEnd), classicPadding);
+  check("classic part gap", parseFloat(style(classic).gap), 4);
+  for (const el of all("#buttons > :first-child, #native > *, #fields > input")) {
+    const token = el.matches("button") ? "--button-padding" : "--field-padding";
+    el.style.setProperty(token, "11px");
+    check(el.localName + " padding override", parseFloat(style(el).paddingInlineEnd), 11);
+    el.style.removeProperty(token);
+  }
+  for (const el of all("#more [data-nw-control]:not([data-nw-control=nested], [popover] *)")) check(el.localName, r(el).height, 48);
+  for (const el of all("#more [data-nw-control=nested]")) check("nested", r(el).height, 24);
+  linked.style.setProperty("--control-height", "40px");
+  check("local height", parseFloat(style(linked).gap), 10);
+  linked.style.removeProperty("--control-height");
+  root.style.removeProperty("--control-height-steps");
+  for (const el of all("#buttons > *, #fields > input, #fields > .field, #fields [data-nw-control]")) {
+    const token = el.matches("button") ? "--button-height" : "--field-height";
+    el.style.setProperty(token, "40px");
+    check(token, r(el).height, 40);
+    check(token + " inset", parseFloat(style(el).paddingInlineStart), 10);
+    check(token + " radius", parseFloat(style(el).borderTopLeftRadius), 7.5);
+    if (!el.matches("input")) check(token + " parts", parseFloat(style(el).gap), 10);
+    const peer = el === linked ? linked.nextElementSibling : linked;
+    check("sibling height", r(peer).height, 32);
+    check("sibling gap", parseFloat(style(peer).gap), 8);
+    el.style.removeProperty(token);
+  }
+  root.style.cssText = "font-size:16px";
+  const [named, hidden, pill, rounded] = all("#mixed > *");
+  check("named button with anonymous text", +(r(named).width > 32 && named.scrollWidth <= named.clientWidth + 1), 1);
+  check("hidden start", parseFloat(style(hidden).paddingInlineStart), 38 / 3);
+  check("hidden end", parseFloat(style(hidden).paddingInlineEnd), 38 / 3);
+  check("hidden glyph", r(hidden.firstElementChild).width, 0);
+  check("local button radius", parseFloat(style(pill).paddingInlineEnd), 16);
+  check("capped field radius", parseFloat(style(rounded).paddingInlineStart), 16);
+  const sample = one("#buttons [data-nw-control]");
+  sample.style.width = "100px";
+  sample.lastElementChild.textContent = "Nachrichtenbenachrichtigungen aktivieren";
+  check("label wraps", +(r(sample).height > 32 && sample.scrollWidth <= sample.clientWidth + 1), 1);
+  sample.style.width = "";
+  sample.lastElementChild.textContent = "Add";
+  for (const tier of ["product", "content", "brand"]) {
+    root.className = "tier-" + tier;
+    root.style.cssText = "";
+    const base = parseFloat(style(root).fontSize);
+    check(tier + " height", r(linked).height, base * 2);
+    check(tier + " padding", parseFloat(style(linked).paddingInlineStart), base / 2);
+    check(tier + " layout", length("page-content-inset"), base * 2);
+  }
+  root.className = "scope";
+  root.style.cssText = "font-size:16px";
+  root.append(one("#extra").content);
+  root.style.setProperty("--layout-factor", "1.25");
+  for (const layout of ["row", "column"]) {
+    const auto = layout === "row" ? 10 : 20;
+    const expected = [auto, auto, 0, 4, 8, 12, 16, 24, 32];
+    for (const [i, el] of all(`#layouts [data-nw-layout=${layout}]`).entries()) {
+      check(layout + " gap " + i, parseFloat(style(el).gap), expected[i]);
+      const [a, b] = el.children;
+      check(layout + " edges " + i, layout === "row" ? gap(a, b) : r(b).top - r(a).bottom, expected[i]);
+    }
+  }
+  // A native gap adds space between grid rows. Semantic margins separate
+  // groups only when a label and its field occupy different rows.
+  for (const [css, pairGap, mixedGap, wrapperGap] of [
+    ["", 4, 20, 20],
+    ["--form-gap:12px", 4, 12, 12],
+    ["--form-gap:0px", 4, 0, 0],
+    ["row-gap:0", 4, 20, 0],
+    ["row-gap:12px", 16, 32, 12],
+    ["row-gap:32px", 36, 52, 32],
+    ["--form-gap:0px;gap:12px", 16, 12, 12],
+  ]) {
+    const plain = one("#plain"), groups = one("#groups");
+    plain.style.cssText = groups.style.cssText = css;
+    check(css + " first label", r(one("#plain label")).top - r(plain).top, 0);
+    let last;
+    for (const label of all("#plain label, #groups label")) {
+      const form = label.closest("form");
+      check(css + " " + label.htmlFor, r(label.control).top - r(label).bottom, label.parentElement === plain ? pairGap : 4);
+      if (last?.form === form) check(css + " before " + label.htmlFor, r(label).top - r(last).bottom, form === plain ? mixedGap : wrapperGap);
+      last = label.control;
+    }
+  }
+  const narrow = one("#narrow"), editor = one("#field5");
+  for (const dir of ["ltr", "rtl"]) {
+    narrow.dir = dir;
+    for (const w of [130, 200, 360]) {
+      narrow.style.width = w + "px";
+      check("affixes fit " + w, +(narrow.scrollWidth <= w + 1), 1);
+      check("editable value " + w, +(r(editor).width >= 40), 1);
+    }
+    editor.focus();
+    editor.select();
+    check("editable selection", editor.selectionEnd - editor.selectionStart, editor.value.length);
+  }
+  const trail = one("#conditional .icon"), input = one("#field6"), before = r(input).width;
+  trail.classList.add("hidden");
+  check("hidden icon", r(trail).width, 0);
+  check("trailing thirds", parseFloat(style(input.parentElement).paddingInlineEnd), 38 / 3);
+  check("space returned", r(input).width - before, 20 + 8 + 8 - 38 / 3);
+  trail.classList.remove("hidden");
+  check("visible again", r(input).width, before);
+  const iconButton = one("#squares button"), glyph = iconButton.firstElementChild;
+  iconButton.insertAdjacentHTML("beforeend", "<span hidden>Add</span>");
+  for (const [size, width] of [["medium", 20], ["large", 24], ["small", 16]]) {
+    glyph.dataset.nwGlyph = size;
+    check(size + " actual glyph", r(glyph).width, width);
+    check(size + " named square", r(iconButton).width, 32);
+    check(size + " centered", r(glyph).left - r(iconButton).left, (32 - width) / 2);
+  }
+  iconButton.lastElementChild.hidden = false;
+  iconButton.lastElementChild.className = "hidden";
+  iconButton.prepend(iconButton.lastElementChild);
+  check("hidden first sibling", r(iconButton).width, 32);
+  root.style.removeProperty("--layout-factor");
+  root.removeAttribute("data-spacing");
+  for (const key of ["gap", "paddingInlineStart", "paddingInlineEnd", "height"]) check("undo " + key, parseFloat(style(linked)[key]), parseFloat(style(classic)[key]));
+  for (const dir of ["ltr", "rtl"]) {
+    root.dir = dir;
+    const trailing = all("#buttons [data-nw-control] > .icon:last-child, #parts [data-nw-control] > .icon:last-child");
+    check(dir + " trailing cells", trailing.length, 4);
+    for (const icon of trailing) {
+      const box = icon.parentElement;
+      check(dir + " end cell padding", parseFloat(style(box).paddingInlineEnd), 0);
+      check(dir + " end cell edge", dir === "rtl" ? r(icon).left - r(box).left : r(box).right - r(icon).right, 0);
+    }
+  }
+  linked.dataset.spacing = "linked";
+  linked.style.setProperty("--control-height-steps", "10");
+  check("opt in a single control", parseFloat(style(linked).gap), 10);
+  check("scoped radius", parseFloat(style(linked).borderTopLeftRadius), 7.5);
+  return { count, errors };
+}
+
+
+// Exercise event binding through the shipped runtime, including the transparent
+// wrappers it inserts between a row and its controls.
+async function interactions(catalog, runtime) {
+  const { Surface } = await import(runtime);
+  const root = document.querySelector("#runtime"), errors = [];
+  const one = selector => root.querySelector(selector);
+  const check = (ok, what) => { if (!ok) errors.push(what); };
+  root.dataset.spacing = "linked";
+  root.style.cssText = "--control-height-steps:10;--layout-factor:1.25";
+  const surface = new Surface(root, { catalog, contracts: catalog.contracts }, { onError: list => errors.push(...list) });
+  surface.apply({ createSurface: { surfaceId: "form", catalogId: "nowind" } });
+  surface.apply({ updateComponents: { surfaceId: "form", components: [
+    { id: "root", component: "Column", children: ["details", "password", "count", "tags", "selection", "country", "actions"] },
+    { id: "details", component: "TextField", label: "Amount", icon: "plus", prefix: "USD", suffix: "kg", endIcon: "minus" },
+    { id: "password", component: "PasswordField", label: "Password" },
+    { id: "count", component: "NumberField", label: "Seats", unit: "seats", min: 1, max: 12, value: 4 },
+    { id: "tags", component: "TagInput", label: "Topics", tags: ["design"] },
+    { id: "selection", component: "Select", label: "Role", options: ["Editor", "Viewer"], value: { path: "/role" } },
+    { id: "country", component: "Combobox", label: "Country", options: ["Finland", "Germany"] },
+    { id: "actions", component: "Row", children: ["ok", "cancel"] },
+    { id: "ok", component: "Button", label: "OK" },
+    { id: "cancel", component: "Button", label: "Cancel" },
+  ] } });
+  if (errors.length) return errors;
+  const gap = el => parseFloat(getComputedStyle(el).gap);
+  check(gap(one("[data-nw-layout=column]")) === 20, "group layout");
+  check(gap(one("[data-nw-layout=row]")) === 10, "row layout");
+  check(gap(one("[data-nw-field]")) === 4, "fixed label gap");
+  check(gap(one("[data-nw-control=field]")) === 10, "part gap");
+  one("[data-reveal]").click();
+  check(one("#form-password").type === "text", "show password");
+  one("[data-step=up]").click();
+  check(one("#form-count").value === "5", "number field");
+  one("select").selectedIndex = 1;
+  one("select").dispatchEvent(new Event("change", { bubbles: true }));
+  check(surface.data.role === "Viewer", "selection");
+  one("[data-remove]").click();
+  check(!one("[data-remove]"), "remove tag");
+  const input = one("#form-country");
+  input.focus();
+  check(input === document.activeElement && input.list.id === "form-country-list", "combobox focus and list");
+  check(one("label").control === one("#form-details"), "external label");
+  return errors;
+}
+
+test("linked-spacing-examples-v1, native controls, recipes, contracts and rollback", async () => {
+  assert.equal(fixture.cases.length, 13);
+  await browser(page(), async send => {
+    const { result, exceptionDetails } = await send("Runtime.evaluate", { expression: `(${measure})(${JSON.stringify(fixture.cases)})`, returnByValue: true });
+    assert.ifError(exceptionDetails?.exception?.description);
+    assert.ok(result.value.count > 260);
+    assert.deepEqual(result.value.errors.slice(0, 15), []);
+    // Load the same geometry audit as the Docs page. Explicit counts and linked
+    // defaults must both pass, and drift on either must be reported.
+    const audits = read("apps/docs/shared/site.js").split("// Audits:")[1].split("// Layout audit")[0];
+    const findings = await send("Runtime.evaluate", { expression: `
+      document.documentElement.dataset.audit = "geometry";
+      document.querySelector("#profile").dataset.spacing = "linked";
+      // Audits:${audits}
+      (() => {
+        const drift = () => window.nowindRunGeometryAudit().filter(x => x.rule === "linked-spacing");
+        const before = drift();
+        const rows = document.querySelectorAll("#layouts [data-nw-layout=row]");
+        rows[0].style.gap = rows[2].style.gap = "30px";
+        return [before, drift().length];
+      })()`, returnByValue: true });
+    assert.ifError(findings.exceptionDetails?.exception?.description);
+    assert.deepEqual(findings.result.value, [[], 2]);
+    await send("Runtime.evaluate", { expression: 'document.querySelector("#parts button").focus()' });
+    for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    const focus = await send("Runtime.evaluate", { expression: 'document.activeElement.matches("#field3:focus-visible")' });
+    assert.equal(focus.result.value, true);
+    const runtime = "data:text/javascript;base64," + Buffer.from(read("packages/a2ui/dist/js/a2ui.bundle.js")).toString("base64");
+    const active = await send("Runtime.evaluate", { expression: `(${interactions})(${JSON.stringify(catalog)}, "${runtime}")`, awaitPromise: true, returnByValue: true });
+    assert.ifError(active.exceptionDetails?.exception?.description);
+    assert.deepEqual(active.result.value, []);
+  });
+});

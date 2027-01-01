@@ -70,13 +70,17 @@
                 "attrs": {
                   "type": "button",
                   "data-remove": "{item}",
-                  "aria-label": "Remove {item}"
+                  "aria-label": "Remove {item}",
+                  "data-nw-control": "nested"
                 },
                 "children": [
                   {
                     "part": "x",
                     "element": "i",
-                    "class": "icon ph-bold ph-x p-0.5"
+                    "class": "icon ph-bold ph-x p-0.5",
+                    "attrs": {
+                      "data-nw-glyph": "small"
+                    }
                   }
                 ]
               }
@@ -91,9 +95,15 @@
               "placeholder": "{placeholder}"
             }
           }
-        ]
+        ],
+        "attrs": {
+          "data-nw-control": "tags"
+        }
       }
-    ]
+    ],
+    "attrs": {
+      "data-nw-field": true
+    }
   },
   "states": {
     "focus": {

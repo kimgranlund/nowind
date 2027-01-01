@@ -88,6 +88,22 @@ test("packed CSS agrees with the class, recipe and agent guides", t => {
       return JSON.parse(json);
     };
     const classes = manifest("classes"), recipes = manifest("nowind.recipes"), utilities = manifest("nowind");
+    const { linked } = manifest("theme.geometry");
+    const installed = path => JSON.parse(readFileSync(join(root, path), "utf8"));
+    const registry = installed("dist/manifests/tokens.registry.json");
+    assert.deepEqual(registry.themes.spacing, linked);
+    assert.deepEqual(JSON.parse(read("packages/catalogs/dist/components.manifest.json")).linked, linked);
+    assert.ok(installed("agents.json").rules.some(rule => rule.includes('data-spacing="linked"')));
+    const search = JSON.parse(read("site/shared/search.json"));
+    const reference = read("site/docs/reference.html");
+    assert.ok(reference.includes('id="linked"'));
+    for (const role of linked.roles) {
+      assert.ok(reference.includes(role.token), role.token);
+      assert.ok(search.some(([title, url]) => title.includes(role.token) && url === "docs/reference.html#linked"), role.token);
+      const record = registry.tokens.find(t => t.token === role.token);
+      assert.equal(record.linked.term, role.term);
+      assert.equal(record.linked.change, role.change);
+    }
     assert.deepEqual(classes.stylesheets, files);
     assert.deepEqual(utilities.setup.stylesheets, files);
     assert.deepEqual(utilities.setup.link, [files.core]);

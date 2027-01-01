@@ -208,6 +208,7 @@ If you are an agent writing markup with Nowind, this is the route. `AGENTS.md`, 
 
 Rules that keep generated markup on the system:
 
+- Start new themes with `data-spacing="linked"` on the root or a region. Two control units separate parts and two layout units separate controls. Use `nowind find --control-part-gap --json` to inspect the gap. The control stacks below describe classic spacing outside linked regions.
 - Use Tailwind's numeric spacing steps (`p-4`, `gap-2.5`); every length scales with the base size.
 - Text padding adapts to the corner at each edge. Use `px-cap` for both edges or `ps-cap` and `pe-cap` separately. The inset is `(height + min(radius, height / 2) / corner factor) / 3`. A 32px control gets 10.67px at square corners, about 14.06px at Nowind’s default curve and 16px at a round pill. Set `--corner-factor: 1` with `--corner-shape: round` for circular corners.
 - A control is `h-8` with `px-cap` and `rounded-sm text-base`, plus a border width (`border`, or `border border-transparent` on a fill). A leading icon makes it `ps-0 pe-cap`, and the icon a cell as tall as the control (`icon size-8 p-1.5 -ms-px`: the cell is its own space, so there is no gap); an icon-only control is `size-8 p-0` holding an `icon size-8 p-1.5 -m-px`. Wrap a label in a `<span>`.
@@ -219,6 +220,32 @@ Rules that keep generated markup on the system:
 Every file above is plain text on GitHub: read it from `https://raw.githubusercontent.com/kimgranlund/nowind/main/` followed by its path. Each release also ships the manifests in `dist/manifests/`, with `dist/manifests/index.json` naming each, so a tool reads a pinned version from the CDN (`https://cdn.jsdelivr.net/npm/nowind-ui@1.12.0/dist/manifests/index.json`).
 
 ## Theming
+
+### Linked control spacing
+
+Start a new theme with `data-spacing="linked"` on the root. Put the SVG or icon next to a `<span>` around the button label. The linked control supplies the gap. For an existing page, migrate a region at a time. Unconfigured pages keep classic geometry. Use a native button, a recipe or the rendered component contract. Leave out manual height, padding and gap classes to let linked geometry choose them.
+
+```html
+<div><button type="button">Keep classic</button></div>
+<div data-spacing="linked">
+  <div role="toolbar" aria-label="Edit" style="--control-height-steps: 10">
+    <button type="button">Undo</button>
+    <button type="button">Redo</button>
+  </div>
+  <button type="button">Save</button>
+</div>
+```
+
+At a 16px base, the first button keeps its classic padding and 32px height. Save has a 32px minimum and 8px padding. The toolbar has a 40px minimum and 10px padding in each button. Set `--control-part-gap-units: 3` there for 15px between a glyph and its label. Set `--layout-factor: 0.75` for 6px between buttons. Remove the declarations to follow the parent. Remove the attribute to undo the migration. Keep `gap-2` for exactly two text steps and `px-4` for four. Row and Column use linked spacing around controls and fields when you omit `gap` or set it to `auto`. Explicit values stay fixed, including `none` (zero), `sm` (four text steps) and `lg` (eight). For a local type size, set `font-size` and the `scope` class together.
+
+In a linked form without a class, set `--form-gap` between groups and `--label-gap` between labels and fields. When a label and its field are direct children, margins supply both distances and the grid starts with zero row gap. A CSS `row-gap` adds space between all grid rows, including those direct pairs. Set `--form-gap: 0px` to use only the CSS gap between groups. When each pair shares a wrapper, the grid gap separates the wrappers and leaves the label spacing inside each unchanged.
+
+A local `--button-height: 40px` or `--field-height: 40px` sets that control’s minimum, makes its inner unit 5px and leaves siblings alone. This applies to individual native controls, recipes and rendered controls. Use `--control-height-steps` on a region to change all of them together.
+
+Linked text ends use two control units measured inside the border. For thirds set `--control-thirds: 1`. A square, rounded or pill corner (`--control-radius-units: 0`, `1.5` or `4`) changes only the exposed text ends to (height + capped radius) ÷ 3. A separate icon gets its own two-unit end and one part gap. Put labels in spans. Give an icon-only button an accessible name. Text field accepts `icon`, `prefix`, `children` (independent actions), `suffix` and `endIcon` around the editable value. Keep menus out of buttons.
+
+[Compare the same button and look up each role](https://nowind.nonoun.io/site/docs/reference.html#linked). The token registry and DTCG extension give linked values under `linked` alongside classic values. To inspect a published token use `nowind find --control-side-padding --json`.
+
 
 ### Colors
 
