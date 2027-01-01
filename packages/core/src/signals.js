@@ -425,16 +425,18 @@ const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]
 // the same kind of control or that row's first; else the list. Only the same control may be one the Tab key passes by, such
 // as an option of a listbox.
 const spotOf = (from, active) => ({ tag: active.tagName, nth: active === from ? -1 : [...from.querySelectorAll(active.tagName)].indexOf(active) });
+const topHost = (root) => { let host = root.host; while (host?.getRootNode().host) host = host.getRootNode().host; return host; };
 // Called while the row is there, so the page hears where the focus goes, and once more when it is gone: until then a modal
 // dialog in it lets nothing else take the focus.
 const passFocus = (from, { tag, nth }, to, parent, ended = () => false) => {
-  const root = parent.getRootNode(), now = root.activeElement;
-  if (now && now !== parent.ownerDocument.body && !holds(from, now)) return; // It has gone on already.
+  const root = parent.getRootNode(), now = root.activeElement, doc = parent.ownerDocument, host = topHost(root);
+  // Whether the page has put it somewhere itself, outside the list's shadow root too.
+  const moved = () => { const at = root.activeElement, out = doc.activeElement; return at ? at !== doc.body && at !== now : !!host && !!out && out !== doc.body && out !== host; };
+  if (moved() || (now && now !== doc.body && !holds(from, now))) return; // It has gone on already.
   for (const el of new Set(to.flatMap((row) => [nth < 0 ? row : row.querySelectorAll(tag)[nth], ...[...row.querySelectorAll(FOCUSABLE), row].filter((el) => !el.matches('[tabindex^="-"]'))]))) {
     if (!el) continue;
     el.focus({ preventScroll: true });
-    const at = root.activeElement; // Perhaps where the page put it as it heard of this.
-    if (ended() || (at && at !== parent.ownerDocument.body && at !== now)) return;
+    if (ended() || moved()) return; // Perhaps to where the page put it as it heard of this.
   }
   // A host that hands its focus on would leave it in the row.
   if (parent.nodeType === 11 && from.parentNode === parent) return;
@@ -643,18 +645,20 @@ const at = (data, field) => (Object.hasOwn(data, field) || !(field in Object.pro
 const same = (a, b) => Object.is(a, b) || (typeof a === "object" && typeof b === "object" && !!a && !!b && String(a) === String(b));
 // A choice list can't take a value before it has the option, which mount may make, now or as the row's data changes. So its
 // effect comes after mount's. chosen: what a person chose before.
-const picked = new WeakMap(); // The option each shows since.
+const named = new WeakMap(), typedSince = new WeakSet(); // What the data names, unless a person chose; the fields they were in.
 const follow = (el, read, write, chosen) => {
   const has = (text) => [...el.options].some((option) => option.value === text);
-  let last, option, first = true;
+  let last, option, first = true, theirs = chosen !== null;
   effect(() => {
     const value = read(), begins = first, news = !first && !same(value, last);
+    theirs &&= !news;
+    named.set(el, theirs ? null : String(value ?? ""));
     last = value;
     first = false;
     runAs(null, () => {
       if (begins && chosen !== null) { if (el.value !== chosen && has(chosen)) el.value = chosen; }
       else if (news || ((begins || (option && !holds(el, option))) && has(String(value ?? "")))) write(value);
-      picked.set(el, option = el.selectedOptions?.[0]);
+      option = el.selectedOptions?.[0];
     });
   });
 };
@@ -729,17 +733,15 @@ export function hydrate(root, options) {
   runAs(null, () => (root.ownerDocument ?? root).defaultView.customElements?.upgrade(root));
   // Chromium fills the fields in only after load. What it put there goes again, but not what a person types meanwhile.
   const settle = () => {
-    const doc = root.ownerDocument ?? root, life = new AbortController(), typed = new Set(), { signal } = life;
+    const doc = root.ownerDocument ?? root, life = new AbortController(), { signal } = life;
     // In a load listener the page is complete, and the browser's turn is still to come.
     if (!refilled || (doc.readyState === "complete" && doc.defaultView.performance.getEntriesByType("navigation")[0].loadEventEnd)) return life;
-    doc.addEventListener("input", (event) => typed.add(event.composedPath()[0]), { capture: true, signal });
+    root.addEventListener("input", (event) => typedSince.add(event.composedPath()[0]), { capture: true, signal });
     doc.defaultView.addEventListener("pageshow", () => {
       for (const el of root.querySelectorAll(`[${VALUE}]`)) {
-        const text = written.get(el), option = picked.get(el);
-        if (typeof text !== "string" || own(el) || typed.has(el) || el.matches(":focus")) continue;
-        if (el.localName !== "select") { if (el.value !== text) el.value = text; }
-        else if (!option) el.selectedIndex = -1;
-        else if (holds(el, option) && el.selectedOptions[0] !== option) el.selectedIndex = [...el.options].indexOf(option);
+        const pick = el.localName === "select", text = (pick ? named : written).get(el);
+        if (typeof text !== "string" || el.value === text || own(el) || typedSince.has(el) || el.matches(":focus")) continue;
+        if (!pick || [...el.options].some((option) => option.value === text)) el.value = text;
       }
       life.abort();
     }, { signal });
