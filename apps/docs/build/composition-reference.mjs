@@ -29,23 +29,31 @@ function mapTags(html, visit) {
 export function secondInstanceFor(source) {
   const ids = new Set();
   const attributes = /(\s([\w:-]+)\s*=\s*)(["'])(.*?)\3/gs;
+  const anchors = /((?:^|;)\s*--anchor\s*:\s*)--([\w-]+)/g;
+  const names = [];
   mapTags(source, tag => {
-    for (const [, , name, , value] of tag.matchAll(attributes)) if (name === "id") ids.add(value);
+    for (const [, , name, , value] of tag.matchAll(attributes)) {
+      if (name === "id" && value) ids.add(value);
+      if (name === "id" || name === "name") names.push(value);
+      if (name.toLowerCase() === "style") {
+        for (const [, , anchor] of value.matchAll(anchors)) names.push(anchor);
+      }
+    }
     return tag;
   });
   let prefix = "second-";
-  for (let n = 2; source.includes(prefix); n++) prefix = "second" + n + "-";
+  for (let n = 2; names.some(name => name.startsWith(prefix)); n++) prefix = "second" + n + "-";
   const next = id => ids.has(id) ? prefix + id : id;
   return html => mapTags(html, tag => {
     const radio = /^<input\b/i.test(tag) && /\stype=["']radio["']/i.test(tag);
     return tag.replace(attributes, (attr, start, name, quote, value) => {
       let copy = value;
       if (name.toLowerCase() === "style") {
-        copy = value.replace(/((?:^|;)\s*--anchor\s*:\s*)--([\w-]+)/g,
+        copy = value.replace(anchors,
           (declaration, before, anchor) => anchor.startsWith(prefix) ? declaration : before + "--" + prefix + anchor);
       } else if (/^(?:id|for|list|form|aria-(?:controls|describedby|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)$/.test(name)) {
         copy = value.split(" ").map(next).join(" ");
-      } else if (name === "href" && value.startsWith("#")) {
+      } else if ((name === "href" || name === "xlink:href") && value.startsWith("#")) {
         copy = "#" + next(value.slice(1));
       } else if (radio && name === "name" && !value.startsWith(prefix)) {
         copy = prefix + value;

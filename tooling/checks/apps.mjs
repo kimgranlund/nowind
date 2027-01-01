@@ -476,7 +476,7 @@ export const BREAKS = [
   ["Avatar picture lacks its fallback helper", "apps/docs/build/examples-graphics.mjs", s => s.replace("controls: true,", "controls: false,"), "Avatar adds the controls helper only to the picture"],
   ["copied anchor gets a second prefix", "apps/docs/build/composition-reference.mjs", s => s.replace('anchor.startsWith(prefix)', 'false'), "anchor isolation handles either quote style and leaves isolated names alone"],
   ["only Docs anchor names get isolated", "apps/docs/build/composition-reference.mjs", s => s.replace('--([\\w-]+)', '--(doc-[\\w-]+)'), "second copies isolate CSS anchor names beyond Docs widgets"],
-  ["copy collides with an authored anchor", "apps/docs/build/composition-reference.mjs", s => s.replace('source.includes(prefix)', 'false'), "copies isolate authored second-prefixed anchors without rewriting code or labels"],
+  ["copy collides with an authored anchor", "apps/docs/build/composition-reference.mjs", s => s.replace('names.some(name => name.startsWith(prefix))', 'false'), "copies isolate authored second-prefixed anchors without rewriting code or labels"],
   ["Icon button loses its toolbar wiring", "apps/docs/build/component_docs.mjs", s => s.replace('${TOOLBAR_SCRIPT}', '${CONTROLS_SCRIPT}'), "Icon button needs controls only in its toolbar example"],
   ["every Agent toolbar button becomes a Tab stop", "apps/docs/build/examples-conversation.mjs", s => s.replace('button === active ? 0 : -1', 'button === active ? 0 : 0'), "Agent toolbars share local keyboard behavior in live and copied examples"],
   ["App shell loses message navigation", "apps/docs/build/block_docs.mjs", s => s.replace('${AGENT_TOOLBARS}', ''), "App shell wires Message actions in the preview and both copies"],
@@ -497,10 +497,15 @@ export const BREAKS = [
   ["Escape propagates to the floating panel", "apps/docs/build/examples-conversation.mjs", s => s.replace('if (event.key === "Escape")', 'if (false)'), "Composer and Agent sessions focus the selected model and let Tab leave"],
   ["Shift+Tab traps focus on the open trigger", "apps/docs/build/examples-conversation.mjs", s => s.replace('if (event.shiftKey) return menu.hidePopover();', ''), "Composer and Agent sessions focus the selected model and let Tab leave"],
   ["selection leaves the old model label", "apps/docs/build/examples-conversation.mjs", s => s.replace('textContent = option.dataset.value;', 'textContent = "Fast";'), "Composer and Agent sessions focus the selected model and let Tab leave"],
+  ["SVG link points at the original", "apps/docs/build/composition-reference.mjs",
+    s => s.replace(' || name === "xlink:href"', ''), "copy prefixes ignore prose and preserve SVG and empty fragment links"],
   // Run the browser break wherever the component suite drives Chrome.
-  ...(process.env.GITHUB_ACTIONS === "true" || process.env.NOWIND_CHROME ? [
+  ...(process.env.GITHUB_JOB === "gates" || process.env.NOWIND_CHROME ? [
     ["Escape closes the outer chat with the model list", "apps/docs/docs/p-floating-agent-session.md",
       s => s.replace('if (event.key === "Escape") {', 'if (event.key === "Escape") { trigger.closest("[popover]").hidePopover();'),
+      "Floating agent session selects a model and closes its popovers in order"],
+    ["Shift+Tab from the trigger enters the list instead of leaving", "apps/docs/docs/p-floating-agent-session.md",
+      s => s.replace("if (event.shiftKey) return menu.hidePopover();", ""),
       "Floating agent session selects a model and closes its popovers in order"],
   ] : []),
 ];

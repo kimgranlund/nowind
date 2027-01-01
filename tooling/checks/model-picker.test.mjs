@@ -79,9 +79,16 @@ test("Floating agent session selects a model and closes its popovers in order", 
     })`);
     assert.ok(await run("open(panel) && open(list) && document.activeElement.matches('[role=option][aria-selected=true]')"), "focus selected model");
   }
-  await openList();
-  await press("Tab", 9, 8); // Shift+Tab
-  assert.ok(await run("open(panel) && !open(list) && document.activeElement === document.querySelector('form textarea')"), "Shift+Tab exits to the draft");
+  for (const from of ["option", "trigger"]) {
+    await openList();
+    if (from === "trigger") {
+      await run("trigger.focus()");
+      assert.ok(await run("open(list) && document.activeElement === trigger"), "trigger can regain focus with the list open");
+    }
+    await press("Tab", 9, 8); // Shift+Tab
+    assert.ok(await run("open(panel) && !open(list) && document.activeElement === document.querySelector('form textarea')"),
+      "Shift+Tab from " + from + " exits to the draft");
+  }
   await openList();
   const { x, y } = await run(`(() => {
     fast.scrollIntoView();

@@ -9,7 +9,7 @@ import { markdown } from "../../apps/docs/build/component-reference.mjs";
 
 // The outer popover closes by native default action. Exercise it in the
 // GitHub runner's Chrome and whenever a local Chrome binary is supplied.
-if (process.env.GITHUB_ACTIONS === "true" || process.env.NOWIND_CHROME) {
+if (process.env.GITHUB_JOB === "gates" || process.env.NOWIND_CHROME) {
   await import("./model-picker.test.mjs");
 }
 

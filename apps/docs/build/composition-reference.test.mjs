@@ -202,6 +202,14 @@ test("copies isolate authored second-prefixed anchors without rewriting code or 
   assert.equal(isolate(copy), copy);
 });
 
+test("copy prefixes ignore prose and preserve SVG and empty fragment links", () => {
+  const source = '<p id="">second-hand</p><svg><path id="pin"/><use xlink:href="#pin"/></svg><a href="#">Top</a>';
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, source.replaceAll("pin", "second-pin"));
+  assert.equal(isolate(copy), copy);
+});
+
 test("second copies update textarea targets without rewriting the sample inside", () => {
   const text = '<i id="sample" style="--anchor:--pin">';
   const source = '<label for="sample">Code</label><textarea title="x > y" id="sample">' + text + '</textarea>';
