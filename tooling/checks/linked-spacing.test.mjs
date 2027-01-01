@@ -55,9 +55,15 @@ function page() {
       <div id="narrow" style="width:130px">${text({ prefix: "Verrechnungskonto", suffix: "Einzeltransaktionsbetrag", value: "123456789" }, 5)}</div>
       <div id="conditional" style="--control-thirds:1">${text({ endIcon: "minus" }, 6)}</div>
       <form id="plain">
+        <input type="hidden" name="session">
         <label for="amount">Amount</label><input id="amount">
         <label for="option">Option</label><select id="option"><option>One</option></select>
         <div><label for="wrapped">Wrapped</label><input id="wrapped"></div>
+        <label for="note">Note</label><textarea id="note"></textarea>
+      </form>
+      <form id="groups">
+        <div><label for="first">First</label><input id="first"></div>
+        <div><label for="second">Second</label><input id="second"></div>
       </form>
     </template>
     <div role="toolbar" aria-label="Edit" style="--control-height-steps:10;--control-part-gap-units:3">${action("")}${action("")}</div>
@@ -191,8 +197,28 @@ function measure(cases) {
       check(layout + " edges " + i, layout === "row" ? gap(a, b) : r(b).top - r(a).bottom, expected[i]);
     }
   }
-  for (const label of all("#plain label")) check(label.htmlFor, r(label.control).top - r(label).bottom, 4);
-  check("plain groups", r(one("#plain label[for=option]")).top - r(one("#amount")).bottom, 20);
+  // A native gap adds space between grid rows. Semantic margins separate
+  // groups only when a label and its field occupy different rows.
+  for (const [css, pairGap, mixedGap, wrapperGap] of [
+    ["", 4, 20, 20],
+    ["--form-gap:12px", 4, 12, 12],
+    ["--form-gap:0px", 4, 0, 0],
+    ["row-gap:0", 4, 20, 0],
+    ["row-gap:12px", 16, 32, 12],
+    ["row-gap:32px", 36, 52, 32],
+    ["--form-gap:0px;gap:12px", 16, 12, 12],
+  ]) {
+    const plain = one("#plain"), groups = one("#groups");
+    plain.style.cssText = groups.style.cssText = css;
+    check(css + " first label", r(one("#plain label")).top - r(plain).top, 0);
+    let last;
+    for (const label of all("#plain label, #groups label")) {
+      const form = label.closest("form");
+      check(css + " " + label.htmlFor, r(label.control).top - r(label).bottom, label.parentElement === plain ? pairGap : 4);
+      if (last?.form === form) check(css + " before " + label.htmlFor, r(label).top - r(last).bottom, form === plain ? mixedGap : wrapperGap);
+      last = label.control;
+    }
+  }
   const narrow = one("#narrow"), editor = one("#field5");
   for (const dir of ["ltr", "rtl"]) {
     narrow.dir = dir;

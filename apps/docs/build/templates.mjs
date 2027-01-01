@@ -596,6 +596,7 @@ function linked_section() {
     subhead("Which part owns the space?"),
     p("Put the glyph, optional prefix, label or value, suffix and trailing glyph in reading order. Omit an absent part. Each pair gets one gap. Use a separate menu button beside an input for a tag menu. In Text field, use the children slot for the action and keep the label outside the box."),
     p("Use <code>--control-thirds: 1</code> to change only exposed text ends to (height + capped radius) ÷ 3. Set <code>--control-radius-units</code> to 0, 1.5 or 4 for square, rounded or pill corners. A named icon-only button centers its glyph in a square. Keep standalone icon sizes separate."),
+    p("In a classless form, use <code>--form-gap</code> between groups and <code>--label-gap</code> inside each pair. If the form has a direct label and field, a CSS <code>row-gap</code> adds to both distances between grid rows. Set <code>--form-gap: 0px</code> to use the CSS gap alone between groups. Wrapping each pair keeps its label and field in one grid row."),
     subhead("Linked roles"),
     p(E(linkedSpacing.scope)),
     table(["Design term", "CSS", "Rule", "Scope", "Classic equivalent", "Migration"], linkedSpacing.roles.map((r) =>

@@ -22,6 +22,9 @@ function square(box) {
 
 export function linkedDefaults(buttons, fields) {
   const button = `:where(${buttons})`;
+  const pair = `label[for]:not([class], [hidden]) + :is(${fields}, select, textarea)`;
+  const mixed = `:where(form:not([class]):has(> ${pair}))`;
+  const item = ":not([hidden], .hidden, input[type=hidden], script, style, template)";
   return scope([
     ':where([data-spacing="linked"]) { line-height: var(--body-line); }',
     `${button} { ${localSize("button")}; gap: var(--button-gap, var(--control-part-gap)); border-radius: var(--button-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); white-space: normal; overflow-wrap: anywhere; }`,
@@ -35,8 +38,10 @@ export function linkedDefaults(buttons, fields) {
     `:where(div:not([class], [role]):has(> :is(button, input[type="button"], input[type="submit"])), [role="toolbar"]) { align-items: center; gap: var(--button-row-gap, var(--control-gap)); }`,
     `:where(form:not([class])) { gap: var(--form-gap, var(--field-group-gap)); }`,
     `:where(label:not([class]):not(:has(input))) { margin-block-end: var(--label-gap, var(--field-label-gap)); }`,
-    // Direct children already have a grid gap. Cancel it only within a label/control pair.
-    `:where(form:not([class])) > :where(label[for]:not([class])) + :where(${fields}, select, textarea) { margin-block-start: calc(0px - var(--form-gap, var(--field-group-gap))); }`,
+    // A direct label and its control occupy separate grid rows. Space the
+    // groups with margins so an author's row gap never needs to be subtracted.
+    `${mixed} { row-gap: 0; }`,
+    `${mixed} > :where(${item} ~ ${item}):where(:not(${pair})) { margin-block-start: var(--form-gap, var(--field-group-gap)); }`,
   ]);
 }
 
