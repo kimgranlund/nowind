@@ -27,17 +27,17 @@ test("Site map keeps the result count with search and names both view buttons", 
 });
 
 // Exercise the search dialog before the index loads. The browser check covers native focus order.
-test("Search leaves both Tab directions to the browser when the compact filter is visible", () => {
-  let visible = true;
+function searchDialog() {
+  const layout = { visible: true };
   const input = { value: "", addEventListener(type, fn) { this[type] = fn; } };
-  const select = { value: "", getClientRects: () => visible ? [{}] : [], addEventListener() {} };
+  const select = { value: "", getClientRects: () => layout.visible ? [{}] : [], addEventListener() {} };
   const dialog = {
     setAttribute() {}, querySelectorAll: () => [], addEventListener() {},
     querySelector: key => key === "input" ? input : key === "select" ? select : { addEventListener() {} },
   };
   const document = {
     currentScript: { src: "https://example.org/site/shared/site.js" },
-    createElement: () => dialog, body: { append() {} }, addEventListener() {}, querySelectorAll: () => [],
+    createElement: () => dialog, body: { append() {} }, addEventListener(type, fn) { this[type] = fn; }, querySelectorAll: () => [],
   };
   const searchScript = read("apps/docs/shared/site.js").match(/^[\s\S]*?^\}\)\(\);/m)[0];
   let resized;
@@ -46,6 +46,30 @@ test("Search leaves both Tab directions to the browser when the compact filter i
     observe(element) { assert.equal(element, select); }
   }
   runInNewContext(searchScript, { document, URL, ResizeObserver });
+  return { input, select, dialog, document, layout, resized };
+}
+
+test("slash reopens closed Search during focus restoration and stays text in active fields", () => {
+  const { input, dialog, document } = searchDialog();
+  input.tagName = "INPUT";
+  input.select = () => {};
+  dialog.contains = element => element === input;
+  dialog.showModal = () => { dialog.open = true; };
+  function slash(active) {
+    document.activeElement = active;
+    let prevented = false;
+    document.keydown({ key: "/", preventDefault() { prevented = true; } });
+    return prevented;
+  }
+  dialog.open = false;
+  assert.equal(slash({ tagName: "INPUT" }), false);
+  assert.equal(slash(input), true);
+  assert.equal(dialog.open, true);
+  assert.equal(slash(input), false);
+});
+
+test("Search leaves both Tab directions to the browser when the compact filter is visible", () => {
+  const { input, select, dialog, document, layout, resized } = searchDialog();
   function tab(shiftKey) {
     let prevented = false;
     input.keydown({ key: "Tab", shiftKey, preventDefault() { prevented = true; } });
@@ -53,7 +77,7 @@ test("Search leaves both Tab directions to the browser when the compact filter i
   }
   assert.deepEqual(tab(false), [false, ""]);
   assert.deepEqual(tab(true), [false, ""]);
-  visible = false;
+  layout.visible = false;
   dialog.open = true;
   input.focus = () => { document.activeElement = input; };
   for (const lost of [document.body, select]) {
@@ -63,7 +87,7 @@ test("Search leaves both Tab directions to the browser when the compact filter i
   }
   assert.deepEqual(tab(false), [true, "Page"]);
   assert.deepEqual(tab(true), [true, ""]);
-  visible = true;
+  layout.visible = true;
   assert.deepEqual(tab(false), [false, ""]);
 });
 

@@ -157,8 +157,11 @@
   dialog.querySelector('[aria-label="Close"]').addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
   document.addEventListener("keydown", (e) => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
-    if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) { e.preventDefault(); open(); }
+    const active = document.activeElement;
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(active?.tagName) || active?.isContentEditable;
+    // WebKit can leave focus inside the closed dialog briefly after Escape.
+    const slash = e.key === "/" && (!typing || (!dialog.open && dialog.contains(active)));
+    if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || slash) { e.preventDefault(); open(); }
   });
   document.querySelectorAll("[data-search-open]").forEach((b) => b.addEventListener("click", open));
 })();
