@@ -30,7 +30,7 @@
               placeholder="Search Nowind" aria-label="Search"
               class="flex-1 min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-chrome outline-0">
           </label>
-          <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border border-transparent bg-transparent state fg-neutral-11 hover:bg-neutral-3 hover:fg-neutral-12 cursor-pointer"><i class="icon ph ph-x size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+          <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border border-transparent bg-transparent state fg-neutral-11 hover:fg-neutral-12 cursor-pointer"><i class="icon ph ph-x size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
         </div>
         <div role="group" aria-label="Filter" class="hidden sm:flex items-center h-8 rounded-full border-2 border-transparent bg-neutral-3">
           ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex grow items-center justify-center h-full px-1 rounded-full border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-chrome font-medium cursor-pointer">${n}</button>`).join("")}

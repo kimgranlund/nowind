@@ -291,7 +291,11 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
       const inner = "apps/docs/components.html", text = readFileSync(join(root, inner), "utf8");
       const chrome = [...text.matchAll(/<!--nowind:(top|bottom)-->[\s\S]*?<!--\/nowind:\1-->/g)].map((m) => m[0]);
       if (chrome.length !== 2 || !chrome.join("").includes("aria-current")) errors.push(`${inner}: its chrome has ${chrome.length} marked parts, or no current link, so the page lint can't read it. Fix: the nowind:top and nowind:bottom markers, or name another page here.`);
-      writeFileSync(join(dir, "chrome.html"), chrome.join("\n"));
+      // Search adds its dialog at runtime. Lint the literal Close button alongside the static shell.
+      const site = readFileSync(join(root, "apps/docs/shared/site.js"), "utf8");
+      const close = site.match(/<button\b[^>]*\baria-label="Close"[^>]*>[\s\S]*?<\/button>/g) ?? [];
+      if (close.length !== 1 || close[0].includes("${")) errors.push("apps/docs/shared/site.js: expected one literal Search Close button for the page lint.");
+      writeFileSync(join(dir, "chrome.html"), [...chrome, ...close].join("\n"));
       const published = join(dir, "home.html");
       writeFileSync(published, files["index.html"]);
       for (const [where, file] of [["published home", published], ["apps/docs/index.html", join(root, "apps/docs/index.html")], [`${inner}'s chrome`, join(dir, "chrome.html")]]) {
@@ -415,6 +419,7 @@ export const BREAKS = [
   ["hover that keeps the text colour", "apps/docs/components.html", (s) => s.replace("fg-danger-11 hover:fg-danger-12", "fg-danger-11"), "keeps its text colour"],
   ["hover tint in place of state", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
   ["hover tint on a product card", "apps/docs/index.html", (s) => s.replace("text-lg state hover:border-neutral-7", "text-lg hover:bg-neutral-2"), "published home: the page lint finds: <a> tints its fill"],
+  ["extra hover fill on Search Close", "apps/docs/shared/site.js", s => s.replace(/(<button\b[^>]*aria-label="Close"[^>]*class=")/, "$1hover:bg-neutral-3 "), "components.html's chrome: the page lint finds: <button> tints its fill"],
   ["Guide title outside the type scale", "apps/docs/build/templates.mjs", (s) => s.replace('text-lg font-semibold tracking-tight">Saturday', 'text-xl font-semibold tracking-tight">Saturday'), "guide section: title text is text-xl"],
   ["billing period the size of body text", "apps/docs/build/templates.mjs", (s) => s.replace('text-sm fg-neutral-11">Per month', 'text-base fg-neutral-11">Per month'), "type price: supporting text is text-base"],
   ["Color button without its height", "apps/docs/build/templates.mjs", (s) => s.replace('["Neutral", \'<button type="button" class="inline-flex items-center justify-center h-8', '["Neutral", \'<button type="button" class="inline-flex items-center justify-center'), "color Neutral: control: no height class"],
