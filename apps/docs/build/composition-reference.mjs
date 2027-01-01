@@ -34,26 +34,44 @@ function mapAttributes(tag, visit) {
   });
 }
 
-// CSS in attributes sees decoded HTML quotes. Preserve the original spelling
-// when writing the value back to the example. In a style block they stay raw.
-function attributeUrls(value, localUrls) {
-  if (!value.includes("&")) return localUrls(value);
-  const quotes = [];
-  const decoded = value.replace(/("|&(?:quot|QUOT|#0*34|#[xX]0*22);)|'|&(?:apos|#0*39|#[xX]0*27);/g, (token, double) => {
-    quotes.push(token);
-    return double ? '"' : "'";
+// Compare the characters the browser sees, but insert prefixes in the original
+// source. Track offsets only for character references emitted in example HTML.
+const named = { amp: "&", AMP: "&", lt: "<", LT: "<", gt: ">", GT: ">", quot: '"', QUOT: '"', apos: "'", nbsp: "\u00a0", num: "#" };
+function attributeText(value) {
+  if (!value.includes("&")) return { text: value, offset: i => i };
+  const refs = /&(?:#(?:[xX]([\da-fA-F]+)|(\d+));?|(apos|num);|(amp|AMP|lt|LT|gt|GT|quot|QUOT|nbsp)(?:;|(?![a-zA-Z\d=])))/g;
+  const ends = [];
+  let skipped = 0;
+  const text = value.replace(refs, (raw, hex, decimal, name, legacy, index) => {
+    let decoded = named[name ?? legacy];
+    if (!decoded) {
+      const code = parseInt(hex ?? decimal, hex ? 16 : 10);
+      decoded = String.fromCodePoint(!code || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff) ? 0xfffd : code);
+    }
+    skipped += raw.length - decoded.length;
+    ends.push({ end: index + raw.length - skipped, skipped });
+    return decoded;
   });
-  let i = 0;
-  return localUrls(decoded).replace(/["']/g, () => quotes[i++]);
+  return { text, offset: i => i + (ends.findLast(ref => ref.end <= i)?.skipped ?? 0) };
+}
+
+function insertPrefixes(source, positions, prefix, offset = i => i) {
+  let start = 0, copy = "";
+  for (const position of positions) {
+    const at = offset(position);
+    copy += source.slice(start, at) + prefix;
+    start = at;
+  }
+  return copy + source.slice(start);
 }
 
 // Keep hashes pending until an opening brace confirms a selector. A semicolon
 // or closing brace discards values such as color: #abc. Skip quoted strings,
 // comments and at-rule conditions such as @supports (color: #abc).
 function selectorIds(css, ids, prefix) {
-  const tokens = /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\\.|#((?:[\w\u0080-\uFFFF-]|\\(?:[\da-fA-F]{1,6}\s?|.))+)|@[\w-]+|[{};]/g;
-  const pending = [];
-  let start = 0, result = "", selectors = true;
+  const tokens = /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'|\\.|#((?:[\w\u0080-\uFFFF-]|\\(?:[\da-fA-F]{1,6}\s?|.))+)|@[\w-]+|[{};]/g;
+  const pending = [], positions = [];
+  let selectors = true;
   for (const { 0: token, 1: name, index } of css.matchAll(tokens)) {
     if (token.startsWith("@")) selectors = token.toLowerCase() === "@scope";
     if (selectors && name) {
@@ -64,18 +82,13 @@ function selectorIds(css, ids, prefix) {
       });
       if (ids.has(id)) pending.push(index + 1);
     }
-    if (token === "{") {
-      for (const at of pending) {
-        result += css.slice(start, at) + prefix;
-        start = at;
-      }
-    }
+    if (token === "{") positions.push(...pending);
     if (token === "{" || token === "}" || token === ";") {
       selectors = true;
       pending.length = 0;
     }
   }
-  return result + css.slice(start);
+  return insertPrefixes(css, positions, prefix);
 }
 
 // Choose the prefix from the original once. An author can use --second-pin
@@ -84,7 +97,8 @@ export function secondInstanceFor(source) {
   const ids = new Set(), maps = new Set();
   const anchors = /((?:^|;)\s*--anchor\s*:\s*)--([\w-]+)/g;
   const names = [];
-  mapTags(source, tag => mapAttributes(tag, (name, value) => {
+  mapTags(source, tag => mapAttributes(tag, (name, raw) => {
+    const { text: value } = attributeText(raw);
     if (name === "name" && value && /^<map(?=[\s>])/i.test(tag)) maps.add(value);
     if (name === "id" && value) ids.add(value);
     if (name === "id" || name === "name") names.push(value);
@@ -94,28 +108,38 @@ export function secondInstanceFor(source) {
   }));
   let prefix = "second-";
   for (let n = 2; names.some(name => name.startsWith(prefix)); n++) prefix = "second" + n + "-";
-  const next = id => ids.has(id) ? prefix + id : id;
   // Skip quoted strings and comments before matching a local url() function.
-  const urls = /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|(?<![\w-])(url\(\s*(["']?)#)([^\s"'()]+)(\2\s*\))/gi;
-  const localUrls = css => css.replace(urls, (token, before, quote, id, after) => id ? before + next(id) + after : token);
+  const urls = /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'|(?<![\w-])(url\(\s*(["']?)#)([^\s"'()]+)(\2\s*\))/gi;
+  const localUrls = (raw, { text, offset } = { text: raw }) => {
+    const positions = [];
+    for (const { index, 1: before, 3: id } of text.matchAll(urls)) {
+      if (id && ids.has(id)) positions.push(index + before.length);
+    }
+    return insertPrefixes(raw, positions, prefix, offset);
+  };
   return html => mapTags(html, tag => {
     const radio = /^<input\b/i.test(tag) && [...tag.matchAll(attributes)].some(([, , name, , quoted, bare]) =>
       name.toLowerCase() === "type" && (quoted ?? bare).toLowerCase() === "radio");
     const grouped = radio || /^<(?:details|map)(?=[\s>])/i.test(tag);
     return mapAttributes(tag, (name, value) => {
+      const decoded = attributeText(value);
+      const { text, offset } = decoded;
       let copy = value;
       if (name === "style") {
-        copy = attributeUrls(value, localUrls).replace(anchors,
+        copy = localUrls(value, decoded).replace(anchors,
           (declaration, before, anchor) => anchor.startsWith(prefix) ? declaration : before + "--" + prefix + anchor);
       } else if (/^(?:fill|stroke|clip-path|mask|filter|cursor|marker(?:-start|-mid|-end)?)$/.test(name)) {
-        copy = attributeUrls(value, localUrls);
+        copy = localUrls(value, decoded);
       } else if (/^(?:id|for|list|form|headers|commandfor|aria-(?:controls|describedby|details|errormessage|flowto|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)$/.test(name)) {
-        copy = value.replace(/[^\t\n\f\r ]+/g, next);
-      } else if ((name === "href" || name === "xlink:href") && value.startsWith("#")) {
-        copy = "#" + next(value.slice(1));
-      } else if (name === "usemap" && value.startsWith("#") && maps.has(value.slice(1))) {
-        copy = "#" + prefix + value.slice(1);
-      } else if (grouped && name === "name" && value && !value.startsWith(prefix)) {
+        const positions = [];
+        for (const match of text.matchAll(/[^\t\n\f\r ]+/g)) {
+          if (ids.has(match[0])) positions.push(match.index);
+        }
+        copy = insertPrefixes(value, positions, prefix, offset);
+      } else if (text.startsWith("#") && (name === "href" || name === "xlink:href" || name === "usemap")) {
+        const targets = name === "usemap" ? maps : ids;
+        if (targets.has(text.slice(1))) copy = insertPrefixes(value, [1], prefix, offset);
+      } else if (grouped && name === "name" && value && !text.startsWith(prefix)) {
         copy = prefix + value;
       }
       return copy;

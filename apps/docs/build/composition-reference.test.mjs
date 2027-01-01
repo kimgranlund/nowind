@@ -344,3 +344,37 @@ test("large Metric separates the average from the top tick", () => {
   assert.ok(preview.includes('<div class="flex flex-col gap-4"><div class="flex flex-col gap-0 px-6">'));
   assert.equal(bars.reference, bars.data.reduce((sum, d) => sum + d.value, 0) / bars.data.length);
 });
+
+test("copied image maps match names by decoded value and preserve source spelling", () => {
+  const source = '<map name="plan&amp;view"></map><img usemap="#plan&#38;view"><img usemap="#plan&amp;#38;view">';
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, '<map name="second-plan&amp;view"></map><img usemap="#second-plan&#38;view"><img usemap="#plan&amp;#38;view">');
+  assert.equal(isolate(copy), copy);
+});
+
+test("continued CSS strings keep literal selectors and URLs", () => {
+  for (const newline of ["\n", "\r\n", "\f"]) {
+    const text = 'content: "Line\\' + newline + '#ink { url(#ink)";';
+    const source = '<i id="ink"></i><style>#ink::after { ' + text + ' } #ink { color: red }</style>';
+    assert.equal(secondInstanceFor(source)(source), '<i id="second-ink"></i><style>#second-ink::after { ' + text + ' } #second-ink { color: red }</style>');
+  }
+});
+
+test("selectors and references match decoded IDs without decoding style text as HTML", () => {
+  const source = '<i id="paint&amp;tone"></i><a href="#paint&#x26;tone"></a>' +
+    '<style>#paint\\&tone { color: red } #paint\\&amp\\;tone { color: blue }</style>';
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, '<i id="second-paint&amp;tone"></i><a href="#second-paint&#x26;tone"></a>' +
+    '<style>#second-paint\\&tone { color: red } #paint\\&amp\\;tone { color: blue }</style>');
+  assert.equal(isolate(copy), copy);
+});
+
+test("SVG attribute URLs accept omitted quote terminators at HTML boundaries", () => {
+  const source = '<svg><filter id="glow"></filter><path filter="url(&quot#glow&quot;)" style="filter:url(&#34#glow&#x22)" /></svg>';
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, source.replace('id="glow"', 'id="second-glow"').replaceAll('#glow', '#second-glow'));
+  assert.equal(isolate(copy), copy);
+});
