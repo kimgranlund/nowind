@@ -146,7 +146,7 @@ export interface HydrateOptions<L extends PageLists<L> = PageLists> {
  * While a page comes by Back or a reload, until its pageshow event, only what fires input counts as typed. So a custom
  * element fires it for what a person does there, and not as it is told a value. What a script puts in a bound field in that
  * time gives way to the data, also when the lists have stopped. Until pageshow a field may show what the browser filled in.
- * A custom element is told its value once more then.
+ * A custom element is told its value once more then. A page the browser kept whole and shows again stays as it was left.
  *
  * data-nw-value sets an element's value property, to text, and to "" for null. A custom element's too: define yours before
  * this runs. An effect it starts by itself is its own to stop, when it leaves the page. A select whose options mount makes

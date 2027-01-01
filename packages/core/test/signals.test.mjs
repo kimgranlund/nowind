@@ -630,11 +630,16 @@ test("after Back what a person did in an element of the page's own stays, and on
   } finally { globalThis.setTimeout = later; }
 });
 test("after Back an element of the page's own gets its data when the lists start at pageshow", async () => {
-  for (const [type, want] of [["pageshow", "data"], ["click", "later"]]) {
+  for (const [type, want, persisted] of [["pageshow", "data", false], ["pageshow", "later", true], ["click", "later"]]) {
     const { doc, h, template } = markup(), make = (attrs) => h("li", attrs, h("x-n", { "data-nw-value": "v" })), ul = h("ul", {}, make({ "data-nw-key": "a" }), template({ "data-nw-each": "rows" }, make({}))), [el] = ul.kids[0].kids;
-    Object.assign(doc, { readyState: "complete" }); Object.assign(doc.defaultView, { event: { type }, performance: { getEntriesByType: () => [{ type: "back_forward", loadEventEnd: 1 }] } });
+    Object.assign(doc, { readyState: "complete" }); Object.assign(doc.defaultView, { event: { type, persisted }, performance: { getEntriesByType: () => [{ type: "back_forward", loadEventEnd: 1 }] } });
     hydrate(ul, { lists: { rows: signal([{ id: "a", v: "data" }]) } }); el.value = "later"; await null; assert.equal(el.value, want);
   }
+});
+test("a page shown again as it was still keeps what a person typed", () => {
+  const { doc, h, template } = markup(), make = (attrs) => h("li", attrs, h("input", { "data-nw-value": "v", value: "data" })), list = (name) => h("ul", {}, make({ "data-nw-key": "a" }), template({ "data-nw-each": name }, make({}))), rows = signal([{ id: "a", v: "data" }]), entry = { type: "navigate", loadEventEnd: 1 }, [one, two] = [list("one"), list("two")];
+  Object.assign(doc, { readyState: "complete" }); Object.assign(doc.defaultView, { performance: { getEntriesByType: () => [entry] } });
+  hydrate(one, { lists: { one: rows } }); entry.type = "back_forward"; const [el] = two.kids[0].kids; el.value = "typed"; hydrate(two, { lists: { two: rows } }); assert.equal(el.value, "typed");
 });
 test("the focus stays where the page puts it, also in a root around the list's", () => {
   for (const place of ["around", "page", "host"]) {

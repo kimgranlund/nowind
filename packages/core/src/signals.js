@@ -611,7 +611,7 @@ const own = (el) => el.localName.includes("-"); // A custom element.
 // One that was kept as a person left it is theirs until its own data changes, also when they put the first value back.
 const written = new WeakMap(), named = new WeakMap(); // What it shows since, and what the data names: null while a person's counts.
 const filling = new WeakSet(), typedSince = new WeakSet(); // Pages the browser is still to fill in, and the fields a person typed in there.
-const settling = new WeakSet(); // Roots that wait for the browser's turn.
+const came = new WeakMap(), settling = new WeakSet(); // How each page came; roots that wait for the browser's turn.
 const start = (el) => {
   if (el.localName === "select") return el.cloneNode(true).value;
   if (el.localName !== "input") return el.localName === "textarea" ? el.defaultValue.replace(/\r\n?/g, "\n") : el.defaultValue;
@@ -680,7 +680,10 @@ export function hydrate(root, options) {
   if (typeof lists !== "object" || !lists) throw new TypeError("hydrate takes the page's lists by name. Fix: hydrate(root, { lists: { tickets } }).");
   if (mount !== undefined && typeof mount !== "function") throw new TypeError("mount is a function. Fix: mount: (row, item, gone) => ….");
   const templates = [...root.querySelectorAll(`template[${EACH}]`)].filter((template) => !busy(template) && !inner(template.parentNode, root));
-  const refilled = ["reload", "back_forward"].includes((root.ownerDocument ?? root).defaultView.performance?.getEntriesByType("navigation")[0]?.type);
+  // Asked once for each page: one that Firefox kept whole and shows again says Back from then on, and nothing is filled in there.
+  const page = root.ownerDocument ?? root;
+  if (!came.has(page)) came.set(page, page.defaultView.performance?.getEntriesByType("navigation")[0]?.type);
+  const refilled = ["reload", "back_forward"].includes(came.get(page));
   // All templates, lists and IDs are looked at before the first is drawn.
   const plans = templates.map((template) => {
     const name = template.getAttribute(EACH), key = template.getAttribute(KEY) || "id", pattern = template.content?.firstElementChild;
@@ -757,7 +760,7 @@ export function hydrate(root, options) {
       }
     });
     // In a load listener the page is complete, and the browser's turn may be still to come; in a pageshow listener only that microtask.
-    if (doc.readyState === "complete" && view.performance.getEntriesByType("navigation")[0].loadEventEnd) return void (view.event?.type === "pageshow" && put());
+    if (doc.readyState === "complete" && view.performance.getEntriesByType("navigation")[0].loadEventEnd) return void (view.event?.type === "pageshow" && !view.event.persisted && put());
     settling.add(root);
     filling.add(doc);
     root.addEventListener("input", (event) => { for (const el of event.composedPath()) typedSince.add(el); }, { capture: true, signal });

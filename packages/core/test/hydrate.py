@@ -319,3 +319,30 @@ let stop; const start = () => {{ stop = hydrate(document, {{lists: {{rows}}, mou
         print(kind.name, 'back, each kind of field', flush=True)
         page.close()
         browser.close()
+
+    # Firefox can keep a page whole and show it again as it was left. Nothing is filled in there, so what is typed stays.
+    import http.server, threading, time
+    class Pages(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *args): pass
+        def do_GET(self):
+            if self.path.startswith('/told'): told.append(self.path)
+            body, kind = (source, 'text/javascript') if self.path.endswith('.js') else (kept[0], 'text/html') if self.path == '/' else ('other', 'text/html')
+            self.send_response(200); self.send_header('content-type', kind); self.end_headers(); self.wfile.write(body.encode())
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Pages)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    browser = p.firefox.launch(firefox_user_prefs={'browser.sessionhistory.max_total_viewers': 4, 'fission.bfcacheInParent': True})
+    for start in ['start()', 'addEventListener("pageshow", start)']:
+        told = []
+        kept = [f'''<!doctype html><ul><li data-nw-key="a"><input data-nw-value="v" value="A"></li><template data-nw-each="rows"><li><input data-nw-value="v"></li></template></ul><script type="module">import {{signal, hydrate}} from "/signals.js"; const rows = signal([{{id: "a", v: "A"}}]), start = () => hydrate(document, {{lists: {{rows}}}}); {start}; addEventListener("pageshow", (event) => setTimeout(() => {{ if (event.persisted) fetch("/told?" + document.querySelector("input").value); }}, 50));</script>''']
+        page = browser.new_page()
+        page.goto(f'http://127.0.0.1:{server.server_port}/')
+        page.locator('input').fill('typed')
+        page.goto(f'http://127.0.0.1:{server.server_port}/other')
+        page.evaluate('void setTimeout(() => history.back())') # No load event comes, so go_back would wait for ever, and the page tells the server itself.
+        for _ in range(50):
+            if told: break
+            time.sleep(0.1)
+        assert told == ['/told?typed'], f'firefox, shown again, {start}: {told}'
+    browser.close()
+    server.shutdown()
+    print('firefox, a page shown again as it was', flush=True)
