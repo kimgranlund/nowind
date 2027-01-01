@@ -118,7 +118,7 @@ export function popups(c, entry) {
       ],
     };
     const search = props => `<div class="space-y-4">
-  <button type="button" data-open hidden aria-haspopup="dialog" class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-11 hover:fg-neutral-12 text-base font-medium cursor-pointer"><span>Open search</span></button>
+  <button type="button" data-open hidden aria-haspopup="dialog" class="inline-flex items-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-11 hover:fg-neutral-12 text-base font-medium cursor-pointer"><span>Open search</span></button>
   ${render(c, props)}
   <p role="status" class="text-base fg-neutral-11 px-6"></p>
   <output class="block"></output>

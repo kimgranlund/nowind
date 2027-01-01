@@ -15,7 +15,7 @@
   },
   "example": {
     "prompt": "Use the classes listed through agents.json to write HTML for a ‘Send invite’ button that uses my theme’s accent color. Leave the color value to my stylesheet.",
-    "html": "<button type=\"button\" class=\"inline-flex items-center justify-center state border cursor-pointer h-8 rounded-sm font-medium px-4 text-base border-transparent bg-accent-1-9 fg-accent-1-contrast\">\n  <span>Send invite</span>\n</button>"
+    "html": "<button type=\"button\" class=\"inline-flex items-center justify-center state border cursor-pointer h-8 rounded-sm font-medium px-cap text-base border-transparent bg-accent-1-9 fg-accent-1-contrast\">\n  <span>Send invite</span>\n</button>"
   },
   "accents": [
     "orange",

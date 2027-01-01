@@ -517,8 +517,8 @@ test("Night Shift shares ticket artwork and copyable theme inputs with all eight
     for (const page of ["index","lineup","visit","tickets","design-system"]) {
       const html = read(base+id+"/"+page+".html");
       assert.ok(html.includes(transition), id + "/" + page);
-      assert.match(html, /class="pass [^"]*h-8 ps-0 pe-4"[^>]*><span class="icon size-8 p-1.5 -ms-px"/);
-      assert.match(html, /class="cta [^"]*h-9 ps-4.5 pe-0"[^>]*>[^<]*<span class="icon size-9 p-2 -me-px"/);
+      assert.match(html, /class="pass [^"]*h-8 ps-0 pe-cap"[^>]*><span class="icon size-8 p-1.5 -ms-px"/);
+      assert.match(html, /class="cta [^"]*h-9 ps-cap pe-0"[^>]*>[^<]*<span class="icon size-9 p-2 -me-px"/);
       assert.ok(html.includes('href="theme.css"') && html.includes('content="noindex"'));
       assert.ok(html.includes('href="../'+id+'.zip"') && html.includes('href="design-system.html"'));
     }

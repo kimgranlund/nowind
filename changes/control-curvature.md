@@ -1,0 +1,1 @@
+- **Control padding follows the corners.** Buttons, fields, selects, menu items and tabs leave more room at a rounded text edge than at a square one. Use `px-cap` for both sides or `ps-cap` and `pe-cap` separately. Icon cells keep their size.

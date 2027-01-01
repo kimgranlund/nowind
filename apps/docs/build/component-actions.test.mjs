@@ -58,7 +58,7 @@ for (const slug of ["text-trigger", "link", "toolbar", "context-menu"]) {
 test("Button showcase compares text padding and icon cells at each size", () => {
   const page = component_record(COMPONENTS.find(c => c.slug === "button"));
   const { example, showcase } = Object.fromEntries(page.sections.map(s => [s.id, s]));
-  assert.match(example.html, /data-way="utilities"[^>]*h-full px-3\.5 rounded-inner/);
+  assert.match(example.html, /data-way="utilities"[^>]*h-full px-cap rounded-inner/);
   assert.match(example.html, /data-picker-only hidden class="grid grid-cols-4 gap-4"/);
   const row = name => showcase.source.split('role="group" aria-label="' + name + '"')[1]
     .split("</div>")[0].match(/<button [^>]+>.*?<\/button>/g);
@@ -67,10 +67,9 @@ test("Button showcase compares text padding and icon cells at each size", () => 
   assert.equal(icons.length, 3);
   for (const [i, height] of [7, 8, 9].entries()) {
     const text = plain[i], leading = icons[i];
-    const cap = height / 2;
-    assert.ok(text.includes(`h-${height} `) && text.includes(`px-${cap} `));
-    assert.ok(leading.includes(`h-${height} `) && leading.includes(`ps-0 pe-${cap} `));
-    assert.ok(leading.includes(`size-${height} p-${cap - 2.5}`));
+    assert.ok(text.includes(`h-${height} `) && text.includes("px-cap "));
+    assert.ok(leading.includes(`h-${height} `) && leading.includes("ps-0 pe-cap "));
+    assert.ok(leading.includes(`size-${height} p-${height / 2 - 2.5}`));
     assert.match(leading, /-ms-px/);
     assert.doesNotMatch(leading, /gap-/);
   }
@@ -101,4 +100,29 @@ test("Link geometry follows the standalone type utility", () => {
   const kind = link.root.variants.kind;
   kind.standalone = kind.standalone.replace("text-base", "text-sm");
   assert.match(geometry(link).markdown, /Standalone text \| 3\.5 \| 14 px/);
+});
+
+function checkPadding(id, label, at16, at18) {
+  const contract = JSON.parse(readFileSync(`packages/components/components/${id}.json`));
+  const { html, markdown } = geometry(contract);
+  const row = html.split("</tr>").find(r => r.includes(`>${label}</th>`));
+  const line = markdown.split("\n").find(r => r.startsWith(`| ${label} |`));
+  assert.ok(row && line, `${id} needs ${label} in both geometry tables`);
+  assert.deepEqual([...row.matchAll(/>([\d.]+)px<\/span>/g)].map(m => Number(m[1])), at16, id);
+  assert.deepEqual([...line.matchAll(/([\d.]+) px/g)].map(m => Number(m[1])), at16.concat(at18 ?? []), id);
+}
+
+test("Button geometry reports curvature-adjusted text padding at each height", () => {
+  checkPadding("button", "Side padding", [12.31, 14.06, 15.82]);
+});
+
+test("Grouped and split buttons have less text padding at their joined corners", () => {
+  checkPadding("button-group", "Outer padding", [14.06], 15.82);
+  checkPadding("button-group", "Joined padding", [12.73], 14.32);
+  checkPadding("split-button", "End padding", [12.73], 14.32);
+});
+
+test("Segment and toolbar padding account for the fixed track border as text grows", () => {
+  checkPadding("segmented", "Side padding", [12.06], 13.82);
+  checkPadding("toolbar", "Label end padding", [12.06], 13.82);
 });

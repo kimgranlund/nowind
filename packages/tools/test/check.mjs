@@ -84,6 +84,7 @@ export const BREAKS = [
   ["lint that gives one finding where two are marked", "packages/tools/src/lint.mjs", (s) => s.replace("findings.push(...r.findings);", "findings.push(...r.findings.filter((x, i, all) => all.findIndex((y) => y.rule === x.rule && y.line === x.line) === i));"), "the lint finds what bad.html marks, and nothing else"],
   ["lint whose defaults reader throws", "packages/tools/src/lint.browser.mjs", (s) => s.replace("export function expandDefaults(", "export function expandDefaults() { throw new Error(\"broken\"); }\nfunction unused("), "the defaults layer gives h-8 to <input type=\"text\" placeholder=\"e.g. type=image\">"],
   ["lint that takes any variant of a pack class", "packages/tools/src/lint.browser.mjs", (s) => s.replace("PACKS.find((k) => packs[k].has(t))", 'PACKS.find((k) => packs[k].has(t.slice(t.lastIndexOf(":") + 1)))'), "a pack class under a made-up variant is no pack's"],
+  ["lint that accepts fixed padding on small controls", "packages/tools/src/lint.browser.mjs", (s) => s.replace('const CAPS = S("px-cap"', 'const CAPS = S("px-2.5", "px-cap"'), "the geometry audit requires cap padding instead of px-2.5 on nested button"],
 ];
 
 export const SUITE = { name: "tools", file: join(repo, "packages/tools/test/check.mjs"), check, BREAKS, CHECKERS };

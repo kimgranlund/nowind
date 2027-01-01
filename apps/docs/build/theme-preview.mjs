@@ -8,13 +8,13 @@ export const css = (tokens, selector = ":root") =>
 // A region can't change the root size its text steps read, so a size reaches them through the tiers' own offset.
 const inline = (tokens) => Object.entries(tokens).map(([k, v]) => `${k}: ${v}${k === "font-size" ? `; --tier-text: calc(${v} - 1rem)` : ""}`).join("; ");
 
-const button = "inline-flex items-center justify-center state border border-transparent cursor-pointer h-8 px-4 rounded-sm text-base font-medium";
+const button = "inline-flex items-center justify-center state border border-transparent cursor-pointer h-8 px-cap rounded-sm text-base font-medium";
 const badge = "inline-flex items-center w-fit h-6 shrink-0 rounded-full border text-sm font-medium whitespace-nowrap px-2";
 
 const screen = `<div class="flex flex-col gap-4 p-md rounded-md border border-transparent bg-neutral-0">
                 <div class="flex flex-wrap items-center justify-between gap-3"><span class="text-2xl font-bold font-display tracking-tight fg-neutral-12">Team invites</span><span class="${badge} bg-accent-1-3 border-accent-1-6 fg-accent-1-11"><span>3 waiting</span></span></div>
                 <p class="text-base fg-neutral-11">Invites expire after seven days. <span class="fg-accent-1-11 underline">See who joined</span></p>
-                <div class="flex items-center h-8 px-4 rounded-sm border border-accent-1-8 bg-neutral-a2 text-base fg-neutral-12">ada@example.com</div>
+                <div class="flex items-center h-8 px-cap rounded-sm border border-accent-1-8 bg-neutral-a2 text-base fg-neutral-12">ada@example.com</div>
                 <div class="flex flex-wrap gap-3"><button type="button" class="${button} bg-accent-1-9 fg-accent-1-contrast">Send invite</button><button type="button" class="${button} bg-neutral-12 fg-neutral-1">Copy link</button></div>
               </div>`;
 
@@ -58,7 +58,7 @@ export const THEMES = [
   { id: "press", name: "Press", note: "Crimson on white. Small type, square corners and thick borders.", tokens: {
     "--accent-1-seed": "oklch(0.524 0.203 22)", "--paper-seed": "light-dark(oklch(1 0 0), oklch(0.191 0 0))", "--ink-seed": "light-dark(oklch(0.178 0 0), oklch(0.97 0 0))", ...fonts("grotesque"), ...size(14), "--radius-units": "0", "--border-width": "2px" } },
   { id: "fern", name: "Fern", note: "Green on pale green, with rounded letters and circular corners.", tokens: {
-    "--accent-1-seed": "light-dark(oklch(0.524 0.134 144), oklch(0.782 0.138 145))", "--paper-seed": "light-dark(oklch(0.978 0.012 138), oklch(0.207 0.018 148))", "--ink-seed": "light-dark(oklch(0.248 0.028 151), oklch(0.951 0.021 148))", ...fonts("rounded"), "--corner-shape": "round" } },
+    "--accent-1-seed": "light-dark(oklch(0.524 0.134 144), oklch(0.782 0.138 145))", "--paper-seed": "light-dark(oklch(0.978 0.012 138), oklch(0.207 0.018 148))", "--ink-seed": "light-dark(oklch(0.248 0.028 151), oklch(0.951 0.021 148))", ...fonts("rounded"), "--corner-shape": "round", "--corner-factor": "1" } },
   { id: "iris", name: "Iris", note: "Violet on cool gray, with geometric letters and tighter corners.", tokens: {
     "--accent-1-seed": "light-dark(oklch(0.496 0.217 284), oklch(0.742 0.142 289))", "--paper-seed": "light-dark(oklch(0.978 0.007 286), oklch(0.195 0.016 285))", "--ink-seed": "light-dark(oklch(0.228 0.033 286), oklch(0.945 0.02 289))", ...fonts("geometric"), "--radius-units": "2" } },
   { id: "sunday", name: "Sunday", note: "Bright yellow with an old style headline. Nowind picks the dark label by itself.", tokens: {
@@ -73,8 +73,8 @@ export const lab = () => [
             <div class="flex flex-wrap gap-3" role="group" aria-label="Start from a theme">${THEMES.map((t) => `<button type="button" class="${button} bg-neutral-a3 fg-neutral-12 pressed:bg-neutral-12 pressed:fg-neutral-1" aria-pressed="${t.id === "harbor"}" data-theme-pick="${t.id}">${t.name}</button>`).join("")}</div>
             <div class="flex flex-wrap gap-x-6 gap-y-3">${well("accent-light", "Accent, light", "#006761")}${well("accent-dark", "Accent, dark", "#66d9ca")}${well("paper-light", "Paper, light", "#fffaf0")}${well("paper-dark", "Paper, dark", "#1a1712")}${well("ink-light", "Ink, light", "#282119")}${well("ink-dark", "Ink, dark", "#fff4df")}</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-              <label class="flex flex-col gap-2 text-sm"><span>Text font</span><select class="select-base w-full min-w-0 h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base" data-theme-font="body">${FONTS.map((f) => `<option value="${f.id}">${f.name}</option>`).join("")}</select></label>
-              <label class="flex flex-col gap-2 text-sm"><span>Headline font</span><select class="select-base w-full min-w-0 h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base" data-theme-font="display">${FONTS.map((f) => `<option value="${f.id}">${f.name}</option>`).join("")}</select></label>
+              <label class="flex flex-col gap-2 text-sm"><span>Text font</span><select class="select-base w-full min-w-0 h-8 ps-cap pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base" data-theme-font="body">${FONTS.map((f) => `<option value="${f.id}">${f.name}</option>`).join("")}</select></label>
+              <label class="flex flex-col gap-2 text-sm"><span>Headline font</span><select class="select-base w-full min-w-0 h-8 ps-cap pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base" data-theme-font="display">${FONTS.map((f) => `<option value="${f.id}">${f.name}</option>`).join("")}</select></label>
               ${slide("size", "Size", 14, 20, 18, "px")}
               ${slide("corners", "Corners", 0, 8, 4, "")}
               ${slide("border", "Border", 1, 4, 1, "px")}

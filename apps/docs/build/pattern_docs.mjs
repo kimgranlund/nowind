@@ -18,7 +18,7 @@ export function field(fid, label, icon, attrs, { help_ = null, visible = true } 
     <label for="${fid}" class="text-sm font-medium">${label}</label>` : "");
   const named = (visible ? "" : ` aria-label="${label}"`);
   return `  <div class="flex flex-col gap-2">${lab}
-    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition"><i class="icon ph ${icon} fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input id="${fid}" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" ${attrs}${named}></div>${h}
+    <div class="flex items-center h-8 ps-0 pe-cap rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition"><i class="icon ph ${icon} fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input id="${fid}" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" ${attrs}${named}></div>${h}
   </div>`;
 }
 
@@ -80,7 +80,7 @@ export function check_row(id_, label, done, files) {
 export function task(done, title, detail, action = null) {
   const mark = (done ? `<span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-success-9 fg-success-contrast"><i class="icon ph-bold ph-check p-0.5"></i></span>` : `<span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full border border-neutral-7" aria-hidden="true"></span>`);
   const act = (action ? `
-      <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>${action}</span></button>` : "");
+      <button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>${action}</span></button>` : "");
   return `    <li class="flex flex-wrap items-center gap-4 py-4 border-t border-neutral-2">
       ${mark}
       <div class="grow min-w-0 flex flex-col gap-1"><span class="text-base${(done ? " line-through" : "")}">${title}</span><span class="text-sm fg-neutral-11">${detail}</span></div>${act}
@@ -145,9 +145,9 @@ ${body}
 export function providers(passkey = false) {
   const rows = [["ph-google-logo", "Google"], ["ph-apple-logo", "Apple"], ["ph-github-logo", "GitHub"], ["ph-windows-logo", "Microsoft"]];
   const rule = (label) => drawnWith("divider", { label });
-  const btns = rows.map(([i, n]) => `    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer w-full" type="button" aria-label="Continue with ${n}"><i class="icon ph ${i} size-8 p-1.5 -ms-px"></i><span>${n}</span></button>`).join("\n");
+  const btns = rows.map(([i, n]) => `    <button class="inline-flex items-center justify-center h-8 ps-0 pe-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer w-full" type="button" aria-label="Continue with ${n}"><i class="icon ph ${i} size-8 p-1.5 -ms-px"></i><span>${n}</span></button>`).join("\n");
   const key = (passkey ? `
-  <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer w-full" type="button"><i class="icon ph ph-fingerprint size-8 p-1.5 -ms-px"></i><span>Use a passkey</span></button>` : "");
+  <button class="inline-flex items-center justify-center h-8 ps-0 pe-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer w-full" type="button"><i class="icon ph ph-fingerprint size-8 p-1.5 -ms-px"></i><span>Use a passkey</span></button>` : "");
   return `  ${rule("Continue with")}
   <div class="grid grid-cols-2 gap-3">
 ${btns}
@@ -162,7 +162,7 @@ export function code_field(fid, label) {
 export function connection(icon, tone, name, connected) {
   const badge = (connected ? `<span class="absolute bottom-0 end-0 inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-success-9 fg-success-contrast" aria-hidden="true"><i class="icon ph-bold ph-check p-0.5"></i></span>` : "");
   const state = (connected ? `<span class="text-sm fg-success-11">Connected</span>` : `<span class="text-sm fg-neutral-11">Not connected</span>`);
-  const btn = (connected ? `<button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Use</span></button>` : `<button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Connect</span></button>`);
+  const btn = (connected ? `<button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Use</span></button>` : `<button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Connect</span></button>`);
   return `    <li class="flex flex-wrap items-center gap-4 px-6 py-4 border-t border-neutral-2">
       <span class="relative inline-block shrink-0 pe-2 pb-2"><span class="inline-flex items-center justify-center size-8 p-0 rounded-sm ${tone}"><i class="icon ph-bold ${icon}"></i></span>${badge}</span>
       <div class="grow min-w-32 flex flex-col gap-1"><span class="text-base">${name}</span>${state}</div>
@@ -218,7 +218,7 @@ export const PATTERNS = [
         "summary": `The first step of signing in: a "Continue with" rule over the providers in a 2×2 grid, then an email field and Continue. A link to create an account sits in the lead, single sign-on at the foot.`,
         "html": auth("pat-in", "Sign in", `Welcome back. Don’t <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">have an account</a>?`, providers(true) + `
 ${field("pat-in-email", "Email", "ph-envelope-simple", `type="email" name="email" autocomplete="email" placeholder="ada@example.com"`, { visible: false })}
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Continue</span></button>
+  <button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Continue</span></button>
   <span class="text-sm fg-neutral-11">Signing in through work? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Use single sign-on</a></span>`),
         "use": ["Ask for the email first; the next step depends on it (password, code or single sign-on).", "Set <code>autocomplete</code> on every field."],
         "avoid": ["Asking for the password on the same screen as the providers."],
@@ -230,7 +230,7 @@ ${field("pat-in-email", "Email", "ph-envelope-simple", `type="email" name="email
         "html": auth("pat-pw", "Enter your password", `Signing in as ada@example.com. <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Not you?</a>`, `  <div class="flex flex-col gap-2">
     <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition"><i class="icon ph ph-lock-key fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i><input id="pat-pw-input" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" aria-label="Password" type="password" name="password" autocomplete="current-password" placeholder="Your password"><button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 pressed:bg-neutral-12 pressed:fg-neutral-1 cursor-pointer" type="button" aria-pressed="false" aria-label="Show password" aria-controls="pat-pw-input" data-reveal><i class="icon ph ph-eye size-6 p-1.5 -m-px"></i></button></div>
   </div>
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Sign in</span></button>
+  <button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Sign in</span></button>
   <span class="text-sm fg-neutral-11">No password? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Email me a code</a> instead. Forgot it? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Reset your password</a>.</span>`) + "\n" + CONTROLS_SCRIPT,
         "use": ["Show the email being signed in, with a link back to change it.", "A show key with <code>aria-pressed</code>, so people can check what they typed."],
         "avoid": ["Saying whether the email or the password was wrong; say they don't match."],
@@ -240,7 +240,7 @@ ${field("pat-in-email", "Email", "ph-envelope-simple", `type="email" name="email
         "components": ["card", "otp", "button"],
         "summary": "A code sent by email: six cells that the platform can fill from the message, the address it went to, and a way to send another.",
         "html": auth("pat-code", "Check your email", `We sent a six-digit code to ada@example.com. <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Not you?</a>`, code_field("pat-code-input", "Sign-in code") + `
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Sign in</span></button>
+  <button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Sign in</span></button>
   <span class="text-sm fg-neutral-11">Didn’t get it? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Send another code</a>, or <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">use your password</a>.</span>`),
         "use": [`The one-time code component: six cells, the first with <code class="whitespace-normal wrap-anywhere">autocomplete="one-time-code"</code>, so phones offer the code from the message.`, "Pause the resend link for a while after each send, and say for how long."],
         "avoid": ["Six cells without the script that spreads a paste across them."],
@@ -251,7 +251,7 @@ ${field("pat-in-email", "Email", "ph-envelope-simple", `type="email" name="email
         "summary": "The first step of signing up, built like sign-in: what the plan costs in the lead, the providers, then the work email and Continue.",
         "html": auth("pat-up", "Create your account", `Free for teams of up to three. No card needed. Already <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">have an account</a>?`, providers() + `
 ${field("pat-up-email", "Work email", "ph-envelope-simple", `type="email" name="email" autocomplete="email" placeholder="Your work email"`, { visible: false })}
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Continue</span></button>`),
+  <button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Continue</span></button>`),
         "use": ["Say what it costs before anyone types."],
         "avoid": ["Asking for name and password before the email is checked."],
     },
@@ -261,11 +261,11 @@ ${field("pat-up-email", "Work email", "ph-envelope-simple", `type="email" name="
         "summary": "The second step of signing up: name and a new password, with a strength meter as the password's help line, and a way to skip the password.",
         "html": auth("pat-det", "Set up your account", `For ada@example.com. <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Not you?</a>`, `${field("pat-det-name", "Full name", "ph-user", `name="name" autocomplete="name" placeholder="Your full name"`, { visible: false })}
   <div class="flex flex-col gap-2">
-    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition"><i class="icon ph ph-lock-key fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input id="pat-det-pw" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" aria-label="Password" type="password" name="new-password" autocomplete="new-password" placeholder="Choose a password" aria-describedby="pat-det-strength"></div>
+    <div class="flex items-center h-8 ps-0 pe-cap rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition"><i class="icon ph ph-lock-key fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input id="pat-det-pw" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" aria-label="Password" type="password" name="new-password" autocomplete="new-password" placeholder="Choose a password" aria-describedby="pat-det-strength"></div>
     <meter value="2" min="0" max="4" low="2" high="3" optimum="4" aria-label="Password strength">Fair</meter>
     <span id="pat-det-strength" class="text-sm fg-neutral-11">Fair. Add a number or a symbol.</span>
   </div>
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Create account</span></button>
+  <button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Create account</span></button>
   <span class="text-sm fg-neutral-11">Rather not choose a password now? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Email me a sign-in link</a>. Creating an account means you agree to the <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">terms of service</a>.</span>`),
         "use": [`<code class="whitespace-normal wrap-anywhere">autocomplete="new-password"</code>, so password managers offer to make one.`, "Say what would make the password stronger, not only that it is weak."],
         "avoid": ["Asking people to repeat a password before explaining the requirements."],
@@ -275,7 +275,7 @@ ${field("pat-up-email", "Work email", "ph-envelope-simple", `type="email" name="
         "components": ["card", "otp", "button"],
         "summary": "The last step of signing up: the code sent to the new address, how long it lasts, and a way to change the address.",
         "html": auth("pat-ver", "Check your email", `We sent a six-digit code to ada@example.com. It expires in 10 minutes. Wrong address? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Change it</a>`, code_field("pat-ver-input", "Verification code") + `
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Verify email</span></button>
+  <button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Verify email</span></button>
   <span class="text-sm fg-neutral-11">Didn’t get it? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Send another code</a></span>`),
         "use": ["Say when the code expires."],
         "avoid": ["Locking the account after one wrong code."],
@@ -290,7 +290,7 @@ ${field("pat-up-email", "Work email", "ph-envelope-simple", `type="email" name="
     <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full text-sm font-medium border-2 border-neutral-1 bg-accent-3-9 fg-accent-3-contrast -ms-2 leading-none">MH</span>
     <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full text-sm font-medium border-2 border-neutral-1 bg-neutral-4 fg-neutral-11 -ms-2 leading-none">+9</span>
   </div>
-  <button class="inline-flex items-center justify-center h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Open Grid Systems Co.</span><i class="icon ph ph-arrow-right size-8 p-1.5 -me-px"></i></button>
+  <button class="inline-flex items-center justify-center h-8 ps-cap pe-0 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer w-full" type="button"><span>Open Grid Systems Co.</span><i class="icon ph ph-arrow-right size-8 p-1.5 -me-px"></i></button>
   <span class="text-sm fg-neutral-11">Not now? Your other workspaces stay as they were.</span>`),
         "use": ["Show who is already there; it says the invitation was real."],
         "avoid": ["A tour before people reach the workspace."],
@@ -303,10 +303,10 @@ ${field("pat-up-email", "Work email", "ph-envelope-simple", `type="email" name="
   <div class="flex flex-col gap-1 pb-6"><h3 id="pat-notify" class="text-lg font-semibold">Notifications</h3><span class="text-sm fg-neutral-11">Choose what reaches your inbox.</span></div>
 ${setting("Mentions", "When someone mentions you in a comment.", `<input type="checkbox" checked aria-label="Mentions">`)}
 ${setting("Weekly summary", "A digest of the week's changes, on Monday mornings.", `<input type="checkbox" aria-label="Weekly summary">`)}
-${setting("Language", "Used for emails and dates.", `<select class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full sm:w-fit" aria-label="Language"><option>English (UK)</option><option>Deutsch</option><option>Suomi</option></select>`)}
+${setting("Language", "Used for emails and dates.", `<select class="select-base h-8 ps-cap pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full sm:w-fit" aria-label="Language"><option>English (UK)</option><option>Deutsch</option><option>Suomi</option></select>`)}
   <div class="flex justify-end gap-3 pt-6 border-t border-neutral-2">
-    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
-    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Save</span></button>
+    <button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
+    <button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Save</span></button>
   </div>
 </section>`,
         "use": ["Name each control after its row (<code>aria-label</code>), since the row's text is not its label.", "These settings wait for Save, so they use checkboxes: a switch says it applies at once. A section whose switches apply at once has no Save."],
@@ -318,11 +318,11 @@ ${setting("Language", "Used for emails and dates.", `<select class="select-base 
         "summary": "A search field that takes the free width, a segmented control for the view, and the count of what is shown, above the list it filters.",
         "html": `<div class="flex flex-col gap-4">
   <div class="flex flex-wrap items-center gap-4">
-    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Filter invoices" placeholder="Filter invoices"></div>
+    <div class="flex items-center h-8 ps-0 pe-cap rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Filter invoices" placeholder="Filter invoices"></div>
     <div class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Status">
-      <button aria-pressed="true" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>All</span></button>
-      <button aria-pressed="false" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>Open</span></button>
-      <button aria-pressed="false" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>Paid</span></button>
+      <button aria-pressed="true" class="inline-flex items-center h-full px-cap rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>All</span></button>
+      <button aria-pressed="false" class="inline-flex items-center h-full px-cap rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>Open</span></button>
+      <button aria-pressed="false" class="inline-flex items-center h-full px-cap rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>Paid</span></button>
     </div>
   </div>
   <span class="text-sm fg-neutral-11" role="status">Showing 3 of 3 invoices</span>
@@ -345,7 +345,7 @@ ${setting("Language", "Used for emails and dates.", `<select class="select-base 
         "components": ["avatar", "badge", "action-menu", "button"],
         "summary": "People one to a row: avatar, name and a supporting line, a role badge, and the row's actions behind one icon button at the end.",
         "html": `<section class="flex flex-col gap-4 max-w-form" aria-labelledby="pat-members">
-  <div class="flex items-center justify-between gap-4"><h3 id="pat-members" class="text-lg font-semibold">Members</h3><button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><i class="icon ph ph-user-plus size-8 p-1.5 -ms-px"></i><span>Invite</span></button></div>
+  <div class="flex items-center justify-between gap-4"><h3 id="pat-members" class="text-lg font-semibold">Members</h3><button class="inline-flex items-center justify-center h-8 ps-0 pe-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><i class="icon ph ph-user-plus size-8 p-1.5 -ms-px"></i><span>Invite</span></button></div>
   <ul class="flex flex-col list-none p-0">
 ${person_row("AL", "accent-2", "Ada Lovelace", "ada@example.com", `<span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border text-sm font-mono font-medium bg-accent-1-3 border-accent-1-6 fg-accent-1-11"><span>Owner</span></span>`)}
 ${person_row("GH", "accent-3", "Grace Hopper", "grace@example.com", `<span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border text-sm font-mono font-medium bg-neutral-a3 border-neutral-6 fg-neutral-11"><span>Editor</span></span>`)}
@@ -365,7 +365,7 @@ ${person_row("KJ", "accent-4", "Katherine Johnson", "Invited 2 days ago", `<span
     <span class="inline-flex items-center justify-center p-4 shrink-0 rounded-full bg-neutral-3 fg-neutral-11"><i class="icon ph ph-magnifying-glass-minus size-6"></i></span>
     <h3 class="text-lg font-semibold">No projects match “quarterly forcast”</h3>
     <p class="text-base fg-neutral-11 max-w-text">Check the spelling, or search all workspaces.</p>
-    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Search all workspaces</span></button>
+    <button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Search all workspaces</span></button>
   </div>
 </div>`,
         "use": ["Repeat the query in the message, so people see what they typed."],
@@ -376,7 +376,7 @@ ${person_row("KJ", "accent-4", "Katherine Johnson", "Invited 2 days ago", `<span
         "components": ["card", "button"],
         "summary": "A panel of notifications, newest first: an unread one carries a dot at the end, labelled for screen readers, and one action marks them all read.",
         "html": `<section class="flex flex-col max-w-form rounded-md bg-neutral-1 border border-transparent" aria-labelledby="pat-notes">
-  <div class="flex items-center justify-between gap-4 ps-6 pe-3 py-3"><h3 id="pat-notes" class="text-lg font-semibold">Notifications</h3><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>Mark read</span></button></div>
+  <div class="flex items-center justify-between gap-4 ps-6 pe-3 py-3"><h3 id="pat-notes" class="text-lg font-semibold">Notifications</h3><button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>Mark read</span></button></div>
   <ul class="flex flex-col list-none p-0">
 ${note(true, "ph-chat-circle", "Grace replied to your comment on Q3 report", "5 minutes ago")}
 ${note(true, "ph-user-plus", "Katherine accepted your invite", "1 hour ago")}
@@ -395,8 +395,8 @@ ${note(false, "ph-check-circle", "Export finished: invoices.csv", "Yesterday")}
   <p id="pat-del-text" class="text-base fg-neutral-11">This deletes the report and its 14 comments for everyone. You can't undo this.</p>
 ${field("pat-confirm", "Type the report's name to confirm", "ph-pencil-simple", `autocomplete="off" placeholder="Q3 report"`)}
   <div class="flex justify-end gap-3">
-    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
-    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-trash size-8 p-1.5 -ms-px"></i><span>Delete report</span></button>
+    <button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
+    <button class="inline-flex items-center justify-center h-8 ps-0 pe-cap rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-trash size-8 p-1.5 -ms-px"></i><span>Delete report</span></button>
   </div>
 </div>`,
         "use": ["Name the thing and say what goes with it.", "Ask for the name only where a mistake is costly; one confirm is enough elsewhere."],
@@ -426,8 +426,8 @@ ${comment("AL", "accent-2", "Ada Lovelace", "Monday, 10:40", "After returns. I'v
   </ul>
   <div class="flex flex-col gap-2">
     <label for="pat-reply" class="text-sm font-medium">Reply</label>
-    <textarea id="pat-reply" rows="3" class="px-4 py-3 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full" placeholder="Write a reply"></textarea>
-    <div class="flex justify-end"><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Reply</span></button></div>
+    <textarea id="pat-reply" rows="3" class="px-cap py-3 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full" placeholder="Write a reply"></textarea>
+    <div class="flex justify-end"><button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Reply</span></button></div>
   </div>
 </section>`,
         "use": ["Times relative while recent, a date once older than a week."],
@@ -448,8 +448,8 @@ ${comment("AL", "accent-2", "Ada Lovelace", "Monday, 10:40", "After returns. I'v
   <div class="flex flex-wrap items-center gap-4">
     <div class="grow min-w-0 flex flex-col gap-1"><h1 class="text-2xl font-semibold tracking-tight">Q3 report</h1><span class="text-sm fg-neutral-11">Edited 2 hours ago by Ada Lovelace</span></div>
     <div class="flex items-center gap-3">
-      <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-share-network size-8 p-1.5 -ms-px"></i><span>Share</span></button>
-      <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Publish</span></button>
+      <button class="inline-flex items-center justify-center h-8 ps-0 pe-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-share-network size-8 p-1.5 -ms-px"></i><span>Share</span></button>
+      <button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Publish</span></button>
       <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="More actions for Q3 report"><i class="icon ph-bold ph-dots-three size-8 p-1.5 -m-px"></i></button>
     </div>
   </div>
@@ -464,8 +464,8 @@ ${comment("AL", "accent-2", "Ada Lovelace", "Monday, 10:40", "After returns. I'v
         "html": `<div class="overflow-x-auto rounded-md bg-neutral-0 border border-transparent">
   <div class="flex flex-wrap items-center gap-3 ps-5 pe-5 py-1.5 bg-accent-1-3 border-b border-neutral-2" role="region" aria-label="Selection">
     <span class="grow text-base fg-accent-1-12 tabular-nums" role="status">2 folders selected</span>
-    <button class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer ps-0 pe-3.5"><i class="icon ph ph-archive size-7 p-1 -ms-px"></i><span>Archive</span></button>
-    <button class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer ps-0 pe-3.5"><i class="icon ph ph-trash size-7 p-1 -ms-px"></i><span>Delete</span></button>
+    <button class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer ps-0 pe-cap"><i class="icon ph ph-archive size-7 p-1 -ms-px"></i><span>Archive</span></button>
+    <button class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer ps-0 pe-cap"><i class="icon ph ph-trash size-7 p-1 -ms-px"></i><span>Delete</span></button>
   </div>
   <table class="w-full">
     <thead><tr><td class="py-2 ps-5 pe-4"><input type="checkbox" aria-label="Select all folders"></td><th class="py-2 px-4 text-start text-sm font-medium fg-neutral-8">Folder</th><th class="py-2 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Files</th></tr></thead>
@@ -586,9 +586,9 @@ ${upload("poster.tiff", "", 0, "error")}
         "html": `<form class="flex flex-col gap-2 max-w-form">
   <label for="pat-invite" class="text-sm font-medium">Invite by email</label>
   <div class="flex flex-col sm:flex-row gap-3">
-    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-envelope-simple fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input id="pat-invite" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="off" placeholder="name@example.com" aria-describedby="pat-invite-help"></div>
-    <select class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full sm:w-fit" aria-label="Role"><option>Editor</option><option>Viewer</option><option>Owner</option></select>
-    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer" type="submit"><span>Send invite</span></button>
+    <div class="flex items-center h-8 ps-0 pe-cap rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-envelope-simple fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input id="pat-invite" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="off" placeholder="name@example.com" aria-describedby="pat-invite-help"></div>
+    <select class="select-base h-8 ps-cap pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full sm:w-fit" aria-label="Role"><option>Editor</option><option>Viewer</option><option>Owner</option></select>
+    <button class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer" type="submit"><span>Send invite</span></button>
   </div>
   <span id="pat-invite-help" class="text-sm fg-neutral-11">Editors can change every project, but not billing.</span>
 </form>`,
@@ -629,7 +629,7 @@ ${feature("ph-text-aa", "Fluid type", "Sizes grow with the screen, without a med
         "summary": "A title, what people get and how often, and an email field that holds its own Subscribe button, at the small size in the field's trailing slot.",
         "html": `<form class="max-w-form p-6 rounded-md bg-neutral-0 border border-transparent space-y-4">
   <div class="flex flex-col gap-1"><h3 class="text-lg font-semibold">Release notes by email</h3><span class="text-sm fg-neutral-11">One email when a version ships, about once a month.</span></div>
-  <div class="flex items-center gap-1 h-8 ps-1 pe-0 rounded-sm border-2 border-transparent focus-within:border-accent-1-8 bg-neutral-3 text-base transition"><i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="email" aria-label="Email" placeholder="ada@example.com"><button class="inline-flex items-center h-full px-3.5 shrink-0 rounded-inner state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer" type="submit"><span>Subscribe</span></button></div>
+  <div class="flex items-center gap-1 h-8 ps-1 pe-0 rounded-sm border-2 border-transparent focus-within:border-accent-1-8 bg-neutral-3 text-base transition"><i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="email" aria-label="Email" placeholder="ada@example.com"><button class="inline-flex items-center h-full px-cap shrink-0 rounded-inner state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer" type="submit"><span>Subscribe</span></button></div>
 </form>`,
         "use": ["Say how often, so people know what they agree to."],
         "avoid": ["Asking for more than an email."],
@@ -642,8 +642,8 @@ ${feature("ph-text-aa", "Fluid type", "Sizes grow with the screen, without a med
   <div class="flex flex-wrap items-center gap-4">
     <h3 id="pat-agent-title" class="grow text-lg font-semibold">Release review</h3>
     <div class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Threads">
-      <button aria-pressed="true" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>Changes</span></button>
-      <button aria-pressed="false" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>Risks</span></button>
+      <button aria-pressed="true" class="inline-flex items-center h-full px-cap rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>Changes</span></button>
+      <button aria-pressed="false" class="inline-flex items-center h-full px-cap rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>Risks</span></button>
     </div>
   </div>
   <div class="flex flex-col gap-6" role="log" aria-label="Release review messages">

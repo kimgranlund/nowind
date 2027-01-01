@@ -270,7 +270,7 @@ function select({ key, title, options, initial }) {
   const items = options.map(([value, label]) =>
     `<option value="${esc(value)}"${value === initial ? " selected" : ""}>${esc(label)}</option>`).join("");
   return `<div class="flex flex-col gap-2 min-w-0"><label for="pick-${key}" class="text-sm font-semibold">${title}</label>
-    <select id="pick-${key}" data-prop="${key}" class="select-base w-full min-w-0 h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base">${items}</select></div>`;
+    <select id="pick-${key}" data-prop="${key}" class="select-base w-full min-w-0 h-8 ps-cap pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base">${items}</select></div>`;
 }
 
 function setup(version, menu, weights, segmented, toolbar) {
@@ -307,7 +307,7 @@ export function pickerFrame({ name, menus, src, button, help, head, setupNote, m
   ground = "tier-product flex flex-col items-center justify-center min-h-36 p-4 rounded-sm border border-neutral-3 bg-neutral-1" }) {
   const compact = Object.keys(src).map(way => `<option value="${way}">${labels[way]}</option>`).join("");
   const tabs = Object.keys(src).map(way =>
-    `<button type="button" data-way="${way}" aria-pressed="${way === "utilities"}" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>${labels[way]}</span></button>`).join("");
+    `<button type="button" data-way="${way}" aria-pressed="${way === "utilities"}" class="inline-flex items-center h-full px-cap rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>${labels[way]}</span></button>`).join("");
   return `<details class="group">
     <summary class="flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent w-fit text-sm font-mono fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${help}</summary>
     <div class="pt-2 flex flex-col gap-2"><p class="text-base max-w-text">${setupNote} <a href="docs-home.html#start">Get started</a></p>
@@ -325,7 +325,7 @@ export function pickerFrame({ name, menus, src, button, help, head, setupNote, m
   <figure data-doc-code class="flex flex-col min-w-0 rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden">
     <figcaption class="flex items-center justify-between gap-2 ps-4 pe-1 py-1 border-b border-neutral-3">
       <span class="sr-only">${esc(name)} example</span>
-      <select id="pick-format" data-picker-only hidden aria-label="Code format" class="select-base sm:hidden grow w-0 min-w-0 h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base">${compact}</select>
+      <select id="pick-format" data-picker-only hidden aria-label="Code format" class="select-base sm:hidden grow w-0 min-w-0 h-8 ps-cap pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base">${compact}</select>
       <div data-picker-only hidden role="group" aria-label="Code format" class="hidden sm:flex min-w-0 w-fit max-w-full h-8 rounded-sm border-2 border-transparent bg-neutral-a2 overflow-x-auto scrollbar-none">${tabs}</div>
       <span class="inline-flex items-center h-8 pe-3 text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
     </figcaption>

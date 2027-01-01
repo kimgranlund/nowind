@@ -93,14 +93,14 @@
         "lg": "h-9 rounded-4.5 font-medium"
       },
       "size|!icon": {
-        "sm": "px-3.5",
-        "md": "px-4",
-        "lg": "px-4.5"
+        "sm": "px-cap",
+        "md": "px-cap",
+        "lg": "px-cap"
       },
       "size|icon": {
-        "sm": "ps-0 pe-3.5",
-        "md": "ps-0 pe-4",
-        "lg": "ps-0 pe-4.5"
+        "sm": "ps-0 pe-cap",
+        "md": "ps-0 pe-cap",
+        "lg": "ps-0 pe-cap"
       },
       "tone": {
         "primary": "border-transparent bg-neutral-12 fg-neutral-1",
@@ -169,7 +169,7 @@
         "size|!icon.md",
         "inheritSize.false"
       ],
-      "use": "A button: control height, padding, radius and state layer. Add a tone; with a leading icon add ps-0 and make the icon a cell as tall as the button (icon size-8 p-1.5 -ms-px; size-7 p-1 with btn-sm, size-9 p-2 with btn-lg, so the glyph keeps its size)."
+      "use": "A button: control height, corner, state layer and px-cap for text padding that follows the height and corner curve. Add a tone; with a leading icon add ps-0 and make the icon a cell as tall as the button (icon size-8 p-1.5 -ms-px; size-7 p-1 with btn-sm, size-9 p-2 with btn-lg, so the glyph keeps its size)."
     },
     {
       "name": "btn-primary",

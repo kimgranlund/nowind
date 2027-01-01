@@ -11,7 +11,7 @@
 .dockhead button{padding:0;border-radius:var(--radius-sm);corner-shape:var(--corner-shape);border:0;background:none}
 .dockbody{padding:1rem}
 .dockbody h2{margin:0 0 .5rem;font:450 .8rem/1.3 var(--font-mono);text-transform:none;letter-spacing:0;color:var(--neutral-11)}
-.dockbody a{display:flex;align-items:center;border-radius:var(--radius-sm);corner-shape:var(--corner-shape);border:1px solid transparent}
+.dockbody a{--_cap-r:var(--radius-sm);display:flex;align-items:center;border-radius:var(--radius-sm);corner-shape:var(--corner-shape);border:1px solid transparent}
 .themes,.dockpages,.resources{display:grid;gap:.3rem}
 .themes{grid-template-columns:repeat(4,minmax(0,1fr));margin-block-end:1rem}
 .themes a{flex-direction:column;font-size:.77rem;text-align:center;line-height:1.1;padding:.42rem .1rem}

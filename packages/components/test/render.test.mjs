@@ -37,3 +37,18 @@ test("a checked chip leaves the border for keyboard focus", () => {
   const label = /<label class="([^"]+)"><input[^>]* checked=/.exec(chips)?.[1];
   assert.deepEqual(label?.split(" ").filter(c => c.includes("border-")), ["border-neutral-6", "focus-within:border-accent-1-8"]);
 });
+
+test("controls reserve cap padding for exposed text edges", () => {
+  const padding = tag => tag.match(/\bp[xse]-(?:0|cap)\b/g)?.sort();
+  for (const size of ["sm", "md", "lg"]) {
+    const props = { id: "field", label: "Find", size };
+    for (const name of ["button", "text-field"]) {
+      assert.deepEqual(padding(render(contract(name), props)), ["px-cap"]);
+      assert.deepEqual(padding(render(contract(name), { ...props, icon: "plus" })), ["pe-cap", "ps-0"]);
+    }
+    assert.deepEqual(padding(render(contract("select"), { ...props, options: [{ label: "File" }] })), ["pe-0", "ps-cap"]);
+  }
+  const items = [{ label: "Open", kind: "option" }, { label: "New", icon: "plus" }];
+  const list = render(contract("command-palette"), { id: "find", label: "Find", items });
+  assert.deepEqual(list.match(/<li\b[^>]+>/g).map(padding), [["pe-0", "ps-cap"], ["pe-0", "ps-0"]]);
+});

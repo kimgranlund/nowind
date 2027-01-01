@@ -113,6 +113,7 @@ console.log(JSON.stringify([draw("/a~1b", { "a/b": "Hi" }).includes(">Hi<"), dra
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
   ["decorative image that drops its alt", "packages/components/lib/render.mjs", (s) => s.replace('v !== "" || k === "alt"', 'v !== ""'), "the raw renderer preserves alt for older callers"],
+  ["command option without its text inset", "packages/components/components/command-palette.json", s => s.replace("item.kind!=heading&!item.icon:ps-cap:", "item.kind!=heading&!item.icon:ps-0:"), "controls reserve cap padding for exposed text edges"],
   ["selected chip border that overrides focus", "packages/components/components/choice-group.json", (s) => s.replace("has-checked:bg-neutral-12", "has-checked:border-neutral-8 has-checked:bg-neutral-12"), "a checked chip leaves the border for keyboard focus"],
   ["alternative points to a contract ID instead of its grouped page", "tooling/checks/contracts.mjs", s =>
     s.replace("use: slug || alt.use", "use: alt.use"), "alternative IDs keep their identity when Docs groups or omits a page"],
@@ -120,7 +121,7 @@ export const BREAKS = [
   ["types missing a contract's props", "packages/components/dist/types.d.ts", (s) => s.replace("export interface ButtonProps {", "export interface ButtonProp {"), "has no ButtonProps"],
   ["inline icon missing for a drawn glyph", "packages/components/icons/phosphor.json", (s) => s.replace(/\n    "check-bold": [^\n]*/, ""), "lacks check-bold"],
   ["variant on a derived value its function doesn't make", "packages/components/components/trace.json", (s) => s.replace(/("roll\.state": \{[^}]*?)"failed"/, '$1"faild"'), "which roll.state can't be"],
-  ["docs example the recipe can't make", "apps/docs/build/component_docs.mjs", (s) => s.replace('h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Save changes', 'h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer underline"><span>Save changes'), "which the recipe doesn't make"],
+  ["docs example the recipe can't make", "apps/docs/build/component_docs.mjs", (s) => s.replace('h-8 px-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Save changes', 'h-8 px-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer underline"><span>Save changes'), "which the recipe doesn't make"],
   ["card stacking its parts with a gap", "packages/components/components/card.json", (s) => s.replace('"p-6 rounded-md border space-y-4"', '"flex flex-col gap-4 p-6 rounded-md border"'), "card: gap gap-4"],
   ["contract variant without a class set", "packages/components/components/button.json", (s) => s.replace('"soft": "border-transparent bg-accent-1-3 fg-accent-1-11 hover:fg-neutral-12",', ""), "has no class set for tone=soft"],
   ["pseudo part drawn by a class the contract doesn't render", "packages/components/components/carousel.json", (s) => s.replace('"utility": "scroll-markers"', '"utility": "scroll-dots"'), "which no part of the contract renders"],

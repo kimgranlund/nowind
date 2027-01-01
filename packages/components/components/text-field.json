@@ -146,14 +146,14 @@
             "lg": "ps-1"
           },
           "size|!icon&!lead&error": {
-            "sm": "ps-3.5",
-            "md": "ps-4",
-            "lg": "ps-4.5"
+            "sm": "ps-cap",
+            "md": "ps-cap",
+            "lg": "ps-cap"
           },
           "size|!icon&!lead&!error&trail": {
-            "sm": "ps-3.5",
-            "md": "ps-4",
-            "lg": "ps-4.5"
+            "sm": "ps-cap",
+            "md": "ps-cap",
+            "lg": "ps-cap"
           },
           "size|error": {
             "sm": "pe-0",
@@ -166,19 +166,19 @@
             "lg": "pe-1"
           },
           "size|!error&!trail&icon": {
-            "sm": "pe-3.5",
-            "md": "pe-4",
-            "lg": "pe-4.5"
+            "sm": "pe-cap",
+            "md": "pe-cap",
+            "lg": "pe-cap"
           },
           "size|!error&!trail&!icon&lead": {
-            "sm": "pe-3.5",
-            "md": "pe-4",
-            "lg": "pe-4.5"
+            "sm": "pe-cap",
+            "md": "pe-cap",
+            "lg": "pe-cap"
           },
           "size|!icon&!lead&!error&!trail": {
-            "sm": "px-3.5",
-            "md": "px-4",
-            "lg": "px-4.5"
+            "sm": "px-cap",
+            "md": "px-cap",
+            "lg": "px-cap"
           },
           "inheritSize": {
             "false": "text-base",
@@ -486,7 +486,7 @@
     {
       "id": "placeholder-label",
       "label": "A placeholder as the only label",
-      "html": "<div class=\"flex items-center gap-1 h-8 px-4 rounded-sm border border-neutral-5 bg-neutral-1 text-base\"><input class=\"grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12\" type=\"email\" placeholder=\"Email\"></div>",
+      "html": "<div class=\"flex items-center gap-1 h-8 px-cap rounded-sm border border-neutral-5 bg-neutral-1 text-base\"><input class=\"grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12\" type=\"email\" placeholder=\"Email\"></div>",
       "why": "The placeholder disappears as soon as someone types. Keep the label visible and use the placeholder for an example.",
       "rule": "labelled-field"
     },

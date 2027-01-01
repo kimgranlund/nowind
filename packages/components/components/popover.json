@@ -73,11 +73,11 @@
       {
         "part": "trigger",
         "element": "button",
-        "class": "inline-flex items-center justify-center {?icon&!iconOnly:ps-0:} {?!icon&!iconOnly:ps-4:} state border border-transparent cursor-pointer",
+        "class": "inline-flex items-center justify-center {?icon&!iconOnly:ps-0:} {?!icon&!iconOnly:ps-cap:} state border border-transparent cursor-pointer",
         "variants": {
           "iconOnly": {
             "true": "size-8 p-0 shrink-0",
-            "false": "h-8 pe-4 text-base font-medium"
+            "false": "h-8 pe-cap text-base font-medium"
           },
           "tone": {
             "primary": "bg-neutral-12 fg-neutral-1",
