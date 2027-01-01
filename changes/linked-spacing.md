@@ -1,0 +1,1 @@
+- **Link control spacing to height.** Start a theme or migrate one region with `data-spacing="linked"`. Buttons, fields and their recipes use one gap per pair of parts. Change layout density separately. Existing pages keep classic defaults and numeric utilities retain their counts. [Compare the measurements](https://nowind.nonoun.io/site/docs/reference.html#linked).

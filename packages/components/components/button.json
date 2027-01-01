@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Button"
   },
-  "description": "An action: a label, an optional leading icon, a tone and a size.",
+  "description": "An action: a label, optional icons at either end, a tone and a size.",
   "props": {
     "label": {
       "type": "string",
@@ -80,6 +80,10 @@
       ],
       "default": "button",
       "description": "The form behaviour."
+    },
+    "endIcon": {
+      "type": "icon",
+      "description": "An optional decorative icon after the label. The label still names the button."
     }
   },
   "root": {
@@ -118,7 +122,9 @@
     "attrs": {
       "type": "{type}",
       "disabled": "{disabled}",
-      "aria-pressed": "{pressed}"
+      "aria-pressed": "{pressed}",
+      "data-nw-control": "button",
+      "data-nw-size": "{size}"
     },
     "children": [
       {
@@ -149,13 +155,46 @@
           }
         },
         "attrs": {
-          "aria-hidden": "true"
+          "aria-hidden": "true",
+          "data-nw-glyph": "{iconSize}"
         }
       },
       {
         "part": "label",
         "element": "span",
         "text": "{label}"
+      },
+      {
+        "part": "end-icon",
+        "element": "i",
+        "when": "endIcon",
+        "class": "icon ph ph-{endIcon} pointer-events-none -me-px",
+        "variants": {
+          "size": {
+            "sm": "size-7",
+            "md": "size-8",
+            "lg": "size-9"
+          },
+          "iconSize|size=sm": {
+            "large": "p-0.5",
+            "medium": "p-1",
+            "small": "p-1.5"
+          },
+          "iconSize|size=md": {
+            "large": "p-1",
+            "medium": "p-1.5",
+            "small": "p-2"
+          },
+          "iconSize|size=lg": {
+            "large": "p-1.5",
+            "medium": "p-2",
+            "small": "p-2.5"
+          }
+        },
+        "attrs": {
+          "aria-hidden": "true",
+          "data-nw-glyph": "{iconSize}"
+        }
       }
     ]
   },
@@ -169,7 +208,7 @@
         "size|!icon.md",
         "inheritSize.false"
       ],
-      "use": "A button: control height, padding, radius and state layer. Add a tone; with a leading icon add ps-0 and make the icon a cell as tall as the button (icon size-8 p-1.5 -ms-px; size-7 p-1 with btn-sm, size-9 p-2 with btn-lg, so the glyph keeps its size)."
+      "use": "A button with a tone. In data-spacing=\"linked\", put SVG or icon directly beside a label in a span. In classic markup a leading icon takes ps-0 on the button and icon size-8 p-1.5 -ms-px on its cell (size-7 p-1 with btn-sm, size-9 p-2 with btn-lg)."
     },
     {
       "name": "btn-primary",

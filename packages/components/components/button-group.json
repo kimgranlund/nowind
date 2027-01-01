@@ -45,7 +45,8 @@
     "class": "inline-flex items-center gap-px",
     "attrs": {
       "role": "group",
-      "aria-label": "{label}"
+      "aria-label": "{label}",
+      "data-nw-joined": true
     },
     "children": [
       {
@@ -76,7 +77,8 @@
         "attrs": {
           "type": "button",
           "data-action": "{item.label}",
-          "aria-label": "{?item.iconOnly:{item.label}:}"
+          "aria-label": "{?item.iconOnly:{item.label}:}",
+          "data-nw-control": "{?item.iconOnly:icon:button}"
         },
         "children": [
           {

@@ -54,6 +54,12 @@ function print({ query, exact, matches }) {
     if (e.variants?.length) out.push(`  variants  ${e.variants.join(" ")}`);
     if (e.variant && !e.ships) out.push(`  Nowind doesn't ship ${e.variant}${e.name}, so it does nothing`);
     if (e.is === "token") out.push(`${e.name}: a token you may ${e.kind === "input" ? "set" : "read, not set"}`, ...(e.purpose ? [`  is        ${e.purpose}`] : []), ...(value(e.value) ? [`  value     ${value(e.value)}${e.dark === undefined ? "" : ` (dark: ${value(e.dark)})`}`] : []), `  from      ${e.derivation}`, ...(e.avoid ? [`  avoid     ${e.avoid}`] : []), ...(e.instead ? [`  instead   ${e.instead}`] : []));
+    if (e.is === "token" && e.linked) {
+      const linked = e.linked, v = linked.value;
+      const resolved = typeof v === "number" ? v : v.value + v.unit;
+      out.push(`  linked    ${resolved} from ${linked.derivation}`);
+      if (linked.term) out.push(`  role      ${linked.term} (${linked.scope}, ${linked.change})`);
+    }
     if (e.is === "removed") out.push(`${e.name}: removed in ${e.removedIn}; write ${e.use}`);
     if (e.is === "omitted") out.push(`${e.name}: not in Nowind; write classes such as ${e.use.join(", ")} (${e.why})`);
   }

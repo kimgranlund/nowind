@@ -106,7 +106,10 @@
         "false": ""
       }
     },
-    "slot": "children"
+    "slot": "children",
+    "attrs": {
+      "data-nw-layout": "column"
+    }
   },
   "states": {},
   "events": {},

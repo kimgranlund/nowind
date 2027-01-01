@@ -3223,6 +3223,7 @@
   "attributes": [
     "data-color-mode",
     "data-prose",
+    "data-spacing",
     "data-tone"
   ],
   "packages": {

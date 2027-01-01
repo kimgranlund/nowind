@@ -45,7 +45,7 @@ function scan(s, i, stop) {
 
 // Every custom property declared on :root (in source order, so the last wins), descending into @supports and @media.
 // An @supports not block is the fallback for a browser without a feature, so its values aren't the tokens'.
-function declarations(css, into = new Map()) {
+function declarations(css, into = new Map(), selector = ":root") {
   let i = 0;
   while (i < css.length) {
     const end = scan(css, i, "{;");
@@ -54,8 +54,9 @@ function declarations(css, into = new Map()) {
     const close = scan(css, end + 1, "");
     const body = css.slice(end + 1, close);
     if (/^@supports\s+not\b/.test(prelude)) { i = close + 1; continue; }
-    if (/^@(supports|media|layer)\b/.test(prelude)) declarations(body, into);
-    else if (!prelude.startsWith("@") && prelude.split(",").map((x) => x.trim()).includes(":root")) {
+    if (/^@(supports|media|layer)\b/.test(prelude)) declarations(body, into, selector);
+    else if (selector === ":scope" && prelude === '@scope ([data-spacing="linked"])') declarations(body, into, selector);
+    else if (!prelude.startsWith("@") && prelude.split(",").map((x) => x.trim()).includes(selector)) {
       let j = 0;
       while (j < body.length) {
         const k = scan(body, j, ";");
@@ -389,6 +390,11 @@ export function buildTokens() {
   const decls = declarations(load(join(root, "packages/core/src/theme.css")));
   for (const t of json("packages/core/generated/nowind.defaults.manifest.json").tokens) if (!decls.has(t.token)) decls.set(t.token, t.fallback);
   for (const [k, v] of Object.entries(BASE)) decls.set(k, v);
+  // Keep the default export classic. Read the profile's replacements from its
+  // own scope, with the same evaluator and reference size as the root values.
+  const linked = json("packages/core/src/theme/theme.geometry.manifest.json").linked;
+  const overrides = declarations(read("packages/core/src/theme/theme.geometry.css"), new Map(), ":scope");
+  const profile = new Map([...decls, ...overrides]);
   const lock = json("packages/core/src/theme/tokens.lock.json");
   const gone = new Set((lock.deprecated || []).map((d) => d.token));
   const inputs = new Set(lock.inputs);
@@ -406,6 +412,12 @@ export function buildTokens() {
     let light, dark;
     try { light = typed(name, decls, "light"); dark = typed(name, decls, "dark"); } catch (e) { errors.push(e.message); continue; }
     const ext = { css: name, interface: inputs.has(name) ? "input" : "public", derivation: decls.get(name) };
+    const role = linked.roles.find((item) => item.token === name);
+    if (role || overrides.has(name)) {
+      const derivation = profile.get(name);
+      const reads = [...new Set([...derivation.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]))];
+      ext.linked = { ...role, derivation, reads, value: typed(name, profile, "light").value };
+    }
     if (JSON.stringify(light.value) !== JSON.stringify(dark.value)) ext.modes = { dark: dark.value };
     const note = name === "--fluid" ? "Resolved at 0, the base this file is written at; the CSS default is 1, which scales the type and space with the viewport." : light.note;
     const description = [describe(name), note].filter(Boolean).join(" ");
@@ -481,6 +493,7 @@ export function buildRegistry() {
     return {
       token: name, kind: inputs.has(name) ? "input" : "public", family: pathOf(name, palettes)[0], type: v.$type,
       purpose: describe(name) || null,
+      ...(v.$extensions["dev.nowind"].linked ? { linked: v.$extensions["dev.nowind"].linked } : {}),
       derivation: decls.get(name), reads: reads(name),
       scales: { base: name === "--F" || d.has("--F"), viewport: name === "--fluid" || d.has("--fluid") || d.has("--vw") },
       value: flat(v.$value), ...(v.$extensions["dev.nowind"].modes ? { dark: flat(v.$extensions["dev.nowind"].modes.dark) } : {}),
@@ -490,6 +503,7 @@ export function buildRegistry() {
   return {
     description: "Nowind's token registry: one record per input (a token you may set) and public token (one you may read), for agents writing page CSS. derivation is the declaration the theme gives it (a token in it is read with var()), reads the tokens it reads, scales.base whether it grows with the base size (--F, set by the root size, a .scope or a tier) and scales.viewport whether it grows with the viewport (--fluid); value is resolved at a 16px root, --fluid 0, light mode (a colour as hex, with its alpha after a slash), and dark is its dark value where that differs. Write page CSS in @layer nowind.styles with var() of a public token, never its value. Written by tooling/build/tokens.mjs from the theme and packages/core/src/theme/tokens.lock.json.",
     themes: {
+      spacing: json("packages/core/src/theme/theme.geometry.manifest.json").linked,
       mode: { how: "color-scheme on the root or any element (light, dark, or light dark to follow the system); every colour is light-dark(), so there is no dark class", values: ["light", "dark", "light dark"] },
       tier: { how: "a class on any region: every length inside recomputes", classes: ["tier-product", "tier-content", "tier-brand"] },
       scope: { how: "the scope class with a font size: --F follows that size inside it", classes: ["scope"] },

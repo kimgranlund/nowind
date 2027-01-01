@@ -207,7 +207,8 @@ If you are an agent writing markup with Nowind, this is the route. `AGENTS.md`, 
 Rules that keep generated markup on the system:
 
 - Use Tailwind's numeric spacing steps (`p-4`, `gap-2.5`); every length scales with the base size.
-- A control is `h-8` with `px-4` and `rounded-sm text-base`, plus a border width (`border`, or `border border-transparent` on a fill). A leading icon makes it `ps-0 pe-4`, and the icon a cell as tall as the control (`icon size-8 p-1.5 -ms-px`: the cell is its own space, so there is no gap); an icon-only control is `size-8 p-0` holding an `icon size-8 p-1.5 -m-px`. Wrap a label in a `<span>`.
+- Start new themes with `data-spacing="linked"`. Use native controls, recipes or contracts. Height is `--control-height-steps` text steps. Two control units separate adjacent parts, two layout units separate independent controls. Remove local inputs to inherit. Preserve explicit numeric utilities. See `nowind find --control-part-gap --json`.
+- A classic control is `h-8` with `px-4` and `rounded-sm text-base`, plus a border width (`border`, or `border border-transparent` on a fill). A leading icon makes it `ps-0 pe-4`, and the icon a cell as tall as the control (`icon size-8 p-1.5 -ms-px`: the cell is its own space, so there is no gap); an icon-only control is `size-8 p-0` holding an `icon size-8 p-1.5 -m-px`. Wrap a label in a `<span>`.
 - A card is `p-6 rounded-md border border-transparent bg-neutral-0`; a table's or code block's text sits one step in from that (`ps-5`, `pe-5` on the outer cells, `px-4` between columns).
 - Colour by palette step: fills 1–5 (9 for a solid, with `fg-{palette}-contrast` on it), borders 5–8 (2 for a card's or a rule's quiet edge, 3 where it sits on a step 2 band), text 11–12 (on a dark bar, `bg-neutral-12`, 1–2, and 6 when quiet). There is no `dark:`; every colour already switches with the mode.
 - State comes from attributes: set `aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open` or `aria-invalid`, and the matching variant (`pressed:`, `selected:`…) applies. A hover tint is the `state` class.
@@ -216,6 +217,28 @@ Rules that keep generated markup on the system:
 Every file above is plain text on GitHub: read it from `https://raw.githubusercontent.com/kimgranlund/nowind/main/` followed by its path. Each release also ships the manifests in `dist/manifests/`, with `dist/manifests/index.json` naming each, so a tool reads a pinned version from the CDN (`https://cdn.jsdelivr.net/npm/nowind-ui@1.12.0/dist/manifests/index.json`).
 
 ## Theming
+
+### Linked control spacing
+
+Start a new theme with `data-spacing="linked"` on the root. For an existing page, migrate a region at a time. Unconfigured pages keep classic geometry. Use a native button, a recipe or the rendered component contract. Leave out manual height, padding and gap classes to let linked geometry choose them.
+
+```html
+<div><button type="button">Keep classic</button></div>
+<div data-spacing="linked">
+  <div role="toolbar" aria-label="Edit" style="--control-height-steps: 10">
+    <button type="button">Undo</button>
+    <button type="button">Redo</button>
+  </div>
+  <button type="button">Save</button>
+</div>
+```
+
+At a 16px base, the first button stays at 32px high with 16px padding. Save has a 32px minimum and 8px padding. The toolbar has a 40px minimum and 10px padding in each button. Set `--control-part-gap-units: 3` there for 15px between a glyph and its label. Set `--layout-factor: 0.75` for 6px between buttons. Remove the declarations to follow the parent. Remove the attribute to undo the migration. Keep `gap-2` for exactly two text steps and `px-4` for four. For a local type size, set `font-size` and the `scope` class together.
+
+Linked text ends use two control units measured inside the border. For thirds set `--control-thirds: 1`. A square, rounded or pill corner (`--control-radius-units: 0`, `1.5` or `4`) changes only the exposed text ends to (height + capped radius) ÷ 3. A separate icon gets its own two-unit end and one part gap. Put labels in spans. Give an icon-only button an accessible name. Text field accepts `icon`, `prefix`, `children` (independent actions), `suffix` and `endIcon` around the editable value. Keep menus out of buttons.
+
+[Compare the same button and look up each role](https://nowind.nonoun.io/site/docs/reference.html#linked). The token registry and DTCG extension give linked values under `linked` alongside classic values. To inspect a published token use `nowind find --control-side-padding --json`.
+
 
 ### Colors
 

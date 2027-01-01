@@ -287,6 +287,42 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const sections = [...document.querySelectorAll("main section[id]")].filter((s) => !s.matches("[data-role-demo]"));
     const inScope = (el) => (frames.length ? !!el.closest("[data-example]") : sections.some((s) => s.contains(el)) && !el.closest("[data-role-demo]")) && !el.closest(".scope");
     const where = (el) => { const s = el.closest("section[id]"); return `#${s ? s.id : "?"} ${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 5).join(".")} “${el.textContent.trim().slice(0, 24)}”`; };
+    // Compare the resulting gap with the semantic length, including local overrides.
+    // Computed custom properties can still contain calc(), so resolve them as widths.
+    const linked = window.nowindQuery('main :is([data-nw-control], [data-nw-field], [data-nw-layout], [data-nw-joined], button:not([class]), .btn, .field, [role="toolbar"])')
+      .filter((el) => el.closest('[data-spacing="linked"]') && R(el).width);
+    if (linked.length) {
+      const probe = document.createElement("div");
+      probe.style.cssText = "position:fixed;visibility:hidden;height:0";
+      document.body.append(probe);
+      for (const el of linked) {
+        const c = cs(el), row = el.dataset.nwLayout;
+        if (row && !el.querySelector(':scope > :is([data-nw-field], [data-nw-control], [data-nw-joined]), :scope > [data-a2ui-node] > :is([data-nw-field], [data-nw-control], [data-nw-joined])')) continue;
+        if (row === "column" && !el.querySelector("[data-nw-field]")) continue;
+        const column = el.hasAttribute("data-nw-field") || row === "column";
+        if (!column && !c.display.includes("flex")) continue;
+        const token = el.hasAttribute("data-nw-joined") ? null : column ? (row ? "--field-group-gap" : "--field-label-gap") :
+          row || el.matches('[role="toolbar"]') ? "--control-gap" : "--control-part-gap";
+        const parts = [...el.children].filter((child) => R(child).width > 0 && !child.matches("[popover]"));
+        if (parts.length < 2) continue;
+        probe.style.width = token ? c.getPropertyValue(token) : "0px";
+        const want = R(probe).width;
+        const gap = column ? c.rowGap : c.columnGap;
+        const check = (actual) => {
+          if (Math.abs(actual - want) > 0.1) out.push({ rule: "linked-spacing", where: where(el), detail: `${token || "joined"}: ${actual.toFixed(2)}px (want ${want.toFixed(2)}px)` });
+        };
+        check(px(gap));
+        // An extra margin can double the visible gap even when CSS gap is correct.
+        if (token === "--control-part-gap" && c.flexWrap === "nowrap") {
+          for (let i = 1; i < parts.length; i++) {
+            if (parts[i - 1].nextElementSibling !== parts[i]) continue;
+            const a = R(parts[i - 1]), b = R(parts[i]);
+            check(c.direction === "rtl" ? a.left - b.right : b.left - a.right);
+          }
+        }
+      }
+      probe.remove();
+    }
     const radius = (e) => { const r = R(e); return Math.min(px(cs(e).borderTopLeftRadius), r.width / 2, r.height / 2); };
     const painted = (e) => { const c = cs(e); return (c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.backgroundColor !== "transparent") || (["Top", "Right", "Bottom", "Left"].every((sd) => px(c[`border${sd}Width`]) > 0) && c.borderTopColor !== "rgba(0, 0, 0, 0)"); };
     const all = window.nowindQuery("main *").filter((e) => inScope(e) && cs(e).display !== "none" && R(e).width > 0);
@@ -311,7 +347,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       }
       // Insets: a sized part at the end of a rounded flex row container faces three edges evenly (an icon cell is the control's own edge, not a part inside it).
       const p = e.parentElement;
-      if (p && e === p.lastElementChild && e.matches(".size-6, .size-8, .size-7, .size-9, .size-10, .size-11, .h-full, kbd") && !e.matches("input, select, textarea, .icon") && !(p.firstElementChild && Math.abs(R(p.firstElementChild).top - r.top) > r.height / 2) && radius(p) > 0 && cs(p).display.includes("flex") && cs(p).flexDirection === "row" && painted(p)) {
+      if (p && !p.closest('[data-spacing="linked"] [data-nw-control]') && e === p.lastElementChild && e.matches(".size-6, .size-8, .size-7, .size-9, .size-10, .size-11, .h-full, kbd") && !e.matches("input, select, textarea, .icon") && !(p.firstElementChild && Math.abs(R(p.firstElementChild).top - r.top) > r.height / 2) && radius(p) > 0 && cs(p).display.includes("flex") && cs(p).flexDirection === "row" && painted(p)) {
         const pr = R(p), bw = px(cs(p).borderTopWidth);
         const centred = cs(p).alignItems === "center" || cs(p).alignItems === "normal";
         const gaps = centred ? [r.top - pr.top - bw, pr.bottom - r.bottom - bw, pr.right - r.right - bw] : [r.top - pr.top - bw, pr.right - r.right - bw];
@@ -344,7 +380,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       }
       // Heights: full-size controls side by side.
       if (c.display.includes("flex") && c.flexDirection === "row" && !e.matches(".flex-wrap")) {
-        const ctrls = [...e.children].filter((k) => k.matches(".h-8, .min-h-8, .size-8, .h-7, .min-h-7, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11, .size-7, .size-9, .size-10, .size-11") && !k.matches(".rounded-full.size-8:not(button, a, input)"));  // an avatar holding initials grows to fit them, so a group may differ
+        const ctrls = [...e.children].filter((k) => k.matches(".h-8, .min-h-8, .size-8, .h-7, .min-h-7, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11, .size-7, .size-9, .size-10, .size-11") && !k.matches(".rounded-full.size-8:not(button, a, input)") && !k.closest('[data-spacing="linked"] [data-nw-control] > .icon'));  // an avatar holding initials grows to fit them, so a group may differ
         const hs = [...new Set(ctrls.map((k) => Math.round(R(k).height)))];
         if (hs.length > 1) out.push({ rule: "heights", where: where(e), detail: `controls at ${hs.join(", ")}px` });
       }

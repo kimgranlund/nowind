@@ -71,7 +71,9 @@
         "class": "select-base pe-0 border border-transparent hover:border-neutral-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full",
         "attrs": {
           "id": "{id}",
-          "disabled": "{disabled}"
+          "disabled": "{disabled}",
+          "data-nw-control": "select",
+          "data-nw-size": "{size}"
         },
         "children": [
           {
@@ -107,7 +109,10 @@
           }
         }
       }
-    ]
+    ],
+    "attrs": {
+      "data-nw-field": true
+    }
   },
   "states": {
     "hover": {

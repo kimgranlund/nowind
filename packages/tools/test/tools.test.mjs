@@ -202,6 +202,16 @@ test("nowind find knows every stable name, whatever its record holds", () => {
   same(names.filter((n, i) => !said[i]?.startsWith(`${n}: a `) || /\b(undefined|null|NaN)\b|\[object/.test(said[i])).slice(0, 5), [], r.stderr.slice(0, 200));
   assert.equal(r.status, 0);
 });
+test("nowind find separates linked and classic control spacing", () => {
+  const args = ["find", "--control-icon-padding"];
+  const plain = run(CLI, args).stdout;
+  assert.match(plain, /value +4px/);
+  assert.match(plain, /linked +8px from calc/);
+  assert.match(plain, /Icon padding \(icon end, changed\)/);
+  const token = JSON.parse(run(CLI, [...args, "--json"]).stdout)[0].exact[0];
+  same(token.linked.reads, ["--control-icon-padding-units", "--control-unit"]);
+  assert.equal(token.linked.value.value, 8);
+});
 test("nowind find gives each class the variants the name lock gives it", () => {
   const all = Object.assign({}, ...Object.values(locked())), found = JSON.parse(run(CLI, ["find", ...Object.keys(all), "--json"]).stdout);
   same(found.flatMap((f) => all[f.query].split(" ").filter((v) => v && !f.exact[0].variants.includes(`${v}:`)).map((v) => `${v}:${f.query}`)), []);

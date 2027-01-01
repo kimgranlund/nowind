@@ -1,0 +1,206 @@
+// Run after npm run build. The CI gates job supplies Chrome.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { browser } from "./chrome.mjs";
+import { render, renderTree } from "../../packages/components/lib/render.mjs";
+
+const read = (path) => readFileSync(path, "utf8");
+const json = (path) => JSON.parse(read(path));
+const fixture = json("tooling/checks/linked-spacing-cases.json");
+const core = "packages/core/dist";
+const catalog = json("packages/catalogs/dist/nowind.catalog.runtime.json");
+const contracts = Object.fromEntries(Object.values(catalog.contracts).map(c => [c.id, c]));
+const component = (id, props) => render(contracts[id], props || json(`packages/components/components/${id}.json`).examples[0].props);
+
+export function page() {
+  const pattern = json("packages/patterns/patterns/invite-form.json");
+  const text = (props, i) => component("text-field", { id: "field" + i, label: "Amount", ...props });
+  const rows = [
+    { icon: "plus", prefix: "USD", suffix: "kg", endIcon: "minus" },
+    { prefix: "USD", endIcon: "minus" },
+    { icon: "plus", suffix: "kg" },
+    { icon: "plus", children: ['<button type="button" popovertarget="tags">Tag</button>'], suffix: "kg" },
+  ];
+  const svg = '<svg width="20" height="20" aria-hidden="true"></svg>';
+  const action = (cls) => `<button type="button" class="${cls}">${svg}<span>Add</span></button>`;
+  const controls = [
+    action(""), action("btn"), component("button", { label: "Add", icon: "plus" }),
+    component("button", { label: "Add", endIcon: "plus" }),
+    component("button", { label: "Add", icon: "plus", endIcon: "plus" }),
+    component("button", { label: "Add" }),
+  ];
+  return `<!doctype html><style>${read(core + "/nowind.all.min.css")}</style>
+  <main><div id="legacy" class="scope" style="font-size:16px">${action("")}</div>
+  <div id="profile" class="scope" data-spacing="linked">
+    <div id="buttons">${controls.join("")}</div>
+    <div id="squares"><button aria-label="Add">${svg}</button><button class="icon-btn" aria-label="Add">${svg}</button>${component("icon-button", { label: "Add", icon: "plus" })}</div>
+    <div id="fields"><input aria-label="Amount"><div class="field"><input class="p-0 border-0" aria-label="Amount"></div>${text({}, 4)}</div>
+    <div id="parts">${rows.map(text).join("")}</div>
+    <div id="tags" popover>Tags</div>
+    <div id="more">${["number-field", "password-field", "combobox", "select", "tag-input", "button-group", "split-button"].map(id => component(id)).join("")}</div>
+    <div id="invite">${renderTree(pattern.tree, contracts, { data: pattern.data })}</div>
+    <div id="runtime"></div>
+    <div role="toolbar" aria-label="Edit" style="--control-height-steps:10;--control-part-gap-units:3">${action("")}${action("")}</div>
+    <button class="h-8 px-4 gap-2">Literal</button>
+  </div></main>`;
+}
+
+// This function runs in the browser against the packaged CSS and rendered HTML.
+export function measure(cases) {
+  const one = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
+  const root = one("#profile"), style = el => getComputedStyle(el), r = el => el.getBoundingClientRect();
+  const probe = document.createElement("div");
+  root.append(probe);
+  const length = token => {
+    probe.style.width = token.endsWith("line") ? `calc(var(--${token}) * 1em)` : `var(--${token})`;
+    return r(probe).width;
+  };
+  const errors = [];
+  let name = "", count = 0;
+  const check = (label, value, want, tolerance = 0.02) => {
+    count++;
+    if (!Number.isFinite(value) || Math.abs(value - want) > tolerance) errors.push(`${name} ${label}: ${value}, expected ${want}`);
+  };
+  const gap = (a, b) => style(a).direction === "rtl" ? r(a).left - r(b).right : r(b).left - r(a).right;
+  const tokens = {
+    textStep: "step", controlHeight: "control-height", controlUnit: "control-unit", layoutUnit: "layout-unit",
+    labelLine: "label-line", bodyLine: "body-line", iconSmall: "icon-small", iconMedium: "icon-medium", iconLarge: "icon-large",
+    mediumIconOuterInset: "medium-icon-outer-inset", mediumIconClearance: "medium-icon-clearance", controlRadius: "control-radius",
+    textEnd: "control-side-padding", iconEnd: "control-icon-padding", partGap: "control-part-gap", controlGap: "control-gap",
+    fieldLabelGap: "field-label-gap", fieldGroupGap: "field-group-gap", cardInset: "card-content-inset", pageInset: "page-content-inset",
+  };
+  for (const { id, inputs: i, expectedPx: expected } of cases) {
+    name = id;
+    root.style.cssText = `font-size:${i.bodyPx}px;--control-height-steps:${i.heightSteps};--layout-factor:${i.layoutFactor};--border-width:${i.borderPx}px;--control-radius-units:${{ linked: 1.5, square: 0, pill: 4 }[i.corner]};--control-thirds:${+(i.textPadding === "thirds")};--control-part-gap-units:${i.partGapUnits}`;
+    for (const [key, token] of Object.entries(tokens)) check(key, length(token), expected[key]);
+    for (const dir of ["ltr", "rtl"]) {
+      root.dir = dir;
+      name = id + " " + dir;
+      for (const [index, el] of all("#buttons > *, #fields > input, #fields > .field, #fields [data-nw-control]").entries()) {
+        const s = style(el), parts = [...el.children];
+        check(index + " height", r(el).height, expected.controlHeight);
+        check(index + " radius", parseFloat(s.borderTopLeftRadius), expected.controlRadius);
+        check(index + " line", parseFloat(s.lineHeight), expected.labelLine);
+        check(index + " start", parseFloat(s.paddingInlineStart), parts[0]?.matches("svg,.icon") ? expected.iconEnd : expected.textEnd);
+        check(index + " end", parseFloat(s.paddingInlineEnd), parts.at(-1)?.matches("svg,.icon") ? expected.iconEnd : expected.textEnd);
+        for (const [j, el] of parts.entries()) if (j) check(index + " gap", gap(parts[j - 1], el), expected.partGap);
+      }
+      for (const el of all("#squares > *")) {
+        const glyph = el.firstElementChild;
+        check("name", +!!el.getAttribute("aria-label"), 1);
+        check("square", r(el).width, r(el).height);
+        check("target", r(el).height, expected.controlHeight);
+        check("glyph", r(glyph).width, expected.iconMedium);
+        check("center", r(glyph).left - r(el).left, expected.mediumIconOuterInset);
+      }
+      for (const [j, box] of all("#parts [data-nw-control]").entries()) {
+        const kids = [...box.children].map(el => el.matches(".contents") ? el.firstElementChild : el);
+        check("parts " + j, kids.length, [5, 3, 3, 4][j]);
+        for (let k = 1; k < kids.length; k++) check("pair " + j + "/" + k, gap(kids[k-1], kids[k]), expected.partGap);
+      }
+      for (const el of all("[data-nw-field]")) check("label gap", parseFloat(style(el).gap), expected.fieldLabelGap);
+      for (const el of all("[data-nw-joined]")) check("joined", gap(el.children[0], el.children[1]), 0);
+      check("invite row", parseFloat(style(one("#invite [data-nw-layout=row]")).gap), expected.controlGap);
+    }
+  }
+  name = "inheritance";
+  root.style.cssText = "font-size:16px;--border-width:0px";
+  const linked = one("#buttons button"), classic = one("#legacy button"), toolbar = one("[role=toolbar]");
+  check("scoped", parseFloat(style(toolbar.firstElementChild).gap), 15);
+  check("outside", parseFloat(style(linked).gap), 8);
+  toolbar.removeAttribute("style");
+  root.style.setProperty("--control-height-steps", "12");
+  check("inherit", parseFloat(style(toolbar.firstElementChild).gap), 12);
+  check("borderless", r(linked).height, 48);
+  const literal = style(one(".h-8.px-4.gap-2"));
+  check("h-8", parseFloat(literal.height), 32);
+  check("px-4", parseFloat(literal.paddingInlineStart), 16);
+  check("gap-2", parseFloat(literal.columnGap), 8);
+  check("unaffected", parseFloat(style(classic).paddingInlineStart), 16);
+  for (const el of all("#more [data-nw-control]:not([data-nw-control=nested], [popover] *)")) check(el.localName, r(el).height, 48);
+  for (const el of all("#more [data-nw-control=nested]")) check("nested", r(el).height, 24);
+  linked.style.setProperty("--control-height", "40px");
+  check("local height", parseFloat(style(linked).gap), 10);
+  linked.style.removeProperty("--control-height");
+  root.style.cssText = "font-size:16px";
+  const sample = one("#buttons [data-nw-control]");
+  sample.style.width = "100px";
+  sample.lastElementChild.textContent = "Nachrichtenbenachrichtigungen aktivieren";
+  check("label wraps", +(r(sample).height > 32 && sample.scrollWidth <= sample.clientWidth + 1), 1);
+  sample.style.width = "";
+  sample.lastElementChild.textContent = "Add";
+  for (const tier of ["product", "content", "brand"]) {
+    root.className = "tier-" + tier;
+    root.style.cssText = "";
+    const base = parseFloat(style(root).fontSize);
+    check(tier + " height", r(linked).height, base * 2);
+    check(tier + " padding", parseFloat(style(linked).paddingInlineStart), base / 2);
+    check(tier + " layout", length("page-content-inset"), base * 2);
+  }
+  root.className = "scope";
+  root.style.cssText = "font-size:16px";
+  root.removeAttribute("data-spacing");
+  for (const key of ["gap", "paddingInlineStart", "height"]) check("undo " + key, parseFloat(style(linked)[key]), parseFloat(style(classic)[key]));
+  return { count, errors };
+}
+
+
+// Exercise event binding through the shipped runtime, including the transparent
+// wrappers it inserts between a row and its controls.
+export async function interactions(catalog, runtime) {
+  const { Surface } = await import(runtime);
+  const root = document.querySelector("#runtime"), errors = [];
+  const one = selector => root.querySelector(selector);
+  const check = (ok, what) => { if (!ok) errors.push(what); };
+  root.dataset.spacing = "linked";
+  root.style.cssText = "--control-height-steps:10;--layout-factor:1.25";
+  const surface = new Surface(root, { catalog, contracts: catalog.contracts }, { onError: list => errors.push(...list) });
+  surface.apply({ createSurface: { surfaceId: "form", catalogId: "nowind" } });
+  surface.apply({ updateComponents: { surfaceId: "form", components: [
+    { id: "root", component: "Column", children: ["details", "password", "count", "tags", "selection", "country", "actions"] },
+    { id: "details", component: "TextField", label: "Amount", icon: "plus", prefix: "USD", suffix: "kg", endIcon: "minus" },
+    { id: "password", component: "PasswordField", label: "Password" },
+    { id: "count", component: "NumberField", label: "Seats", unit: "seats", min: 1, max: 12, value: 4 },
+    { id: "tags", component: "TagInput", label: "Topics", tags: ["design"] },
+    { id: "selection", component: "Select", label: "Role", options: ["Editor", "Viewer"], value: { path: "/role" } },
+    { id: "country", component: "Combobox", label: "Country", options: ["Finland", "Germany"] },
+    { id: "actions", component: "Row", children: ["ok", "cancel"] },
+    { id: "ok", component: "Button", label: "OK" },
+    { id: "cancel", component: "Button", label: "Cancel" },
+  ] } });
+  if (errors.length) return errors;
+  const gap = el => parseFloat(getComputedStyle(el).gap);
+  check(gap(one("[data-nw-layout=column]")) === 20, "group layout");
+  check(gap(one("[data-nw-layout=row]")) === 10, "row layout");
+  check(gap(one("[data-nw-field]")) === 4, "fixed label gap");
+  check(gap(one("[data-nw-control=field]")) === 10, "part gap");
+  one("[data-reveal]").click();
+  check(one("#form-password").type === "text", "show password");
+  one("[data-step=up]").click();
+  check(one("#form-count").value === "5", "number field");
+  one("select").selectedIndex = 1;
+  one("select").dispatchEvent(new Event("change", { bubbles: true }));
+  check(surface.data.role === "Viewer", "selection");
+  one("[data-remove]").click();
+  check(!one("[data-remove]"), "remove tag");
+  const input = one("#form-country");
+  input.focus();
+  check(input === document.activeElement && input.list.id === "form-country-list", "combobox focus and list");
+  check(one("label").control === one("#form-details"), "external label");
+  return errors;
+}
+
+test("linked-spacing-examples-v1, native controls, recipes, contracts and rollback", async () => {
+  assert.equal(fixture.cases.length, 13);
+  await browser(page(), async send => {
+    const { result, exceptionDetails } = await send("Runtime.evaluate", { expression: `(${measure})(${JSON.stringify(fixture.cases)})`, returnByValue: true });
+    assert.ifError(exceptionDetails?.exception?.description);
+    assert.ok(result.value.count > 260);
+    assert.deepEqual(result.value.errors.slice(0, 15), []);
+    const runtime = "data:text/javascript;base64," + Buffer.from(read("packages/a2ui/dist/js/a2ui.bundle.js")).toString("base64");
+    const active = await send("Runtime.evaluate", { expression: `(${interactions})(${JSON.stringify(catalog)}, "${runtime}")`, awaitPromise: true, returnByValue: true });
+    assert.ifError(active.exceptionDetails?.exception?.description);
+    assert.deepEqual(active.result.value, []);
+  });
+});

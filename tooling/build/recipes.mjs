@@ -6,6 +6,7 @@
 // Writes dist/nowind.recipes.css, its minified copy and nowind.recipes.manifest.json.
 // Usage: node tooling/build/recipes.mjs   (run after utilities.mjs; check.mjs confirms the output matches)
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { linkedControls } from "./linked.mjs";
 import { packStyles } from "./packages.mjs";
 import { gzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
@@ -156,6 +157,8 @@ for (const { name, use, recipe, of, replaces } of RECIPES) {
   defaultRules.push(...emit(defaults.kids, tokens, name));
   manifest.push({ class: name, pack: "recipes", recipe, use, ...(of ? { of, replaces } : {}) });
 }
+
+sections.push(linkedControls("recipes"));
 
 const block = (layer, rules) => rules.length ? `\n@layer ${layer} {\n${rules.map((s) => "  " + s.replace(/\n/g, "\n  ")).join("\n")}\n}\n` : "";
 const ORDER = readFileSync(join(root, "packages/core/generated/nowind.css"), "utf8").split("\n")[0];

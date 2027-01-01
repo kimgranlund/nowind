@@ -61,7 +61,8 @@
     "class": "inline-flex items-center gap-px",
     "attrs": {
       "role": "group",
-      "aria-label": "{label} options"
+      "aria-label": "{label} options",
+      "data-nw-joined": true
     },
     "children": [
       {
@@ -76,7 +77,8 @@
         },
         "attrs": {
           "type": "button",
-          "data-action": "{label}"
+          "data-action": "{label}",
+          "data-nw-control": "button"
         },
         "children": [
           {
@@ -109,7 +111,8 @@
           "type": "button",
           "popovertarget": "{id}",
           "aria-haspopup": "menu",
-          "aria-label": "{menuLabel}"
+          "aria-label": "{menuLabel}",
+          "data-nw-control": "icon"
         },
         "children": [
           {
@@ -117,7 +120,8 @@
             "element": "i",
             "class": "icon ph-bold ph-caret-down size-8 p-2 -m-px",
             "attrs": {
-              "aria-hidden": "true"
+              "aria-hidden": "true",
+              "data-nw-glyph": "small"
             }
           }
         ]
@@ -148,7 +152,8 @@
                 "attrs": {
                   "type": "button",
                   "role": "menuitem",
-                  "data-action": "{item.label}"
+                  "data-action": "{item.label}",
+                  "data-nw-control": "button"
                 },
                 "children": [
                   {
