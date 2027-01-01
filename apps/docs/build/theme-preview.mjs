@@ -67,14 +67,14 @@ export const THEMES = [
 
 // What a reader can set. Without its script the panel stays hidden and the page still shows every theme.
 const well = (key, label, value) => `<label class="flex items-center gap-2 text-base"><input class="size-8 p-0 shrink-0 rounded-sm border border-neutral-6 bg-neutral-1 cursor-pointer" type="color" value="${value}" data-theme-input="${key}"><span>${label}</span></label>`;
-const slide = (key, label, min, max, value, unit) => `<label class="flex flex-col gap-1 text-sm"><span class="flex justify-between gap-3"><span>${label}</span><span class="fg-neutral-11 tabular-nums" data-theme-value="${key}">${value}${unit}</span></span><input class="w-full" type="range" min="${min}" max="${max}" value="${value}" data-theme-slide="${key}" data-unit="${unit}"></label>`;
+const slide = (key, label, min, max, value, unit) => `<label class="flex flex-col gap-2 text-sm"><span class="flex justify-between gap-3"><span>${label}</span><span class="fg-neutral-11 tabular-nums" data-theme-value="${key}">${value}${unit}</span></span><input class="w-full" type="range" min="${min}" max="${max}" value="${value}" data-theme-slide="${key}" data-unit="${unit}"></label>`;
 export const lab = () => [
   { html: `<div data-theme-lab hidden class="flex flex-col gap-4">
-            <div class="flex flex-wrap gap-2" role="group" aria-label="Start from a theme">${THEMES.map((t) => `<button type="button" class="${button} bg-neutral-a3 fg-neutral-12 pressed:bg-neutral-12 pressed:fg-neutral-1" aria-pressed="${t.id === "harbor"}" data-theme-pick="${t.id}">${t.name}</button>`).join("")}</div>
+            <div class="flex flex-wrap gap-3" role="group" aria-label="Start from a theme">${THEMES.map((t) => `<button type="button" class="${button} bg-neutral-a3 fg-neutral-12 pressed:bg-neutral-12 pressed:fg-neutral-1" aria-pressed="${t.id === "harbor"}" data-theme-pick="${t.id}">${t.name}</button>`).join("")}</div>
             <div class="flex flex-wrap gap-x-6 gap-y-3">${well("accent-light", "Accent, light", "#006761")}${well("accent-dark", "Accent, dark", "#66d9ca")}${well("paper-light", "Paper, light", "#fffaf0")}${well("paper-dark", "Paper, dark", "#1a1712")}${well("ink-light", "Ink, light", "#282119")}${well("ink-dark", "Ink, dark", "#fff4df")}</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-x-4 gap-y-3">
-              <label class="flex flex-col gap-1 text-sm"><span>Text font</span><select class="w-full" data-theme-font="body">${FONTS.map((f) => `<option value="${f.id}">${f.name}</option>`).join("")}</select></label>
-              <label class="flex flex-col gap-1 text-sm"><span>Headline font</span><select class="w-full" data-theme-font="display">${FONTS.map((f) => `<option value="${f.id}">${f.name}</option>`).join("")}</select></label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              <label class="flex flex-col gap-2 text-sm"><span>Text font</span><select class="select-base w-full min-w-0 h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base" data-theme-font="body">${FONTS.map((f) => `<option value="${f.id}">${f.name}</option>`).join("")}</select></label>
+              <label class="flex flex-col gap-2 text-sm"><span>Headline font</span><select class="select-base w-full min-w-0 h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base" data-theme-font="display">${FONTS.map((f) => `<option value="${f.id}">${f.name}</option>`).join("")}</select></label>
               ${slide("size", "Size", 14, 20, 18, "px")}
               ${slide("corners", "Corners", 0, 8, 4, "")}
               ${slide("border", "Border", 1, 4, 1, "px")}

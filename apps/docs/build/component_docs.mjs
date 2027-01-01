@@ -343,14 +343,14 @@ export const COMPONENTS = [
         "slug": "button", "since": "0.6.0", "name": "Button", "icon": "ph-cursor-click", "group": "Actions",
         "summary": "Starts an action. One control height tall by default, with a small and a large size beside it. Plain numeric classes set the default: <code>h-8 px-4 rounded-sm</code>. An icon is a square cell as tall as the button (<code>size-8</code>), so the side it sits on has no padding (<code>ps-0</code>) and there is no gap: its padding step picks the glyph (<code>p-1.5</code>, 20px at a 16px base).",
         "html": `<div class="flex flex-wrap items-center gap-3">
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Save changes</span></button>
-  <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-download-simple size-8 p-1.5 -ms-px"></i><span>Export</span></button>
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
-  <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-trash size-8 p-1.5 -ms-px"></i><span>Delete</span></button>
+  <button type="button" class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Save changes</span></button>
+  <button type="button" class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-download-simple size-8 p-1.5 -ms-px" aria-hidden="true"></i><span>Export</span></button>
+  <button type="button" class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
+  <button type="button" class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-trash size-8 p-1.5 -ms-px" aria-hidden="true"></i><span>Delete</span></button>
 </div>`,
         "examples": [
             {"id": "showcase", "label": "Button showcase",
-             "summary": 'Use utilities to change the width, icon placement and corners. Fit keeps the first six buttons together at their natural widths. Fill puts each in a grid cell and adds <code>w-full</code>. With <code>justify-between</code>, the extra space goes between the words and the icon. Save stays centered. As in a <a href="c-text-field.html#slots">text field</a>, each icon sits in a square at the edge. Send uses <code>p-2</code> for a smaller icon. Try File details to open a preview. The other actions are visual examples.',
+             "summary": 'Fit keeps the first six buttons at their natural widths. Fill adds <code>w-full</code> to each button in the grid. Compare Preview, Send and Save. Text gets half the button height in padding at each exposed edge. An icon fills a square at the edge with <code>ps-0</code> or <code>pe-0</code> on the button. The cell supplies the space beside the label. With <code>justify-between</code>, any extra width goes between the label and icon. Try File details to open a preview.',
              "html": `<div class="@container flex flex-col gap-4">
   <div class="flex flex-col gap-3">
     <div data-button-width class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Button width">
@@ -421,10 +421,13 @@ export const COMPONENTS = [
   </div>
   <div class="flex flex-col gap-2">
     <span class="text-sm font-medium fg-neutral-11">Small, medium and large</span>
-    <div class="flex flex-wrap items-center gap-3">
-      ${drawnWith("button", { label: "Add", icon: "plus", size: "sm" })}
-      ${drawnWith("button", { label: "Add", icon: "plus", size: "md" })}
-      ${drawnWith("button", { label: "Add", icon: "plus", size: "lg" })}
+    <div class="flex flex-col gap-3">
+      <div role="group" aria-label="Text only" class="flex flex-wrap items-center gap-3">
+        ${["sm", "md", "lg"].map(size => drawnWith("button", { label: "Add", size })).join("\n        ")}
+      </div>
+      <div role="group" aria-label="Leading icon" class="flex flex-wrap items-center gap-3">
+        ${["sm", "md", "lg"].map(size => drawnWith("button", { label: "Add", icon: "plus", size })).join("\n        ")}
+      </div>
     </div>
   </div>
   <div class="flex flex-col gap-2">
@@ -462,8 +465,8 @@ export const COMPONENTS = [
             {"id": "accent", "label": "In the brand colour",
              "summary": "<code>tone: accent</code> (the recipe <code>btn-accent</code>) is the main action in the accent's solid, in place of the charcoal primary. Use it where the page has one thing to do, such as signing up; one per view, like the primary.",
              "html": `<div class="flex flex-wrap items-center gap-3">
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Start free</span></button>
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>See the plans</span></button>
+  <button type="button" class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Start free</span></button>
+  <button type="button" class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>See the plans</span></button>
 </div>`},
         ],
         "use": ["One primary button per view, for the action most people take.", "Wrap the label in a <code>&lt;span&gt;</code>, and put the icon in its own <code>&lt;i&gt;</code> beside it.", 'For an action without a visible label, use an <a href="c-icon-button.html">icon button</a> with an accessible name.'],
@@ -575,7 +578,7 @@ ${TOOLBAR_SCRIPT}`},
     <span class="text-lg font-semibold fg-danger-12">Deployment failed</span>
   </div>
   <p class="ps-9 text-base fg-danger-11">The build stopped at step 4 of 6.</p>
-  <div class="flex justify-end gap-2 pt-2">
+  <div class="flex flex-wrap justify-end gap-3 pt-2">
     <button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><span>View logs</span></button>
     <button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-danger-a3 fg-danger-11 hover:fg-danger-12 text-base font-medium cursor-pointer"><span>Dismiss</span></button>
   </div>

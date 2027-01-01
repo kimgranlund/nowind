@@ -501,6 +501,8 @@ test("Night Shift shares ticket artwork and copyable theme inputs with all eight
   const inputs = new Set(JSON.parse(read("packages/core/dist/manifests/tokens.registry.json")).tokens
     .filter(t => t.kind==="input").map(t => t.token));
   const ids = ["catnap","signal","moonpool","lunar-garden","moon-garden","hot-wax","relay-radio","relay"];
+  const transition = "@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}";
+  assert.ok(gallery.includes(transition));
   const plates = new Set();
   for (const id of ids) {
     const mono = read(base+"assets/"+id+"-mono.svg");
@@ -514,6 +516,9 @@ test("Night Shift shares ticket artwork and copyable theme inputs with all eight
     for (const [,token] of css.matchAll(/^  (--[\w-]+):/gm)) assert.ok(token.startsWith("--night-") || inputs.has(token),token);
     for (const page of ["index","lineup","visit","tickets","design-system"]) {
       const html = read(base+id+"/"+page+".html");
+      assert.ok(html.includes(transition), id + "/" + page);
+      assert.match(html, /class="pass [^"]*h-8 ps-0 pe-4"[^>]*><span class="icon size-8 p-1.5 -ms-px"/);
+      assert.match(html, /class="cta [^"]*h-9 ps-4.5 pe-0"[^>]*>[^<]*<span class="icon size-9 p-2 -me-px"/);
       assert.ok(html.includes('href="theme.css"') && html.includes('content="noindex"'));
       assert.ok(html.includes('href="../'+id+'.zip"') && html.includes('href="design-system.html"'));
     }
@@ -521,6 +526,10 @@ test("Night Shift shares ticket artwork and copyable theme inputs with all eight
     assert.equal(archive.readUInt32LE(-22 + archive.length),0x06054b50);
     const system = read(base+id+"/design-system.html");
     assert.equal((system.match(/<iframe /g)||[]).length,3);
+    const edge = ".save > .icon{margin-inline-start:calc(-1 * var(--border-width))}";
+    assert.ok(read(base+"site.css").includes(edge));
+    assert.equal(system.split(edge).length - 1, 3, id);
+    assert.doesNotMatch(system, /style=(?:"|&quot;)margin-inline-start/);
     assert.ok(system.includes('download the five-page site') && system.includes(id+"-mono.svg"));
     assert.ok(archive.includes("assets/"+id+"-mono.svg"));
     assert.ok(archive.includes("assets/grain.svg") && archive.includes("assets/sky.svg"));

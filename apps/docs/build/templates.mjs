@@ -258,7 +258,7 @@ export function top(path) {
   <div data-home-wrap class="flex items-center py-4 mx-auto max-w-7xl">
     <a data-home-brand href="${rel("index.html", path)}" class="inline-flex items-center gap-1 sm:gap-2 fg-neutral-12 hover:fg-accent-1-11 transition-colors no-underline" aria-label="${brand}">${mark}<span class="font-display font-extrabold text-lg tracking-tight">${brand}</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-center gap-6 ms-8">${sections}</nav>
-    <div class="flex items-center ms-auto gap-1.5 sm:gap-1">
+    <div class="flex items-center ms-auto gap-1.5 sm:gap-3">
       ${actions(path)}
     </div>
   </div>
@@ -552,7 +552,7 @@ export function radius_section() {
   }
   const rows = find(gm).filter((x) => ((x["token"] ?? "").startsWith("--radius-") && x["token"].length <= 11)).map((x) => [`<code>rounded-${x["token"].slice(9)}</code>`, E(x["formula"]), E(x["use"])]);
   return section("radius", "Radius and nesting", p(E(gm["nesting"])), table(["Class", "Value", "Use"], rows), code("nest.html", "HTML", `<div class="rounded-md p-inset border border-neutral-5 bg-neutral-1">
-  <button type="button" class="rounded-sm px-4 h-8 bg-neutral-3">Rename</button>
+  <button type="button" class="inline-flex items-center rounded-sm px-4 h-8 state border border-transparent text-base font-medium bg-neutral-3">Rename</button>
 </div>
 <div class="rounded-lg p-4 border border-transparent bg-neutral-1">
   <div class="rounded-inner bg-neutral-2 p-3">Project notes</div>
@@ -746,7 +746,7 @@ export function changelog(history = RELEASES) {
     section("breaking", "Breaking changes",
       p('Since 1.0, stable packages keep public names across minor releases. Appearance can change. The <a href="packages.html#packages">experimental packages</a> can also introduce breaking changes in a minor release.'),
       `<details class="group">
-          <summary class="flex items-center gap-1 cursor-pointer hover:fg-accent-1-11"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${breaking.length} entries marked “breaking”</summary>
+          <summary class="flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent cursor-pointer hover:fg-accent-1-11"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${breaking.length} entries marked “breaking”</summary>
           <ul role="list" class="flex flex-col gap-2 pt-3 max-w-text">${breaking.join("")}</ul>
         </details>`),
     section("pin", "Pin a release",
@@ -770,7 +770,7 @@ function readingHead(kicker, title, intro, sections, parent = null, actions = nu
             <span class="inline-flex items-center gap-1"><i aria-hidden="true" class="icon ph ph-arrow-down fg-accent-1-11"></i>On this page</span>
             ${links.slice(0, 8).join("\n            ")}
             ${links.length > 8 ? `<details class="group w-full">
-              <summary class="inline-flex items-center gap-1 py-2 cursor-pointer hover:fg-accent-1-11"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${links.length - 8} more</summary>
+              <summary class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent cursor-pointer hover:fg-accent-1-11"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${links.length - 8} more</summary>
               <div class="flex flex-wrap gap-x-5 gap-y-2">${links.slice(8).join("\n")}</div>
             </details>` : ""}
           </nav>`}
@@ -779,7 +779,7 @@ function readingHead(kicker, title, intro, sections, parent = null, actions = nu
 
 function optionalLink(label, file, link) {
   return `<details class="group">
-            <summary class="flex items-center gap-1 w-fit text-sm font-mono fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${label}</summary>
+            <summary class="flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent w-fit text-sm font-mono fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${label}</summary>
             <div class="pt-2 flex flex-col gap-2">${file === "head.html" ? '<p class="text-base">Add these styles to the <code>&lt;head&gt;</code> once. Paste the example into the body. <a href="docs-home.html#start">Get started</a></p>' : ""}${code(file, "HTML", link)}</div>
           </details>`;
 }
@@ -1123,9 +1123,9 @@ ${rows_html.join("\n")}
           ${role ? optionalLink("Link the roles pack", "roles.html", packLink("roles")) : ""}
           <div id="class-tools" hidden>
             <div class="flex flex-col gap-3">
-              ${role ? `<div role="group" aria-label="Stylesheet" class="flex flex-wrap gap-1">${packButtons}</div>` : ""}
-              <div class="flex flex-wrap items-center gap-2">
-                <input id="class-filter" aria-describedby="class-help" type="search" placeholder="Class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-neutral-5 hover:border-neutral-7 bg-neutral-2 text-base transition-colors">
+              ${role ? `<div role="group" aria-label="Stylesheet" class="flex flex-wrap gap-3">${packButtons}</div>` : ""}
+              <div class="flex flex-wrap items-center gap-3">
+                <input id="class-filter" aria-describedby="class-help" type="search" placeholder="Class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-a2 text-base transition-colors">
                 <button type="button" hidden id="clear-filter" class="h-8 px-4 border border-transparent rounded-sm bg-neutral-3 state text-base font-medium">Clear</button>
                 <span id="class-count" data-all="${total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">${total} classes</span>
               </div>
@@ -1388,7 +1388,7 @@ export const RECIPE_DEMOS = [
   <button class="btn btn-soft"><span>Soft</span></button>
   <button class="btn btn-ghost"><span>Ghost</span></button>
   <button class="btn btn-danger ps-0"><i class="icon ph ph-trash size-8 p-1.5 -ms-px"></i><span>Delete</span></button>
-  <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
+  <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
 </div>`],
     ["sizes", "Sizes", "Keep the base class when you add a size, as in <code>btn btn-lg</code>, <code>icon-btn icon-btn-lg</code> and <code>field field-lg</code>. At a 16px base, the small, medium and large controls are 28, 32 and 36px tall. Omit the size for medium.",
      `<div class="flex flex-col gap-6">
@@ -1398,11 +1398,11 @@ export const RECIPE_DEMOS = [
     <button class="btn btn-lg btn-secondary"><span>Large</span></button>
   </div>
   <div class="flex flex-wrap items-center gap-3">
-    <button class="icon-btn icon-btn-sm btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
-    <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
-    <button class="icon-btn icon-btn-lg btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
+    <button class="icon-btn icon-btn-sm btn-secondary" aria-label="Settings"><i class="icon ph ph-gear size-7 p-1 -m-px" aria-hidden="true"></i></button>
+    <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+    <button class="icon-btn icon-btn-lg btn-secondary" aria-label="Settings"><i class="icon ph ph-gear size-9 p-2 -m-px" aria-hidden="true"></i></button>
   </div>
-  <div class="flex flex-col gap-3 max-w-form">
+  <div class="flex flex-col gap-4 max-w-form">
     <div class="field field-sm px-3.5"><input aria-label="Small" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Small"></div>
     <div class="field px-4"><input aria-label="Medium" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Medium"></div>
     <div class="field field-lg px-4.5"><input aria-label="Large" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Large"></div>
@@ -1653,7 +1653,7 @@ export const LAYOUT_DEMOS = {
   </div>
 </div>`,
     "row": `<div class="flex flex-wrap items-center gap-3">
-  <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input class="${_INPUT}" type="search" aria-label="Search projects" placeholder="Search projects"></div>
+  <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i><input class="${_INPUT}" type="search" aria-label="Search projects" placeholder="Search projects"></div>
   <select class="${_SELECT} w-fit" aria-label="Status"><option>Any status</option><option>Active</option><option>Archived</option></select>
   <button type="button" class="${_BUTTON}"><span>Export</span></button>
 </div>`,

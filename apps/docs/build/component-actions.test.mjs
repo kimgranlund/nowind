@@ -55,6 +55,27 @@ for (const slug of ["text-trigger", "link", "toolbar", "context-menu"]) {
   });
 }
 
+test("Button showcase compares text padding and icon cells at each size", () => {
+  const page = component_record(COMPONENTS.find(c => c.slug === "button"));
+  const { example, showcase } = Object.fromEntries(page.sections.map(s => [s.id, s]));
+  assert.match(example.html, /data-way="utilities"[^>]*h-full px-3\.5 rounded-inner/);
+  assert.match(example.html, /data-picker-only hidden class="grid grid-cols-4 gap-4"/);
+  const row = name => showcase.source.split('role="group" aria-label="' + name + '"')[1]
+    .split("</div>")[0].match(/<button [^>]+>.*?<\/button>/g);
+  const plain = row("Text only"), icons = row("Leading icon");
+  assert.equal(plain.length, 3);
+  assert.equal(icons.length, 3);
+  for (const [i, height] of [7, 8, 9].entries()) {
+    const text = plain[i], leading = icons[i];
+    const cap = height / 2;
+    assert.ok(text.includes(`h-${height} `) && text.includes(`px-${cap} `));
+    assert.ok(leading.includes(`h-${height} `) && leading.includes(`ps-0 pe-${cap} `));
+    assert.ok(leading.includes(`size-${height} p-${cap - 2.5}`));
+    assert.match(leading, /-ms-px/);
+    assert.doesNotMatch(leading, /gap-/);
+  }
+});
+
 test("Icon button needs controls only in its toolbar example", () => {
   const page = component_record(COMPONENTS.find(c => c.slug === "icon-button"));
   assert.equal(page.catalog.controls, false);
