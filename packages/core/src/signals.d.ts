@@ -134,10 +134,9 @@ export interface HydrateOptions<L extends PageLists<L> = PageLists> {
  *
  * A row the server wrote carries data-nw-key with its ID and is taken over, not built again. Its fields are set from the
  * data, but not one a person has changed or is in. After Back or a reload the data is shown, except in the field a person is
- * in: the browser fills fields in again by their place, perhaps with another row's text. A select
- * without an option for its data may keep what the browser chose. A row whose ID isn't in the list or
- * comes twice, or whose element or bound fields aren't the template's, is taken out, with a warning in the console; that the
- * rest of it is the same is up to the page. Other children stay. A field that a row's data doesn't have is shown as empty.
+ * in: the browser fills fields in again by their place, perhaps with another row's text. A select without an option for its
+ * data may keep what the browser chose. A row whose ID isn't in the list or comes twice, or whose element or bound fields
+ * aren't the template's, is taken out, with a warning in the console; that the rest of it is the same is up to the page. Other children stay. A field that a row's data doesn't have is shown as empty.
  *
  * What a person typed can't be told in an editable element with data-nw-text once they have left it, nor in a custom element
  * without a defaultValue property: there the data is shown. A form's reset goes to what the server wrote, and to empty in a

@@ -623,6 +623,8 @@ export const BREAKS = [
   ["100 runs for a list of any length", "packages/core/src/signals.js", (s) => s.replace("Math.max(100, runs.size * 2)", "100"), "one write per row of a long list settles"],
   ["a form's control taken for its method", "packages/core/src/signals.js", (s) => s.replace("{ el.parentNode?.removeChild(el); }", "{ el.remove(); }"), "a row and a list that are forms with a control named as a method"],
   ["a refilled field taken for typed", "packages/core/src/signals.js", (s) => s.replace("refilled ? undefined : start(el)", "start(el)"), "after Back or a reload the data is shown, but not over the field a person is in"],
+  ["text typed before the browser's turn written over", "packages/core/src/signals.js", (s) => s.replace("|| typedSince.has(el) ", ""), "after Back a row built here is put right too"],
+  ["the focus taken back from a root around the list's", "packages/core/src/signals.js", (s) => s.replace("if (el && el !== body && el !== host) return true;", ""), "the focus stays where the page puts it, also in a root around the list's"],
   ["a field Chromium refills after load left", "packages/core/src/signals.js", (s) => s.replace('addEventListener("pageshow"', 'addEventListener("load"'), "after Back or a reload the data is shown, but not over the field a person is in"],
   ["a choice list left as the browser filled it in", "packages/core/src/signals.js", (s) => s.replace("(pick ? named : written).get(el)", "pick ? null : written.get(el)"), "after Back a row built here is put right too"],
   ["another list's rows taken for served ones", "packages/core/src/signals.js", (s) => s.replace(" && !busy(el)) before", ") before"), "a list that runs keeps its rows as a new template comes before its own"],

@@ -425,14 +425,18 @@ const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]
 // the same kind of control or that row's first; else the list. Only the same control may be one the Tab key passes by, such
 // as an option of a listbox.
 const spotOf = (from, active) => ({ tag: active.tagName, nth: active === from ? -1 : [...from.querySelectorAll(active.tagName)].indexOf(active) });
-const topHost = (root) => { let host = root.host; while (host?.getRootNode().host) host = host.getRootNode().host; return host; };
 // Called while the row is there, so the page hears where the focus goes, and once more when it is gone: until then a modal
 // dialog in it lets nothing else take the focus.
 const passFocus = (from, { tag, nth }, to, parent, ended = () => false) => {
-  const root = parent.getRootNode(), now = root.activeElement, doc = parent.ownerDocument, host = topHost(root);
-  // Whether the page has put it somewhere itself, outside the list's shadow root too.
-  const moved = () => { const at = root.activeElement, out = doc.activeElement; return at ? at !== doc.body && at !== now : !!host && !!out && out !== doc.body && out !== host; };
-  if (moved() || (now && now !== doc.body && !holds(from, now))) return; // It has gone on already.
+  const root = parent.getRootNode(), now = root.activeElement, { body } = parent.ownerDocument;
+  // Whether the page has put it somewhere itself, in a root around the list's shadow root too: each of those names the host inside.
+  const moved = () => {
+    const at = root.activeElement;
+    if (at) return at !== body && at !== now;
+    for (let { host } = root, out; host; { host } = out) { out = host.getRootNode(); const el = out.activeElement; if (el && el !== body && el !== host) return true; }
+    return false;
+  };
+  if (moved() || (now && now !== body && !holds(from, now))) return; // It has gone on already.
   for (const el of new Set(to.flatMap((row) => [nth < 0 ? row : row.querySelectorAll(tag)[nth], ...[...row.querySelectorAll(FOCUSABLE), row].filter((el) => !el.matches('[tabindex^="-"]'))]))) {
     if (!el) continue;
     el.focus({ preventScroll: true });
@@ -731,16 +735,17 @@ export function hydrate(root, options) {
   };
   // In a part that isn't on the page yet a custom element may wait to be made one: a value set before that would hide its own.
   runAs(null, () => (root.ownerDocument ?? root).defaultView.customElements?.upgrade(root));
-  // Chromium fills the fields in only after load. What it put there goes again, but not what a person types meanwhile.
+  // Chromium fills the fields in late, perhaps only after load. What it put there goes again, but not what a person types meanwhile.
   const settle = () => {
     const doc = root.ownerDocument ?? root, life = new AbortController(), { signal } = life;
-    // In a load listener the page is complete, and the browser's turn is still to come.
+    // In a load listener the page is complete, and the browser's turn may be still to come.
     if (!refilled || (doc.readyState === "complete" && doc.defaultView.performance.getEntriesByType("navigation")[0].loadEventEnd)) return life;
     root.addEventListener("input", (event) => typedSince.add(event.composedPath()[0]), { capture: true, signal });
     doc.defaultView.addEventListener("pageshow", () => {
       for (const el of root.querySelectorAll(`[${VALUE}]`)) {
         const pick = el.localName === "select", text = (pick ? named : written).get(el);
-        if (typeof text !== "string" || el.value === text || own(el) || typedSince.has(el) || el.matches(":focus")) continue;
+        if (typeof text !== "string" || (!pick && el.value === text) || own(el) || typedSince.has(el) || el.matches(":focus")) continue;
+        // Of two options with the same value the first, as when it was written.
         if (!pick || [...el.options].some((option) => option.value === text)) el.value = text;
       }
       life.abort();

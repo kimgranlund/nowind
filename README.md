@@ -893,7 +893,7 @@ hydrate(document, {
 - **`data-nw-each` names the list and `data-nw-key` the field with the ID,** `id` unless you set it. On a row the server wrote, `data-nw-key` holds the ID itself.
 - **`data-nw-text`, `data-nw-value` and `data-nw-pressed`** name the field for an element's text, value and pressed state. They only name a field: there are no expressions, and data is never read as HTML. `data-nw-value` sets the `value` to text, of a custom element too when it is defined before `hydrate` runs. An effect such an element starts by itself is its own to stop.
 - **What a person typed before the script came stays.** After that a field is written when its own data changes.
-- **After Back or a reload the data is shown,** not what the browser filled in again: it fills fields in by their place, perhaps with another row's text. Only a select without an option for its data may keep the browser's choice.
+- **After Back or a reload the data is shown,** not what the browser filled in again: it fills fields in by their place, perhaps with another row's text. The field a person is in is left as it is, and a select without an option for its data may keep the browser's choice.
 - **Keep unsaved text in a draft of the store,** and put the draft in the list, so the field and the draft stay the same: `computed(() => store.get().tickets.map((t) => ({ ...t, title: store.draft("tickets", t.id, "title").get() })))`. In `mount`, set the draft on `input`.
 - **A select whose options come from its row** gets them in `mount`, and its value after that.
 - **A served row the list doesn't have,** or one whose element or bound fields aren't the template's, is taken out with a warning in the console.
