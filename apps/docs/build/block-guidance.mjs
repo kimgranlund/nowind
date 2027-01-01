@@ -45,7 +45,7 @@ export const blockGuidance = {
     task: "Rename Team to People in both versions of the workspace navigation.",
     adapt: "Change the Team link’s text and data-value to “People” in the sidebar. In the Menu popover, change the Team button’s text and data-action to “People” too.",
     result: "People appears between Projects and Settings in the wide sidebar. Narrow the shell and open Menu to find it in the same position.",
-    behavior: "CSS switches the navigation layout. The browser opens the Menu and Account popovers. The chat accepts text. Your app handles navigation, menu keyboard controls and page actions, reveals Send and submits messages.",
+    behavior: "CSS switches the navigation layout. The browser opens the Menu and Account popovers. In chat, Tab enters the message toolbar once. Use the arrow keys to move between actions. Your app handles navigation, menu keyboard controls and page actions, reveals Send and submits messages.",
   },
   "dashboard": {
     task: "Show a paid invoice without changing the monthly totals.",

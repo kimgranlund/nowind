@@ -13,12 +13,12 @@ import { render } from "../lib/render.mjs";
 import { inlineIcons } from "../lib/icons.mjs";
 import { kindOf } from "../../../tooling/build/chooser.mjs";
 
-const TESTS = "packages/components/test/chooser.test.mjs";
-const CHECKERS = [...SHARED, TESTS, "tooling/build/chooser.mjs", "apps/playground/playground-agent.mjs"];
+const TESTS = ["packages/components/test/chooser.test.mjs", "packages/components/test/render.test.mjs"];
+const CHECKERS = [...SHARED, ...TESTS, "tooling/build/chooser.mjs", "apps/playground/playground-agent.mjs"];
 
 export function check(root, { until } = {}) {
   const errors = collect(until);
-  errors.push(...unitErrors(root, TESTS, until));
+  for (const file of TESTS) errors.push(...unitErrors(root, file, until));
   // 9. Component contracts (packages/components/components/*.json) pass their schema and themselves, render lint-clean in every
   // combination, and match the docs examples (tooling/checks/contracts.mjs).
   if (existsSync(join(root, "packages", "components", "components"))) { try { checkContracts(root, { parts: ["contracts"], errors }); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
@@ -112,6 +112,8 @@ console.log(JSON.stringify([draw("/a~1b", { "a/b": "Hi" }).includes(">Hi<"), dra
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["decorative image that drops its alt", "packages/components/lib/render.mjs", (s) => s.replace('v !== "" || k === "alt"', 'v !== ""'), "the raw renderer preserves alt for older callers"],
+  ["selected chip border that overrides focus", "packages/components/components/choice-group.json", (s) => s.replace("has-checked:bg-neutral-12", "has-checked:border-neutral-8 has-checked:bg-neutral-12"), "a checked chip leaves the border for keyboard focus"],
   ["alternative points to a contract ID instead of its grouped page", "tooling/checks/contracts.mjs", s =>
     s.replace("use: slug || alt.use", "use: alt.use"), "alternative IDs keep their identity when Docs groups or omits a page"],
   ["renderTree reading a bound path without JSON pointer escapes", "packages/components/lib/render.mjs", (s) => s.replace("const at = (path) => getAt(data, path);", 'const at = (path) => path.split("/").slice(1).reduce((o, k) => (o == null ? undefined : o[k]), data);'), "renderTree reads a bound data path unlike the runtime"],
@@ -176,6 +178,19 @@ export const BREAKS = [
   }, "chooser.json: checkbox does not match its docs entry"],
   ["broken label after the first picker case", "apps/docs/build/component_docs.mjs", s => s.replace("entry.html ??=", `if (entry.slug === "text-field") spec.cases[1].markup = spec.cases[1].markup.replace('for="doc-project-name"', 'for="unknown-field"');\n  entry.html ??=`), "for names unknown-field, an id nothing drawn has"],
   ["extra class after the first picker case", "apps/docs/build/component_docs.mjs", s => s.replace("entry.html ??=", `if (entry.slug === "badge") spec.cases[1].markup = spec.cases[1].markup.replace("inline-flex", "inline-flex opacity-50");\n  entry.html ??=`), "adds opacity-50, which the recipe doesn't make"],
+  ["Image with an implicit decorative default", "packages/components/components/image.json", s => {
+    const image = JSON.parse(s);
+    image.props.alt.default = "";
+    return JSON.stringify(image);
+  }, "Image requires alt in the source contract and generated types"],
+  ["Image that accepts a missing alt", "packages/catalogs/dist/nowind.catalog.runtime.json", s => {
+    const catalog = JSON.parse(s);
+    const image = catalog.components.Image;
+    image.required = image.required.filter(k => k !== "alt");
+    return JSON.stringify(catalog);
+  }, "Image validation rejects missing alt"],
+  ["optional alt in the Image props", "packages/components/dist/types.d.ts", s => s.replace("alt: string;", "alt?: string;"), "Image requires alt in the source contract and generated types"],
+  ["optional alt in the Image node", "packages/components/dist/types.d.ts", s => s.replace("alt: DynamicString;", "alt?: DynamicString;"), "Image requires alt in the source contract and generated types"],
 ];
 
 export { CHECKERS };

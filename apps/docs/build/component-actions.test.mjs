@@ -55,6 +55,17 @@ for (const slug of ["text-trigger", "link", "toolbar", "context-menu"]) {
   });
 }
 
+test("Icon button needs controls only in its toolbar example", () => {
+  const page = component_record(COMPONENTS.find(c => c.slug === "icon-button"));
+  assert.equal(page.catalog.controls, false);
+  assert.equal(page.catalog.scripted, true);
+  const { example, toolbar } = Object.fromEntries(page.sections.map(s => [s.id, s]));
+  assert.doesNotMatch(example.markdown, /controls\(document\)/);
+  assert.match(toolbar.source, /controls\(document\)/);
+  assert.match(toolbar.source, /tabIndex/);
+  assert.doesNotMatch(toolbar.source, /addEventListener\(["']keydown/);
+});
+
 test("Action menu preserves option key order in copied JSON", () => {
   const menu = JSON.parse(readFileSync("packages/components/components/action-menu.json"));
   const page = component_record(COMPONENTS.find(e => e.slug === menu.id));

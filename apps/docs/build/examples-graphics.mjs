@@ -36,7 +36,6 @@ export function graphics(c, entry, { drawnWith }) {
   if (entry.slug === "avatar") {
     const sample = id => c.examples.find(item => item.id === id).props;
     return {
-      controls: true,
       measure: "span.rounded-full",
       geometry: "Each circle is eight spacing units across. In a group, each circle after the first overlaps the previous one by two units. The diagram measures the first circle.",
       tokens: {
@@ -53,7 +52,8 @@ export function graphics(c, entry, { drawnWith }) {
         },
         {
           title: "Picture with initials",
-          note: "The image has empty alt text because the initials already identify the person. If the image fails to load, the controls script removes it to reveal the initials.",
+          controls: true,
+          note: "The initials identify the person, so the picture has empty alt text. Keep the controls script in this example to reveal the initials if the picture fails to load.",
           props: sample("picture"),
         },
         {

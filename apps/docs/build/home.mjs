@@ -15,10 +15,13 @@ const iconRenderer = (icons) => (key, size = "size-5") => icons[key].replace("<s
 
 export const brandMark = (logo) => logo.trim().replace('role="img" aria-label="Nowind"', 'aria-hidden="true" class="size-5"');
 
-export function headerActions(icons) {
+// map: the site map page's address from this page. close: on that page itself, where its X leads without script.
+export function headerActions(icons, map, close = null) {
   const icon = iconRenderer(icons);
   const control = "inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer";
-  return `<button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" aria-label="Site map" class="${control}">${icon("list-bold")}</button>
+  const menu = close ? `<a href="${close}" data-site-map-close class="${control} no-underline" aria-label="Close site map">${icon("x-bold")}</a>`
+    : `<a href="${map}" class="${control} no-underline" aria-label="Site map">${icon("list-bold")}</a>`;
+  return `${menu}
       <button type="button" data-search-open aria-label="Search" class="${control}">${icon("magnifying-glass")}</button>
       <button type="button" popovertarget="site-settings" class="${control}" aria-label="Display settings">${icon("sliders-horizontal-bold")}</button>
       <a href="https://github.com/kimgranlund/nowind" class="${control} no-underline" aria-label="Nowind on GitHub">${icon("github-logo")}</a>`;

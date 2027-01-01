@@ -22,7 +22,7 @@ import { popups } from "./examples-popups.mjs";
 import { wayfinding } from "./examples-wayfinding.mjs";
 import { navigation } from "./examples-navigation.mjs";
 import { composites } from "./examples-composites.mjs";
-import { conversation } from "./examples-conversation.mjs";
+import { agentToolbar, conversation, modelPicker } from "./examples-conversation.mjs";
 import { evidence } from "./examples-evidence.mjs";
 import { activity } from "./examples-activity.mjs";
 import { status } from "./examples-status.mjs";
@@ -167,6 +167,28 @@ import { controls } from "../../packages/a2ui/src/a2ui.js";
 controls(document);
 </script>`;
 
+// The 1.12.0 bundle handles arrows and toggles. Give its static examples one Tab stop
+// until a release includes the runtime's roving focus. Local controls already set it.
+function rove(bar) {
+  if (bar.querySelector('button[tabindex="0"]')) return;
+  const tools = [...bar.querySelectorAll("button:not([disabled])")];
+  function select(tool) {
+    for (const button of tools) button.tabIndex = button === tool ? 0 : -1;
+  }
+  select(tools[0]);
+  bar.addEventListener("focusin", e => {
+    if (tools.includes(e.target)) select(e.target);
+  });
+}
+
+export const TOOLBAR_SCRIPT = CONTROLS_SCRIPT.replace("</script>", `${rove}
+for (const bar of document.querySelectorAll("[role=toolbar]")) rove(bar);
+</script>`);
+
+export const AGENT_TOOLBARS = `<script>
+document.currentScript.previousElementSibling.querySelectorAll("[role=toolbar]").forEach(${agentToolbar});
+</script>`;
+
 export const COMPOSER_SCRIPT = `<script>
 document.querySelectorAll("[data-composer]:not([data-composer-ready])").forEach((form) => {
   form.dataset.composerReady = "";
@@ -187,13 +209,7 @@ document.querySelectorAll("[data-composer]:not([data-composer-ready])").forEach(
     });
     s.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (!e.repeat) s.click(); } });
   }
-  form.addEventListener("click", (e) => {
-    const opt = e.target.closest('[role="option"]');
-    if (!opt) return;
-    for (const o of opt.parentElement.querySelectorAll('[role="option"]')) { o.setAttribute("aria-selected", o === opt); o.querySelector("[data-check]")?.classList.toggle("invisible", o !== opt); }
-    form.querySelector("[data-chosen]").textContent = opt.dataset.value;
-    opt.closest("[popover]").hidePopover();
-  });
+  (${modelPicker})(form);
   sync();
 });
 </script>`;
@@ -462,24 +478,14 @@ export const COMPONENTS = [
 </div>`,
         "examples": [
             {"id": "toolbar", "label": "In a toolbar",
-             "summary": "This utility example uses <code>h-full aspect-square</code> to fit Close inside the toolbar’s 2 px inset. Use the arrow keys to move between tools. Tab leaves the toolbar. Connect the commands to your app.",
+             "summary": "Use <code>h-full aspect-square</code> to fit Close inside the toolbar’s 2 px inset. Only the toolbar needs <code>controls()</code> for arrow keys. Tab leaves the toolbar. Connect the commands to your app.",
              "html": `<div class="inline-flex h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="toolbar" aria-label="Table tools">
   <button type="button" class="inline-flex items-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i aria-hidden="true" class="icon ph-bold ph-funnel p-0.5"></i><span>Filter</span></button>
   <button type="button" class="inline-flex items-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i aria-hidden="true" class="icon ph-bold ph-sort-ascending p-0.5"></i><span>Sort</span></button>
   <span class="mx-1 my-2 border-s border-neutral-2" aria-hidden="true"></span>
   <button type="button" class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Close"><i aria-hidden="true" class="icon ph-bold ph-x p-0.5"></i></button>
 </div>
-<script>
-  {
-    const bar = document.currentScript.previousElementSibling;
-    const tools = bar.querySelectorAll("button");
-    for (const tool of tools) tool.tabIndex = tool === tools[0] ? 0 : -1;
-    bar.addEventListener("focusin", event => {
-      for (const tool of tools) tool.tabIndex = tool === event.target ? 0 : -1;
-    });
-  }
-</script>
-${CONTROLS_SCRIPT}`},
+${TOOLBAR_SCRIPT}`},
         ],
         "use": ["Name the action with <code>aria-label</code>, such as Settings or Add.", "Match the height of neighboring buttons. Inside a toolbar, fit the icon button to the inner height."],
         "avoid": ["An unfamiliar symbol that needs an explanation. Put the action in a visible label."],
@@ -1384,8 +1390,8 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "slug": "image", "since": "0.21.0", "name": "Image", "icon": "ph-image", "group": "Media",
         "summary": "Fit an image to a frame and describe what matters in the picture.",
         "use": [
-            "Describe the information the image adds in this context. Check that the description still matches the crop.",
-            "For a decorative image, use the Utility example with <code>alt=\"\"</code>. The component renderer omits attributes with empty values.",
+            "Every Image needs <code>alt</code>. Describe the information the image adds in this context. Check that the description still matches the crop.",
+            "Set <code>alt=\"\"</code> when the image is decorative or nearby text already describes it.",
         ],
         "avoid": [
             "Keep headings and instructions in text so readers can select, resize and translate them.",
@@ -1715,7 +1721,7 @@ ${groupedButtons("button-group", "zoom", 1)}
         "examples": [
             {"id": "running", "label": "While answering",
              "summary": "This static example shows the controls during a reply. Connect Stop to the request that generates the reply.",
-             "html": composer({ running: true, context: false, ident: "doc-composer-running", value: "Summarize the changes in this release." })},
+             "html": composer({ running: true, context: false, ident: "doc-composer-running", value: "Summarize the changes in this release." }) + "\n" + AGENT_TOOLBARS},
         ],
         "use": [
             "Give the text area an accessible name. Use the placeholder for a writing prompt.",
@@ -1974,7 +1980,7 @@ COMPONENTS.push(...[
                  { label: "Undo" }, { label: "Redo" }, { label: "", kind: "divider" }, { label: "Grid", kind: "toggle" },
              ] }).replace('data-value="Redo"', 'data-value="Redo" disabled')},
         ],
-        "use": ["Name the toolbar for its task, such as Text formatting. Give each icon button an accessible name and show text for unfamiliar commands.", "Separate groups with a divider. Keep each toggle’s name stable as <code>aria-pressed</code> changes. Bold and Italic can both be on.", "Use the example’s roving <code>tabindex</code> setup for one Tab stop. Tab leaves the toolbar and Shift+Tab returns to the last tool you focused. Connect the commands and formatting changes to your app."],
+        "use": ["Name the toolbar for its task, such as Text formatting. Give each icon button an accessible name and show text for unfamiliar commands.", "Separate groups with a divider. Keep each toggle’s name stable as <code>aria-pressed</code> changes. Bold and Italic can both be on.", "Keep the Setup script so the toolbar has one Tab stop. Tab leaves the toolbar and Shift+Tab returns to the last tool you focused. Connect the commands and formatting changes to your app."],
         "avoid": ["For a few commands with separate Tab stops, such as Undo and Redo, use a Button group.", "For one choice at a time, such as Day, Week or Month, use a Segmented control."],
     },
     {

@@ -1,0 +1,3 @@
+- **Composer names its message context as a group.** The context labels carry no actions, so assistive technology now announces a group instead of a toolbar.
+- **Tab enters the App shell message toolbar once.** Use the arrow keys to move between actions in the preview and its copies.
+- **The model picker opens on the selected model.** In Composer and both Agent session examples, use the arrow keys to browse, Enter to choose, Escape to cancel or Tab to leave the list.

@@ -20,7 +20,7 @@ The [homepage template](build/home.html) holds the public Google verification ta
 
 ## Release checks for Docs
 
-Before changing version pins, compare the packed files with the examples. Check Color and Themes against the shipped accent steps and token export. Test Palette seeds with the published core and check the Session example against the published A2UI kernel for `stale` and `unchanged`. Keep instructions specific to 1.11.1 where they still apply. Update references to a build from main when those features ship.
+Before changing version pins, compare the packed files with the examples. Check Color and Themes against the shipped accent steps and token export. Test Palette seeds with the published core and check the Session example against the published A2UI kernel for `stale` and `unchanged`. Where a feature needs a certain release, name that release, and never tell a reader to use a build from main once it has shipped.
 
 After publication, repeat the agent lookup tasks from the released `llms.txt`. Resolve component and pattern files using the base declared in each index and check Combobox keyboard guidance against the published contract. Compare each linked widget tree and A2UI payload with the released packages before switching away from matching site files.
 
@@ -36,7 +36,7 @@ Component pages use one record per Docs slug for HTML, Markdown, section navigat
 
 Use the registry and class definitions available before Docs builds. The distribution manifests and agent index are built later. Keep utility-only compositions such as the icon toolbar and alignment options separate from contract choices. Add interactive examples through the picker and geometry modules, keeping the default example and setup readable without JavaScript. See the [builder index](INDEX.md#builder) and `tooling/checks/component-reference.test.mjs`.
 
-For a task guide, [add one guide record](CONTRIBUTING.md#adding-a-task-guide). The record supplies the card and page metadata. The builder uses `docsGroups` for the site map and the search index. Each indexed Page also goes into the published sitemap.
+For a task guide, [add one guide record](CONTRIBUTING.md#adding-a-task-guide). The record supplies the card and page metadata. The builder uses `docsGroups` for the site map page and the search index. A drawing for its tile goes in `DRAWINGS` in `apps/docs/build/site-map.mjs`, or an icon's name in `ICONS`; with neither the tile shows a plain icon. Each indexed Page also goes into the published sitemap.
 
 For other generated pages, edit the browser description and any title override in [page metadata](build/page-metadata.json). Use the output filename and omit the product suffix from the title. The browser description defaults to the introduction. On example pages, `intro` overrides the description for readers. Without a metadata record, the page and directory card use the example summary. Use `exampleNote` to explain any behavior that readers need to supply. Keep the menu, search label, neighboring links and on-page heading independent. The three hand pages own their head tags directly.
 

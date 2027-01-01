@@ -1,7 +1,10 @@
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { esc } from "../../../packages/components/lib/render.mjs";
+import { agentToolbar, modelPicker } from "./examples-conversation.mjs";
+import { PATTERNS } from "./pattern_docs.mjs";
 import { COMPONENTS, drawnWith } from "./component_docs.mjs";
 import { component_record, example_sources } from "./templates.mjs";
 
@@ -39,6 +42,121 @@ test("component families offer a measured example for every case", () => {
   }
 });
 
+test("Composer and Agent sessions focus the selected model and let Tab leave", () => {
+  const helper = String(modelPicker);
+  assert.ok(pages.get("composer").script.includes(helper));
+  assert.ok(sections({ slug: "composer" }).variants.markdown.includes(helper));
+  for (const slug of ["agent-session", "floating-agent-session"]) {
+    assert.ok(PATTERNS.find(p => p.slug === slug).html.includes(helper), slug);
+  }
+
+  let focused;
+  let open = true;
+  const node = () => ({
+    addEventListener(name, fn) { this[name] = fn; },
+    focus() { focused = this; },
+  });
+  const label = { textContent: "Fast" };
+  const trigger = { ...node(), querySelector: () => label };
+  const options = ["Balanced", "Fast"].map((value, index) => ({
+    ...node(), dataset: { value }, selected: String(index === 1), hiddenCheck: index !== 1,
+    setAttribute(name, state) { assert.equal(name, "aria-selected"); this.selected = state; },
+    querySelector() {
+      return { classList: { toggle: (cls, hidden) => { assert.equal(cls, "invisible"); this.hiddenCheck = hidden; } } };
+    },
+  }));
+  const menu = {
+    ...node(), matches: () => open, hidePopover() { open = false; },
+    querySelector: selector => selector === "[aria-selected=true]" && options.find(o => o.selected === "true"),
+  };
+  options[0].closest = () => menu;
+  modelPicker({ querySelector: () => trigger, querySelectorAll: () => options });
+  menu.toggle();
+  assert.equal(focused, options[1]);
+  options[1].keydown({ key: "ArrowDown", preventDefault() {}, stopPropagation() {} });
+  assert.equal(focused, options[0]);
+
+  options[0].click();
+  assert.equal(open, false);
+  assert.equal(focused, trigger);
+  assert.equal(label.textContent, "Balanced");
+  assert.deepEqual(options.map(o => [o.selected, o.hiddenCheck]), [["true", false], ["false", true]]);
+
+  // Escape cancels without changing the choice or dismissing the outer chat.
+  open = true;
+  menu.toggle();
+  assert.equal(focused, options[0]);
+  options[1].focus();
+  let prevented = false, stopped = false;
+  menu.keydown({ key: "Escape", preventDefault() { prevented = true; }, stopPropagation() { stopped = true; } });
+  assert.ok(prevented && stopped);
+  assert.equal(open, false);
+  assert.equal(focused, trigger);
+  assert.equal(label.textContent, "Balanced");
+
+  // Only forward Tab from the open trigger enters the list. Neither exit
+  // cancels native focus traversal.
+  for (const shiftKey of [false, true]) {
+    open = true;
+    trigger.focus();
+    prevented = false;
+    trigger.keydown({ key: "Tab", shiftKey, preventDefault() { prevented = true; } });
+    assert.equal(prevented, !shiftKey);
+    assert.equal(open, !shiftKey);
+    assert.equal(focused, shiftKey ? trigger : options[0]);
+    open = true;
+    menu.toggle();
+    menu.keydown({ key: "Tab", shiftKey });
+    assert.equal(open, false);
+    assert.equal(focused, trigger);
+    menu.toggle();
+    assert.equal(focused, trigger);
+  }
+});
+
+test("Agent toolbars share local keyboard behavior in live and copied examples", () => {
+  const helper = String(agentToolbar);
+  for (const slug of ["composer", "response-actions"]) {
+    const page = pages.get(slug);
+    assert.ok(page.script.includes(helper), slug);
+    assert.equal(page.catalog.controls, false);
+    const { example, variants, running } = sections({ slug });
+    const source = example.markdown + "\n" + variants.markdown;
+    const copies = [...source.matchAll(/### Utility\n\n```html\n(.*?)\n```/gs)].map(m => m[1]);
+    if (slug === "composer") {
+      assert.match(source, /role="group" aria-label="Message context"/);
+      copies.push(running.source);
+    }
+    for (const copy of copies) assert.ok(copy.includes(helper), slug);
+  }
+  for (const slug of ["agent-session", "floating-agent-session"]) {
+    const { html } = PATTERNS.find(p => p.slug === slug);
+    assert.ok(html.includes(helper), slug);
+    if (slug === "floating-agent-session") {
+      assert.match(html, /role="toolbar" aria-label="Chat actions"/);
+      assert.match(html.split('role="toolbar"')[0], / data-drag-key /);
+    }
+  }
+
+  const events = {};
+  const tools = [{}, { disabled: true }, { hidden: true }, {}];
+  const bar = { querySelectorAll: () => tools, addEventListener: (key, fn) => { events[key] = fn; } };
+  for (const tool of tools) tool.parentElement = bar;
+  tools[3].parentElement = { hidden: false };
+  for (const target of tools) target.focus = () => events.focusin({ target });
+  runInNewContext(`(${helper})(bar)`, {
+    bar, getComputedStyle: () => ({ direction: "ltr" }),
+    MutationObserver: class { constructor(fn) { events.change = fn; } observe() {} },
+  });
+  const stops = () => tools.map(button => button.tabIndex);
+  assert.deepEqual(stops(), [0, -1, -1, -1]);
+  events.keydown({ target: tools[0], key: "ArrowRight", preventDefault() {}, stopPropagation() {} });
+  assert.deepEqual(stops(), [-1, -1, -1, 0]);
+  tools[3].parentElement.hidden = true;
+  events.change();
+  assert.deepEqual(stops(), [0, -1, -1, -1]);
+});
+
 test("copied A2UI entries use required catalog properties and omit HTML slots", () => {
   for (const entry of fields) {
     const { example, variants } = sections(entry);
@@ -69,7 +187,7 @@ test("Split rejects HTML in either pane even without an explicit A2UI opt-out", 
 });
 
 test("Setup and preview use the controls helper only where required", () => {
-  const requiresHelper = new Set(["password-field", "avatar", "range-slider", "menubar", "split"]);
+  const requiresHelper = new Set(["password-field", "range-slider", "menubar", "split"]);
   for (const entry of fields) {
     const { slug } = entry;
     const page = pages.get(slug);
@@ -77,11 +195,23 @@ test("Setup and preview use the controls helper only where required", () => {
     const required = requiresHelper.has(slug);
     assert.equal(page.catalog.controls, required, slug);
     assert.equal(setup.includes("/dist/js/a2ui.bundle.js"), required, slug);
-    for (const script of [page.script, setup]) {
-      assert.equal(script.includes("import { controls }"), required, slug);
-      assert.equal(script.includes("controls(document)"), required, slug);
+    for (const [script, expected] of [[page.script, required || slug === "avatar"], [setup, required]]) {
+      assert.equal(script.includes("import { controls }"), expected, slug);
+      assert.equal(script.includes("controls(document)"), expected, slug);
     }
   }
+});
+
+test("Avatar adds the controls helper only to the picture", () => {
+  const page = pages.get("avatar");
+  assert.equal(page.catalog.scripted, true);
+  assert.equal(page.catalog.controls, false);
+  const variants = page.sections.find(section => section.id === "variants").markdown;
+  const [picture, group] = [...variants.matchAll(/### Utility\n\n```html\n(.*?)\n```/gs)].map(m => m[1]);
+  assert.match(picture, /<img [^>]*data-fallback/);
+  assert.ok(picture.includes("@nowind-ui/a2ui@" + page.version + "/dist/js/a2ui.bundle.js"));
+  assert.match(picture, /controls\(document\)/);
+  assert.doesNotMatch(group, /<script/);
 });
 
 test("picker lint locations identify the module responsible for each case", () => {
