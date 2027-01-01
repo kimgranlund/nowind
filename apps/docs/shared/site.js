@@ -293,7 +293,10 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       .filter((el) => el.closest('[data-spacing="linked"]') && R(el).width);
     if (linked.length) {
       const probe = document.createElement("div");
-      probe.style.cssText = "position:fixed;visibility:hidden;height:0";
+      probe.style.cssText = "all:initial;position:fixed;visibility:hidden;height:0;overflow:hidden;pointer-events:none";
+      const length = document.createElement("span");
+      length.style.cssText = "all:initial;display:block;visibility:hidden";
+      probe.append(length);
       document.body.append(probe);
       // A gap can use em, lh or glyph metrics inside a calculation. The font
       // shorthand can serialize as empty, so copy the computed longhands.
@@ -316,12 +319,36 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           token === "--control-gap" && !row ? "--button-row-gap" : "";
         const explicit = row && el.dataset.nwGap !== "auto" && [...el.classList].find(cls => /^gap-\d+$/.test(cls));
         for (const name of metrics) probe.style.setProperty(name, c.getPropertyValue(name));
-        // A rejected declaration must not reuse the previous control's gap.
-        probe.style.removeProperty("column-gap");
-        probe.style.columnGap = explicit ? `calc(${explicit.slice(4)} * ${c.getPropertyValue("--step")})` :
+        const value = explicit ? `calc(${explicit.slice(4)} * ${c.getPropertyValue("--step")})` :
           token ? (local && c.getPropertyValue(local)) || c.getPropertyValue(token) : "0px";
-        const want = px(cs(probe).columnGap);
-        const gap = column ? c.rowGap : c.columnGap;
+        const blockAxis = column || c.flexDirection.startsWith("column");
+        const actualGap = blockAxis ? c.rowGap : c.columnGap;
+        // A computed gap may still contain percentages, even inside calc() or
+        // clamp(). Resolve both values against the same logical content size.
+        if (value.includes("%") || actualGap.includes("%")) {
+          const axis = blockAxis ? "Block" : "Inline";
+          let size = px(blockAxis ? c.blockSize : c.inlineSize);
+          if (c.boxSizing === "border-box") {
+            for (const edge of ["Start", "End"]) {
+              size -= px(c["padding" + axis + edge]) + px(c["border" + axis + edge + "Width"]);
+            }
+          }
+          probe.style.width = Math.max(0, size) + "px";
+        }
+        // Query units select their container by axis. Let the browser use
+        // the control's ancestors, including nested inline-size containers.
+        const contextual = /cq(?:w|h|i|b|min|max)/i.test(value);
+        if (contextual) el.parentElement.append(probe);
+        probe.style.removeProperty("column-gap");
+        probe.style.columnGap = value;
+        const resolve = (gap) => {
+          if (!gap.includes("%")) return gap;
+          length.style.width = gap;
+          return cs(length).width;
+        };
+        const want = px(resolve(cs(probe).columnGap));
+        const gap = resolve(actualGap);
+        if (contextual) document.body.append(probe);
         const check = (actual) => {
           if (Math.abs(actual - want) > 0.1) out.push({ rule: "linked-spacing", where: where(el), detail: `${explicit || token || "joined"}: ${actual.toFixed(2)}px (want ${want.toFixed(2)}px)` });
         };
@@ -331,7 +358,9 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           for (let i = 1; i < parts.length; i++) {
             if (parts[i - 1].parentNode === el && parts[i].parentNode === el && parts[i - 1].nextElementSibling !== parts[i]) continue;
             const a = R(parts[i - 1]), b = R(parts[i]);
-            check(c.direction === "rtl" ? a.left - b.right : b.left - a.right);
+            const vertical = blockAxis === (c.writingMode === "horizontal-tb");
+            check(vertical ? Math.max(a.top - b.bottom, b.top - a.bottom) :
+              Math.max(a.left - b.right, b.left - a.right));
           }
         }
       }
