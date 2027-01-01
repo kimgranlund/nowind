@@ -1,5 +1,5 @@
 // What the chat decides about a message (chat.js), with nothing of the page in it: which Enter sends, what a failure says,
-// and what a talk leaves for a reload. tooling/checks/chat.test.mjs holds it.
+// what of a long talk goes with a message, and what a talk leaves for a reload. tooling/checks/chat.test.mjs holds it.
 
 // Enter sends. Shift and Enter is a new line, and the Enter that ends an input method's word is the word's (229: Safari
 // reports it with isComposing already off).
@@ -46,9 +46,26 @@ export function kept(id, store) {
   } catch { return null; }
 }
 
-// The newest messages the server takes, from a person's on, and only what it reads of each.
-export function sent(history, most = Infinity) {
-  const newest = history.slice(-most);
-  while (newest.length && newest[0].role !== "user") newest.shift();
-  return newest.map(({ role, content }) => ({ role, content }));
+// What goes with each message: what the local gateway takes (limits in each gateway.json), and what the public server does
+// (LIMITS in server/server.mjs), where the talk gets half of it at most, since each visitor's answers are paid for.
+export const HERE = { most: 100, chars: 20000, bytes: 262144 }, PUBLIC = { most: 20, chars: 20000, bytes: 96 * 1024, room: 48 * 1024 };
+// The newest messages the server takes, from a person's on, and only what it reads of each. It refuses a request with one
+// message over `chars` or with more than `bytes` in all, `beside` (the drawings on the canvas, say) among them. So a long
+// answer goes with its end alone, which is where Continue goes on and where its drawing is, and the oldest messages stay
+// behind until the rest fits. The newest always goes, with the end of the answer before it where there is room for some.
+const CUT = "[The start of this answer is left out.]\n", LEFT = { role: "user", content: "[The start of this talk is left out.]" };
+const size = (it) => new TextEncoder().encode(JSON.stringify(it)).length + 1;
+const endOf = (content, chars) => (content.length > chars ? CUT + content.slice(CUT.length - chars).replace(/^[\uDC00-\uDFFF]/, "") : content);
+export function sent(history, { most = Infinity, chars = Infinity, bytes = Infinity, room = Infinity } = {}, beside = {}) {
+  const all = history.slice(-most).map(({ role, content }) => ({ role, content: role === "assistant" ? endOf(content, chars) : content })), got = all.slice(-1);
+  let left = Math.min(room, bytes - size({ ...beside, messages: [] })) - size(got[0]), at = all.length - 2;
+  for (; at >= 0 && size(all[at]) <= left; at--) { got.unshift(all[at]); left -= size(all[at]); }
+  while (got.length > 1 && got[0].role !== "user") left += size(got.shift());
+  const before = all.at(-2);
+  if (got.length > 1 || before?.role !== "assistant" || most < 3) return got;
+  // Its question is too long to go along, or the answer itself is.
+  left -= size(LEFT);
+  let { content } = before;
+  for (let n = content.length; size({ role: "assistant", content }) > left; content = endOf(before.content, n)) { n = Math.min(n - 1, Math.floor((n * left) / size({ role: "assistant", content }))); if (n < 500) return got; }
+  return [LEFT, { role: "assistant", content }, ...got];
 }
