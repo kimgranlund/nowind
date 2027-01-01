@@ -402,7 +402,7 @@ export const BREAKS = [
   ["two classes set one property", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?<button class="[^"]*?)\brounded-sm\b/, "$1rounded-sm rounded-full"), "both set border-radius"],
   ["oval round marker", "apps/docs/components.html", (s) => s.replace(/size-6 p-0 shrink-0 rounded-full border-2/, "p-1 shrink-0 rounded-full border-2"), "so it is an oval"],
   ["control gap from the space scale", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?h-8 px-cap )/, "$1gap-xs "), "control: gap gap-xs"],
-  ["control sized by padding", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?<button class="[^"]*?)\bh-8 px-4\b/, "$1py-3 px-4"), "<button> is sized by padding"],
+  ["control sized by padding", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?<button class="[^"]*?)\bh-8 px-cap\b/, "$1py-3 px-cap"), "<button> is sized by padding"],
   ["text padding at an icon edge", "packages/components/components/banner.json", (s) => s.replace('py-3 ps-3 pe-4 rounded-md bg-neutral-12', 'py-3 px-4 rounded-md bg-neutral-12'), "pads its icon edge like a text edge"],
   ["page CSS reusing a Nowind class", "apps/docs/specimen.html", (s) => s.replace(".spec-grid {", ".grid {"), "redefines .grid"],
   ["text trigger off the geometry contract", "apps/docs/build/component_docs.mjs", (s) => s.replace('<button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent', '<button class="inline-flex items-center gap-4 h-8 px-0 rounded-xs border-0 bg-transparent'), "text trigger: gap gap-4"],
