@@ -13,7 +13,7 @@ const menuArrow = `<span class="icon size-8 p-2 -me-px" aria-hidden="true">${arr
 const trailing = glyph => `<span class="icon size-9 p-2 -me-px" aria-hidden="true">${glyph}</span>`;
 const saveClass = "save inline-flex items-center h-8 ps-0 pe-4";
 // The theme-only comparison uses the organizer’s border width before site.css loads.
-const saveLabel = `<span class="icon size-8 p-1.5" style="margin-inline-start:calc(-1 * var(--border-width))" aria-hidden="true">+</span><span>Save set</span>`;
+const saveLabel = `<span class="icon size-8 p-1.5" aria-hidden="true">+</span><span>Save set</span>`;
 const cta = (href,label) => `<a class="cta inline-flex items-center h-9 ps-4.5 pe-0" href="${href}.html">${label}${trailing(arrow)}</a>`;
 const acts = [
   ["Kit Stereo","8:30 PM","Disco & soul","Kit opens with a crate of rare disco singles, handclaps and the occasional B-side played at the wrong speed."],
@@ -105,7 +105,8 @@ export function comparison(id, vendor, theme, site) {
     const sheets = [vendor+"nowind.fonts.local.css",vendor+"nowind.min.css",theme,site].slice(0,2+i);
     const doc = `<!doctype html><html lang="en"><meta charset="utf-8">
       ${sheets.map(href=>`<link rel="stylesheet" href="${href}">`).join("")}
-      <body class="${id} bg-page fg-neutral-12 flex items-center justify-center" style="margin:0;height:100vh">
+      <style>.save > .icon{margin-inline-start:calc(-1 * var(--border-width))}</style>
+      <body class="${id} bg-page fg-neutral-12 flex items-center justify-center m-0 h-screen">
       <button type="button" class="${saveClass}" aria-pressed="false">${saveLabel}</button>
       <script>
         const button=document.querySelector("button")
