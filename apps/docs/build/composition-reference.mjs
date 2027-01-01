@@ -15,7 +15,7 @@ const details = (label, body) => `<details class="group min-w-0">
 const link = (name, url) => `<a class="fg-accent-1-11 hover:fg-neutral-12" href="${url}">${esc(name)}</a>`;
 
 // Work on generated opening tags. Preserve raw text and comments, including
-// markup inside a textarea. Only CSS fragment URLs change inside style blocks.
+// markup inside a textarea. Pass style blocks to the CSS rewriter.
 function mapTags(html, visit, css = text => text) {
   const tags = /<!--[\s\S]*?-->|(<(script|style|textarea|title)\b(?:[^"'<>]|"[^"]*"|'[^']*')*>)([\s\S]*?)(<\/\2\s*>)|<[a-z](?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
   return html.replace(tags, (tag, opening, raw, body, closing) => {
@@ -34,13 +34,58 @@ function mapAttributes(tag, visit) {
   });
 }
 
+// CSS in attributes sees decoded HTML quotes. Preserve the original spelling
+// when writing the value back to the example. In a style block they stay raw.
+function attributeUrls(value, localUrls) {
+  if (!value.includes("&")) return localUrls(value);
+  const quotes = [];
+  const decoded = value.replace(/("|&(?:quot|QUOT|#0*34|#[xX]0*22);)|'|&(?:apos|#0*39|#[xX]0*27);/g, (token, double) => {
+    quotes.push(token);
+    return double ? '"' : "'";
+  });
+  let i = 0;
+  return localUrls(decoded).replace(/["']/g, () => quotes[i++]);
+}
+
+// Keep hashes pending until an opening brace confirms a selector. A semicolon
+// or closing brace discards values such as color: #abc. Skip quoted strings,
+// comments and at-rule conditions such as @supports (color: #abc).
+function selectorIds(css, ids, prefix) {
+  const tokens = /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\\.|#((?:[\w\u0080-\uFFFF-]|\\(?:[\da-fA-F]{1,6}\s?|.))+)|@[\w-]+|[{};]/g;
+  const pending = [];
+  let start = 0, result = "", selectors = true;
+  for (const { 0: token, 1: name, index } of css.matchAll(tokens)) {
+    if (token.startsWith("@")) selectors = token.toLowerCase() === "@scope";
+    if (selectors && name) {
+      const id = name.replace(/\\(?:([\da-fA-F]{1,6})\s?|(.))/g, (_, hex, char) => {
+        if (!hex) return char;
+        const code = parseInt(hex, 16);
+        return String.fromCodePoint(code > 0x10ffff ? 0xfffd : code);
+      });
+      if (ids.has(id)) pending.push(index + 1);
+    }
+    if (token === "{") {
+      for (const at of pending) {
+        result += css.slice(start, at) + prefix;
+        start = at;
+      }
+    }
+    if (token === "{" || token === "}" || token === ";") {
+      selectors = true;
+      pending.length = 0;
+    }
+  }
+  return result + css.slice(start);
+}
+
 // Choose the prefix from the original once. An author can use --second-pin
 // too, so the copy alone cannot tell us which names were already isolated.
 export function secondInstanceFor(source) {
-  const ids = new Set();
+  const ids = new Set(), maps = new Set();
   const anchors = /((?:^|;)\s*--anchor\s*:\s*)--([\w-]+)/g;
   const names = [];
   mapTags(source, tag => mapAttributes(tag, (name, value) => {
+    if (name === "name" && value && /^<map(?=[\s>])/i.test(tag)) maps.add(value);
     if (name === "id" && value) ids.add(value);
     if (name === "id" || name === "name") names.push(value);
     if (name === "style") {
@@ -56,23 +101,26 @@ export function secondInstanceFor(source) {
   return html => mapTags(html, tag => {
     const radio = /^<input\b/i.test(tag) && [...tag.matchAll(attributes)].some(([, , name, , quoted, bare]) =>
       name.toLowerCase() === "type" && (quoted ?? bare).toLowerCase() === "radio");
+    const grouped = radio || /^<(?:details|map)(?=[\s>])/i.test(tag);
     return mapAttributes(tag, (name, value) => {
       let copy = value;
       if (name === "style") {
-        copy = localUrls(value).replace(anchors,
+        copy = attributeUrls(value, localUrls).replace(anchors,
           (declaration, before, anchor) => anchor.startsWith(prefix) ? declaration : before + "--" + prefix + anchor);
       } else if (/^(?:fill|stroke|clip-path|mask|filter|cursor|marker(?:-start|-mid|-end)?)$/.test(name)) {
-        copy = localUrls(value);
-      } else if (/^(?:id|for|list|form|headers|commandfor|aria-(?:controls|describedby|details|errormessage|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)$/.test(name)) {
+        copy = attributeUrls(value, localUrls);
+      } else if (/^(?:id|for|list|form|headers|commandfor|aria-(?:controls|describedby|details|errormessage|flowto|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)$/.test(name)) {
         copy = value.replace(/[^\t\n\f\r ]+/g, next);
       } else if ((name === "href" || name === "xlink:href") && value.startsWith("#")) {
         copy = "#" + next(value.slice(1));
-      } else if (radio && name === "name" && value && !value.startsWith(prefix)) {
+      } else if (name === "usemap" && value.startsWith("#") && maps.has(value.slice(1))) {
+        copy = "#" + prefix + value.slice(1);
+      } else if (grouped && name === "name" && value && !value.startsWith(prefix)) {
         copy = prefix + value;
       }
       return copy;
     });
-  }, localUrls);
+  }, css => selectorIds(localUrls(css), ids, prefix));
 }
 
 function example(c, guide, ui) {

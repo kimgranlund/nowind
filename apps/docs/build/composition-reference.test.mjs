@@ -203,6 +203,44 @@ test("copied CSS and SVG URLs point to local definitions", () => {
   assert.equal(isolate(copy), copy);
 });
 
+test("copies keep flow targets, named maps and disclosure groups local", () => {
+  const source = '<p aria-flowto="step\toutside"></p><p id="step"></p>' +
+    '<img usemap="#plan"><map name="plan"></map><input name="plan">' +
+    '<map id="map-id" name="map-id"></map><object USEMAP=#map-id></object>' +
+    '<img usemap="#step"><img usemap="other.html#plan"><img usemap="#">' +
+    '<details name=days></details><DETAILS Name="days"></DETAILS><details name=""></details>';
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, '<p aria-flowto="second-step\toutside"></p><p id="second-step"></p>' +
+    '<img usemap="#second-plan"><map name="second-plan"></map><input name="plan">' +
+    '<map id="second-map-id" name="second-map-id"></map><object USEMAP=#second-map-id></object>' +
+    '<img usemap="#step"><img usemap="other.html#plan"><img usemap="#">' +
+    '<details name=second-days></details><DETAILS Name="second-days"></DETAILS><details name=""></details>');
+  assert.equal(isolate(copy), copy);
+});
+
+test("copies preserve encoded quotes around local fragment URLs", () => {
+  const source = '<svg><filter id="blur"></filter><path filter="url(&quot;#blur&quot;)" ' +
+    'style="filter: URL( &#x27;#blur&#39; ); --sample: &quot;url(#blur)&quot;; mask: url(&quot;external.svg#blur&quot;)" /></svg>';
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, source.replace('id="blur"', 'id="second-blur"')
+    .replace('&quot;#blur', '&quot;#second-blur').replace('&#x27;#blur', '&#x27;#second-blur'));
+  assert.equal(isolate(copy), copy);
+});
+
+test("copies isolate CSS ID selectors without changing colors or literal hashes", () => {
+  const source = '<section id="abc"><i id="dot.one"></i><i id="second-abc"></i></section>' +
+    '<style>/* #abc { */ #abc:is(#outside, #abc), #dot\\.one { color: #abc; content: "#abc {"; fill: url(#abc) }' +
+    '@supports (color: #abc) { @media screen { [title="#abc"] > #abc { --ink: #abc } } }</style>';
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, '<section id="second2-abc"><i id="second2-dot.one"></i><i id="second2-second-abc"></i></section>' +
+    '<style>/* #abc { */ #second2-abc:is(#outside, #second2-abc), #second2-dot\\.one { color: #abc; content: "#abc {"; fill: url(#second2-abc) }' +
+    '@supports (color: #abc) { @media screen { [title="#abc"] > #second2-abc { --ink: #abc } } }</style>');
+  assert.equal(isolate(copy), copy);
+});
+
 test("second copies isolate CSS anchor names beyond Docs widgets", () => {
   const source = '<i style="--anchor:--pin"></i><span style="--x: 5%; --anchor: --pin; --anchor-color: --ink">--anchor: --pin</span>';
   const isolate = secondInstanceFor(source);

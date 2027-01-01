@@ -502,6 +502,16 @@ export const BREAKS = [
     s => s.replace('name.toLowerCase()', 'name'), "copied inputs preserve attribute case and unquoted values"],
   ["copied SVG paint targets the first instance", "apps/docs/build/composition-reference.mjs",
     s => s.replace('before + next(id) + after', 'before + id + after'), "copied CSS and SVG URLs point to local definitions"],
+  ["flow points into the original example", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('|flowto|', '|'), "copies keep flow targets, named maps and disclosure groups local"],
+  ["copied image targets the original map", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('maps.has(value.slice(1))', 'false'), "copies keep flow targets, named maps and disclosure groups local"],
+  ["disclosure group spans both copies", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('(?:details|map)', 'map'), "copies keep flow targets, named maps and disclosure groups local"],
+  ["encoded URL quotes hide a local fragment", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('if (!value.includes("&"))', 'if (true)'), "copies preserve encoded quotes around local fragment URLs"],
+  ["style selectors target the original example", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('selectorIds(localUrls(css), ids, prefix)', 'localUrls(css)'), "copies isolate CSS ID selectors without changing colors or literal hashes"],
   // Run the browser breaks wherever the component suite drives Chrome.
   ...(process.env.GITHUB_JOB === "gates" || process.env.NOWIND_CHROME ? [
     ["Escape closes the outer chat with the model list", "apps/docs/docs/p-floating-agent-session.md",
