@@ -9,6 +9,12 @@
 
 The class projection in `playground-agent.mjs` uses core by default and keeps explicit pack names on role classes and optional classes. The staged tests in `tooling/build/surfaces.test.mjs` check both projects against their prompt limits.
 
+## Local preview
+
+After `npm run build`, run `npm run dev` and open `http://localhost:8765/`. The server uses the same [Pages stage](../../tooling/build/pages.mjs) as production, including the product, guides, Night Shift and sitemap. The legacy /site/ URL forwards to the root. The gateway still handles local API requests first.
+
+The server refreshes its private copy under review/ on the next request after a source edit. Rebuild generated assets after editing their inputs. Restart the server after changing an imported server or generator module. Only requesting the share PNG needs a browser.
+
 ## The public server
 
 The published studio (GitHub Pages) can hold no key, so its chat asks `connection.server` in `apps/playground/studio/session.json`: the Worker in `apps/playground/server/`. On this machine the page finds the gateway first and never asks it.

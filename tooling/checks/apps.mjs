@@ -263,7 +263,6 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
   {
     const CHOICES = [
       ["figure text is text-lg", "font-extrabold", "the wordmark fits one control row"],
-      ["sets text-sm but has no kind", "<code class=\"block", "a code block takes the docs' code frames' size, which the size contract doesn't list"],
     ];
     // These exceptions apply only to the product proof, not the shared chrome or hand pages.
     const PRODUCT = [
@@ -315,8 +314,8 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
 export const BREAKS = [
   ["home page that breaks a rule of the page lint", "apps/docs/index.html", (s) => s.replace("text-lg state hover:border-neutral-7", "text-lg hover:bg-accent-1-4 hover:border-neutral-7"), "the page lint finds: <a> tints its fill"],
   ["header's current link that breaks a rule of the page lint", "apps/docs/components.html", (s) => s.replace('<a class="fg-neutral-12 no-underline font-medium"', '<a class="hover:bg-accent-1-4 fg-neutral-12 no-underline font-medium"'), "components.html's chrome: the page lint finds: <a> tints its fill"],
-  ["second home page code block, which a listed choice would hide", "apps/docs/index.html", (s) => s.replace('<code class="block p-6', '<code class="block mb-2 text-sm">x</code><code class="block p-6'), "the page lint finds again: <code"],
-  ["home page choice that no longer applies", "apps/docs/index.html", (s) => s.replace('<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 text-sm ', '<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 '), 'the page lint no longer finds "sets text-sm but has no kind"'],
+  ["second home page code block, which a listed choice would hide", "apps/docs/build/home.html", s => s.replace('<code class="text-sm font-mono">', '<code class="text-sm font-mono block">x</code><code class="text-sm font-mono">'), "the page lint finds again: <code"],
+  ["home page choice that no longer applies", "apps/docs/build/home.html", s => s.replace('<code class="text-sm font-mono">', '<code class="font-mono">'), 'the page lint no longer finds "sets text-sm but has no kind"'],
   ["changelog page that ends a bold name at an asterisk in its code", "apps/docs/build/templates.mjs", (s) => s.replace("first.match(/^\\*\\*((?:`[^`]+`|[^*`]|`(?![^`]*`))+?)", "first.match(/^\\*\\*([^*]+?)"), "read_releases reads a wrapped"],
   ["chat link that goes anywhere", "apps/playground/agent-chat/markdown.js", (s) => s.replace("/^(https?:\\/\\/|mailto:)[^", "/^(\\w+:)[^"), "a link elsewhere is text"],
   ["chat Markdown that can't load", "apps/playground/agent-chat/markdown.js", (s) => s.replace("export const markdown", "const markdown"), "markdown.test.mjs: couldn't run"],
@@ -438,6 +437,7 @@ export const BREAKS = [
   ["password field loses controls", "apps/docs/build/examples-fields.mjs", s => s.replace("measure, controls: true,", "measure, controls: false,"), "Setup and preview use the controls helper only where required"],
   ["split slot omitted from schema check", "apps/docs/build/field-reference.mjs", s => s.replace("&& !hasSlots", "&& !props.children && !props.actions"), "Split rejects HTML in either pane even without an explicit A2UI opt-out"],
   ["decorative Media card icon exposed", "apps/docs/build/component_docs.mjs", s => s.replace('aria-hidden="true" class="icon ph-light ph-mountains size-6"', 'class="icon ph-light ph-mountains size-6"'), "the static Media card hides the decorative icon"],
+  ["preview skips the Pages homepage", "apps/playground/serve.mjs", s => s.replace('join(site, url)', 'join(site, url === "/" ? "/site/" : url)'), "the dev server serves the Pages homepage, redirects and published routes"],
   ["wrong Docs audio MIME type", "apps/playground/serve.mjs", s => s.replace("audio/wav", "text/plain"), "Docs audio and video support full responses, HEAD and seeking"],
   ["A2UI entry includes a raw HTML slot", "apps/docs/build/field-reference.mjs", (s) => s.replace("if (item.a2ui !== false && !hasSlots)", "if (true)"), "copied A2UI entries use required catalog properties and omit HTML slots"],
   ["radio picker case off the size contract", "apps/docs/build/examples-choices.mjs", (s) => s.replace('text-base cursor-pointer"><input type="radio" name="doc-period"', 'text-sm cursor-pointer"><input type="radio" name="doc-period"'), "apps/docs/build/examples-choices.mjs form-controls Radio buttons: option label"],
@@ -480,6 +480,8 @@ export const BREAKS = [
   ["self-closing anchor skips isolation", "apps/docs/build/composition-reference.mjs", s => s.replace('if (tag.startsWith', 'if (tag.endsWith("/>") || tag.startsWith'), "self-closing anchors stay isolated on a second pass and publish without metadata"],
   ["model list opens without moving focus", "apps/docs/build/examples-conversation.mjs", s => s.replace('if (menu.matches(":popover-open")) focusSelected();', 'if (menu.matches(":popover-open")) return;'), "Composer and Agent sessions focus the selected model and let Tab leave"],
   ["widget preview adds a second frame", "apps/docs/docs/w-calendar.html", s => s.replace('data-example class="tier-product overflow-x-auto"', 'data-example class="tier-product p-4 overflow-x-auto"'), "composition pages share sections, copy and links with Markdown"],
+  ["Site map loses the live count", "apps/docs/docs/site-map.html", s => s.replace('role="status" data-map-count', 'data-map-count'), "Site map keeps the result count with search and names both view buttons"],
+  ["missing Night Shift theme choice", "apps/docs/docs/palette-seeds.html", s => s.replace('data-theme-pick="relay"', 'data-theme-pick="unknown"'), "Palette seeds offers every Night Shift poster in one editor"],
   ["guide card points to the wrong page", "apps/docs/docs/docs-home.html", s => s.replace('href="palette-seeds.html" class="flex items-start', 'href="themes.html" class="flex items-start'), "every feature guide has an overview link and a search entry"],
   ["widget loses its search kind", "apps/docs/shared/search.json", s => s.replace('"docs/w-weather.html", "Widget"', '"docs/w-weather.html", "Block"'), "the search index lists each widget with its summary"],
   ["Docs accepts an unknown slug", "apps/docs/build/templates.mjs", s => s.replace('if (!title) throw new Error("Unknown Docs', 'if (false) throw new Error("Unknown Docs'), "unknown Docs slugs fail before navigation renders"],

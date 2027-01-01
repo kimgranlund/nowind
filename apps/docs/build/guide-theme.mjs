@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { css, gallery, lab, palettesOnly, preview } from "./theme-preview.mjs";
+import { css, lab, palettesOnly, preview } from "./theme-preview.mjs";
 
 const { example } = JSON.parse(readFileSync(new URL("home.json", import.meta.url), "utf8"));
 const steps = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -35,7 +35,7 @@ export const themeGuides = [
           { file: "index.html", lang: "HTML", source: page("https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css") },
           { file: "theme.css", lang: "CSS", source: css(brand) },
           preview(brand, { palettes: [["accent-1", "Accent 1, steps 1 to 12"], ["accent-1", "Accent 1, transparent steps a1 to a12", true]] }),
-          'One seed makes all 12 steps, their transparent counterparts and the label color, so links, pale fills and borders follow the button. <a href="palette-seeds.html">Palette seeds</a> has controls to try your own, six example themes and the seeds for grays and status colors.',
+          'One seed makes all 12 steps, their transparent counterparts and the label color, so links, pale fills and borders follow the button. <a href="palette-seeds.html">Palette seeds</a> lets you try the Night Shift themes and set the seeds for grays and status colors.',
         ],
       },
       {
@@ -101,14 +101,9 @@ ${example.html}
     sections: [
       {
         id: "try", title: "Try your own theme", blocks: [
-          "Start from a theme, then change its colors, fonts, size and corners. Accent makes the brand palette. Paper and ink make the grays. Size sets the text, and spacing and controls follow it.",
+          'Start with Nowind or one of the eight <a href="../playground/night-shift/">Night Shift</a> posters. Each poster keeps its accent and swaps paper and ink between light and dark. Change the seeds and copy the CSS below the preview.',
+          "Size adjusts text, spacing and controls together. Transparent hides the default border and keeps its width.",
           ...lab(),
-        ],
-      },
-      {
-        id: "themes", title: "Example themes", blocks: [
-          "Six themes on the same screen, with the palettes each one generates. Copy the CSS and change what you like.",
-          ...gallery(),
         ],
       },
       {

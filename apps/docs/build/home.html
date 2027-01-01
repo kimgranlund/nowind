@@ -42,7 +42,7 @@
         <h1 class="mt-4 font-display text-balance">{{heading}}</h1>
         <p id="intro" class="mt-6 fg-neutral-11 text-lg">{{intro}}</p>
         <div class="mt-8 flex flex-wrap items-center gap-3">
-          <a class="inline-flex items-center justify-center h-8 px-4 rounded-sm border border-transparent bg-neutral-12 fg-neutral-1 no-underline text-base font-medium gap-1" href="#link">Get started {{icon:arrow-right-bold:size-4}}</a>
+          <a class="inline-flex items-center justify-center h-8 px-4 rounded-sm border border-transparent bg-neutral-12 fg-neutral-1 state no-underline text-base font-medium gap-1" href="#link">Get started {{icon:arrow-right-bold:size-4}}</a>
           <a class="inline-flex items-center justify-center h-8 px-4 rounded-sm border border-neutral-6 state fg-neutral-12 no-underline text-base font-medium gap-1" href="packages/nowind-ui/agents.json">agents.json {{icon:arrow-up-right-bold:size-4}}</a>
         </div>
       </div>
@@ -53,7 +53,7 @@
         <div data-home-picker class="flex items-center justify-between gap-2 px-6 pt-3">
           <h2 class="text-base font-medium">Accent</h2>
           <div class="inline-flex items-center p-0.5 bg-neutral-3 rounded-sm" role="group" aria-label="Accent color">
-            <button type="button" data-hue="orange" aria-pressed="true" class="inline-flex items-center gap-1 h-8 px-4 border border-transparent rounded-inner font-medium cursor-pointer bg-transparent pressed:bg-neutral-1 pressed:shadow-sm fg-neutral-11 pressed:fg-neutral-12"><span data-home-dot class="rounded-full size-3"></span>Orange</button><button type="button" data-hue="crimson" aria-pressed="false" class="inline-flex items-center gap-1 h-8 px-4 border border-transparent rounded-inner font-medium cursor-pointer bg-transparent pressed:bg-neutral-1 pressed:shadow-sm fg-neutral-11 pressed:fg-neutral-12"><span data-home-dot class="rounded-full size-3"></span>Crimson</button>
+            <button type="button" data-hue="orange" aria-pressed="true" class="inline-flex items-center gap-1 h-8 px-4 border border-transparent rounded-inner font-medium cursor-pointer bg-transparent state pressed:bg-neutral-1 pressed:shadow-sm fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-12"><span data-home-dot class="rounded-full size-3"></span>Orange</button><button type="button" data-hue="crimson" aria-pressed="false" class="inline-flex items-center gap-1 h-8 px-4 border border-transparent rounded-inner font-medium cursor-pointer bg-transparent state pressed:bg-neutral-1 pressed:shadow-sm fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-12"><span data-home-dot class="rounded-full size-3"></span>Crimson</button>
           </div>
         </div>
         <div data-home-declaration class="flex items-center gap-2 justify-between px-6 pt-1 pb-3">
@@ -86,7 +86,7 @@
       <div class="col-span-12 md:col-span-9 min-w-0">
         <p class="mb-3">Link the stylesheet in your HTML.</p>
         <div data-home-snippet class="flex gap-2 items-start bg-neutral-0 rounded-md p-3"><code class="self-center font-mono text-sm break-words grow">&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/nowind-ui@{{version}}/dist/nowind.min.css&quot;&gt;</code><button type="button" data-copy="css" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy stylesheet link">{{icon:copy:size-5}}</button></div>
-        <details class="mt-4"><summary class="fg-neutral-11 cursor-pointer mb-3">Optional fonts</summary><div data-home-snippet class="flex gap-2 items-start bg-neutral-0 rounded-md p-3"><code class="self-center font-mono text-sm break-words grow">&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/nowind-ui@{{version}}/dist/nowind.fonts.css&quot;&gt;</code><button type="button" data-copy="fonts" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy fonts link">{{icon:copy:size-5}}</button></div></details>
+        <details class="mt-4"><summary class="fg-neutral-11 hover:fg-neutral-12 cursor-pointer mb-3">Optional fonts</summary><div data-home-snippet class="flex gap-2 items-start bg-neutral-0 rounded-md p-3"><code class="self-center font-mono text-sm break-words grow">&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/nowind-ui@{{version}}/dist/nowind.fonts.css&quot;&gt;</code><button type="button" data-copy="fonts" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy fonts link">{{icon:copy:size-5}}</button></div></details>
         <section id="starter" class="mt-8">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-lg font-semibold">Make the controls roomier</h3>
@@ -125,8 +125,8 @@
     <span role="status" id="copied" class="bg-neutral-12 fg-neutral-1 rounded-md text-sm shadow-md"></span>
     {{destinations}}
     <nav aria-label="System guides" class="flex flex-wrap items-center gap-4 pb-6">
-      <a class="underline fg-accent-1-11" href="brand-system/">Brand System</a>
-      <a class="underline fg-accent-1-11" href="design-system/">Design System</a>
+      <a class="underline fg-accent-1-11 hover:fg-accent-1-12" href="brand-system/">Brand System</a>
+      <a class="underline fg-accent-1-11 hover:fg-accent-1-12" href="design-system/">Design System</a>
     </nav>
 </main>
 </div>

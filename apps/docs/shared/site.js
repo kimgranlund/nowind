@@ -14,35 +14,45 @@
     ["Class", { name: "Classes", boost: 0 }],
   ]);
   const FILTERS = [["", "All"], ...Array.from(groupsByKind, ([kind, group]) => [kind, group.name])];
-  const KEY = "inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border text-sm font-mono tabular-nums";
+  const KEY = "inline-flex items-center justify-center h-6 min-w-6 px-1.5 rounded-2xs border border-neutral-5 bg-neutral-2 text-xs font-mono tracking-normal tabular-nums";
   let rows = null, hits = [], active = 0, filter = "";
 
   const dialog = document.createElement("dialog");
   dialog.setAttribute("aria-label", "Search Nowind");
-  dialog.className = "w-full max-w-text h-96 max-h-dvh m-auto p-0 rounded-lg bg-neutral-1 fg-neutral-12 border shadow-xl";
+  dialog.className = "w-full max-w-text h-96 max-h-dvh text-chrome m-auto p-3 border-0 bg-transparent fg-neutral-12";
   dialog.innerHTML = `
-    <div class="flex flex-col h-full">
-      <div class="flex items-center gap-1 shrink-0 ps-6 pe-3 py-3">
-        <i class="icon ph ph-magnifying-glass fg-neutral-11"></i>
-        <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list"
-          placeholder="Search pages, components and classes" aria-label="Search"
-          class="grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-base outline-0">
-        <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-neutral-12 cursor-pointer"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
+    <div class="scope flex flex-col h-full overflow-hidden rounded-lg border border-neutral-5 bg-neutral-1 shadow-lg">
+      <div class="flex flex-col gap-2 shrink-0 p-2 border-b border-neutral-3">
+        <div class="flex items-center gap-2">
+          <label class="flex items-center flex-1 min-w-0 h-8 ps-0 pe-4 rounded-full border border-transparent bg-neutral-a2 focus-within:border-accent-1-8 cursor-text">
+            <i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px shrink-0 fg-neutral-11" aria-hidden="true"></i>
+            <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list"
+              placeholder="Search Nowind" aria-label="Search"
+              class="flex-1 min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-chrome outline-0">
+          </label>
+          <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border border-transparent bg-transparent state fg-neutral-11 hover:bg-neutral-3 hover:fg-neutral-12 cursor-pointer"><i class="icon ph ph-x size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+        </div>
+        <div role="group" aria-label="Filter" class="hidden sm:flex items-center h-8 rounded-full border-2 border-transparent bg-neutral-3">
+          ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex grow items-center justify-center h-full px-1 rounded-full border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-chrome font-medium cursor-pointer">${n}</button>`).join("")}
+        </div>
       </div>
-      <div class="shrink-0 px-6 pb-3 border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2">
-        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
-      </div></div>
-      <ul id="search-results" role="listbox" aria-label="Results" class="list-none px-3 py-inset flex flex-col gap-1.5 grow min-h-0 overflow-y-auto"></ul>
-      <div class="flex flex-wrap items-center gap-6 shrink-0 px-6 py-3 border-t text-sm fg-neutral-11">
-        <span class="inline-flex items-center gap-1"><kbd class="${KEY}">↑</kbd><kbd class="${KEY}">↓</kbd><span>Navigate</span></span>
-        <span class="inline-flex items-center gap-1"><kbd class="${KEY}">↵</kbd><span>Open</span></span>
-        <span class="inline-flex items-center gap-1"><kbd class="${KEY}">Tab</kbd><span>Filter</span></span>
-        <span class="inline-flex items-center gap-1"><kbd class="${KEY}">Esc</kbd><span>Close</span></span>
-        <span class="ms-auto" aria-live="polite"></span>
+      <ul id="search-results" role="listbox" aria-label="Results" class="list-none p-2 flex flex-col gap-1 grow min-h-0 overflow-y-auto"></ul>
+      <div class="flex items-center gap-3 shrink-0 px-4 py-2 border-t border-neutral-3 fg-neutral-11">
+        <select aria-label="Filter" class="select-base sm:hidden w-36 h-8 ps-4 pe-0 rounded-full border border-transparent bg-neutral-3 text-chrome fg-neutral-12 cursor-pointer">
+          ${FILTERS.map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}
+        </select>
+        <div class="hidden sm:flex items-center gap-4">
+          <span class="inline-flex items-center gap-1"><kbd class="${KEY}">↑</kbd><kbd class="${KEY}">↓</kbd><span>Navigate</span></span>
+          <span class="inline-flex items-center gap-1"><kbd class="${KEY}">↵</kbd><span>Open</span></span>
+          <span class="inline-flex items-center gap-1"><kbd class="${KEY}">Tab</kbd><span>Filter</span></span>
+          <span class="inline-flex items-center gap-1"><kbd class="${KEY}">Esc</kbd><span>Close</span></span>
+        </div>
+        <span class="ms-auto text-end tabular-nums" aria-live="polite"></span>
       </div>
     </div>`;
   document.body.append(dialog);
   const input = dialog.querySelector("input"), list = dialog.querySelector("ul"), status = dialog.querySelector("[aria-live]");
+  const compact = dialog.querySelector("select");
   const filters = [...dialog.querySelectorAll("[data-filter]")];
 
   const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -59,10 +69,10 @@
   }
 
   const row = (r, i, sub) => `<li role="option" id="search-${i}" aria-selected="${i === active}">
-      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-4 pe-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 selected:bg-neutral-12 selected:fg-neutral-1">
- <span class="grow shrink-0 max-w-full truncate font-medium ${r[2] === "Class" ? "font-mono text-sm" : "text-base"}">${esc(r[0])}</span>
+      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-4 pe-0 rounded-full border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 selected:bg-neutral-12 selected:fg-neutral-1">
+        <span class="grow min-w-0 truncate font-medium ${r[2] === "Class" ? "font-mono text-sm" : "text-chrome"}">${esc(r[0])}</span>
         ${sub ? `<span class="min-w-0 truncate text-sm opacity-70">${esc(sub)}</span>` : ""}
-        <i class="icon ph ph-arrow-elbow-down-left ${i === active ? "" : "invisible"} size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i>
+        <i class="icon ph ph-arrow-elbow-down-left ${i === active ? "" : "invisible"} shrink-0 size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i>
       </a></li>`;
 
   function render() {
@@ -82,11 +92,14 @@
     }
     hits = groups.flatMap(([, rs]) => rs);
     active = 0;
+    list.scrollTop = 0;
     let i = 0;
-    list.innerHTML = groups.map(([name, rs, sub]) => (filter ? "" : `<li role="presentation" class="px-4 pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">${esc(name)}</li>`) + rs.map((r) => row(r, i++, sub(r))).join("")).join("")
-      || `<li role="presentation" class="px-4 py-6 text-base fg-neutral-11">No results for “${esc(input.value.trim())}”</li>`;
+    list.innerHTML = groups.map(([name, rs, sub]) => (filter ? "" : `<li role="presentation" class="px-4 pt-1 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">${esc(name)}</li>`) + rs.map((r) => row(r, i++, sub(r))).join("")).join("")
+      || `<li role="presentation" class="px-4 py-6 wrap-anywhere text-chrome fg-neutral-11">No results for “${esc(input.value.trim())}”</li>`;
     input.setAttribute("aria-activedescendant", hits.length ? "search-0" : "");
-    status.textContent = q ? `${hits.length === 60 ? "First 60" : hits.length} results` : `${rows.length} entries`;
+    status.textContent = q || filter
+      ? (hits.length === 60 ? "First 60 results" : `${hits.length} ${hits.length === 1 ? "result" : "results"}`)
+      : `${rows.length} entries`;
   }
 
   function move(d) {
@@ -100,6 +113,7 @@
 
   function setFilter(k) {
     filter = k;
+    compact.value = k;
     filters.forEach((b) => b.setAttribute("aria-pressed", b.dataset.filter === k));
     render();
   }
@@ -111,7 +125,11 @@
     if (!rows) {
       render();
       try { rows = await (await fetch(new URL("search.json", here))).json(); }
-      catch { status.textContent = "The index didn't load. Open the site through a web server, not from a file."; return; }
+      catch {
+        status.textContent = "Search unavailable";
+        list.innerHTML = '<li role="presentation" class="px-4 py-6 text-chrome fg-neutral-11">The search index didn’t load. Open the site through a web server and try again.</li>';
+        return;
+      }
     }
     render();
   }
@@ -123,6 +141,7 @@
     else if (e.key === "Tab") { e.preventDefault(); const n = FILTERS.findIndex(([k]) => k === filter); setFilter(FILTERS[(n + (e.shiftKey ? -1 : 1) + FILTERS.length) % FILTERS.length][0]); }
     else if (e.key === "Enter" && hits[active]) { e.preventDefault(); location.href = new URL(hits[active][1], base); dialog.close(); }
   });
+  compact.addEventListener("change", () => setFilter(compact.value));
   filters.forEach((b) => b.addEventListener("click", () => { setFilter(b.dataset.filter); input.focus(); }));
   dialog.querySelector('[aria-label="Close"]').addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });

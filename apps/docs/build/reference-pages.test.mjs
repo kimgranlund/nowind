@@ -2,6 +2,7 @@ import test from "node:test";
 import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { themes as editions } from "../../night-shift/themes.mjs";
 import { changelog, docsLink, ITEMS, RELEASES, wrap_code } from "./templates.mjs";
 
 const read = file => readFileSync(file, "utf8");
@@ -12,6 +13,35 @@ const search = JSON.parse(read("apps/docs/shared/search.json"));
 test("unknown Docs slugs fail before navigation renders", () => {
   for (const slug of ["missing-guide", "constructor", "__proto__"]) {
     assert.throws(() => docsLink(slug), /Unknown Docs slug/);
+  }
+});
+
+test("Site map keeps the result count with search and names both view buttons", () => {
+  const map = page("site-map");
+  const field = map.match(/<label data-map-tools[^>]*>([\s\S]*?)<\/label>/)?.[1];
+  assert.match(field, /<input [^>]*data-map-search[^>]*aria-label=/);
+  assert.match(field, /<span role="status" data-map-count/);
+  for (const name of ["Tiles", "List"]) {
+    assert.ok(map.includes(`data-map-view="${name.toLowerCase()}" aria-label="${name}"`));
+  }
+});
+
+test("Palette seeds offers every Night Shift poster in one editor", () => {
+  const guide = page("palette-seeds");
+  assert.equal(guide.match(/data-theme-lab/g)?.length, 1);
+  assert.doesNotMatch(guide, /<section id="themes"|Example themes/);
+  assert.match(guide, /type="checkbox" data-theme-transparent/);
+  const picks = [...guide.matchAll(/data-theme-pick="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(picks, ["default", ...Object.keys(editions)]);
+  const options = JSON.parse(guide.match(/data-theme-list>(.*?)<\/script>/)[1]);
+  assert.deepEqual(options.map(option => option.id), picks);
+  for (const { id, tokens } of options.slice(1)) {
+    const { spot, paper, ink, display, width } = editions[id];
+    assert.equal(tokens["--accent-1-seed"], spot);
+    const pair = [`light-dark(${paper}, ${ink})`, `light-dark(${ink}, ${paper})`];
+    assert.deepEqual([tokens["--paper-seed"], tokens["--ink-seed"]].sort(), pair.sort());
+    assert.equal(tokens["--font-display"], display);
+    assert.equal(tokens["--border-width"], width + "px");
   }
 });
 

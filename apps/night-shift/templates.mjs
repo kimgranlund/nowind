@@ -221,7 +221,7 @@ export function feature() {
   return `<section id="night-shift" class="space-y-4">
     <div class="space-y-1"><h2 class="text-lg font-semibold">Night Shift</h2>
     <p class="text-base fg-neutral-11 max-w-text">Eight organizers, one show. Open a poster to visit the site. Use the NOWIND menu to switch themes or download the template.</p></div>
-    <div class="grid grid-cols-4 md:grid-cols-8 gap-3">${Object.values(themes).map(({id,name})=>`<a href="night-shift/${id}/" class="block" aria-label="Open ${name}"><img class="block w-full" width="600" height="840" src="night-shift/assets/${id}-poster.svg" alt="${name}"></a>`).join("")}</div>
+    <div class="grid grid-cols-4 md:grid-cols-8 gap-3">${Object.values(themes).map(({id,name})=>`<a href="night-shift/${id}/" class="block hover:opacity-80" aria-label="Open ${name}"><img class="block w-full" width="600" height="840" src="night-shift/assets/${id}-poster.svg" alt="${name}"></a>`).join("")}</div>
     <a class="inline-flex items-center gap-1 fg-accent-1-11 hover:fg-neutral-12" href="night-shift/">Compare all eight themes →</a>
   </section>`;
 }

@@ -1,0 +1,5 @@
+- **Find a page in the Site map.** The search field shows how many pages match. The grid and list buttons switch views without clearing the search.
+- **Filter search results on smaller screens.** Open Search with ⌘K or Ctrl+K. On a phone, choose a category beside the result count.
+- **Preview the published site with `npm run dev`.** The local server opens the product homepage and includes the same routes, guides and Night Shift templates as GitHub Pages. Old links to `/site/` keep the query and fragment.
+- **Try the Night Shift themes in Palette seeds.** Edit eight poster palettes in a single light and dark preview. The Transparent checkbox keeps the border width in your copied CSS.
+- **See which link you’re about to open.** Homepage actions, guide links, destination cards and Playground posters respond on hover.

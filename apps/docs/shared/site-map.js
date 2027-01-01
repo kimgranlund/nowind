@@ -59,6 +59,12 @@
   }
 
   // Names first. Only when no name has the word are the descriptions read, and then the line that has it is shown.
+  const wide = matchMedia("(min-width: 768px)");
+  const detail = document.createElement("span");
+  detail.textContent = ", by description";
+  const fitCount = () => detail.classList.toggle("sr-only", !wide.matches);
+  wide.addEventListener("change", fitCount);
+  fitCount();
   let found = pages;
   function search() {
     const q = input.value.trim().toLowerCase(), has = (text) => text.toLowerCase().includes(q);
@@ -91,7 +97,8 @@
     }
     none.hidden = !!found.length;
     none.textContent = found.length ? "" : `Nothing matches “${input.value.trim()}”. Try a shorter word.`;
-    count.textContent = q ? `${found.length} of ${pages.length}${about && found.length ? ", by description" : ""}` : `${pages.length} pages`;
+    count.textContent = q ? `${found.length} of ${pages.length}` : `${pages.length} pages`;
+    if (about && found.length) count.append(detail);
   }
 
   // The way back: to the page this one was opened from, where the reader left it. Opened on its own, to the docs.

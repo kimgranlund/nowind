@@ -13,7 +13,7 @@ import { css as themeCSS, palettesOnly } from "./theme-preview.mjs";
 import { agentGuides } from "./guide-agents.mjs";
 import { runtimeGuides } from "./guide-runtime.mjs";
 
-import { brandMark, headerActions } from "./home.mjs";
+import { brandMark, headerActions, homeSources } from "./home.mjs";
 import { SITE_MAP, site_map_main } from "./site-map.mjs";
 import { compositionRecord } from "./composition-reference.mjs";
 import { componentRecord } from "./component-record.mjs";
@@ -1977,7 +1977,7 @@ export function main() {
     text = text.replaceAll("__VERSION__", () => VERSION);
     writeFileSync(fp, text);
     console.log("stamped", path);
-    files["../" + path] = text;
+    files["../" + path] = path === "index.html" ? homeSources(ROOT).files["index.html"] : text;
   }
   // The search index: pages, section headings, components, patterns, widgets, blocks and classes. Rows are [title, url, kind, detail], urls relative to site/.
   const rows = SECTIONS.flatMap(([sec, pages]) => pages.map(([pp, label]) => [(TITLES[pp] ?? label), pp, "Page", sec]));
@@ -1996,9 +1996,9 @@ export function main() {
   }
   for (const [name, text] of Object.entries(files)) {
     path = posix.normalize(posix.join("docs", name));
-    page = (TITLES[path] ?? path);
+    page = path === "index.html" ? "Nowind" : (TITLES[path] ?? path);
     for (const [sid, h] of findall(/<section id="([^"]+)"[^>]*>\s*<div[^>]*>\s*<h2[^>]*>(.*?)<\/h2>/sg, text)) {
-      rows.push([unescape(h.replace(/<[^>]+>/g, "")).trim(), `${path}#${sid}`, "Section", page]);
+      rows.push([unescape(h.replace(/<[^>]+>/g, "")).trim(), `${path === "index.html" ? "../" : path}#${sid}`, "Section", page]);
     }
   }
   for (const [cat, crows] of read_classes()) {

@@ -1,16 +1,16 @@
 #!/usr/bin/env node
-// Serves the repository for local previews with caching turned off, so an edited stylesheet (and every file it
-// @imports) is fetched fresh on each reload.
-// It also mounts the playground gateway (apps/playground/playground-gateway.mjs) at /api/playground/{project}/*.
-// Every other URL resolves through the mount table (apps/mounts.mjs), so the site keeps its published URLs (/site/…)
-// and a URL outside the mounts is a 404.
+// Serve the same static tree as GitHub Pages, with fresh files on reload.
+// Keep the local Playground API ahead of the static routes.
 // Usage: npm run dev, or node apps/playground/serve.mjs [port]   (default 8765; npm run dev -- 9000 for another)
 import { createServer } from "node:http";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, watch } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join, normalize, extname, sep } from "node:path";
 import { createPlaygroundGateway } from "./playground-gateway.mjs";
-import { toDisk } from "../mounts.mjs";
+import { stage } from "../../tooling/build/pages.mjs";
+import { renderCard } from "../../tooling/build/site-home.mjs";
+import { homeSources } from "../docs/build/home.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const port = Number(process.argv[2] ?? process.env.PORT ?? 8765);
@@ -29,11 +29,47 @@ const TYPES = {
   ".jpg": "image/jpeg",
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
+  ".zip": "application/zip",
 };
 
 const playground = createPlaygroundGateway(root);
 
 const NO_CACHE = { "Cache-Control": "no-store, max-age=0", Pragma: "no-cache", Expires: "0" };
+
+// Rebuild once after an edit, never for every asset in a page. Staging uses
+// the published allowlists, including the guides and the Night Shift downloads.
+const review = join(root, "review");
+mkdirSync(review, { recursive: true });
+const scratch = mkdtempSync(join(review, "dev-"));
+const site = join(scratch, "public");
+process.on("exit", () => rmSync(scratch, { recursive: true, force: true }));
+for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, () => process.exit());
+
+let dirty = true, card;
+const invalidate = () => { dirty = true; };
+function watchInputs(dir) {
+  try {
+    watch(dir, { recursive: true }, invalidate);
+  } catch (error) {
+    // Node 18 on Linux supports only individual directory watches.
+    if (error.code !== "ERR_FEATURE_UNAVAILABLE_ON_PLATFORM") throw error;
+    watch(dir, invalidate);
+    for (const item of readdirSync(dir, { withFileTypes: true })) {
+      if (item.isDirectory() && item.name !== "node_modules") watchInputs(join(dir, item.name));
+    }
+  }
+}
+for (const folder of ["apps", "packages"]) watchInputs(join(root, folder));
+for (const file of ["LICENSE", "llms.txt", "index.html"]) watch(join(root, file), invalidate);
+
+function refresh() {
+  if (!dirty) return;
+  rmSync(site, { recursive: true, force: true });
+  stage(site, root, null);
+  card = undefined;
+  dirty = false;
+}
 
 // Browsers request a single span to seek in a media file. Ignore multipart
 // and malformed requests. A valid span outside the file gets a 416.
@@ -58,16 +94,30 @@ const server = createServer(async (req, res) => {
     return;
   }
   const url = normalize(decoded).split(sep).join("/");
-  const disk = toDisk(decoded.endsWith("/") && !url.endsWith("/") ? url + "/" : url) ?? toDisk(url + "/");
-  let path = disk === null ? null : normalize(join(root, disk));
-  if (path !== null && path !== root && !path.startsWith(root + sep)) {
+  let path = normalize(join(site, url));
+  if (!path.startsWith(site + sep) && path !== site) {
     res.writeHead(403, NO_CACHE).end("Forbidden");
     return;
   }
   try {
-    if (path === null) throw new Error("not mounted");
-    if ((await stat(path)).isDirectory()) path = join(path, "index.html");
-    const body = await readFile(path);
+    refresh();
+    let body;
+    if (url === "/nowind-share.png") {
+      // Only this request needs a local browser. Keep its workspace private.
+      card ??= renderCard(scratch, homeSources(root).card());
+      body = card;
+    } else {
+      if ((await stat(path)).isDirectory()) {
+        if (!url.endsWith("/")) {
+          const suffix = req.url.slice(pathname.length);
+          const location = url.split("/").map(encodeURIComponent).join("/") + "/" + suffix;
+          res.writeHead(301, { Location: location, ...NO_CACHE }).end();
+          return;
+        }
+        path = join(path, "index.html");
+      }
+      body = await readFile(path);
+    }
     const type = TYPES[extname(path)] ?? "application/octet-stream";
     const headers = { "Content-Type": type, "X-Nowind-Root": encodeURIComponent(root), ...NO_CACHE };
     if (type.startsWith("audio/") || type.startsWith("video/")) {
@@ -91,7 +141,13 @@ const server = createServer(async (req, res) => {
     res.writeHead(200, { ...headers, "Content-Length": body.length });
     res.end(req.method === "HEAD" ? undefined : body);
     console.log(`200 ${pathname}`);
-  } catch {
+  } catch (error) {
+    if (dirty || url === "/nowind-share.png") {
+      console.error(error);
+      res.writeHead(503, { "Content-Type": "text/plain; charset=utf-8", ...NO_CACHE }).end(
+        dirty ? "Could not stage Nowind. Run npm run build and check the server log." : "Could not render the share card. Check NOWIND_CHROME.");
+      return;
+    }
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", ...NO_CACHE }).end("Not found");
     console.log(`404 ${pathname}`);
   }

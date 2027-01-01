@@ -1,18 +1,58 @@
+import { homeSources } from "../../apps/docs/build/home.mjs";
+import { pageLinks } from "../build/discovery.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 
-test("Docs audio and video support full responses, HEAD and seeking", { timeout: 15000 }, async t => {
+async function preview(t) {
   const server = spawn(process.execPath, ["apps/playground/serve.mjs", "0"], { stdio: ["ignore", "pipe", "inherit"] });
   t.after(() => server.kill());
   const lines = createInterface({ input: server.stdout });
   const { value } = await lines[Symbol.asyncIterator]().next();
   const port = value.match(/localhost:(\d+)/)[1];
+  return "http://127.0.0.1:" + port;
+}
+
+test("the dev server serves the Pages homepage, redirects and published routes", { timeout: 15000 }, async t => {
+  const base = await preview(t);
+  async function get(path) {
+    const response = await fetch(base + path);
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get("cache-control"), /no-store/);
+    assert.ok(response.headers.get("x-nowind-root"));
+    return response.text();
+  }
+  const home = await get("/?via=dev");
+  const { files } = homeSources(".");
+  assert.equal(home, pageLinks(files["index.html"], "index.html"));
+  assert.equal(await get("/index.html"), home);
+  for (const path of ["/home.js", "/home.css", "/theme.css", "/theme-crimson.css", "/nowind.svg", "/sitemap.xml"]) {
+    assert.ok((await get(path)).length > 0, path);
+  }
+  for (const path of ["/site", "/site/", "/site/index.html"]) {
+    assert.match(await get(path + "?via=dev"), /location.replace\("\.\.\/" \+ location.search \+ location.hash\)/);
+  }
+  assert.match(await get("/site/docs/docs-home.html"), /data-home-brand href="\.\.\/\.\.\/"/);
+  const search = JSON.parse(await get("/site/shared/search.json"));
+  assert.ok(search.some(([title, href]) => title === "Get started" && href === "../#link"));
+  for (const path of ["/brand-system/", "/design-system/", "/site/playground/", "/site/playground/night-shift/"]) {
+    const redirect = await fetch(base + path.slice(0, -1) + "?via=dev", { redirect: "manual" });
+    assert.equal(redirect.headers.get("location"), path + "?via=dev");
+    assert.match(await get(path), /<html/);
+  }
+  for (const path of ["/apps/docs/index.html", "/site/build/home.html", "/site/playground/serve.mjs",
+    "/packages/tools/fixtures/", "/brand-system/logo-approval.md", "/missing"]) {
+    assert.equal((await fetch(base + path)).status, 404, path);
+  }
+});
+
+test("Docs audio and video support full responses, HEAD and seeking", { timeout: 15000 }, async t => {
+  const base = await preview(t);
   for (const [name, type] of [["knock.wav", "audio/wav"], ["sunrise.webm", "video/webm"]]) {
     const file = readFileSync("apps/docs/shared/media/" + name);
-    const url = "http://127.0.0.1:" + port + "/site/shared/media/" + name;
+    const url = base + "/site/shared/media/" + name;
     async function check(options, status, body, range = null) {
       const response = await fetch(url, options);
       assert.equal(response.status, status, name);

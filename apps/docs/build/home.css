@@ -59,4 +59,4 @@
 #starter{scroll-margin-block-start:var(--space-lg)}
 [data-home-comparison] figure{flex:1 1 13rem;text-align:center}
 [data-home-comparison] [inert]{display:grid;place-items:center;min-height:2.5rem}
-#go li>a.state{--state-hover:calc(var(--state-focus) / 3)}
+#go li>a.state{--state-hover:calc(var(--state-focus) / 2)}
