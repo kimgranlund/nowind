@@ -14,13 +14,23 @@ const details = (label, body) => `<details class="group min-w-0">
   <div class="flex flex-col gap-3 pt-2">${body}</div></details>`;
 const link = (name, url) => `<a class="fg-accent-1-11 hover:fg-neutral-12" href="${url}">${esc(name)}</a>`;
 
-// Read only the opening tags in generated HTML. Preserve example code in
-// comments, labels and raw text, including the content of a textarea with an id.
-function mapTags(html, visit) {
-  const tags = /<!--[\s\S]*?-->|(<(script|style|textarea|title)\b(?:[^"'<>]|"[^"]*"|'[^']*')*>)([\s\S]*?<\/\2\s*>)|<[a-z](?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
-  return html.replace(tags, (tag, opening, raw, body) => {
+// Work on generated opening tags. Preserve raw text and comments, including
+// markup inside a textarea. Only CSS fragment URLs change inside style blocks.
+function mapTags(html, visit, css = text => text) {
+  const tags = /<!--[\s\S]*?-->|(<(script|style|textarea|title)\b(?:[^"'<>]|"[^"]*"|'[^']*')*>)([\s\S]*?)(<\/\2\s*>)|<[a-z](?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
+  return html.replace(tags, (tag, opening, raw, body, closing) => {
     if (tag.startsWith("<!--")) return tag;
-    return raw ? visit(opening) + body : visit(tag);
+    if (!raw) return visit(tag);
+    return visit(opening) + (raw.toLowerCase() === "style" ? css(body) : body) + closing;
+  });
+}
+
+// Keep the spelling and delimiters. Only attribute names are case insensitive.
+const attributes = /(\s([^\s"'=<>/]+)\s*=\s*)(?:(["'])(.*?)\3|([^\s"'`=<>]+))/gs;
+function mapAttributes(tag, visit) {
+  return tag.replace(attributes, (attr, start, name, quote = "", quoted, bare) => {
+    const copy = visit(name.toLowerCase(), quoted ?? bare);
+    return copy === undefined ? attr : start + quote + copy + quote;
   });
 }
 
@@ -28,39 +38,41 @@ function mapTags(html, visit) {
 // too, so the copy alone cannot tell us which names were already isolated.
 export function secondInstanceFor(source) {
   const ids = new Set();
-  const attributes = /(\s([\w:-]+)\s*=\s*)(["'])(.*?)\3/gs;
   const anchors = /((?:^|;)\s*--anchor\s*:\s*)--([\w-]+)/g;
   const names = [];
-  mapTags(source, tag => {
-    for (const [, , name, , value] of tag.matchAll(attributes)) {
-      if (name === "id" && value) ids.add(value);
-      if (name === "id" || name === "name") names.push(value);
-      if (name.toLowerCase() === "style") {
-        for (const [, , anchor] of value.matchAll(anchors)) names.push(anchor);
-      }
+  mapTags(source, tag => mapAttributes(tag, (name, value) => {
+    if (name === "id" && value) ids.add(value);
+    if (name === "id" || name === "name") names.push(value);
+    if (name === "style") {
+      for (const [, , anchor] of value.matchAll(anchors)) names.push(anchor);
     }
-    return tag;
-  });
+  }));
   let prefix = "second-";
   for (let n = 2; names.some(name => name.startsWith(prefix)); n++) prefix = "second" + n + "-";
   const next = id => ids.has(id) ? prefix + id : id;
+  // Skip quoted strings and comments before matching a local url() function.
+  const urls = /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|(?<![\w-])(url\(\s*(["']?)#)([^\s"'()]+)(\2\s*\))/gi;
+  const localUrls = css => css.replace(urls, (token, before, quote, id, after) => id ? before + next(id) + after : token);
   return html => mapTags(html, tag => {
-    const radio = /^<input\b/i.test(tag) && /\stype=["']radio["']/i.test(tag);
-    return tag.replace(attributes, (attr, start, name, quote, value) => {
+    const radio = /^<input\b/i.test(tag) && [...tag.matchAll(attributes)].some(([, , name, , quoted, bare]) =>
+      name.toLowerCase() === "type" && (quoted ?? bare).toLowerCase() === "radio");
+    return mapAttributes(tag, (name, value) => {
       let copy = value;
-      if (name.toLowerCase() === "style") {
-        copy = value.replace(anchors,
+      if (name === "style") {
+        copy = localUrls(value).replace(anchors,
           (declaration, before, anchor) => anchor.startsWith(prefix) ? declaration : before + "--" + prefix + anchor);
-      } else if (/^(?:id|for|list|form|aria-(?:controls|describedby|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)$/.test(name)) {
-        copy = value.split(" ").map(next).join(" ");
+      } else if (/^(?:fill|stroke|clip-path|mask|filter|cursor|marker(?:-start|-mid|-end)?)$/.test(name)) {
+        copy = localUrls(value);
+      } else if (/^(?:id|for|list|form|headers|commandfor|aria-(?:controls|describedby|details|errormessage|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)$/.test(name)) {
+        copy = value.replace(/[^\t\n\f\r ]+/g, next);
       } else if ((name === "href" || name === "xlink:href") && value.startsWith("#")) {
         copy = "#" + next(value.slice(1));
-      } else if (radio && name === "name" && !value.startsWith(prefix)) {
+      } else if (radio && name === "name" && value && !value.startsWith(prefix)) {
         copy = prefix + value;
       }
-      return start + quote + copy + quote;
+      return copy;
     });
-  });
+  }, localUrls);
 }
 
 function example(c, guide, ui) {

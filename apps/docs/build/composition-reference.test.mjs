@@ -172,6 +172,37 @@ test("second copies keep local references and radio groups separate", () => {
   assert.equal(isolate(source), '<section id="second-options"><label for="second-annual">Annual</label><input id="second-annual" type="radio" name="second-plan" aria-describedby="second-options external"><input name="email"><a href="#second-options">Plans</a><button popovertarget="second-options">Show</button></section>');
 });
 
+test("copied commands and descriptions resolve local IDs across whitespace", () => {
+  const source = `<dialog id="open"></dialog><span id="info"></span>
+    <button commandfor="open" aria-details="info" aria-errormessage="info" aria-labelledby="info\toutside\n  open"></button>
+    <table><tr><th id="row"></th><td headers="outside\r\nrow"></td></tr></table>`;
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, source.replace(/\b(open|info|row)\b/g, "second-$1"));
+  assert.equal(isolate(copy), copy);
+});
+
+test("copied inputs preserve attribute case and unquoted values", () => {
+  const source = `<LABEL For = Choice></LABEL><INPUT NAME=Plan Id=Choice TYPE = RaDiO>
+    <a HREF=#Choice ARIA-controls='Choice choice'></a><input title='sample type="radio"' name=other>`;
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, source.replace(/Choice|Plan/g, "second-$&"));
+  assert.equal(isolate(copy), copy);
+});
+
+test("copied CSS and SVG URLs point to local definitions", () => {
+  const source = `<svg><defs><linearGradient id="paint"/></defs>
+    <path fill="url(#paint)" stroke="url(#outside)" style="filter:URL( '#paint' );--sample:'url(#paint)'" />
+    <style>.mark { fill: url("#paint"); stroke: url(other.svg#paint) } /* url(#paint) */</style></svg>
+    <p title="url(#paint)">url(#paint)</p>`;
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, source.replace('id="paint"', 'id="second-paint"').replace('url(#paint)', 'url(#second-paint)')
+    .replace("'#paint'", "'#second-paint'").replace('"#paint"', '"#second-paint"'));
+  assert.equal(isolate(copy), copy);
+});
+
 test("second copies isolate CSS anchor names beyond Docs widgets", () => {
   const source = '<i style="--anchor:--pin"></i><span style="--x: 5%; --anchor: --pin; --anchor-color: --ink">--anchor: --pin</span>';
   const isolate = secondInstanceFor(source);
