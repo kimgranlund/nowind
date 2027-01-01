@@ -419,6 +419,52 @@ async function interactions(catalog, runtime) {
   return errors;
 }
 
+// Resolve percentages against the control's content box and query units
+// against its ancestor. Each wrong value previously fooled the audit.
+function contextualGaps() {
+  const errors = [];
+  const region = document.createElement("section");
+  region.id = "gap-context";
+  region.dataset.spacing = "linked";
+  region.style.cssText = "container-type:size;width:400px;height:300px";
+  region.innerHTML = `<div><a class="btn" href="#gap-context"><span>A</span><span>B</span></a></div>
+    <div data-nw-layout="column" data-nw-gap="auto"><div data-nw-field>A</div><div data-nw-field>B</div></div>`;
+  document.querySelector("main").append(region);
+  const link = region.querySelector("a"), stack = region.lastElementChild;
+  link.style.cssText = "font-size:20px;width:224px;padding-inline:10px;border:2px solid;box-sizing:border-box;justify-content:start";
+  stack.style.cssText = "display:flex;flex-direction:column;box-sizing:content-box;height:120px;padding-block:8px";
+  const findings = () => window.nowindRunGeometryAudit().filter(x => x.rule === "linked-spacing" && x.where.startsWith("#gap-context "));
+  for (const dir of ["ltr", "rtl"]) {
+    region.dir = dir;
+    for (const [el, token, expected, forced] of [
+      [link, "10%", 20, 10],
+      [link, "calc(10% + .5em)", 30, 0],
+      [link, "5cqi", 20, 40],
+      [link, "clamp(4px, 5% + 2.5cqi, 24px)", 20, 4],
+      [stack, "calc(10% + 2cqb)", 18, 0],
+    ]) {
+      const column = el === stack;
+      const key = column ? "row-gap" : "column-gap";
+      el.style.setProperty(column ? "--field-group-gap" : "--button-gap", token);
+      const [a, b] = [...el.children].map(child => child.getBoundingClientRect());
+      const actual = column ? b.top - a.bottom : dir === "rtl" ? a.left - b.right : b.left - a.right;
+      if (Math.abs(actual - expected) > 0.1 || findings().length) errors.push([dir, token, actual, findings()]);
+      el.style.setProperty(key, forced + "px");
+      if (!findings().some(x => x.detail.includes("want " + expected.toFixed(2) + "px"))) errors.push([dir, token, "missed drift", findings()]);
+      el.style.removeProperty(key);
+      if (findings().length) errors.push([dir, token, "reset"]);
+    }
+    link.style.writingMode = "vertical-rl";
+    link.style.inlineSize = "224px";
+    link.style.setProperty("--button-gap", "10%");
+    if (findings().length) errors.push([dir, "vertical inline gap", findings()]);
+    link.style.removeProperty("writing-mode");
+    link.style.removeProperty("inline-size");
+  }
+  region.remove();
+  return errors;
+}
+
 test("linked-spacing-examples-v1, native controls, recipes, contracts and rollback", async () => {
   assert.equal(fixture.cases.length, 13);
   await browser(page(), async send => {
@@ -475,6 +521,9 @@ test("linked-spacing-examples-v1, native controls, recipes, contracts and rollba
     assert.ifError(findings.exceptionDetails?.exception?.description);
     const relative = { sizes: ["20px", "15px"], clean: [], link: true, button: true, restored: [] };
     assert.deepEqual(findings.result.value, { gaps: ["14px", "14px"], before: [], linkDrift: true, relative: [relative, relative], rowDrift: 2 });
+    const context = await send("Runtime.evaluate", { expression: `(${contextualGaps})()`, returnByValue: true });
+    assert.ifError(context.exceptionDetails?.exception?.description);
+    assert.deepEqual(context.result.value, []);
     await send("Runtime.evaluate", { expression: 'document.querySelector("#parts button").focus()' });
     for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
     const focus = await send("Runtime.evaluate", { expression: 'document.activeElement.matches("#field3:focus-visible")' });
