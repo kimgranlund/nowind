@@ -2,7 +2,7 @@
 // Keep native styles in defaults and recipe styles in recipes so author utilities
 // still win. Only a contract's own geometry hooks replace its classic utility stack.
 // Include a control that is itself the scope root. Implicit @scope selectors match descendants only.
-const scope = (rules) => `@scope ([data-spacing="linked"]) {\n${rules.map((r) => "  :where(:scope, *)" + r).join("\n")}\n}`;
+const scope = (rules) => `@scope ([data-spacing="linked"]) {\n${rules.map((r) => "  :where(:scope, :scope *)" + r).join("\n")}\n}`;
 // Thirds needs the local painted corner, capped at half the height.
 const localSize = (name) => `--control-height: var(--${name}-height, calc(var(--control-height-steps) * var(--step))); --control-radius: clamp(0px, var(--${name}-radius, calc(var(--control-radius-units) * var(--control-unit))), var(--control-height) / 2)`;
 const visible = ":not([hidden], .hidden)";
