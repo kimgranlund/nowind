@@ -57,6 +57,8 @@
   "linked": {
     "version": "linked-spacing-examples-v1",
     "decision": "https://github.com/kimgranlund/affine-ui/issues/190",
+    "owner": "Affine UI maintainers, D265",
+    "reference": "https://github.com/kimgranlund/affine-ui/blob/6f2661825c6732e8be2a65fa1e6d56283fff339b/tokens/control/linked-spacing-cases.json",
     "selector": "[data-spacing=\"linked\"]",
     "migration": "Start new themes with data-spacing=\"linked\". Omission keeps classic geometry. Remove the attribute to undo. Numeric utilities keep counting text steps.",
     "scope": "Inputs inherit. Set them on the linked region, a scope, tier, toolbar or control. The local body sets the text step, including fluid and tier changes. Layout uses that step without another tier multiplier.",

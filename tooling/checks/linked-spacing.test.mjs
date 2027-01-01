@@ -13,7 +13,7 @@ const catalog = json("packages/catalogs/dist/nowind.catalog.runtime.json");
 const contracts = Object.fromEntries(Object.values(catalog.contracts).map(c => [c.id, c]));
 const component = (id, props) => render(contracts[id], props || json(`packages/components/components/${id}.json`).examples[0].props);
 
-export function page() {
+function page() {
   const pattern = json("packages/patterns/patterns/invite-form.json");
   const text = (props, i) => component("text-field", { id: "field" + i, label: "Amount", ...props });
   const rows = [
@@ -34,6 +34,12 @@ export function page() {
   <main><div id="legacy" class="scope" style="font-size:16px">${action("")}</div>
   <div id="profile" class="scope" data-spacing="linked">
     <div id="buttons">${controls.join("")}</div>
+    <div id="mixed" style="--control-thirds:1">
+      <button aria-label="Add teammate">${svg}Add teammate</button>
+      <button><svg hidden></svg><span>Add</span><svg class="hidden"></svg></button>
+      <button style="--button-radius:16px"><span>Add</span></button>
+      <input aria-label="Amount" style="--field-radius:9999px">
+    </div>
     <div id="squares"><button aria-label="Add">${svg}</button><button class="icon-btn" aria-label="Add">${svg}</button>${component("icon-button", { label: "Add", icon: "plus" })}</div>
     <div id="fields"><input aria-label="Amount"><div class="field"><input class="p-0 border-0" aria-label="Amount"></div>${text({}, 4)}</div>
     <div id="parts">${rows.map(text).join("")}</div>
@@ -47,7 +53,7 @@ export function page() {
 }
 
 // This function runs in the browser against the packaged CSS and rendered HTML.
-export function measure(cases) {
+function measure(cases) {
   const one = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
   const root = one("#profile"), style = el => getComputedStyle(el), r = el => el.getBoundingClientRect();
   const probe = document.createElement("div");
@@ -96,6 +102,7 @@ export function measure(cases) {
       }
       for (const [j, box] of all("#parts [data-nw-control]").entries()) {
         const kids = [...box.children].map(el => el.matches(".contents") ? el.firstElementChild : el);
+        check("part height " + j, r(box).height, expected.controlHeight);
         check("parts " + j, kids.length, [5, 3, 3, 4][j]);
         for (let k = 1; k < kids.length; k++) check("pair " + j + "/" + k, gap(kids[k-1], kids[k]), expected.partGap);
       }
@@ -123,7 +130,27 @@ export function measure(cases) {
   linked.style.setProperty("--control-height", "40px");
   check("local height", parseFloat(style(linked).gap), 10);
   linked.style.removeProperty("--control-height");
+  root.style.removeProperty("--control-height-steps");
+  for (const el of all("#buttons > *, #fields > input, #fields > .field, #fields [data-nw-control]")) {
+    const token = el.matches("button") ? "--button-height" : "--field-height";
+    el.style.setProperty(token, "40px");
+    check(token, r(el).height, 40);
+    check(token + " inset", parseFloat(style(el).paddingInlineStart), 10);
+    check(token + " radius", parseFloat(style(el).borderTopLeftRadius), 7.5);
+    if (!el.matches("input")) check(token + " parts", parseFloat(style(el).gap), 10);
+    const peer = el === linked ? linked.nextElementSibling : linked;
+    check("sibling height", r(peer).height, 32);
+    check("sibling gap", parseFloat(style(peer).gap), 8);
+    el.style.removeProperty(token);
+  }
   root.style.cssText = "font-size:16px";
+  const [named, hidden, pill, rounded] = all("#mixed > *");
+  check("named button with anonymous text", +(r(named).width > 32 && named.scrollWidth <= named.clientWidth + 1), 1);
+  check("hidden start", parseFloat(style(hidden).paddingInlineStart), 38 / 3);
+  check("hidden end", parseFloat(style(hidden).paddingInlineEnd), 38 / 3);
+  check("hidden glyph", r(hidden.firstElementChild).width, 0);
+  check("local button radius", parseFloat(style(pill).paddingInlineEnd), 16);
+  check("capped field radius", parseFloat(style(rounded).paddingInlineStart), 16);
   const sample = one("#buttons [data-nw-control]");
   sample.style.width = "100px";
   sample.lastElementChild.textContent = "Nachrichtenbenachrichtigungen aktivieren";
@@ -142,13 +169,17 @@ export function measure(cases) {
   root.style.cssText = "font-size:16px";
   root.removeAttribute("data-spacing");
   for (const key of ["gap", "paddingInlineStart", "height"]) check("undo " + key, parseFloat(style(linked)[key]), parseFloat(style(classic)[key]));
+  linked.dataset.spacing = "linked";
+  linked.style.setProperty("--control-height-steps", "10");
+  check("opt in a single control", parseFloat(style(linked).gap), 10);
+  check("scoped radius", parseFloat(style(linked).borderTopLeftRadius), 7.5);
   return { count, errors };
 }
 
 
 // Exercise event binding through the shipped runtime, including the transparent
 // wrappers it inserts between a row and its controls.
-export async function interactions(catalog, runtime) {
+async function interactions(catalog, runtime) {
   const { Surface } = await import(runtime);
   const root = document.querySelector("#runtime"), errors = [];
   const one = selector => root.querySelector(selector);
@@ -198,6 +229,10 @@ test("linked-spacing-examples-v1, native controls, recipes, contracts and rollba
     assert.ifError(exceptionDetails?.exception?.description);
     assert.ok(result.value.count > 260);
     assert.deepEqual(result.value.errors.slice(0, 15), []);
+    await send("Runtime.evaluate", { expression: 'document.querySelector("#parts button").focus()' });
+    for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    const focus = await send("Runtime.evaluate", { expression: 'document.activeElement.matches("#field3:focus-visible")' });
+    assert.equal(focus.result.value, true);
     const runtime = "data:text/javascript;base64," + Buffer.from(read("packages/a2ui/dist/js/a2ui.bundle.js")).toString("base64");
     const active = await send("Runtime.evaluate", { expression: `(${interactions})(${JSON.stringify(catalog)}, "${runtime}")`, awaitPromise: true, returnByValue: true });
     assert.ifError(active.exceptionDetails?.exception?.description);

@@ -244,8 +244,11 @@
           {
             "part": "actions",
             "element": "div",
-            "when": "children",
+            "when": "children&children!=",
             "class": "contents",
+            "attrs": {
+              "data-nw-actions": true
+            },
             "slot": "children"
           },
           {
