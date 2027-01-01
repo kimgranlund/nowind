@@ -611,6 +611,7 @@ const own = (el) => el.localName.includes("-"); // A custom element.
 // One that was kept as a person left it is theirs until its own data changes, also when they put the first value back.
 const written = new WeakMap(), named = new WeakMap(); // What it shows since, and what the data names: null while a person's counts.
 const filling = new WeakSet(), typedSince = new WeakSet(); // Pages the browser is still to fill in, and the fields a person typed in there.
+const settling = new WeakSet(); // Roots that wait for the browser's turn.
 const start = (el) => {
   if (el.localName === "select") return el.cloneNode(true).value;
   if (el.localName !== "input") return el.localName === "textarea" ? el.defaultValue.replace(/\r\n?/g, "\n") : el.defaultValue;
@@ -622,6 +623,7 @@ const start = (el) => {
 // Until it has had its turn, only what was heard counts.
 const typedIn = (el, bind, refilled) => {
   if (el.matches(":focus-within")) return true;
+  if (bind === VALUE && filling.has(el.ownerDocument) && (typedSince.has(el) || own(el))) return typedSince.has(el);
   if (bind !== VALUE || (own(el) && !("defaultValue" in el))) return false;
   if (el.validity?.badInput) return true; // Half a number or a date: its value is empty.
   if (filling.has(el.ownerDocument)) return typedSince.has(el);
@@ -744,18 +746,22 @@ export function hydrate(root, options) {
     const doc = root.ownerDocument ?? root, life = new AbortController(), { signal } = life;
     // In a load listener the page is complete, and the browser's turn may be still to come.
     if (!refilled || (doc.readyState === "complete" && doc.defaultView.performance.getEntriesByType("navigation")[0].loadEventEnd)) return;
+    if (settling.has(root)) return;
+    settling.add(root);
     filling.add(doc);
     root.addEventListener("input", (event) => { for (const el of event.composedPath()) typedSince.add(el); }, { capture: true, signal });
-    doc.defaultView.addEventListener("pageshow", () => {
+    // Chromium tells an element of the page's own what it held by a microtask, which may be still to come: so this is one too.
+    doc.defaultView.addEventListener("pageshow", () => queueMicrotask(() => {
       filling.delete(doc);
+      settling.delete(root);
       life.abort();
       for (const el of root.querySelectorAll(`[${VALUE}]`)) {
         const text = named.get(el);
-        if (typeof text !== "string" || (el.value === text && !own(el)) || typedSince.has(el) || el.matches(":focus-within")) continue;
+        if (typeof text !== "string" || (!own(el) && el.value === text) || typedSince.has(el) || el.matches(":focus-within")) continue;
         if (el.localName === "select" && ![...el.options].some((option) => option.value === text)) continue;
         try { el.value = text; } catch (error) { setTimeout(() => { throw error; }); } // One that throws doesn't keep the others.
       }
-    }, { capture: true, signal });
+    }), { capture: true, signal });
   };
   // One effect holds the lists, so they stop, and can be started again, together: by this function's answer, the signal or
   // the effect it is called in.

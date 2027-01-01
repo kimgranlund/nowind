@@ -587,16 +587,16 @@ test("a row and a list that are forms with a control named as a method", () => {
   for (const el of parent.kids) if (el.nodeType === 1) el.remove = {};
   rows.set(R("b")); same(parent.kids.filter((k) => k.nodeType === 1).map((k) => k.text), ["b"]);
 });
-test("after Back or a reload the data is shown, but not over the field a person is in", () => {
+test("after Back or a reload the data is shown, but not over the field a person is in", async () => {
   for (const [type, want] of [["navigate", "typed"], ["reload", "data"], ["back_forward", "data"]]) for (const inside of [false, true]) for (const over of [false, true]) {
     const { doc, h, template } = markup(), heard = {}, make = (attrs) => h("li", attrs, h("input", { "data-nw-value": "title", value: "data" })), served = make({ "data-nw-key": "a" }), [field] = served.kids, rows = signal([{ id: "a", title: "data" }]);
     Object.assign(doc, { readyState: over ? "complete" : "interactive" }); Object.assign(doc.defaultView, { performance: { getEntriesByType: () => [{ type, loadEventEnd: +over }] }, addEventListener: (name, fn) => { heard[name] = fn; } });
     field.value = "typed"; if (inside) doc.activeElement = field; hydrate(h("ul", {}, served, template({ "data-nw-each": "rows" }, make({}))), { lists: { rows } }); assert.equal(field.value, inside ? "typed" : want);
     // Chromium fills it in after load. Once that is over, nothing is waited for.
-    assert.equal(!!heard.pageshow, type !== "navigate" && !over); if (!heard.pageshow || inside) continue; field.value = "late"; heard.pageshow(); assert.equal(field.value, "data");
+    assert.equal(!!heard.pageshow, type !== "navigate" && !over); if (!heard.pageshow || inside) continue; field.value = "late"; heard.pageshow(); await null; assert.equal(field.value, "data");
   }
 });
-test("after Back a row built here is put right too, a choice list as well, but not what a person did", () => {
+test("after Back a row built here is put right too, a choice list as well, but not what a person did", async () => {
   const clone = El.prototype.cloneNode;
   // v: the row's data. act: what happens before the browser fills the fields in. want: the text and the option shown at the end.
   const cases = {
@@ -613,9 +613,21 @@ test("after Back a row built here is put right too, a choice list as well, but n
       El.prototype.cloneNode = function () { const el = clone.call(this); if (el.localName === "select") { for (const o of options) o.parentNode = el; Object.assign(el, { options, selectedIndex: 0 }); Object.defineProperties(el, { value: { get: () => options[el.selectedIndex]?.value ?? "", set: (v) => { el.selectedIndex = options.findIndex((o) => o.value === v); } }, selectedOptions: { get: () => options.filter((o, i) => i === el.selectedIndex) } }); } return el; };
       const go = () => hydrate(ul, { lists: { rows } }), stop = go(), [field, select, own] = ul.kids[0].kids, fill = () => { field.value = own.value = "late"; select.selectedIndex = filled; };
       const after = act({ doc, rows, field, select, stop, go, fill, type: () => { for (const el of [field, select]) for (const fn of hears) fn({ composedPath: () => [el] }); } });
-      fill(); for (const fn of shown) fn(); after?.({ rows, go }); same([name, field.value, select.selectedIndex, own.value], [name, ...want, rows.get()[0].t]);
+      fill(); assert.equal(shown.length, 1); for (const fn of shown) { fn(); own.value = "later"; await null; } after?.({ rows, go }); same([name, field.value, select.selectedIndex, own.value], [name, ...want, rows.get()[0].t]);
     }
   } finally { El.prototype.cloneNode = clone; }
+});
+test("after Back what a person did in an element of the page's own stays, and one that throws doesn't keep the others", async () => {
+  const thrown = [], later = globalThis.setTimeout; globalThis.setTimeout = (fn) => { try { fn(); } catch (error) { thrown.push(error.message); } };
+  try {
+    for (const again of [false, true]) {
+      const { doc, h, template } = markup(), shown = [], hears = [], make = (attrs) => h("li", attrs, h("x-n", { "data-nw-value": "v" })), rows = signal(["a", "b", "c"].map((id) => ({ id, v: id }))), ul = h("ul", {}, ...["a", "b", "c"].map((id) => make({ "data-nw-key": id })), template({ "data-nw-each": "rows" }, make({})));
+      Object.assign(doc, { readyState: "interactive" }); Object.assign(doc.defaultView, { performance: { getEntriesByType: () => [{ type: "back_forward" }] }, addEventListener: (type, fn) => shown.push(fn) }); ul.addEventListener = (type, fn) => hears.push(fn);
+      const go = () => hydrate(ul, { lists: { rows } }), stop = go(), [a, b, c] = ul.kids.map((row) => row.kids[0]); for (const el of [a, b, c]) el.value = "held";
+      a.value = "typed"; for (const fn of hears) fn({ composedPath: () => [{}, a, ul] }); if (again) { stop(); go(); for (const el of [b, c]) el.value = "held"; }
+      Object.defineProperty(b, "value", { get: () => "", set() { throw Error("no"); } }); for (const fn of shown) fn(); await null; same([a.value, c.value, thrown.splice(0)], ["typed", "c", ["no"]]);
+    }
+  } finally { globalThis.setTimeout = later; }
 });
 test("the focus stays where the page puts it, also in a root around the list's", () => {
   for (const place of ["around", "page", "host"]) {

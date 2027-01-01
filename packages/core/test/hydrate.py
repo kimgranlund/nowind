@@ -265,7 +265,7 @@ hydrate(document, {lists: {tickets: computed(() => store.get().tickets.map((t) =
             print(kind.name, how, start, shown, flush=True)
 
         # Each kind of field, in rows from the server, built by the script or both, as a first visit shows them. Each row has data of
-        # its own. An image may hold the load event, and by then the list is set again or a choice list gets its options.
+        # its own. An image holds the load event, and by then the list is set again or a choice list gets its options.
         slow, late = [], []
         picture = lambda r: r.fulfill(body='', content_type='image/png')
         page.route('**/slow.png', lambda r: picture(r) if late else slow.append(r))
@@ -291,12 +291,14 @@ hydrate(document, {lists: {tickets: computed(() => store.get().tickets.map((t) =
             page.wait_for_timeout(60)
             return page.evaluate(see)
         for name, (field, values, typed) in kinds.items():
+          # Held, Chromium fills the page in before its load event; on a page that loads at once, after it.
+          for held in [True, False] if name in ['text', 'select', 'own element'] else [True]:
             for by_server in [(), ('a',), ('a', 'b')]:
                 for start, code in starts.items():
                     def write(*ids):
                         rows = ''.join(f'<li data-nw-key="{i}">{field}</li>' for i in ids if i in by_server)
                         data = [{'id': i, 'v': values['nab'.index(i)]} for i in ids]
-                        served[:] = [f'''<!doctype html>{own}<img src="/slow.png"><ul>{rows}<template data-nw-each="rows"><li>{field}</li></template></ul><script type="module">import {{signal, hydrate}} from "/signals.js"; const rows = signal({data});
+                        served[:] = [f'''<!doctype html>{own}{'<img src="/slow.png">' if held else ''}<ul>{rows}<template data-nw-each="rows"><li>{field}</li></template></ul><script type="module">import {{signal, hydrate}} from "/signals.js"; const rows = signal({data});
 const fill = (box, v) => {{ box.innerHTML = "{three}"; box.value = v; }}, mount = (row, item) => {{ const box = row.firstChild, {{v}} = item.get(); if (box.matches(".fill")) fill(box, "low"); if (box.matches(".soon")) Promise.resolve().then(() => fill(box, v)); if (box.matches(".late")) setTimeout(() => fill(box, v), 30); }};
 let stop; const start = () => {{ stop = hydrate(document, {{lists: {{rows}}, mount}}); }}; {code}</script>''']
                     write('n', 'a', 'b')
@@ -313,7 +315,7 @@ let stop; const start = () => {{ stop = hydrate(document, {{lists: {{rows}}, mou
                         shown = arrive(lambda: page.reload(wait_until='commit') if how == 'reload' else page.go_back(wait_until='commit'))
                         # Chromium's own choice may stay where no option is named, as the types say.
                         if values[0] != 'urgent' or kind.name != 'chromium':
-                            assert shown == want, f'{kind.name} {how}, {name}, {by_server} from the server, {start}: {shown}, not {want}'
+                            assert shown == want, f'{kind.name} {how}, {name}, {by_server} from the server, {start}, {"held" if held else "at once"}: {shown}, not {want}'
         print(kind.name, 'back, each kind of field', flush=True)
         page.close()
         browser.close()
