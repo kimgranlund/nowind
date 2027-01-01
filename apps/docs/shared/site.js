@@ -15,13 +15,13 @@
   ]);
   const FILTERS = [["", "All"], ...Array.from(groupsByKind, ([kind, group]) => [kind, group.name])];
   const KEY = "inline-flex items-center justify-center h-6 min-w-6 px-1.5 rounded-2xs border border-neutral-5 bg-neutral-2 text-xs font-mono tracking-normal tabular-nums";
-  let rows = null, hits = [], active = 0, filter = "";
+  let rows = null, hits = [], active = 0, filter = "", request = 0;
 
   const dialog = document.createElement("dialog");
   dialog.setAttribute("aria-label", "Search Nowind");
-  dialog.className = "w-full max-w-text h-96 max-h-dvh text-chrome m-auto p-3 border-0 bg-transparent fg-neutral-12";
+  dialog.className = "w-full max-w-text h-96 max-h-dvh text-chrome m-auto rounded-lg p-inset border border-transparent bg-transparent fg-neutral-12";
   dialog.innerHTML = `
-    <div class="scope flex flex-col h-full overflow-hidden rounded-lg border border-neutral-5 bg-neutral-1 shadow-lg">
+    <div class="scope flex flex-col h-full overflow-hidden rounded-md border border-neutral-5 bg-neutral-1 shadow-lg">
       <div class="flex flex-col gap-2 shrink-0 p-2 border-b border-neutral-3">
         <div class="flex items-center gap-2">
           <label class="flex items-center flex-1 min-w-0 h-8 ps-0 pe-4 rounded-sm border border-transparent text-base bg-neutral-a2 hover:border-neutral-7 focus-within:border-accent-1-8 cursor-text">
@@ -77,7 +77,7 @@
 
   function render() {
     const q = input.value.trim().toLowerCase();
-    if (!rows) { status.textContent = "Loading…"; return; }
+    if (!rows) return;
     const pool = filter ? rows.filter((r) => r[2] === filter) : rows;
     // No query: the site map, pages grouped by section. A query: hits grouped by kind, in the order each kind's best hit
     // ranks, keeping the ranking inside a group.
@@ -123,13 +123,24 @@
     dialog.showModal();
     input.select();
     if (!rows) {
-      render();
-      try { rows = await (await fetch(new URL("search.json", here))).json(); }
-      catch {
+      // Reopening can start a second load before the first has settled.
+      const current = ++request;
+      status.textContent = "Loading…";
+      list.innerHTML = "";
+      let index;
+      try {
+        const response = await fetch(new URL("search.json", here));
+        if (response.ok !== false) index = await response.json();
+      } catch {
+        // Network errors and invalid JSON use the same retry path as an HTTP error.
+      }
+      if (current !== request) return;
+      if (!Array.isArray(index)) {
         status.textContent = "Search unavailable";
-        list.innerHTML = '<li role="presentation" class="px-4 py-6 text-chrome fg-neutral-11">The search index didn’t load. Open the site through a web server and try again.</li>';
+        list.innerHTML = '<li role="presentation" class="px-4 py-6 text-chrome fg-neutral-11">The search index didn’t load. Close and reopen Search to try again.</li>';
         return;
       }
+      rows = index;
     }
     render();
   }

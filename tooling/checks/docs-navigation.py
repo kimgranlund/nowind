@@ -49,6 +49,39 @@ def delayed_font(browser):
     page.close()
 
 
+def search_reopen(browser):
+    page = tab(browser)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(base)
+    # Hold the first fetch until the reopened dialog has real, navigable results.
+    page.evaluate("""() => {
+        const fetch = window.fetch;
+        window.fetch = (url, ...args) => {
+            if (!String(url).endsWith("/search.json")) return fetch(url, ...args);
+            window.fetch = fetch;
+            return new Promise((_, reject) => { window.failFirst = reject; });
+        };
+    }""")
+    page.keyboard.press("/")
+    dialog = page.get_by_role("dialog", name="Search Nowind")
+    expect(dialog.locator("[aria-live]")).to_have_text("Loading…")
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    page.keyboard.press("/")
+    results = dialog.get_by_role("listbox").get_by_role("option")
+    expect(results.nth(1)).to_be_visible()
+    count = results.count()
+    page.evaluate("window.failFirst(new Error('offline'))")
+    page.keyboard.press("ArrowDown")
+    expect(results).to_have_count(count)
+    expect(results.nth(1)).to_have_attribute("aria-selected", "true")
+    expect(dialog.locator("input")).to_have_attribute("aria-activedescendant", "search-1")
+    assert not errors, errors
+    page.close()
+    print("Passed Search reopening after a delayed failure")
+
+
 def search_keyboard(browser):
     page = tab(browser)
     page.goto(base)
@@ -179,6 +212,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StagedSite, directory=str(sta
                 if engine == pw.webkit:
                     narrow_layout(browser)
                 delayed_font(browser)
+                search_reopen(browser)
                 search_keyboard(browser)
                 navigation(browser)
                 browser.close()

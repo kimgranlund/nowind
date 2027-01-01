@@ -5,6 +5,7 @@
 //   node tooling/checks/apps.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
 import { readFileSync, readdirSync, statSync, mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { join, relative } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -291,11 +292,19 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
       const inner = "apps/docs/components.html", text = readFileSync(join(root, inner), "utf8");
       const chrome = [...text.matchAll(/<!--nowind:(top|bottom)-->[\s\S]*?<!--\/nowind:\1-->/g)].map((m) => m[0]);
       if (chrome.length !== 2 || !chrome.join("").includes("aria-current")) errors.push(`${inner}: its chrome has ${chrome.length} marked parts, or no current link, so the page lint can't read it. Fix: the nowind:top and nowind:bottom markers, or name another page here.`);
-      // Search adds its dialog at runtime. Lint the literal Close button alongside the static shell.
+      // Run the Search initializer so the page lint sees the dialog, filters and Close together.
       const site = readFileSync(join(root, "apps/docs/shared/site.js"), "utf8");
-      const close = site.match(/<button\b[^>]*\baria-label="Close"[^>]*>[\s\S]*?<\/button>/g) ?? [];
-      if (close.length !== 1 || close[0].includes("${")) errors.push("apps/docs/shared/site.js: expected one literal Search Close button for the page lint.");
-      writeFileSync(join(dir, "chrome.html"), [...chrome, ...close].join("\n"));
+      const search = site.match(/^[\s\S]*?^\}\)\(\);/m)?.[0];
+      const stub = { addEventListener() {}, querySelectorAll: () => [] };
+      const dialog = { ...stub, setAttribute(name, value) { this[name] = value; }, querySelector: () => stub };
+      const document = { ...stub, currentScript: { src: "https://example.org/site/shared/site.js" },
+        createElement: tag => tag === "dialog" ? dialog : null, body: { append() {} } };
+      runInNewContext(search, { document, URL });
+      if (dialog["aria-label"] !== "Search Nowind" || !dialog.className || !dialog.innerHTML?.includes('aria-label="Close"')) {
+        errors.push("apps/docs/shared/site.js: expected the Search dialog with its Close button for the page lint.");
+      }
+      const panel = `<dialog aria-label="Search Nowind" class="${dialog.className}">${dialog.innerHTML}</dialog>`;
+      writeFileSync(join(dir, "chrome.html"), [...chrome, panel].join("\n"));
       const published = join(dir, "home.html");
       writeFileSync(published, files["index.html"]);
       for (const [where, file] of [["published home", published], ["apps/docs/index.html", join(root, "apps/docs/index.html")], [`${inner}'s chrome`, join(dir, "chrome.html")]]) {
@@ -497,6 +506,9 @@ export const BREAKS = [
   ["Search drops focus when the filter disappears", "apps/docs/shared/site.js", s => s.replace("document.activeElement === compact || document.activeElement === document.body", "document.activeElement === compact"), "Search leaves both Tab directions to the browser when the compact filter is visible"],
   ["nonrecursive preview watches only startup directories", "apps/playground/serve.mjs", s => s.replace(/  for \(const watcher of directoryWatches\)[^\n]+\n  directoryWatches.length = 0;/, "  if (!directoryWatches.length)"), "the nonrecursive preview follows new and replaced directories"],
   ["slash ignores a just-closed Search dialog", "apps/docs/shared/site.js", s => s.replace(" || (!dialog.open && dialog.contains(active))", ""), "slash reopens closed Search during focus restoration and stays text in active fields"],
+  ["older Search responses replace the current results", "apps/docs/shared/site.js", s => s.replace("if (current !== request) return;", ""), "only the latest Search request may update results or report a failure"],
+  ["Search dialog loses its corners", "apps/docs/shared/site.js", s => s.replace("m-auto rounded-lg p-inset", "m-auto p-inset"), "components.html's chrome: the page lint finds: dialog: no corner class"],
+  ["Search dialog loses its inset", "apps/docs/shared/site.js", s => s.replace("m-auto rounded-lg p-inset", "m-auto rounded-lg p-3"), "components.html's chrome: the page lint finds: dialog: padding p-3"],
   ["guide card points to the wrong page", "apps/docs/docs/docs-home.html", s => s.replace('href="palette-seeds.html" class="flex items-start', 'href="themes.html" class="flex items-start'), "every feature guide has an overview link and a search entry"],
   ["widget loses its search kind", "apps/docs/shared/search.json", s => s.replace('"docs/w-weather.html", "Widget"', '"docs/w-weather.html", "Block"'), "the search index lists each widget with its summary"],
   ["Docs accepts an unknown slug", "apps/docs/build/templates.mjs", s => s.replace('if (!title) throw new Error("Unknown Docs', 'if (false) throw new Error("Unknown Docs'), "unknown Docs slugs fail before navigation renders"],

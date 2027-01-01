@@ -26,14 +26,16 @@ test("Site map keeps the result count with search and names both view buttons", 
   }
 });
 
-// Exercise the search dialog before the index loads. The browser check covers native focus order.
-function searchDialog() {
+// Keep index completion under test control. The browser check covers native focus order.
+function searchDialog(fetch) {
   const layout = { visible: true };
-  const input = { value: "", addEventListener(type, fn) { this[type] = fn; } };
+  const input = { value: "", select() {}, setAttribute(k, v) { this[k] = v; }, addEventListener(type, fn) { this[type] = fn; } };
+  const list = {}, status = {};
   const select = { value: "", getClientRects: () => layout.visible ? [{}] : [], addEventListener() {} };
   const dialog = {
     setAttribute() {}, querySelectorAll: () => [], addEventListener() {},
-    querySelector: key => key === "input" ? input : key === "select" ? select : { addEventListener() {} },
+    showModal() { this.open = true; },
+    querySelector: key => ({ input, select, ul: list, "[aria-live]": status })[key] ?? { addEventListener() {} },
   };
   const document = {
     currentScript: { src: "https://example.org/site/shared/site.js" },
@@ -45,16 +47,55 @@ function searchDialog() {
     constructor(fn) { resized = fn; }
     observe(element) { assert.equal(element, select); }
   }
-  runInNewContext(searchScript, { document, URL, ResizeObserver });
-  return { input, select, dialog, document, layout, resized };
+  runInNewContext(searchScript, { document, URL, ResizeObserver, fetch });
+  return { input, select, dialog, document, layout, resized, list, status };
 }
+
+test("only the latest Search request may update results or report a failure", async () => {
+  const response = name => ({ ok: true, json: async () => [[name, "docs/index.html", "Page", "Docs"], ["Help", "docs/help.html", "Page", "Docs"]] });
+  for (const older of ["failure", "success", "first to finish"]) {
+    const pending = [];
+    const { document, dialog, list, status, input } = searchDialog(() =>
+      new Promise((resolve, reject) => pending.push({ resolve, reject })));
+    const open = () => document.keydown({ key: "/", preventDefault() {} });
+    const settle = () => new Promise(resolve => setImmediate(resolve));
+    open();
+    dialog.open = false;
+    open();
+    assert.equal(pending.length, 2);
+    if (older === "first to finish") {
+      pending[0].resolve(response("Old"));
+      await settle();
+      assert.equal(status.textContent, "Loading…");
+      pending[1].resolve({ ok: false, json: async () => [] });
+      await settle();
+      assert.equal(status.textContent, "Search unavailable");
+      assert.doesNotMatch(list.innerHTML, /role="option"/);
+      input.input();
+      assert.equal(status.textContent, "Search unavailable");
+      dialog.open = false;
+      open();
+      assert.equal(status.textContent, "Loading…");
+      assert.equal(list.innerHTML, "");
+      pending[2].resolve(response("Current"));
+    } else {
+      pending[1].resolve(response("Current"));
+      await settle();
+      assert.match(list.innerHTML, /Current/);
+      if (older === "failure") pending[0].reject(new Error("offline"));
+      else pending[0].resolve(response("Old"));
+    }
+    await settle();
+    assert.match(list.innerHTML, /Current/);
+    assert.equal(input["aria-activedescendant"], "search-0");
+    assert.equal(status.textContent, "2 entries");
+  }
+});
 
 test("slash reopens closed Search during focus restoration and stays text in active fields", () => {
   const { input, dialog, document } = searchDialog();
   input.tagName = "INPUT";
-  input.select = () => {};
   dialog.contains = element => element === input;
-  dialog.showModal = () => { dialog.open = true; };
   function slash(active) {
     document.activeElement = active;
     let prevented = false;
