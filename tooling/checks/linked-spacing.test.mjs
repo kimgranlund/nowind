@@ -446,12 +446,35 @@ test("linked-spacing-examples-v1, native controls, recipes, contracts and rollba
         link.style.columnGap = "7px";
         const linkDrift = drift().some(x => x.where.includes("a.btn"));
         link.style.removeProperty("column-gap");
+        // The previous audit resolved 1em against the 16px body. It rejected
+        // the correct 20px link gap and accepted a forced 16px gap.
+        const relative = [];
+        document.body.style.fontSize = "16px";
+        link.style.fontSize = "20px";
+        button.style.fontSize = "24px";
+        button.style.lineHeight = "28px";
+        button.style.fontFamily = "monospace";
+        for (const dir of ["ltr", "rtl"]) {
+          link.parentElement.dir = dir;
+          link.style.setProperty("--button-gap", "1em");
+          button.style.setProperty("--button-gap", "calc(0.5lh + 1px)");
+          const sizes = [link, button].map(el => getComputedStyle(el).columnGap);
+          const clean = drift();
+          link.style.columnGap = button.style.columnGap = "16px";
+          const forced = drift();
+          link.style.removeProperty("column-gap");
+          button.style.removeProperty("column-gap");
+          button.style.setProperty("--button-gap", "2ch");
+          relative.push({ sizes, clean, link: forced.some(x => x.where.includes("a.btn")),
+            button: forced.some(x => x.where.includes("button.btn")), restored: drift() });
+        }
         const rows = document.querySelectorAll("#layouts [data-nw-layout=row]");
         rows[0].style.gap = rows[2].style.gap = "30px";
-        return { gaps, before, linkDrift, rowDrift: drift().length };
+        return { gaps, before, linkDrift, relative, rowDrift: drift().length };
       })()`, returnByValue: true });
     assert.ifError(findings.exceptionDetails?.exception?.description);
-    assert.deepEqual(findings.result.value, { gaps: ["14px", "14px"], before: [], linkDrift: true, rowDrift: 2 });
+    const relative = { sizes: ["20px", "15px"], clean: [], link: true, button: true, restored: [] };
+    assert.deepEqual(findings.result.value, { gaps: ["14px", "14px"], before: [], linkDrift: true, relative: [relative, relative], rowDrift: 2 });
     await send("Runtime.evaluate", { expression: 'document.querySelector("#parts button").focus()' });
     for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
     const focus = await send("Runtime.evaluate", { expression: 'document.activeElement.matches("#field3:focus-visible")' });

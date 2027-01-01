@@ -288,13 +288,17 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const inScope = (el) => (frames.length ? !!el.closest("[data-example]") : sections.some((s) => s.contains(el)) && !el.closest("[data-role-demo]")) && !el.closest(".scope");
     const where = (el) => { const s = el.closest("section[id]"); return `#${s ? s.id : "?"} ${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 5).join(".")} “${el.textContent.trim().slice(0, 24)}”`; };
     // Compare the resulting gap with the semantic length, including local overrides.
-    // Computed custom properties can still contain calc(), so resolve them as widths.
+    // Resolve calc() and relative lengths as gaps, without changing the live control.
     const linked = window.nowindQuery('main :is([data-nw-control], [data-nw-field], [data-nw-layout], [data-nw-joined], button:not(select > button), .btn, .field, [role="toolbar"])')
       .filter((el) => el.closest('[data-spacing="linked"]') && R(el).width);
     if (linked.length) {
       const probe = document.createElement("div");
       probe.style.cssText = "position:fixed;visibility:hidden;height:0";
       document.body.append(probe);
+      // A gap can use em, lh or glyph metrics inside a calculation. The font
+      // shorthand can serialize as empty, so copy the computed longhands.
+      const metrics = [...cs(probe)].filter(name => name.startsWith("font-") ||
+        name === "line-height" || name === "writing-mode" || name === "text-orientation");
       for (const el of linked) {
         const c = cs(el), row = el.dataset.nwLayout;
         if (!el.hasAttribute("data-nw-control") && !row && !el.hasAttribute("data-nw-field") && !el.hasAttribute("data-nw-joined") && [...el.classList].some(cls => cls.startsWith("gap-"))) continue;
@@ -311,9 +315,12 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         const local = token === "--control-part-gap" && el.matches("button, .btn") ? "--button-gap" :
           token === "--control-gap" && !row ? "--button-row-gap" : "";
         const explicit = row && el.dataset.nwGap !== "auto" && [...el.classList].find(cls => /^gap-\d+$/.test(cls));
-        probe.style.width = explicit ? `calc(${explicit.slice(4)} * ${c.getPropertyValue("--step")})` :
+        for (const name of metrics) probe.style.setProperty(name, c.getPropertyValue(name));
+        // A rejected declaration must not reuse the previous control's gap.
+        probe.style.removeProperty("column-gap");
+        probe.style.columnGap = explicit ? `calc(${explicit.slice(4)} * ${c.getPropertyValue("--step")})` :
           token ? (local && c.getPropertyValue(local)) || c.getPropertyValue(token) : "0px";
-        const want = R(probe).width;
+        const want = px(cs(probe).columnGap);
         const gap = column ? c.rowGap : c.columnGap;
         const check = (actual) => {
           if (Math.abs(actual - want) > 0.1) out.push({ rule: "linked-spacing", where: where(el), detail: `${explicit || token || "joined"}: ${actual.toFixed(2)}px (want ${want.toFixed(2)}px)` });
