@@ -66,9 +66,18 @@ def search_keyboard(browser):
                 break
         expect(target).to_be_focused()
         expect(compact).to_have_value("")
+    page.set_viewport_size({"width": 320, "height": 812})
+    compact.select_option("Component")
+    compact.focus()
+    expect(compact).to_be_focused()
+    assert compact.evaluate("el => el.parentElement.scrollWidth <= el.parentElement.clientWidth")
     page.set_viewport_size({"width": 960, "height": 812})
     expect(compact).to_be_hidden()
-    for key, value in [("Tab", "Page"), ("Shift+Tab", "")]:
+    expect(search).to_be_focused()
+    page.keyboard.type("button")
+    expect(search).to_have_value("button")
+    expect(compact).to_have_value("Component")
+    for key, value in [("Tab", "Pattern"), ("Shift+Tab", "Component")]:
         page.keyboard.press(key)
         expect(search).to_be_focused()
         expect(compact).to_have_value(value)

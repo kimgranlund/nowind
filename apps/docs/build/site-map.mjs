@@ -76,7 +76,7 @@ export function site_map_main(groups, href) {
     <label data-map-tools hidden class="flex flex-1 items-center h-8 min-w-0 ps-0 pe-4 rounded-full border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px shrink-0 fg-neutral-10" aria-hidden="true"></i>
       <input type="search" data-map-search autocomplete="off" spellcheck="false" aria-label="Find a page or a component" class="flex-1 min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12">
-      <span role="status" data-map-count class="shrink-0 ms-2 text-sm font-sans font-normal tabular-nums fg-neutral-10">${count} pages</span>
+      <span role="status" data-map-count class="shrink-0 ms-2 text-sm font-sans font-normal tabular-nums fg-neutral-11">${count} pages</span>
     </label>
     <div class="flex h-8 rounded-full border-2 border-transparent bg-neutral-3" role="group" aria-label="View" data-map-tools data-map-views hidden>${view("Tiles", "squares-four")}${view("List", "list-bullets")}</div>
   </div>

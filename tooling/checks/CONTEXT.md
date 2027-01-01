@@ -12,7 +12,7 @@ Contents: [Checks and audits](#checks-and-audits) · [Evals](#evals)
 
 ## Checks and audits
 
-The apps suite runs `tooling/checks/serve.test.mjs` against a local server for Pages routing, search, repeated atomic saves of root files and media playback. The share image is checked separately on the standalone stage. The reference page tests check the Site map search count and view names, and compare Palette seeds choices with the Night Shift themes.
+The apps suite runs `tooling/checks/serve.test.mjs` against a local server for Pages routing, search, repeated atomic saves of root files, new and replaced folders on the nonrecursive fallback and media playback. The share image is checked separately on the standalone stage. The reference page tests check the Site map search count and view names, and compare Palette seeds choices with the Night Shift themes.
 
 In the GitHub Actions `gates` job, the apps check loads `tooling/checks/model-picker.test.mjs` through `tooling/checks/component-reference.test.mjs`. Chrome renders both examples from the built Floating agent session Markdown together with the local Nowind stylesheet. The browser test checks Shift+Tab from the selected option and the trigger, click selection, and two Escape presses. The first Escape stays in the list and the second reaches the chat. The browser self-tests break the first Escape, Shift+Tab from the trigger, and Escape propagation in the second copy. Run `NOWIND_CHROME=/path/to/chrome node tooling/checks/model-picker.test.mjs` after the build to repeat the test. Set the same variable for local checks and browser self-tests. Handler tests run everywhere, including the npm publish job, which runs without Chrome.
 

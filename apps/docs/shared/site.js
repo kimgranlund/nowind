@@ -24,11 +24,11 @@
     <div class="scope flex flex-col h-full overflow-hidden rounded-lg border border-neutral-5 bg-neutral-1 shadow-lg">
       <div class="flex flex-col gap-2 shrink-0 p-2 border-b border-neutral-3">
         <div class="flex items-center gap-2">
-          <label class="flex items-center flex-1 min-w-0 h-8 ps-0 pe-4 rounded-full border border-transparent bg-neutral-a2 hover:border-neutral-7 focus-within:border-accent-1-8 cursor-text">
+          <label class="flex items-center flex-1 min-w-0 h-8 ps-0 pe-4 rounded-sm border border-transparent text-base bg-neutral-a2 hover:border-neutral-7 focus-within:border-accent-1-8 cursor-text">
             <i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px shrink-0 fg-neutral-11" aria-hidden="true"></i>
             <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list"
               placeholder="Search Nowind" aria-label="Search"
-              class="flex-1 min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-chrome outline-0">
+              class="flex-1 min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 text-base outline-0">
           </label>
           <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border border-transparent bg-transparent state fg-neutral-11 hover:fg-neutral-12 cursor-pointer"><i class="icon ph ph-x size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
         </div>
@@ -37,8 +37,8 @@
         </div>
       </div>
       <ul id="search-results" role="listbox" aria-label="Results" class="list-none p-2 flex flex-col gap-1 grow min-h-0 overflow-y-auto"></ul>
-      <div class="flex items-center gap-3 shrink-0 px-4 py-2 border-t border-neutral-3 fg-neutral-11">
-        <select aria-label="Filter" class="select-base sm:hidden w-36 h-8 ps-4 pe-0 rounded-full border border-transparent bg-neutral-3 text-chrome fg-neutral-12 cursor-pointer">
+      <div class="flex flex-wrap items-center gap-3 shrink-0 px-4 py-2 border-t border-neutral-3 fg-neutral-11">
+        <select aria-label="Filter" class="select-base sm:hidden w-auto shrink-0 h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-a2 text-base fg-neutral-12 cursor-pointer">
           ${FILTERS.map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}
         </select>
         <div class="hidden sm:flex items-center gap-4">
@@ -47,7 +47,7 @@
           <span class="inline-flex items-center gap-1"><kbd class="${KEY}">Tab</kbd><span>Filter</span></span>
           <span class="inline-flex items-center gap-1"><kbd class="${KEY}">Esc</kbd><span>Close</span></span>
         </div>
-        <span class="ms-auto text-end tabular-nums" aria-live="polite"></span>
+        <span class="ms-auto text-end text-sm tabular-nums" aria-live="polite"></span>
       </div>
     </div>`;
   document.body.append(dialog);
@@ -145,6 +145,13 @@
     }
     else if (e.key === "Enter" && hits[active]) { e.preventDefault(); location.href = new URL(hits[active][1], base); dialog.close(); }
   });
+  // Widening the dialog hides the select and can leave keyboard focus on the body.
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => {
+      if (dialog.open && !compact.getClientRects().length &&
+          (document.activeElement === compact || document.activeElement === document.body)) input.focus();
+    }).observe(compact);
+  }
   compact.addEventListener("change", () => setFilter(compact.value));
   filters.forEach((b) => b.addEventListener("click", () => { setFilter(b.dataset.filter); input.focus(); }));
   dialog.querySelector('[aria-label="Close"]').addEventListener("click", () => dialog.close());

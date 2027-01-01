@@ -40,7 +40,12 @@ test("Search leaves both Tab directions to the browser when the compact filter i
     createElement: () => dialog, body: { append() {} }, addEventListener() {}, querySelectorAll: () => [],
   };
   const searchScript = read("apps/docs/shared/site.js").match(/^[\s\S]*?^\}\)\(\);/m)[0];
-  runInNewContext(searchScript, { document, URL });
+  let resized;
+  class ResizeObserver {
+    constructor(fn) { resized = fn; }
+    observe(element) { assert.equal(element, select); }
+  }
+  runInNewContext(searchScript, { document, URL, ResizeObserver });
   function tab(shiftKey) {
     let prevented = false;
     input.keydown({ key: "Tab", shiftKey, preventDefault() { prevented = true; } });
@@ -49,6 +54,13 @@ test("Search leaves both Tab directions to the browser when the compact filter i
   assert.deepEqual(tab(false), [false, ""]);
   assert.deepEqual(tab(true), [false, ""]);
   visible = false;
+  dialog.open = true;
+  input.focus = () => { document.activeElement = input; };
+  for (const lost of [document.body, select]) {
+    document.activeElement = lost;
+    resized();
+    assert.equal(document.activeElement, input);
+  }
   assert.deepEqual(tab(false), [true, "Page"]);
   assert.deepEqual(tab(true), [true, ""]);
   visible = true;
@@ -59,6 +71,30 @@ test("Search field shows a neutral hover border and keeps its focus border", () 
   const field = read("apps/docs/shared/site.js").match(/<label [^>]+>(?=[^<]*<i [^>]*ph-magnifying-glass)/)?.[0];
   assert.match(field, /\bhover:border-neutral-7\b/);
   assert.match(field, /\bfocus-within:border-accent-1-8\b/);
+});
+
+test("Search input and compact filter use the standard field geometry and type", () => {
+  const script = read("apps/docs/shared/site.js");
+  const query = script.match(/<label [^>]+>(?=[^<]*<i [^>]*ph-magnifying-glass)[\s\S]*?<\/label>/)?.[0];
+  const input = query.match(/<input [^>]+>/)?.[0];
+  const filter = script.match(/<select aria-label="Filter"[^>]*>/)?.[0];
+  for (const field of [query.split(">")[0], filter]) {
+    const classes = field.match(/class="([^"]+)"/)[1].split(" ");
+    for (const token of ["h-8", "rounded-sm", "text-base"]) assert.ok(classes.includes(token), token);
+  }
+  assert.match(input, /\btext-base\b/);
+});
+
+test("compact Search filter shows hover and focus borders on a translucent fill", () => {
+  const filter = read("apps/docs/shared/site.js").match(/<select aria-label="Filter"[^>]*>/)?.[0];
+  for (const token of ["border-transparent", "bg-neutral-a2", "hover:border-neutral-7", "focus-within:border-accent-1-8"]) {
+    assert.ok(filter.includes(token), token);
+  }
+});
+
+test("Site map count uses a text palette step", () => {
+  const count = page("site-map").match(/<span [^>]*data-map-count[^>]*>/)?.[0];
+  assert.match(count, /\bfg-neutral-11\b/);
 });
 
 test("Optional fonts uses the accent on hover", () => {

@@ -9,8 +9,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { allFiles } from "../build/build.mjs";
 import { createInterface } from "node:readline";
 
-async function preview(t, cwd = process.cwd()) {
-  const server = spawn(process.execPath, ["apps/playground/serve.mjs", "0"], { cwd, stdio: ["ignore", "pipe", "inherit"] });
+async function preview(t, cwd = process.cwd(), nodeArgs = []) {
+  const server = spawn(process.execPath, [...nodeArgs, "apps/playground/serve.mjs", "0"], { cwd, stdio: ["ignore", "pipe", "inherit"] });
   t.after(() => server.kill());
   const lines = createInterface({ input: server.stdout });
   const { value } = await lines[Symbol.asyncIterator]().next();
@@ -51,12 +51,17 @@ test("the dev server serves the Pages homepage, redirects and published routes",
   }
 });
 
-test("the preview follows repeated atomic saves of root files", { timeout: 30000 }, async t => {
+function previewCopy(t) {
   // Exercise real editor-style replacements without ever changing a working copy.
   mkdirSync("review", { recursive: true });
   const fixture = mkdtempSync(join(process.cwd(), "review", "root-save-"));
   t.after(() => rmSync(fixture, { recursive: true, force: true }));
   for (const file of allFiles(process.cwd())) cpSync(file, join(fixture, file));
+  return fixture;
+}
+
+test("the preview follows repeated atomic saves of root files", { timeout: 30000 }, async t => {
+  const fixture = previewCopy(t);
   const base = await preview(t, fixture);
   const read = async () => (await fetch(base + "/llms.txt")).text();
   assert.equal(await read(), readFileSync("llms.txt", "utf8"));
@@ -70,6 +75,43 @@ test("the preview follows repeated atomic saves of root files", { timeout: 30000
       if (actual === text) break;
     }
     assert.equal(actual, text);
+  }
+});
+
+test("the nonrecursive preview follows new and replaced directories", { timeout: 30000 }, async t => {
+  const fixture = previewCopy(t);
+  // Exercise the Node 18 Linux fallback on hosts with native recursive watches too.
+  writeFileSync(join(fixture, "nonrecursive.cjs"), `
+    const fs = require("node:fs");
+    const watch = fs.watch;
+    fs.watch = (path, options, listener) => {
+      if (options?.recursive) throw Object.assign(new Error("No recursive watch"), { code: "ERR_FEATURE_UNAVAILABLE_ON_PLATFORM" });
+      return watch(path, options, listener);
+    };
+    require("node:module").syncBuiltinESMExports();
+  `);
+  const base = await preview(t, fixture, ["--require", "./nonrecursive.cjs"]);
+  const url = base + "/site/shared/new-theme/styles/app.css";
+  const dir = join(fixture, "apps/docs/shared/new-theme/styles");
+  async function expectText(text) {
+    let actual;
+    for (let i = 0; i < 30; i++) {
+      await delay(100);
+      actual = await (await fetch(url)).text();
+      if (actual === text) return;
+    }
+    assert.equal(actual, text);
+  }
+  assert.equal((await fetch(url)).status, 404);
+  for (const name of ["new", "recreated"]) {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "app.css"), name);
+    await expectText(name);
+    writeFileSync(join(fixture, "incoming"), name + " update");
+    renameSync(join(fixture, "incoming"), join(dir, "app.css"));
+    await expectText(name + " update");
+    rmSync(dir, { recursive: true });
+    await expectText("Not found");
   }
 });
 

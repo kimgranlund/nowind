@@ -48,19 +48,26 @@ for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, () => process.e
 
 let dirty = true, card;
 const invalidate = () => { dirty = true; };
-function watchInputs(dir) {
+const fallbackRoots = [], directoryWatches = [];
+for (const folder of ["apps", "packages"]) {
+  const dir = join(root, folder);
   try {
     watch(dir, { recursive: true }, invalidate);
   } catch (error) {
-    // Node 18 on Linux supports only individual directory watches.
     if (error.code !== "ERR_FEATURE_UNAVAILABLE_ON_PLATFORM") throw error;
-    watch(dir, invalidate);
-    for (const item of readdirSync(dir, { withFileTypes: true })) {
-      if (item.isDirectory() && item.name !== "node_modules") watchInputs(join(dir, item.name));
-    }
+    fallbackRoots.push(dir);
   }
 }
-for (const folder of ["apps", "packages"]) watchInputs(join(root, folder));
+
+// On Node 18 Linux a watch covers one directory inode. Before restaging, replace
+// those watches so newly created and recreated subtrees are covered too.
+function watchDirectory(dir) {
+  directoryWatches.push(watch(dir, invalidate));
+  for (const item of readdirSync(dir, { withFileTypes: true })) {
+    if (item.isDirectory() && item.name !== "node_modules") watchDirectory(join(dir, item.name));
+  }
+}
+
 // Atomic saves replace the file and detach a watch on its old inode.
 const rootInputs = new Set(["LICENSE", "llms.txt", "index.html"]);
 watch(root, (_event, name) => {
@@ -69,6 +76,9 @@ watch(root, (_event, name) => {
 
 function refresh() {
   if (!dirty) return;
+  for (const watcher of directoryWatches) watcher.close();
+  directoryWatches.length = 0;
+  for (const dir of fallbackRoots) watchDirectory(dir);
   rmSync(site, { recursive: true, force: true });
   stage(site, root, null);
   card = undefined;
