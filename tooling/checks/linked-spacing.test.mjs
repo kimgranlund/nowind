@@ -45,6 +45,7 @@ function page() {
     </div>
     <div id="squares"><button aria-label="Add">${svg}</button><button class="icon-btn" aria-label="Add">${svg}</button>${component("icon-button", { label: "Add", icon: "plus" })}</div>
     <div id="fields"><input aria-label="Amount"><div class="field"><input class="p-0 border-0" aria-label="Amount"></div>${text({}, 4)}</div>
+    <div id="native"><select aria-label="Unit"><option>kg</option></select><textarea aria-label="Note"></textarea></div>
     <div id="parts">${rows.map(text).join("")}</div>
     <div id="tags" popover>Tags</div>
     <div id="more">${["number-field", "password-field", "combobox", "select", "tag-input", "button-group", "split-button"].map(id => component(id)).join("")}</div>
@@ -111,6 +112,9 @@ function measure(cases) {
         check(index + " end", parseFloat(s.paddingInlineEnd), parts.at(-1)?.matches("svg,.icon") ? expected.iconEnd : expected.textEnd);
         for (const [j, el] of parts.entries()) if (j) check(index + " gap", gap(parts[j - 1], el), expected.partGap);
       }
+      for (const el of all("#native > *")) {
+        for (const side of ["paddingInlineStart", "paddingInlineEnd"]) check(el.localName + " " + side, parseFloat(style(el)[side]), expected.textEnd);
+      }
       for (const el of all("#squares > *")) {
         const glyph = el.firstElementChild;
         check("name", +!!el.getAttribute("aria-label"), 1);
@@ -143,7 +147,19 @@ function measure(cases) {
   check("h-8", parseFloat(literal.height), 32);
   check("px-4", parseFloat(literal.paddingInlineStart), 16);
   check("gap-2", parseFloat(literal.columnGap), 8);
-  check("unaffected", parseFloat(style(classic).paddingInlineStart), 16);
+  // Classic padding follows the theme even next to a linked region.
+  one("#legacy").append(probe);
+  const classicPadding = length("control-padding");
+  root.append(probe);
+  check("classic padding start", parseFloat(style(classic).paddingInlineStart), classicPadding);
+  check("classic padding end", parseFloat(style(classic).paddingInlineEnd), classicPadding);
+  check("classic part gap", parseFloat(style(classic).gap), 4);
+  for (const el of all("#buttons > :first-child, #native > *, #fields > input")) {
+    const token = el.matches("button") ? "--button-padding" : "--field-padding";
+    el.style.setProperty(token, "11px");
+    check(el.localName + " padding override", parseFloat(style(el).paddingInlineEnd), 11);
+    el.style.removeProperty(token);
+  }
   for (const el of all("#more [data-nw-control]:not([data-nw-control=nested], [popover] *)")) check(el.localName, r(el).height, 48);
   for (const el of all("#more [data-nw-control=nested]")) check("nested", r(el).height, 24);
   linked.style.setProperty("--control-height", "40px");
@@ -252,7 +268,17 @@ function measure(cases) {
   check("hidden first sibling", r(iconButton).width, 32);
   root.style.removeProperty("--layout-factor");
   root.removeAttribute("data-spacing");
-  for (const key of ["gap", "paddingInlineStart", "height"]) check("undo " + key, parseFloat(style(linked)[key]), parseFloat(style(classic)[key]));
+  for (const key of ["gap", "paddingInlineStart", "paddingInlineEnd", "height"]) check("undo " + key, parseFloat(style(linked)[key]), parseFloat(style(classic)[key]));
+  for (const dir of ["ltr", "rtl"]) {
+    root.dir = dir;
+    const trailing = all("#buttons [data-nw-control] > .icon:last-child, #parts [data-nw-control] > .icon:last-child");
+    check(dir + " trailing cells", trailing.length, 4);
+    for (const icon of trailing) {
+      const box = icon.parentElement;
+      check(dir + " end cell padding", parseFloat(style(box).paddingInlineEnd), 0);
+      check(dir + " end cell edge", dir === "rtl" ? r(icon).left - r(box).left : r(box).right - r(icon).right, 0);
+    }
+  }
   linked.dataset.spacing = "linked";
   linked.style.setProperty("--control-height-steps", "10");
   check("opt in a single control", parseFloat(style(linked).gap), 10);

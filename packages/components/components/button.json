@@ -12,7 +12,7 @@
     "label": {
       "type": "string",
       "required": true,
-      "description": "What the button does, shown as its label."
+      "description": "Plain text describing the action. The button wraps it in a span and supplies the gap to each icon in linked regions."
     },
     "icon": {
       "type": "icon",
@@ -95,6 +95,11 @@
         "sm": "h-7 rounded-3.5 font-medium",
         "md": "h-8 rounded-sm font-medium",
         "lg": "h-9 rounded-4.5 font-medium"
+      },
+      "size|endIcon": {
+        "sm": "pe-0",
+        "md": "pe-0",
+        "lg": "pe-0"
       },
       "size|!icon": {
         "sm": "px-3.5",
@@ -208,7 +213,7 @@
         "size|!icon.md",
         "inheritSize.false"
       ],
-      "use": "A button with a tone. In data-spacing=\"linked\", put SVG or icon directly beside a label in a span. In classic markup a leading icon takes ps-0 on the button and icon size-8 p-1.5 -ms-px on its cell (size-7 p-1 with btn-sm, size-9 p-2 with btn-lg)."
+      "use": "A button: control height, padding, radius and state layer. Add a tone; with a leading icon add ps-0 and make the icon a cell as tall as the button (icon size-8 p-1.5 -ms-px; size-7 p-1 with btn-sm, size-9 p-2 with btn-lg, so the glyph keeps its size)."
     },
     {
       "name": "btn-primary",

@@ -206,9 +206,9 @@ If you are an agent writing markup with Nowind, this is the route. `AGENTS.md`, 
 
 Rules that keep generated markup on the system:
 
+- Start new themes with `data-spacing="linked"` on the root or a region. Two control units separate parts and two layout units separate controls. Use `nowind find --control-part-gap --json` to inspect the gap. The control stacks below describe classic spacing outside linked regions.
 - Use Tailwind's numeric spacing steps (`p-4`, `gap-2.5`); every length scales with the base size.
-- Start new themes with `data-spacing="linked"`. Use native controls, recipes or contracts. Height is `--control-height-steps` text steps. Two control units separate adjacent parts, two layout units separate independent controls. Remove local inputs to inherit. Preserve explicit numeric utilities. See `nowind find --control-part-gap --json`.
-- A classic control is `h-8` with `px-4` and `rounded-sm text-base`, plus a border width (`border`, or `border border-transparent` on a fill). A leading icon makes it `ps-0 pe-4`, and the icon a cell as tall as the control (`icon size-8 p-1.5 -ms-px`: the cell is its own space, so there is no gap); an icon-only control is `size-8 p-0` holding an `icon size-8 p-1.5 -m-px`. Wrap a label in a `<span>`.
+- A control is `h-8` with `px-4` and `rounded-sm text-base`, plus a border width (`border`, or `border border-transparent` on a fill). A leading icon makes it `ps-0 pe-4`, and the icon a cell as tall as the control (`icon size-8 p-1.5 -ms-px`: the cell is its own space, so there is no gap); an icon-only control is `size-8 p-0` holding an `icon size-8 p-1.5 -m-px`. Wrap a label in a `<span>`.
 - A card is `p-6 rounded-md border border-transparent bg-neutral-0`; a table's or code block's text sits one step in from that (`ps-5`, `pe-5` on the outer cells, `px-4` between columns).
 - Colour by palette step: fills 1–5 (9 for a solid, with `fg-{palette}-contrast` on it), borders 5–8 (2 for a card's or a rule's quiet edge, 3 where it sits on a step 2 band), text 11–12 (on a dark bar, `bg-neutral-12`, 1–2, and 6 when quiet). There is no `dark:`; every colour already switches with the mode.
 - State comes from attributes: set `aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open` or `aria-invalid`, and the matching variant (`pressed:`, `selected:`…) applies. A hover tint is the `state` class.
@@ -220,7 +220,7 @@ Every file above is plain text on GitHub: read it from `https://raw.githubuserco
 
 ### Linked control spacing
 
-Start a new theme with `data-spacing="linked"` on the root. For an existing page, migrate a region at a time. Unconfigured pages keep classic geometry. Use a native button, a recipe or the rendered component contract. Leave out manual height, padding and gap classes to let linked geometry choose them.
+Start a new theme with `data-spacing="linked"` on the root. Put the SVG or icon next to a `<span>` around the button label. The linked control supplies the gap. For an existing page, migrate a region at a time. Unconfigured pages keep classic geometry. Use a native button, a recipe or the rendered component contract. Leave out manual height, padding and gap classes to let linked geometry choose them.
 
 ```html
 <div><button type="button">Keep classic</button></div>
@@ -233,7 +233,7 @@ Start a new theme with `data-spacing="linked"` on the root. For an existing page
 </div>
 ```
 
-At a 16px base, the first button stays at 32px high with 16px padding. Save has a 32px minimum and 8px padding. The toolbar has a 40px minimum and 10px padding in each button. Set `--control-part-gap-units: 3` there for 15px between a glyph and its label. Set `--layout-factor: 0.75` for 6px between buttons. Remove the declarations to follow the parent. Remove the attribute to undo the migration. Keep `gap-2` for exactly two text steps and `px-4` for four. Row and Column use linked spacing around controls and fields when you omit `gap` or set it to `auto`. Explicit values stay fixed, including `none` (zero), `sm` (four text steps) and `lg` (eight). For a local type size, set `font-size` and the `scope` class together.
+At a 16px base, the first button keeps its classic padding and 32px height. Save has a 32px minimum and 8px padding. The toolbar has a 40px minimum and 10px padding in each button. Set `--control-part-gap-units: 3` there for 15px between a glyph and its label. Set `--layout-factor: 0.75` for 6px between buttons. Remove the declarations to follow the parent. Remove the attribute to undo the migration. Keep `gap-2` for exactly two text steps and `px-4` for four. Row and Column use linked spacing around controls and fields when you omit `gap` or set it to `auto`. Explicit values stay fixed, including `none` (zero), `sm` (four text steps) and `lg` (eight). For a local type size, set `font-size` and the `scope` class together.
 
 In a linked form without a class, set `--form-gap` between groups and `--label-gap` between labels and fields. When a label and its field are direct children, margins supply both distances and the grid starts with zero row gap. A CSS `row-gap` adds space between all grid rows, including those direct pairs. Set `--form-gap: 0px` to use only the CSS gap between groups. When each pair shares a wrapper, the grid gap separates the wrappers and leaves the label spacing inside each unchanged.
 

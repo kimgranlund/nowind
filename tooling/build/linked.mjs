@@ -27,13 +27,14 @@ export function linkedDefaults(buttons, fields) {
   const item = ":not([hidden], .hidden, input[type=hidden], script, style, template)";
   return scope([
     ':where([data-spacing="linked"]) { line-height: var(--body-line); }',
-    `${button} { ${localSize("button")}; gap: var(--button-gap, var(--control-part-gap)); border-radius: var(--button-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); white-space: normal; overflow-wrap: anywhere; }`,
+    `${button} { ${localSize("button")}; padding-inline: var(--button-padding, var(--control-side-padding)); gap: var(--button-gap, var(--control-part-gap)); border-radius: var(--button-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); white-space: normal; overflow-wrap: anywhere; }`,
     ...ends(button),
     `${button} > :where(svg) { width: var(--icon-medium); height: var(--icon-medium); flex: none; }`,
     ':where([role="toolbar"]) { display: flex; flex-wrap: wrap; }',
     // Center a lone visible glyph regardless of size. Anonymous text nodes also
     // match this selector, so keep the intrinsic width when the name is visible.
     `${button}:where([aria-label], [aria-labelledby]):where(:has(> :is(i, .icon, svg)${visible}):not(:has(> ${visible} ~ ${visible}))) { inline-size: auto; min-inline-size: var(--control-height); padding-inline: 0; flex: none; }`,
+    `:where(${fields}, select:not([multiple], [size]), textarea) { padding-inline: var(--field-padding, var(--control-side-padding)); }`,
     `:where(${fields}, select:not([multiple], [size])) { ${localSize("field")}; border-radius: var(--field-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); }`,
     `:where(div:not([class], [role]):has(> :is(button, input[type="button"], input[type="submit"])), [role="toolbar"]) { align-items: center; gap: var(--button-row-gap, var(--control-gap)); }`,
     `:where(form:not([class])) { gap: var(--form-gap, var(--field-group-gap)); }`,

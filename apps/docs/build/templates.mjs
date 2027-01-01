@@ -587,7 +587,7 @@ function linked_section() {
     p(E(linkedSpacing.migration)),
     ...live("linked.html", demo),
     subhead("Change one row"),
-    p("At a 16px base the classic button is 32px high with 16px inside each border and 4px between the SVG and label. Linked keeps the height and uses 8px for both distances. Ten steps give a 40px minimum height and 10px inside. Separate buttons stay 8px apart. Set <code>--layout-factor: 1.25</code> to give them 10px between buttons instead."),
+    p("At a 16px base the classic button is 32px high with 4px between the SVG and label. Linked keeps the height and uses 8px for both the part gap and the padding inside each border. Ten steps give a 40px minimum height and 10px inside. Separate buttons stay 8px apart. Set <code>--layout-factor: 1.25</code> to give them 10px between buttons instead."),
     code("toolbar.css", "CSS", `[role="toolbar"] {
   --control-height-steps: 10;
   --control-part-gap-units: 3;

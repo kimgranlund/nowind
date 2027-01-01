@@ -151,6 +151,11 @@
             "md": "h-8 rounded-sm gap-1",
             "lg": "h-9 rounded-4.5 gap-1"
           },
+          "size|endIcon": {
+            "sm": "pe-0",
+            "md": "pe-0",
+            "lg": "pe-0"
+          },
           "size|icon": {
             "sm": "ps-0",
             "md": "ps-0",
