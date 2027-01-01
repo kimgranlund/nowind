@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { geometry } from "./component-geometry.mjs";
 import { COMPONENTS } from "./component_docs.mjs";
-import { component_record } from "./templates.mjs";
+import { exampleStylesheet } from "./component-picker.mjs";
+import { component_record, VERSION } from "./templates.mjs";
 
 const catalog = JSON.parse(readFileSync("packages/catalogs/dist/components.manifest.json", "utf8"));
 
@@ -125,4 +126,19 @@ test("Grouped and split buttons have less text padding at their joined corners",
 test("Segment and toolbar padding account for the fixed track border as text grows", () => {
   checkPadding("segmented", "Side padding", [12.06], 13.82);
   checkPadding("toolbar", "Label end padding", [12.06], 13.82);
+});
+
+test("adaptive control examples load the matching CSS before release", () => {
+  for (const edge of ["px-cap", "ps-cap", "pe-cap"])
+    assert.ok(exampleStylesheet("1.12.0", edge, "cdn").includes('href="./nowind.min.css"'));
+  assert.equal(exampleStylesheet("1.12.0", "px-4", "cdn"), "cdn");
+  assert.equal(exampleStylesheet("1.13.0", "px-cap", "cdn"), "cdn");
+  if (VERSION === "1.12.0") {
+    const page = component_record(COMPONENTS.find(c => c.slug === "button"));
+    const example = page.sections.find(s => s.id === "example");
+    for (const text of [example.html, example.markdown]) {
+      assert.ok(text.includes("packages/core/dist/nowind.min.css"));
+      assert.ok(!text.includes("nowind-ui@1.12.0/dist/nowind.min.css"));
+    }
+  }
 });

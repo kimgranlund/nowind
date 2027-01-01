@@ -328,6 +328,8 @@ function docFiles() {
 }
 
 function checkSections() {
+  const version = JSON.parse(read("packages/core/package.json")).version;
+  const css = read("packages/core/dist/nowind.min.css");
   const generated = docFiles().map(f => "site/docs/" + f);
   assert.ok(generated.includes("site/docs/guide.html"));
   const hand = readdirSync(join(stagedRoot(), "site")).filter(f => f.endsWith(".html")).map(f => "site/" + f);
@@ -353,7 +355,14 @@ function checkSections() {
     if (!/^[bcpw]-/.test(file)) continue;
     const example = html.split('<section id="example"')[1];
     assert.ok(example?.includes('href="docs-home.html#start"'), file);
-    assert.match(example, /nowind-ui@[\d.]+\/dist\/nowind\.min\.css/, file);
+    const setup = example.split("</section>")[0];
+    if (version === "1.12.0" && setup.includes('href=&quot;./nowind.min.css&quot;')) {
+      assert.match(setup, /Copy packages\/core\/dist\/nowind\.min\.css beside your HTML file/, file);
+      assert.doesNotMatch(setup, /nowind-ui@1\.12\.0\/dist\/nowind\.min\.css/, file);
+      for (const edge of ["px-cap", "ps-cap", "pe-cap"]) assert.ok(css.includes("." + edge + "{"), file + " needs " + edge);
+    } else {
+      assert.ok(setup.includes("nowind-ui@" + version + "/dist/nowind.min.css"), file);
+    }
     for (const [, source] of example.matchAll(/<figure data-doc-code [^>]*>[\s\S]*?<pre [^>]*><code>([\s\S]*?)<\/code>/g)) {
       assert.ok(!source.includes("../../packages/"), file);
       if (source.includes("controls(document)")) assert.match(source, /@nowind-ui\/a2ui@[\d.]+\/dist\/js\/a2ui\.bundle\.js/, file);

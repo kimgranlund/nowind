@@ -290,8 +290,8 @@ nest("rounded-full", "9999px", "; corner-shape: round");
 for (const n of ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5", "6"]) nest(`rounded-${n}`, `calc(var(--radius-control) * ${n} / 4)`);  // n quarters of the control corner: n spacing units at the default --radius-units, and every one follows the radius dial
 add("rounded-inner", `${capRadius("var(--_nest, var(--radius-sm))")}; border-radius: var(--_nest, var(--radius-sm)); ${SHAPE}`);
 for (const [n, r] of [["none", "0px"], ["2xs", "var(--radius-2xs)"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]]) {
-  add(`rounded-s-${n}`, `--_cap-s: ${cap("var(--_cap-h)", r, n === "full" ? "1" : undefined)}; border-start-start-radius: ${r}; border-end-start-radius: ${r}${shaped(n, ["start-start", "end-start"])}`);
-  add(`rounded-e-${n}`, `--_cap-e: ${cap("var(--_cap-h)", r, n === "full" ? "1" : undefined)}; border-start-end-radius: ${r}; border-end-end-radius: ${r}${shaped(n, ["start-end", "end-end"])}`);
+  add(`rounded-s-${n}`, `--_cap-s: ${cap("var(--_cap-h)", r, n === "full" ? "1" : "var(--_cap-side-k)")}; border-start-start-radius: ${r}; border-end-start-radius: ${r}${shaped(n, ["start-start", "end-start"])}`);
+  add(`rounded-e-${n}`, `--_cap-e: ${cap("var(--_cap-h)", r, n === "full" ? "1" : "var(--_cap-side-k)")}; border-start-end-radius: ${r}; border-end-end-radius: ${r}${shaped(n, ["start-end", "end-end"])}`);
 }
 // One logical corner each (Tailwind v4's names), after the sides so a corner beside rounded-* or rounded-s/e-* wins.
 for (const [n, r] of [["none", "0px"], ["2xs", "var(--radius-2xs)"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]])
@@ -366,7 +366,7 @@ add("anchor-below", "max-width: none; max-height: none; inset: var(--shell-heade
 add("select-base", "appearance: base-select; align-items: center");
 add("range-pair", "display: grid; align-items: center; isolation: isolate");
 for (const k of ["round", "squircle", "bevel", "scoop", "notch", "square"]) {
-  const edge = k === "round" ? "; --_cap-k: 1" : k === "square" ? `; ${capRadius("0px")}` : "";
+  const edge = k === "round" ? "; --_cap-k: 1; --_cap-side-k: 1" : k === "square" ? `; ${capRadius("0px")}` : "";
   add(`corner-${k}`, `corner-shape: ${k}${edge}`);
 }
 add("stagger", "transition-delay: calc((sibling-index() - 1) * var(--duration-stagger)); animation-delay: calc((sibling-index() - 1) * var(--duration-stagger))");
@@ -745,7 +745,7 @@ const BANDS = [1, 2, 3, 4].flatMap((n) => [`.bg-accent-${n}-9`, `.bg-accent-${n}
 const GROUNDS = [...Array.from({ length: 13 }, (_, n) => `.bg-neutral-${n}`), ".bg-page", ".bg-white", ".bg-black"];
 const ROLE_BAND = /^bg-solid-accent-\d(-strong)?$/, ROLE_GROUND = /^bg(-strong|-component(-weak|-strong)?|-solid(-strong)?|-inverse)?$/;  // the roles pack's own
 const reset = `@layer nowind.reset {
-  :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; --_cap-h: var(--control-height); --_cap-r: 0px; --_cap-k: var(--corner-factor); --_cap-s: initial; --_cap-e: initial; --_cap: ${cap("var(--_cap-h)", "var(--_cap-r)", "var(--_cap-k)")}; }
+  :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; --_cap-h: var(--control-height); --_cap-r: 0px; --_cap-k: var(--corner-factor); --_cap-side-k: var(--corner-factor); --_cap-s: initial; --_cap-e: initial; --_cap: ${cap("var(--_cap-h)", "var(--_cap-r)", "var(--_cap-k)")}; }
   :where(hr) { block-size: 0; border-block-start-width: var(--border-width); color: inherit; }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), textarea, select) { border-width: var(--border-width); border-color: var(--border-weak); }
   :where(button, select, input) { white-space: nowrap; }
@@ -1003,6 +1003,8 @@ ${rings(BANDS, "var(--neutral-contrast-black)")}
 const ORDER = "@layer nowind.theme, nowind.packs, nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities;\n";
 const out = [];
 out.push(ORDER);
+// Normalize unitless zero from radius overrides to a length before using it in clamp().
+out.push('@property --_cap-r { syntax: "<length>"; inherits: false; initial-value: 0px; }\n');
 out.push("@property --_wash { syntax: \"*\"; inherits: false; }\n");
 out.push("@property --_leading { syntax: \"*\"; inherits: false; }\n");
 out.push("@property --first-line { syntax: \"<length>\"; inherits: true; initial-value: 0px; }\n");

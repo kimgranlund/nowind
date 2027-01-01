@@ -19,7 +19,7 @@ import { compositionRecord } from "./composition-reference.mjs";
 import { componentRecord } from "./component-record.mjs";
 import { article, markdown, variants } from "./component-reference.mjs";
 import { geometry, geometryScript } from "./component-geometry.mjs";
-import { picker } from "./component-picker.mjs";
+import { exampleStylesheet, picker } from "./component-picker.mjs";
 import { navigation } from "./component-nav.mjs";
 import { COMPONENTS, CONTROLS_SCRIPT, drawn, itemExamples } from "./component_docs.mjs";
 import { PATTERNS } from "./pattern_docs.mjs";
@@ -1776,7 +1776,7 @@ function requirements(html, setup = false) {
   const deps = [];
   if (setup) {
     const title = icons.length ? "Setup · Nowind and Phosphor icons" : "Setup · Nowind stylesheet";
-    deps.push(optionalLink(title, "head.html", [coreLink, ...icons].join("\n")));
+    deps.push(optionalLink(title, "head.html", [exampleStylesheet(VERSION, html, coreLink), ...icons].join("\n")));
   } else if (icons.length) deps.push(optionalLink(icons.length === 1 ? "Phosphor icon stylesheet" : "Phosphor icon stylesheets", "icons.html", icons.join("\n")));
   if (html.includes("../../packages/a2ui/src/a2ui.js")) {
     deps.push(p("Keep the module script with this example. It loads the Nowind controls from the CDN."));
@@ -1810,7 +1810,7 @@ export function component_record(c) {
       };
     },
     related: slug => ({ name: ALT_NAME(slug), url: ALT_PAGE(slug) }),
-    setup: source => [coreLink, ...iconLinks(source)].join("\n"),
+    setup: source => [exampleStylesheet(VERSION, source, coreLink), ...iconLinks(source)].join("\n"),
     classes: html => classes_of(html).flatMap(name => {
       const base = name.split(":").at(-1);
       if (!referenceData.declarations.has(base)) return [];
@@ -1830,7 +1830,7 @@ export function composition_record(c, prefix) {
     drawn: Boolean(treeHTML && c.html.startsWith(treeHTML)),
     version: VERSION, prefix, folder, directory,
     source: _m("packages/patterns/" + folder + "/" + c.slug + ".json"), requirements, ground, code, external,
-    setup: html => [coreLink, ...iconLinks(html)].join("\n"),
+    setup: html => [exampleStylesheet(VERSION, html, coreLink), ...iconLinks(html)].join("\n"),
     related: slug => ({ name: ALT_NAME(slug), url: ALT_PAGE(slug) + "#example" }),
     classes: html => classes_of(html).map(name => {
       const base = name.split(":").at(-1);

@@ -273,10 +273,20 @@ function select({ key, title, options, initial }) {
     <select id="pick-${key}" data-prop="${key}" class="select-base w-full min-w-0 h-8 ps-cap pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base">${items}</select></div>`;
 }
 
-function setup(version, menu, weights, segmented, toolbar) {
+// Use the released link again as soon as the docs move beyond the pre-cap release.
+export function exampleStylesheet(version, source, released) {
+  if (version !== "1.12.0" || !/\bp[xse]-cap\b/.test(source)) return released;
+  return `<!-- Unreleased control spacing. Run npm ci and npm run build in this Nowind checkout.
+     Copy packages/core/dist/nowind.min.css beside your HTML file. -->
+<link rel="stylesheet" href="./nowind.min.css">`;
+}
+
+function setup(version, menu, weights, segmented, toolbar, markup) {
   const cdn = "https://cdn.jsdelivr.net/npm/";
   const links = [`nowind-ui@${version}/dist/nowind.min.css`, `nowind-ui@${version}/dist/nowind.fonts.css`, ...weights.map(w => `@phosphor-icons/web@2.1.2/src/${w}/style.css`)];
-  const css = links.map(path => `<link rel="stylesheet" href="${cdn}${path}">`).join("\n");
+  const tags = links.map(path => `<link rel="stylesheet" href="${cdn}${path}">`);
+  tags[0] = exampleStylesheet(version, markup, tags[0]);
+  const css = tags.join("\n");
   if (segmented) return css + `
 <script type="module">
   for (const range of document.querySelectorAll('[role="group"][aria-label="Range"]')) {
@@ -369,7 +379,7 @@ export function picker(contract, version) {
         contract.frames ? " This describes the component alone. Copy Utility for the surrounding example." : ""),
   };
   const segmented = contract.id === "segmented";
-  const head = setup(version, menu, weights, segmented, toolbar);
+  const head = setup(version, menu, weights, segmented, toolbar, markup);
   const help = toolbar ? "Setup · CSS, icons and toolbar keys" : menu ? "Setup · CSS, icons and menu keys" : segmented ? "Setup · CSS and selection" : "Setup · CSS and icons";
   const setupNote = "Add this once in the document head. The font stylesheet matches the preview and is optional. " +
     (toolbar ? "The script gives each toolbar one Tab stop and adds arrow keys and toggles." : menu ? "The script adds keyboard navigation to the menu." : segmented ? "The script keeps one option selected in the Range example. Update the selector if you change its name." : button || contract.id === "button-group" ? "Skip Phosphor for text-only buttons." : "");

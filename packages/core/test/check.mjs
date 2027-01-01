@@ -245,6 +245,12 @@ export function check(root, { until } = {}) {
   const reset = readFileSync(join(root, "packages/core/generated/reset.css"), "utf8");
   if (!reset.includes("--_cap: calc((var(--_cap-h) + clamp(0px, var(--_cap-r), var(--_cap-h) / 2) / var(--_cap-k)) / 3)"))
     errors.push("packages/core/generated/reset.css: text padding must use a third of the height and a third of the clamped, curve-adjusted radius. Fix: the cap formula in tooling/build/utilities.mjs.");
+  if (!reset.includes('@property --_cap-r { syntax: "<length>"; inherits: false; initial-value: 0px; }'))
+    errors.push("packages/core/generated/reset.css: normalize unitless zero radii to 0px before computing text padding.");
+  const utilities = readFileSync(join(root, "packages/core/generated/nowind.css"), "utf8");
+  if (!/\.corner-round \{[^}]*--_cap-side-k: 1/.test(utilities) ||
+      !["s", "e"].every(side => utilities.split(".rounded-" + side + "-sm {")[1]?.split("}")[0].includes("var(--_cap-side-k)")))
+    errors.push("packages/core/generated/nowind.css: corner-round must apply to both logical text edges.");
   // 2d. Nowind's own corners take the theme's curve and only they do: a radius sets corner-shape: var(--corner-shape)
   // beside it, a pill or a circle round, an inherited radius inherit; no rule on * sets it, so an author's circle stays
   // round. What a person presses takes the control face.
@@ -488,6 +494,8 @@ export const BREAKS = [
   ["a token deprecated in the release that removes it", "packages/core/src/theme/tokens.lock.json", deprecating({ token: "--F", since: "2.0.0", use: "--G", removeIn: "2.0.0" }), "so no release warns of it"],
   ["comment in theme CSS", "packages/core/src/theme/theme.colors.css", (s) => s.replace("--neutral-surface:", "/* note */ --neutral-surface:"), "has a comment"],
   ["a utility colour that reads no token", "packages/core/generated/nowind.css", (s) => s.replace(".appearance-none { appearance: none; }", ".appearance-none { appearance: none; color: #336699; }"), "sets a colour, #336699, that reads no token"],
+  ["a unitless zero that invalidates control padding", "packages/core/generated/reset.css", (s) => s.replace("@property --_cap-r", "@property --_lost-radius"), "normalize unitless zero radii"],
+  ["a round logical edge with the theme curve", "packages/core/generated/nowind.css", (s) => s.replace("--_cap-side-k: 1", "--_cap-side-k: var(--corner-factor)"), "corner-round must apply to both logical text edges"],
   ["text padding that ignores the corner", "packages/core/generated/reset.css", (s) => s.replace("clamp(0px, var(--_cap-r), var(--_cap-h) / 2)", "0px"), "text padding must use a third"],
   ["a placeholder left to the browser", "packages/core/generated/reset.css", (s) => s.replace(/::placeholder \{[^}]*\}/, ""), "::placeholder takes no neutral step"],
   ["a chosen option's fill in the field", "packages/core/generated/nowind.css", (s) => s.replace("option:checked:not(selectedcontent *)", "option:checked"), "paints the value in the field too"],
