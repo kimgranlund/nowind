@@ -45,6 +45,9 @@
     "part": "root",
     "element": "div",
     "class": "flex flex-col gap-2",
+    "attrs": {
+      "data-nw-field": true
+    },
     "children": [
       {
         "part": "label",

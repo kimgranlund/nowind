@@ -504,6 +504,9 @@ export const BREAKS = [
     s => s.replace('before + next(id) + after', 'before + id + after'), "copied CSS and SVG URLs point to local definitions"],
   // Run the browser breaks wherever the component suite drives Chrome.
   ...(process.env.GITHUB_JOB === "gates" || process.env.NOWIND_CHROME ? [
+    ["linked control audit ignores gap drift", "apps/docs/shared/site.js",
+      s => s.replace("check(px(gap));", "check(want);"),
+      "linked-spacing-examples-v1, native controls, recipes, contracts and rollback"],
     ["Escape closes the outer chat with the model list", "apps/docs/docs/p-floating-agent-session.md",
       s => s.replace('if (event.key === "Escape") {', 'if (event.key === "Escape") { trigger.closest("[popover]").hidePopover();'),
       "Floating agent session selects a model and closes its popovers in order"],
