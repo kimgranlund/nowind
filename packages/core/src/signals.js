@@ -2,7 +2,7 @@
 // nothing; Nowind's CSS never needs it. A computed value is worked out when it is read, and only when something it read
 // has changed. An effect runs first where it is made, then after each change to what it read, once the outermost batch is
 // done, and never in the middle of another effect. One made inside another belongs to it, and stops when that one runs again.
-// Usage: import { signal, computed, effect, batch, adapt, createStore, each } from "@nowind-ui/core/signals"
+// Usage: import { signal, computed, effect, batch, adapt, createStore, each, hydrate } from "@nowind-ui/core/signals"
 let reader = null, depth = 0, flushing = false, epoch = 0, pulls = 0, pass = 0;
 const queue = new Set();
 
@@ -94,7 +94,8 @@ function flush() {
       if (looks.get(task) > 10000) { all([task.stop, () => { throw new Error("An adapted value calls back each time it is read, so the effect that reads it was stopped. Fix: call back only on a change."); }]); }
       if (task.ran && !changed(task)) return;
       runs.set(task, (runs.get(task) || 0) + 1);
-      if (runs.get(task) > 100) { all([task.stop, () => { throw new Error("An effect keeps changing what it reads, so it was stopped after 100 runs."); }]); }
+      // Each row of a long list may change it once, so more effects at work may run more often.
+      if (runs.get(task) > Math.max(100, runs.size * 2)) { all([task.stop, () => { throw new Error(`An effect keeps changing what it reads, so it was stopped after ${runs.get(task) - 1} runs.`); }]); }
       looks.clear();
       task.run();
     } catch (error) { errors.push(error); }
@@ -408,37 +409,80 @@ const staying = (places) => {
   for (let i = ends.length ? ends[ends.length - 1] : -1; i >= 0; i = before[i]) stay.add(i);
   return stay;
 };
+// By walking up, and rows are taken out by their parent: a control named "remove" or "contains" hides a form's own method.
+const holds = (el, node) => { for (; node; node = node.parentNode) if (node === el) return true; return false; };
+const takeOut = (el) => { el.parentNode?.removeChild(el); };
+// The rows and the templates a list has at work, each with an effect of it, so another list leaves them alone until that
+// stops.
+const running = new WeakMap(), busy = (node) => { const task = running.get(node); return !!task && !over(task); };
 // What a move by insertBefore takes from a row: the focus, a popover and a modal dialog.
 const inUse = (el, active) => {
-  if (active && el.contains(active)) return true;
+  if (holds(el, active)) return true;
   try { return !!el.querySelector(":popover-open, :modal") || el.matches(":popover-open, :modal"); } catch { return false; } // An older browser has neither.
 };
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]";
-// The focus of a row that leaves: in the first of the rows given that takes it, the same kind of control or that row's first;
-// else the list. Only the same control may be one the Tab key passes by, such as an option of a listbox.
-const passFocus = (from, active, to, parent) => {
-  const nth = [...from.querySelectorAll(active.tagName)].indexOf(active), root = parent.getRootNode();
-  for (const el of to.flatMap((row) => [active === from ? row : row.querySelectorAll(active.tagName)[nth], ...[...row.querySelectorAll(FOCUSABLE), row].filter((el) => !el.matches('[tabindex^="-"]'))])) {
+// The focus of a row that leaves, looked at before anything of the row stops, and passed on: in the first of the rows given that takes it,
+// the same kind of control or that row's first; else the list. Only the same control may be one the Tab key passes by, such
+// as an option of a listbox.
+const spotOf = (from, active) => ({ tag: active.tagName, nth: active === from ? -1 : [...from.querySelectorAll(active.tagName)].indexOf(active) });
+// Called while the row is there, so the page hears where the focus goes, and once more when it is gone: until then a modal
+// dialog in it lets nothing else take the focus.
+const passFocus = (from, { tag, nth }, to, parent, ended = () => false) => {
+  const root = parent.getRootNode(), now = root.activeElement, { body } = parent.ownerDocument;
+  // Whether the page has put it somewhere itself, in a root around the list's shadow root too, or on a host: nothing inside has it then.
+  const moved = () => {
+    const at = root.activeElement;
+    if (at) return at !== body && at !== now;
+    for (let { host } = root, out; host; { host } = out) { out = host.getRootNode(); const el = out.activeElement; if (el) return el !== body; }
+    return false;
+  };
+  if (moved() || (now && now !== body && !holds(from, now))) return; // It has gone on already.
+  for (const el of new Set(to.flatMap((row) => [nth < 0 ? row : row.querySelectorAll(tag)[nth], ...[...row.querySelectorAll(FOCUSABLE), row].filter((el) => !el.matches('[tabindex^="-"]'))]))) {
     if (!el) continue;
     el.focus({ preventScroll: true });
-    if (root.activeElement === el) return;
+    if (ended() || moved()) return; // Perhaps to where the page put it as it heard of this.
   }
+  // A host that hands its focus on would leave it in the row.
+  if (parent.nodeType === 11 && from.parentNode === parent) return;
   const list = parent.nodeType === 11 ? parent.host : parent, had = list.hasAttribute("tabindex");
-  if (!had) { list.setAttribute("tabindex", "-1"); list.addEventListener("blur", () => list.removeAttribute("tabindex"), { once: true }); }
+  if (!had) list.setAttribute("tabindex", "-1");
   list.focus({ preventScroll: true });
+  if (had) return;
+  const bare = () => list.removeAttribute("tabindex");
+  // One that can't take the focus, as behind a modal dialog, never blurs.
+  if (parent.ownerDocument.activeElement === list || list.getRootNode().activeElement === list) list.addEventListener("blur", bare, { once: true }); else bare();
 };
 
-/** @param {any} parent @param {any} list @param {any} row @param {any} [options] */
-export function each(parent, list, row, options) {
-  if (typeof list?.get !== "function") throw new TypeError("each takes a signal that holds the list. Fix: each(parent, signal([...]), row).");
-  const { key = "id", signal: owner } = options ?? {}, root = () => parent.getRootNode(), again = signal(0);
+// Each row's data by its ID. A list no page can show is refused here, before anything is drawn. With text, an ID counts by its
+// text, as an attribute holds it.
+const identify = (items, key, text) => {
+  if (!Array.isArray(items)) throw new TypeError("A list on the page takes a signal that holds an array.");
+  const rows = new Map();
+  for (const [i, data] of items.entries()) {
+    let id = data?.[key];
+    if (typeof id !== "string" && (typeof id !== "number" || Number.isNaN(id))) throw new TypeError(`Row ${i} has no ${String(key)} that is a text or a number.`);
+    if (text) id = String(id);
+    if (rows.has(id)) throw new TypeError(`Two rows have the ${String(key)} ${id}. Fix: give each row one of its own.`);
+    rows.set(id, data);
+  }
+  return rows;
+};
+const listed = (list) => { if (typeof list?.get !== "function") throw new TypeError("A list on the page takes a signal that holds an array. Fix: signal([...])."); };
+// The one renderer. Its rows go before end, a node of hydrate's or one of its own. With keep, a stop
+// leaves the rows on the page.
+/** @param {any} parent @param {any} list @param {any} row @param {{ key?: string, signal?: AbortSignal, end?: any, text?: boolean, keep?: boolean }} options */
+const keyed = (parent, list, row, { key = "id", signal: owner, end: given, text = false, keep = false }) => {
+  listed(list);
+  if (!parent?.ownerDocument) throw new TypeError("A list on the page takes the element its rows go in. Fix: each(document.querySelector(…), list, row).");
+  if (typeof row !== "function") throw new TypeError("A list on the page takes a function that builds a row. Fix: each(parent, list, (item) => …).");
+  const root = () => parent.getRootNode(), again = signal(0);
   // waiting: the rows in use that would have to cross, while they are. ended: stopped, perhaps in the middle of a draw.
   let rows = new Map(), waiting = null, ended = false;
   // Once a row is let go: after the focus has settled, not in the middle of its change.
   const letGo = () => { if (waiting) setTimeout(() => { if (waiting && !ended) again.set(runAs(null, again.get) + 1); }); };
-  // WebKit fires nothing when what has the focus is removed.
+  // WebKit, and Firefox without moveBefore, fire nothing when what has the focus is removed.
   const watcher = typeof MutationObserver === "function" ? new MutationObserver(() => { if (waiting?.some((el) => !inUse(el, root().activeElement))) letGo(); }) : null;
-  const takeOut = (made) => { for (const { el } of made) if (el.parentNode === parent) el.remove(); };
+  const clearOut = (made) => { for (const { el } of made) if (el.parentNode === parent && !busy(el)) takeOut(el); };
 
   const build = (data, task) => {
     const item = signal(data), life = new AbortController();
@@ -448,26 +492,25 @@ export function each(parent, list, row, options) {
     try {
       made.el = runAs(scope, () => row({ get: item.get }, life.signal));
       if (made.el?.nodeType !== 1) throw new TypeError("A row is one element. Fix: return the element the row is built in.");
+      running.set(made.el, scope);
     } catch (error) { try { made.stop(); } catch (caught) { report(caught); } throw error; }
     return made;
   };
 
   const draw = (items, end, task) => {
-    if (!Array.isArray(items)) throw new TypeError("each takes a signal that holds an array.");
+    // Stopped: by what this list's effect is in too, which counts before its own cleanup has run.
+    const halted = () => ended || over(task);
+    // This draw does what was put off, or is refused: then the next list does.
+    waiting = null;
+    watcher?.disconnect();
     // Every key first, then every new row, so a list that can't be drawn changes nothing.
-    const next = new Map(), fresh = [];
-    for (const [i, data] of items.entries()) {
-      const id = data?.[key];
-      if (typeof id !== "string" && (typeof id !== "number" || Number.isNaN(id))) throw new TypeError(`Row ${i} has no ${String(key)} that is a text or a number.`);
-      if (next.has(id)) throw new TypeError(`Two rows have the ${String(key)} ${id}. Fix: give each row one of its own.`);
-      next.set(id, data);
-    }
+    const next = identify(items, key, text), fresh = [];
     try {
       for (const [id, data] of next) {
         const made = rows.get(id) || build(data, task);
         if (!rows.has(id)) fresh.push(made);
         next.set(id, made);
-        if (ended) break;
+        if (halted()) break;
       }
       const old = new Set([...rows.values()].map((made) => made.el));
       for (const { el } of fresh) {
@@ -477,26 +520,29 @@ export function each(parent, list, row, options) {
       }
     } catch (error) { all([...fresh.map((made) => made.stop), () => { throw error; }]); }
 
-    // Whatever an author's code runs in may stop the list. Then nothing of this draw stays either.
-    if (ended) return all(fresh.map((made) => made.stop));
+    // Whatever an author's code runs in may stop the list. Then this draw goes no further.
+    if (halted()) return all(fresh.map((made) => made.stop));
 
     const left = [...rows].filter(([id]) => !next.has(id)).map(([, made]) => made), last = rows;
     rows = next;
     const errors = [], safely = (step) => { try { step(); } catch (error) { errors.push(error); } };
-    const leave = () => { takeOut(left); takeOut(next.values()); end.remove(); if (errors.length) all(errors.map((error) => () => { throw error; })); };
-    // A row that leaves stops before anything moves, so nothing of it hears its focus go.
+    const leave = () => { clearOut(left); if (!keep) { clearOut(next.values()); end.remove(); } if (errors.length) all(errors.map((error) => () => { throw error; })); };
+    // A row that leaves stops before anything moves, so nothing of it hears its focus go. A list in it goes with that, so
+    // where the focus was is looked at first.
+    const focused = root().activeElement, from = focused && left.find(({ el }) => holds(el, focused))?.el, spot = from && spotOf(from, focused);
     for (const made of left) safely(made.stop);
     let i = 0;
     for (const [id, made] of next) { if (last.has(id)) made.item.set(items[i]); i++; }
 
-
-    watcher?.disconnect();
-    if (end.parentNode !== parent) parent.append(end);
+    if (end.parentNode !== parent) parent.insertBefore(end, null);
     const place = new Map();
     for (let node = parent.firstChild; node !== end; node = node.nextSibling) place.set(node, place.size);
     let order = [...next.values()].map((made) => made.el);
     const active = root().activeElement, native = typeof parent.moveBefore === "function", was = (el) => place.get(el) ?? -1;
-    const held = native ? [] : order.filter((el) => place.has(el) && inUse(el, active));
+    // Firefox takes the focus from a textarea that moveBefore moves, and tells the page of no change to its text.
+    let deep = active;
+    while (deep?.shadowRoot?.activeElement) deep = deep.shadowRoot.activeElement;
+    const held = order.filter((el) => place.has(el) && (native ? deep?.localName === "textarea" && holds(el, active) : inUse(el, active)));
     waiting = held.some((el, n) => n && was(el) < was(held[n - 1])) ? held : null;
     if (waiting) {
       // Two rows in use would have to cross. Until one is let go the old order stays, with each new row behind the one it follows.
@@ -512,36 +558,36 @@ export function each(parent, list, row, options) {
       let high = Infinity;
       for (let n = order.length - 1; n >= 0; n--) { if (held.includes(order[n])) high = places[n]; else if (places[n] > high) places[n] = -1; }
     }
-    const stay = staying(places);
-    for (let n = order.length - 1, before = end; n >= 0; before = order[n--]) {
-      if (ended) return leave();
-      if (stay.has(n)) continue;
-      if (native && order[n].parentNode === parent) parent.moveBefore(order[n], before); else parent.insertBefore(order[n], before);
+    const stay = staying(places), goes = [];
+    for (let n = order.length - 1, before = end; n >= 0; n--) if (stay.has(n)) before = order[n]; else goes.push([order[n], before]);
+    // From the first on: an empty choice list takes the first option that comes.
+    for (const [el, before] of goes.reverse()) {
+      if (halted()) return leave();
+      if (native && el.parentNode === parent) parent.moveBefore(el, before); else parent.insertBefore(el, before);
     }
-    for (const { el } of left) {
-      if (ended) break;
-      if (active && el.contains(active)) {
-        const old = [...place.keys()].filter((node) => order.includes(node)), at = was(el);
-        passFocus(el, active, [old.find((node) => was(node) > at), old.findLast((node) => was(node) < at), order[0]].filter(Boolean), parent);
-      }
-      if (el.parentNode === parent) el.remove();
-    }
-    if (ended) return leave();
+    const old = spot && [...place.keys()].filter((node) => order.includes(node)), at = spot && was(from);
+    const pass = () => { if (spot) passFocus(from, spot, [old.find((node) => was(node) > at), old.findLast((node) => was(node) < at), order[0]].filter(Boolean), parent, halted); };
+    pass();
+    if (halted()) return leave();
+    clearOut(left);
+    if (halted()) return leave();
+    pass();
+    if (halted()) return leave();
     if (waiting) watcher?.observe(parent, { childList: true, subtree: true });
     if (errors.length) all(errors.map((error) => () => { throw error; }));
   };
 
   return effect(() => {
-    const end = parent.ownerDocument.createComment(""), life = new AbortController();
+    const end = given || parent.ownerDocument.createComment(""), life = new AbortController();
     const clear = () => {
       ended = true;
       life.abort();
       watcher?.disconnect();
       const last = [...rows.values()];
       rows = new Map();
-      all([...last.map((made) => made.stop), () => { takeOut(last); end.remove(); }]);
+      all([...last.map((made) => made.stop), () => { if (keep) return; clearOut(last); end.remove(); }]);
     };
-    parent.append(end);
+    if (!given) parent.insertBefore(end, null);
     for (const type of ["focusout", "toggle", "close"]) parent.addEventListener(type, letGo, { capture: true, signal: life.signal });
     try {
       effect(() => {
@@ -551,5 +597,181 @@ export function each(parent, list, row, options) {
       });
     } catch (error) { all([clear, () => { throw error; }]); }
     return clear;
+  }, { signal: owner });
+};
+
+/** @param {any} parent @param {any} list @param {any} row @param {any} [options] */
+export const each = (parent, list, row, options) => keyed(parent, list, row, { key: options?.key, signal: options?.signal });
+
+const EACH = "data-nw-each", KEY = "data-nw-key", VALUE = "data-nw-value";
+const own = (el) => el.localName.includes("-"); // A custom element.
+// Whether a person changed a field: since a list last wrote it, or since the page came. What it came with is what the browser
+// makes of the same element anew: a copy of a choice list (one of an input keeps what is typed), a new input with the same
+// attributes (a color is written small, a range has a middle). An element without a default can't tell.
+// One that was kept as a person left it is theirs until its own data changes, also when they put the first value back.
+const written = new WeakMap(), named = new WeakMap(); // What it shows since, and what the data names: null while a person's counts.
+const filling = new WeakSet(), typedSince = new WeakSet(); // Pages the browser is still to fill in, and the fields a person typed in there.
+const came = new WeakMap(), settling = new WeakSet(); // How each page came; roots that wait for the browser's turn.
+const start = (el) => {
+  if (el.localName === "select") return el.cloneNode(true).value;
+  if (el.localName !== "input") return el.localName === "textarea" ? el.defaultValue.replace(/\r\n?/g, "\n") : el.defaultValue;
+  const plain = el.ownerDocument.createElement("input", { is: el.getAttribute("is") ?? undefined }); // The type comes last: it reads the others.
+  for (const name of ["min", "max", "step", "multiple", "alpha", "colorspace", "value", "type"]) if (el.hasAttribute(name)) plain.setAttribute(name, el.getAttribute(name));
+  return plain.value;
+};
+// refilled: the page came by Back or a reload, where the browser fills fields in by their place, so perhaps with another row's.
+// Until it has had its turn, only what was heard counts.
+const typedIn = (el, bind, refilled) => {
+  if (el.matches(":focus-within")) return true;
+  if (bind === VALUE && filling.has(el.ownerDocument) && (typedSince.has(el) || own(el))) return typedSince.has(el);
+  if (bind !== VALUE || (own(el) && !("defaultValue" in el))) return false;
+  if (el.validity?.badInput) return true; // Half a number or a date: its value is empty.
+  if (filling.has(el.ownerDocument)) return typedSince.has(el);
+  if (written.has(el)) return String(el.value) !== written.get(el);
+  const first = refilled ? undefined : start(el);
+  return first !== undefined && String(el.value) !== String(first);
+};
+// What a row's attributes can bind: a field of its data, to the text, the value or the pressed state of an element.
+const BINDS = {
+  "data-nw-text": (el, value, typed) => { if (typed && el.isContentEditable) return; const text = String(value ?? ""); if (el.textContent !== text) el.textContent = text; },
+  [VALUE]: (el, value, typed) => {
+    if (typed) return void [written, named].forEach((map) => map.set(el, null));
+    const text = String(value ?? "");
+    named.set(el, text); // First, since an element may throw as it is told.
+    // An option without a value of its own follows its text, and half a number looks empty, also to the page that keeps a draft
+    // of it as a person types.
+    if (el.value !== text || own(el) || (el.validity?.badInput && !el.matches(":focus")) || (el.localName === "option" && !el.hasAttribute("value"))) el.value = text;
+    written.set(el, String(el.value));
+  },
+  "data-nw-pressed": (el, value) => { const text = String(!!value); if (el.getAttribute("aria-pressed") !== text) el.setAttribute("aria-pressed", text); },
+};
+// Whether it is in a row that is inside from: another list's.
+const inner = (el, from) => { for (let node = el; node && node !== from; node = node.parentNode) if (node.hasAttribute?.(KEY)) return true; return false; };
+const bindings = (row) => Object.keys(BINDS).flatMap((name) => [row, ...row.querySelectorAll(`[${name}]`)].filter((el) => el.hasAttribute(name) && !inner(el, row)).map((el) => ({ el, name, field: el.getAttribute(name) })));
+const shape = (row) => [row.localName, ...bindings(row).map(({ name, field }) => `${name}=${field}`)].join(" ");
+// A field of a row's data, but not what every object has, such as "constructor".
+const at = (data, field) => (Object.hasOwn(data, field) || !(field in Object.prototype) ? data[field] : undefined);
+// A new list or object with the same text shows the same.
+const same = (a, b) => Object.is(a, b) || (typeof a === "object" && typeof b === "object" && !!a && !!b && String(a) === String(b));
+// A choice list can't take a value before it has the option, which mount may make, now or as the row's data changes. So its
+// effect comes after mount's. chosen: what a person chose before.
+const follow = (el, read, write, chosen) => {
+  const has = (text) => [...el.options].some((option) => option.value === text);
+  let last, option, first = true, theirs = chosen !== null;
+  effect(() => {
+    const value = read(), begins = first, news = !first && !same(value, last);
+    theirs &&= !news;
+    named.set(el, theirs ? null : String(value ?? ""));
+    last = value;
+    first = false;
+    runAs(null, () => {
+      if (begins && chosen !== null) { if (el.value !== chosen && has(chosen)) el.value = chosen; }
+      else if (news || ((begins || (option && !holds(el, option))) && has(String(value ?? "")))) write(value);
+      option = el.selectedOptions?.[0];
+    });
+  });
+};
+
+/** @param {any} root @param {any} options */
+export function hydrate(root, options) {
+  const { lists, mount, signal: owner } = options ?? {};
+  // Not a fragment, which is empty once it is on the page, and nothing in a document that isn't shown: no custom element runs there.
+  if (!([1, 9].includes(root?.nodeType) || (root?.nodeType === 11 && root.host)) || !(root.ownerDocument ?? root).defaultView) throw new TypeError("hydrate takes a page, an element or a shadow root of one. Fix: put a fragment on the page first, then hydrate(document, { lists }).");
+  if (typeof lists !== "object" || !lists) throw new TypeError("hydrate takes the page's lists by name. Fix: hydrate(root, { lists: { tickets } }).");
+  if (mount !== undefined && typeof mount !== "function") throw new TypeError("mount is a function. Fix: mount: (row, item, gone) => ….");
+  const templates = [...root.querySelectorAll(`template[${EACH}]`)].filter((template) => !busy(template) && !inner(template.parentNode, root));
+  // Asked once for each page: one that Firefox kept whole and shows again says Back from then on, and nothing is filled in there.
+  const page = root.ownerDocument ?? root;
+  if (!came.has(page)) came.set(page, page.defaultView.performance?.getEntriesByType("navigation")[0]?.type);
+  const refilled = ["reload", "back_forward"].includes(came.get(page));
+  // All templates, lists and IDs are looked at before the first is drawn.
+  const plans = templates.map((template) => {
+    const name = template.getAttribute(EACH), key = template.getAttribute(KEY) || "id", pattern = template.content?.firstElementChild;
+    if (!Object.hasOwn(lists, name)) throw new Error(`The page has a template for the list ${name}, which lists doesn't have.`);
+    if (!template.content) throw new Error(`The template of ${name} is in an svg or math, where a template holds nothing. Fix: draw that list with each.`);
+    if (template.content.childElementCount !== 1) throw new Error(`The template of ${name} holds one element, the row.`);
+    if ((pattern.localName === "template" && pattern.hasAttribute(EACH)) || pattern.querySelector(`template[${EACH}]`)) throw new Error(`The template of ${name} holds another list's. Fix: call each on the inner one, in mount.`);
+    listed(lists[name]);
+    identify(runAs(null, () => lists[name].get()), key, true);
+    return { template, name, pattern, key };
+  });
+  const draw = ({ template, name, pattern, key }) => {
+    const parent = template.parentNode, registry = parent.customElementRegistry, like = shape(pattern);
+    const before = [], served = new Map(), stale = [], drawn = new Set();
+    // Before another list's template stand that list's rows.
+    for (let el = template.previousElementSibling; el && !(el.localName === "template" && el.hasAttribute(EACH)); el = el.previousElementSibling) if (el.hasAttribute(KEY) && !busy(el)) before.unshift(el);
+    for (const el of before) { const id = el.getAttribute(KEY); if (served.has(id) || shape(el) !== like) stale.push(el); else served.set(id, el); }
+    keyed(parent, lists[name], (item, gone) => {
+      const id = String(item.get()[key]), found = served.get(id);
+      // A template's document runs no custom elements: a row is made in the page's, where they are at work before a value is
+      // written. What an element does then, and as it is told a value, is its own, so an effect it starts goes on.
+      const el = found || runAs(null, () => parent.ownerDocument.importNode(pattern, registry && registry !== parent.ownerDocument.customElementRegistry ? { customElementRegistry: registry } : true));
+      served.delete(id);
+      drawn.add(el);
+      const after = [];
+      for (const { el: part, name: bind, field } of bindings(el)) {
+        // What a person did to a field before this script came stays: typed text, and the field they are in.
+        const typed = !!found && typedIn(part, bind, refilled), write = (value, keeps) => runAs(null, () => BINDS[bind](part, value, keeps));
+        if (bind === VALUE && part.localName === "select") {
+          const chosen = part.value;
+          write(at(item.get(), field), typed);
+          after.push(() => follow(part, () => at(item.get(), field), write, typed ? chosen : null));
+          continue;
+        }
+        let last, first = true;
+        effect(() => {
+          const value = at(item.get(), field), begins = first, news = first || !same(value, last);
+          last = value; // Before it is written, since an element may throw as it is told.
+          first = false;
+          if (news) write(value, begins && typed);
+        });
+      }
+      runAs(null, () => el.setAttribute(KEY, id));
+      mount?.(el, item, gone, name);
+      for (const go of after) go();
+      return el;
+    }, { key, end: template, text: true, keep: true });
+    if (over(reader)) return;
+    // The list says what is there. A served row it doesn't have, or one built from another template, goes for good.
+    const out = [...stale, ...served.values()], active = parent.getRootNode().activeElement, from = active && out.find((el) => holds(el, active)), spot = from && spotOf(from, active), near = [[], []];
+    if (from) for (let el = template.previousElementSibling, side = 0; el; el = el.previousElementSibling) if (el === from) side = 1; else if (drawn.has(el)) near[side].push(el);
+    served.clear();
+    // An author's code that hears a row go isn't watched, or what it reads would start all the lists again.
+    const pass = () => { if (spot) passFocus(from, spot, [near[0].at(-1), near[1][0], near[1].at(-1)].filter(Boolean), parent); };
+    runAs(null, () => { pass(); for (const el of out) takeOut(el); pass(); });
+    if (out.length) console.warn(`${name}: ${out.length} of the page's rows didn't match the list or its template and were taken out.`);
+  };
+  // In a part that isn't on the page yet a custom element may wait to be made one: a value set before that would hide its own.
+  runAs(null, () => (root.ownerDocument ?? root).defaultView.customElements?.upgrade(root));
+  // Chromium fills the fields in late, perhaps only after load, and an element of the page's own as it likes. What it put
+  // there goes again, but not what a person types meanwhile. It goes on when the lists stop: they may start again before.
+  const settle = () => {
+    const doc = root.ownerDocument ?? root, view = doc.defaultView, life = new AbortController(), { signal } = life;
+    if (!refilled || settling.has(root)) return;
+    // Chromium tells an element of the page's own what it held by a microtask, which may be still to come: so this is one too.
+    const put = () => queueMicrotask(() => {
+      if (settling.delete(root)) filling.delete(doc);
+      life.abort();
+      for (const el of root.querySelectorAll(`[${VALUE}]`)) {
+        const text = named.get(el);
+        if (typeof text !== "string" || (!own(el) && el.value === text) || typedSince.has(el) || el.matches(":focus-within")) continue;
+        if (el.localName === "select" && ![...el.options].some((option) => option.value === text)) continue;
+        try { el.value = text; } catch (error) { setTimeout(() => { throw error; }); } // One that throws doesn't keep the others.
+      }
+    });
+    // In a load listener the page is complete, and the browser's turn may be still to come; in a pageshow listener only that microtask.
+    if (doc.readyState === "complete" && view.performance.getEntriesByType("navigation")[0].loadEventEnd) return void (view.event?.type === "pageshow" && !view.event.persisted && put());
+    settling.add(root);
+    filling.add(doc);
+    root.addEventListener("input", (event) => { for (const el of event.composedPath()) typedSince.add(el); }, { capture: true, signal });
+    view.addEventListener("pageshow", put, { capture: true, signal });
+  };
+  // One effect holds the lists, so they stop, and can be started again, together: by this function's answer, the signal or
+  // the effect it is called in.
+  settle();
+  return effect(() => {
+    const task = reader;
+    for (const { template } of plans) running.set(template, task);
+    batch(() => { for (const plan of plans) if (!over(reader)) draw(plan); });
   }, { signal: owner });
 }

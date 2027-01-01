@@ -55,7 +55,7 @@ async function handle(req, res) {
   }
   if (!['GET','HEAD'].includes(req.method)) return res.writeHead(405).end()
   const path = req.url.split('?')[0]
-  const isCore = /^\/core\/(?:[\w.-]+\.css|fonts\/[\w.-]+\.woff2)$/.test(path)
+  const isCore = /^\/core\/(?:[\w.-]+\.css|fonts\/[\w.-]+\.woff2|js\/nowind\.signals\.js)$/.test(path)
   const root = isCore ? core : site
   const name = isCore ? path.slice(6) : path === '/' ? 'index.html' : path.slice(1)
   const mime = types[extname(name)]

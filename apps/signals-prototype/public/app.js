@@ -1,12 +1,14 @@
-import {signal, computed, effect, batch, hydrate} from './signals.js'
+import {signal, computed, effect, batch, hydrate} from '/core/js/nowind.signals.js'
 import {requestPlan} from './gateway.js'
 const $ = s => document.querySelector(s)
 const owner = new AbortController()
-const fallback = new URLSearchParams(location.search).get('fallback')==='1' || !Element.prototype.moveBefore
+const native = 'moveBefore' in Element.prototype
+if (new URLSearchParams(location.search).get('fallback')==='1') delete Element.prototype.moveBefore
+const fallback = !('moveBefore' in Element.prototype)
 $('#engine').textContent=fallback?'Sibling fallback':'Native moveBefore'
 $('#switch').href=fallback?'tickets.html':'?fallback=1'
 $('#switch').textContent=fallback?'Reload default':'Reload with fallback'
-if (!Element.prototype.moveBefore) $('#switch').hidden=true
+if (!native) $('#switch').hidden=true
 
 const initial = [
   ['Print the door list','Box office','Leave two copies at the entrance.'],
@@ -28,7 +30,7 @@ const shown = computed(()=>{
   return items
 })
 const ticket=id=>queue.get().find(t=>t.id===id)
-const row=id=>$('#tickets [data-key="'+id+'"]')
+const row=id=>$('#tickets [data-nw-key="'+id+'"]')
 const focusRow=id=>row(id)?.querySelector('input')
 function fullView(){filter.set('All');order.set('queue')}
 function local(text){$('#local').textContent=text}
@@ -100,7 +102,8 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('pointerdown',e=>{
   if(pop&&!pop.parentNode.contains(e.target)&&!e.target.closest('#sort,#undo,#run,'+cancels))hide()
 })
-function mount(el,{id},signal){
+function mount(el,item,signal){
+  const {id}=item.get()
   const input=el.querySelector('input'), save=el.querySelector('.save'), more=el.querySelector('.more'), details=el.querySelector('.pop')
   const status=el.querySelector('.status')
   const listen=(node,event,fn)=>node.addEventListener(event,fn,{signal})
@@ -140,17 +143,26 @@ function mount(el,{id},signal){
   listen(more,'click',()=>pop===details?hide():show(el))
   listen(details.querySelector('button'),'click',()=>{hide();more.focus()})
   signal.addEventListener('abort',()=>{if(pop===details)hide()},{once:true})
-}
-hydrate($('#tickets'),{
-  lists:{visibleTickets:shown},signal:owner.signal,onMount:mount,
-  onUpdate(el,t){
-    const input=el.querySelector('input')
-    if(drafts.has(t.id)&&input.value!==drafts.get(t.id))input.value=drafts.get(t.id)
+  effect(()=>{
+    const t=item.get()
+    if(drafts.has(id)&&input.value!==drafts.get(id))input.value=drafts.get(id)
     el.classList.toggle('closed',t.closed)
-    el.querySelector('.status').title=t.closed?'Reopen ticket':'Close ticket'
-  },
-  onRender(info){lastRender=info;$('#pending').hidden=!info.pending;position()}
-})
+    status.title=t.closed?'Reopen ticket':'Close ticket'
+  })
+}
+const list=$('#tickets')
+hydrate(list,{lists:{visibleTickets:shown},mount,signal:owner.signal})
+// What the renderer did, seen from outside: the rows it moved, and whether the page waits for the list's order.
+function look(records){
+  const had=new Set(records.flatMap(r=>[...r.removedNodes])), moves=records.flatMap(r=>[...r.addedNodes]).filter(node=>had.has(node)&&node.matches?.('li')).length
+  const now=[...list.querySelectorAll(':scope>li')].map(el=>el.dataset.nwKey), pending=now.join()!==shown.get().map(t=>t.id).join()
+  lastRender={moves,method:moves?(fallback?'insertBefore':'moveBefore'):'none',pending}
+  $('#pending').hidden=!pending
+  position()
+}
+const moves=new MutationObserver(look)
+moves.observe(list,{childList:true})
+effect(()=>{shown.get();look(moves.takeRecords())})
 // The controls that stop a request. Reaching for one can end what a paused move waits for (the focus leaves its row), so
 // the pause holds while one is pressed, until its click has had time to arrive, or has the focus.
 const cancels='#stop,.nearby button'
@@ -295,11 +307,11 @@ function waitForRelease(plan,ctrl){
     const active=document.activeElement.closest('#tickets li'), open=pop?.parentNode
     if(!fallback || plan.action!=='promote' || !open || !active || active===open)return false
     const openFirst=Boolean(open.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING)
-    return openFirst!==(next.indexOf(open.dataset.key)<next.indexOf(active.dataset.key))
+    return openFirst!==(next.indexOf(open.dataset.nwKey)<next.indexOf(active.dataset.nwKey))
   }
   if(!conflicts())return
   message(pop.parentNode===row(plan.id)?'Move paused. Press Escape to close details, or return to '+plan.id+'.'
-    :'Move paused. Press Escape to close the details of '+pop.parentNode.dataset.key+'.')
+    :'Move paused. Press Escape to close the details of '+pop.parentNode.dataset.nwKey+'.')
   $('#stop').textContent='Cancel move'
   mark(plan.id,'Paused. Close details to move.','Cancel',()=>$('#stop').click())
   marker.classList.add('paused')

@@ -804,7 +804,7 @@ The scripts need Node 18 or later and have one development dependency, TypeScrip
 
 ## Signals
 
-Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 9 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
+Optional, for a page with state of its own; the CSS never needs it. A signal holds a value, a computed value is worked out from others, and an effect runs again when what it read changes. About 15 KB compressed, with types, and it imports nothing. Only `@nowind-ui/core` exports it, so install that too when you use `nowind-ui`: `npm install @nowind-ui/core`.
 
 ```js
 import { signal, computed, effect, batch } from "@nowind-ui/core/signals";
@@ -867,6 +867,38 @@ tickets.set(tickets.get().toReversed()); // a new order, and neither row is buil
 - **Where the browser has no `moveBefore`** (Safari), a move would take the focus, so the row in use stays put and the others move around it. If two rows in use would have to pass each other, the old order stays until the person leaves one.
 - **The focus of a row that leaves** goes to the next row, to the same control when it has one, else to the row before, then the first row, then the list.
 
+**A list written in HTML.** `hydrate` runs templates, so the markup needs no function, and rows the server wrote are taken over instead of built again.
+
+```html
+<ul id="tickets">
+  <li data-nw-key="NW-101"><input data-nw-value="title" value="Print the door list" aria-label="Title"></li>
+  <template data-nw-each="tickets" data-nw-key="id">
+    <li><input data-nw-value="title" aria-label="Title"></li>
+  </template>
+</ul>
+```
+
+```js
+import { signal, hydrate } from "@nowind-ui/core/signals";
+
+const tickets = signal([{ id: "NW-101", title: "Print the door list" }, { id: "NW-102", title: "Order name badges" }]);
+
+hydrate(document, {
+  lists: { tickets },
+  mount: (row, ticket, gone) => row.addEventListener("click", () => console.log(ticket.get().id), { signal: gone }),
+});
+```
+
+- **`hydrate` takes the page, an element or a shadow root.** Put a fragment on the page first.
+- **`data-nw-each` names the list and `data-nw-key` the field with the ID,** `id` unless you set it. On a row the server wrote, `data-nw-key` holds the ID itself.
+- **`data-nw-text`, `data-nw-value` and `data-nw-pressed`** name the field for an element's text, value and pressed state. They only name a field: there are no expressions, and data is never read as HTML. `data-nw-value` sets the `value` to text, of a custom element too when it is defined before `hydrate` runs. An effect such an element starts by itself is its own to stop.
+- **What a person typed before the script came stays.** After that a field is written when its own data changes.
+- **After Back or a reload the data is shown,** not what the browser filled in again: it fills fields in by their place, perhaps with another row's text. That is done by the page's `pageshow` event. What a person typed by then stays, in a custom element too when it fires `input` for it. The field a person is in is left as it is, and a select without an option for its data may keep the browser's choice. A page the browser kept whole and shows again stays as it was left, when `hydrate` ran before that and its lists still run.
+- **Keep unsaved text in a draft of the store,** and put the draft in the list, so the field and the draft stay the same: `computed(() => store.get().tickets.map((t) => ({ ...t, title: store.draft("tickets", t.id, "title").get() })))`. In `mount`, set the draft on `input`.
+- **A select whose options come from its row** gets them in `mount`, and its value after that.
+- **A served row the list doesn't have,** or one whose element or bound fields aren't the template's, is taken out with a warning in the console.
+- **A mistake in one template or list** throws before anything on the page changes. An error in `mount` while `hydrate` starts stops every list, and what was drawn until then stays. Later on it reaches your `set`, and the page stays as it was.
+
 ## Stability
 
 From 1.0.0, Nowind follows semantic versioning, and what it promises is names.
@@ -876,10 +908,10 @@ From 1.0.0, Nowind follows semantic versioning, and what it promises is names.
 | **Stable** | `nowind-ui`, `nowind`, `@nowind-ui/core`, `@nowind-ui/tools` | It adds names and changes looks. It removes or renames nothing |
 | **Experimental** | `@nowind-ui/a2ui`, `@nowind-ui/catalogs`, `@nowind-ui/components`, `@nowind-ui/patterns` | Anything, breaking changes too. The changelog says what broke; pin an exact version |
 
-- **The names that hold.** Every class, each variant it takes (`hover:bg-neutral-4`, `md:flex-row`) and the file that ships it; the attributes `data-color-mode`, `data-tone` and `data-prose`, and the `nowind.styles` layer; every input and public [token](#the-token-interface); every package's export paths, commands and files in `dist` (the font files aside), so a CDN link keeps working; the functions and flags of the tools; and the functions of [Signals](#signals).
+- **The names that hold.** Every class, each variant it takes (`hover:bg-neutral-4`, `md:flex-row`) and the file that ships it; the attributes `data-color-mode`, `data-tone` and `data-prose`, those of [Signals](#signals) (`data-nw-each`, `data-nw-key`, `data-nw-text`, `data-nw-value` and `data-nw-pressed`), and the `nowind.styles` layer; every input and public [token](#the-token-interface); every package's export paths, commands and files in `dist` (the font files aside), so a CDN link keeps working; the functions and flags of the tools; and the functions of [Signals](#signals).
 - **Looks may change.** A length, a colour or a shadow behind a name may move in a minor release, with a line in the [changelog](CHANGELOG.md). Pin a version, or keep a screenshot test, where a pixel matters.
 - **Not promised:** internal tokens, the other layers and the selectors inside the CSS, what a manifest holds beyond the names above, and which problems the lint reports.
-- **A name leaves in two steps.** It is deprecated first, with what to use instead, and still ships until the next major release. [`names.lock.json`](packages/core/src/names.lock.json) and [`tokens.lock.json`](packages/core/src/theme/tokens.lock.json) hold the names, and the checks fail a change that drops one early. The values of `data-tone`, the tools' functions and flags, the functions of Signals, and what an export path points to, are held by review.
+- **A name leaves in two steps.** It is deprecated first, with what to use instead, and still ships until the next major release. [`names.lock.json`](packages/core/src/names.lock.json) and [`tokens.lock.json`](packages/core/src/theme/tokens.lock.json) hold the names, and the checks fail a change that drops one early. The values of `data-tone`, the tools' functions and flags, the functions and attributes of Signals, and what an export path points to, are held by review.
 
 ## Browser support
 

@@ -109,10 +109,20 @@ test = """async (fallback) => {
   ok(document.activeElement === link, 'a link that is the list'); unlink(); link.remove();
   names.push('same control');
 
+  // A textarea moved by moveBefore keeps the focus and what is selected in it.
+  const notes = document.body.appendChild(document.createElement('div')), texts = signal(of('abc'));
+  const endNotes = each(notes, texts, () => { const el = document.createElement('div'); el.innerHTML = '<textarea>some text</textarea>'; return el; });
+  const area = notes.firstChild.firstChild; area.focus(); area.setSelectionRange(2, 5);
+  for (const next of ['cba', 'bca', 'acb']) { texts.set(of(next)); ok(document.activeElement === area && area.selectionStart === 2 && area.selectionEnd === 5, 'textarea in ' + next); }
+  endNotes(); notes.remove(); names.push('textarea');
+
   // A field in use that is removed lets the waiting order go on; WebKit fires no event for it.
-  list.set(of('abcde')); at('a').querySelector('input').focus(); at('e').querySelector('[popover]').showPopover();
+  list.set(of('abcde')); at('a').querySelector('input').focus(); at('e').querySelector('[popover]').showPopover(); await wait();
   list.set(of('edcba')); at('a').querySelector('input').remove(); await wait();
   ok(order() === 'edcba', 'after a removed field ' + order()); at('e').querySelector('[popover]').hidePopover(); list.set([]);
+  { list.set(of('abc')); at('a').querySelector('input').focus(); at('c').querySelector('[popover]').showPopover(); await wait(); list.set(of('cba')); refused(() => list.set([{}]), 'Row 0'); out.focus(); await wait(); list.set(of('acb')); ok(order() === 'acb', 'after a refusal'); list.set([]); }
+  const flat = document.body.appendChild(document.createElement('div')), few = signal(of('a')), endFlat = each(flat, few, row); flat.style.display = 'contents';
+  flat.querySelector('input').focus(); few.set([]); await wait(); ok(!flat.hasAttribute('tabindex'), 'a list that takes no focus stays bare'); endFlat(); flat.remove();
   names.push('removed field');
 
   // Stopped in the middle of an update: nothing stays, and every row stops once.

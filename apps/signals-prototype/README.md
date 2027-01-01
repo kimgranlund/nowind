@@ -1,6 +1,6 @@
 # Nowind Signals
 
-The approved ticket queue and roadmap, kept as the regression fixture for [#165](https://github.com/kimgranlund/nowind/issues/165). Later phases replace what is inside and replay the same journey. It is outside the Pages mounts and the published packages, and its names are not public API.
+The approved ticket queue and roadmap, kept as the regression fixture for [#165](https://github.com/kimgranlund/nowind/issues/165). It runs on the shipped `@nowind-ui/core/signals`, and later phases replace more of what is inside and replay the same journey. It is outside the Pages mounts and the published packages, and its names are not public API.
 
 It came from commit `5ce21e3f` on `claude/docs-pilot`, taken onto `main` for [#166](https://github.com/kimgranlund/nowind/issues/166). The gateway is a script on your own machine: no model, key or outside service.
 
@@ -33,7 +33,6 @@ python3 tests/run.py
 | File | What it holds |
 |---|---|
 | `tests/stream.test.mjs` | The server's scope and the stream's bounds. Needs only Node, and `tooling/checks/apps.mjs` runs it on every PR |
-| `tests/core.py` | Signals, batching, cleanup and keyed rows, without the app |
 | `tests/app.py` | Layout from 320 to 1380 pixels and each command |
 | `tests/review.py` | The phone and paused-move findings from the prototype's review |
 | `tests/journey.py` | #165's journey: the input, focus, text range, details and DOM moves as the order changes, stale and broken proposals, rows that would cross, every Tab stop on a phone, names, and the page without scripts |
