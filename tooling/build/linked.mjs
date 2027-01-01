@@ -3,8 +3,8 @@
 // still win. Only a contract's own geometry hooks replace its classic utility stack.
 // Include a control that is itself the scope root. Implicit @scope selectors match descendants only.
 const scope = (rules) => `@scope ([data-spacing="linked"]) {\n${rules.map((r) => "  :where(:scope, :scope *)" + r).join("\n")}\n}`;
-// Thirds needs the local painted corner, capped at half the height.
-const localSize = (name) => `--control-height: var(--${name}-height, calc(var(--control-height-steps) * var(--step))); --control-radius: clamp(0px, var(--${name}-radius, calc(var(--control-radius-units) * var(--control-unit))), var(--control-height) / 2)`;
+// The registered length converts a unitless zero to 0px before clamp mixes lengths.
+const localSize = (name) => `--control-height: var(--${name}-height, calc(var(--control-height-steps) * var(--step))); --_linked-radius: var(--${name}-radius, calc(var(--control-radius-units) * var(--control-unit))); --control-radius: clamp(0px, var(--_linked-radius), var(--control-height) / 2)`;
 const visible = ":not([hidden], .hidden)";
 const edge = ':is(.icon, svg, [data-nw-control="nested"])';
 
@@ -22,7 +22,8 @@ function square(box) {
 
 export function linkedDefaults(buttons, fields) {
   const button = `:where(${buttons})`;
-  const pair = `label[for]:not([class], [hidden]) + :is(${fields}, select, textarea)`;
+  const label = "label[for]:not([class], [hidden])";
+  const pair = `${label} ~ :is(${fields}, select, textarea):not([hidden], .hidden)`;
   const mixed = `:where(form:not([class]):has(> ${pair}))`;
   const item = ":not([hidden], .hidden, input[type=hidden], script, style, template)";
   return scope([
@@ -34,32 +35,40 @@ export function linkedDefaults(buttons, fields) {
     // Center a lone visible glyph regardless of size. Anonymous text nodes also
     // match this selector, so keep the intrinsic width when the name is visible.
     `${button}:where([aria-label], [aria-labelledby]):where(:has(> :is(i, .icon, svg)${visible}):not(:has(> ${visible} ~ ${visible}))) { inline-size: auto; min-inline-size: var(--control-height); padding-inline: 0; flex: none; }`,
-    `:where(${fields}, select:not([multiple], [size]), textarea) { padding-inline: var(--field-padding, var(--control-side-padding)); }`,
+    `:where(${fields}, select:not([multiple], [size])) { padding-inline: var(--field-padding, var(--control-side-padding)); }`,
     `:where(${fields}, select:not([multiple], [size])) { ${localSize("field")}; border-radius: var(--field-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); }`,
+    `:where(textarea) { ${localSize("field")}; padding-inline: var(--field-padding, var(--control-side-padding)); border-radius: var(--field-radius, var(--control-radius)); corner-shape: var(--corner-shape); }`,
     `:where(div:not([class], [role]):has(> :is(button, input[type="button"], input[type="submit"])), [role="toolbar"]) { align-items: center; gap: var(--button-row-gap, var(--control-gap)); }`,
     `:where(form:not([class])) { gap: var(--form-gap, var(--field-group-gap)); }`,
     `:where(label:not([class]):not(:has(input))) { margin-block-end: var(--label-gap, var(--field-label-gap)); }`,
     // A direct label and its control occupy separate grid rows. Space the
     // groups with margins so an author's row gap never needs to be subtracted.
     `${mixed} { row-gap: 0; }`,
-    `${mixed} > :where(${item} ~ ${item}):where(:not(${pair})) { margin-block-start: var(--form-gap, var(--field-group-gap)); }`,
+    // Finish each group on the field or wrapper. Hidden siblings take no grid row.
+    `${mixed} > :where(${item}:not(${label}):has(~ ${item})) { margin-block-end: var(--form-gap, var(--field-group-gap)); }`,
   ]);
 }
 
 // A classic height-sized cell spaces itself. In linked controls its content
 // becomes the actual icon box. Adjacent boxes are separated by flex gap alone.
-export function linkedIcons() {
-  const child = ':is(button, [data-nw-control], :has(> input)) > :is(.icon, svg)';
-  return scope([
+function iconRules(parent) {
+  const child = `${parent} > :is(.icon, svg)`;
+  return [
     `${child}:is([hidden], .hidden) { display: none; }`,
     `${child} { width: var(--icon-medium); height: var(--icon-medium); margin: 0; padding: 0; flex: none; }`,
     ...["small", "large"].map((size) => `${child}[data-nw-glyph="${size}"] { width: var(--icon-${size}); height: var(--icon-${size}); }`),
-  ]);
+  ];
+}
+
+export function linkedIcons() {
+  return scope(iconRules(":is(button, [data-nw-control], :has(> input))"));
 }
 
 export function linkedControls(pack) {
   const recipes = pack === "recipes";
   const box = recipes ? ":is(.btn, .icon-btn, .field, .select)" : "[data-nw-control]";
+  const button = recipes ? ":is(.btn, .icon-btn)" : `${box}:where(button)`;
+  const multiline = recipes ? ".textarea" : "[data-nw-field] > :where(textarea)";
   const field = recipes ? ".field" : '[data-nw-control="field"]';
   const select = recipes ? ".select" : ':is(select)[data-nw-control]';
   const size = (s) => recipes ? `:is(.btn-${s}, .icon-btn-${s}, .field-${s}, .select-${s})` : `[data-nw-size="${s}"]`;
@@ -67,8 +76,10 @@ export function linkedControls(pack) {
     `${size("sm")} { --control-height-steps: 7; }`,
     `${size("lg")} { --control-height-steps: 9; }`,
     `${box} { min-block-size: var(--control-height); block-size: auto; min-inline-size: 0; font-size: var(--F); line-height: var(--label-line); padding-inline: var(--control-side-padding); gap: var(--control-part-gap); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
-    `${box}:where(button) { padding-inline: var(--button-padding, var(--control-side-padding)); gap: var(--button-gap, var(--control-part-gap)); }`,
+    `${button} { ${localSize("button")}; padding-inline: var(--button-padding, var(--control-side-padding)); gap: var(--button-gap, var(--control-part-gap)); }`,
+    `${multiline} { ${localSize("field")}; padding-inline: var(--field-padding, var(--control-side-padding)); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
     `${field} { padding-inline: var(--field-padding, var(--control-side-padding)); ${localSize("field")}; }`,
+    ...(recipes ? iconRules(button) : []),
     ...ends(box),
     square(recipes ? ".icon-btn" : ':is([data-nw-control="icon"], [data-nw-control="nested"])'),
     `${field} > input { margin: 0; text-indent: 0; block-size: auto; flex: 1 1 0%; min-inline-size: 0; }`,

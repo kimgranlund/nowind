@@ -46,6 +46,8 @@ function page() {
     <div id="squares"><button aria-label="Add">${svg}</button><button class="icon-btn" aria-label="Add">${svg}</button>${component("icon-button", { label: "Add", icon: "plus" })}</div>
     <div id="fields"><input aria-label="Amount"><div class="field"><input class="p-0 border-0" aria-label="Amount"></div>${text({}, 4)}</div>
     <div id="native"><select aria-label="Unit"><option>kg</option></select><textarea aria-label="Note"></textarea></div>
+    <div id="multiline"><textarea aria-label="Note" rows="4"></textarea><textarea aria-label="Note" rows="4" class="textarea"></textarea>${component("textarea", { id: "note-box", label: "Note", rows: 4 })}</div>
+    <div id="links">${["btn btn-sm", "btn", "btn btn-lg"].map(c => `<a href="#links" class="${c}"><span>More</span></a><button class="${c}"><span>More</span></button>`).join("")}</div>
     <div id="parts">${rows.map(text).join("")}</div>
     <div id="tags" popover>Tags</div>
     <div id="more">${["number-field", "password-field", "combobox", "select", "tag-input", "button-group", "split-button"].map(id => component(id)).join("")}</div>
@@ -57,10 +59,10 @@ function page() {
       <div id="conditional" style="--control-thirds:1">${text({ endIcon: "minus" }, 6)}</div>
       <form id="plain">
         <input type="hidden" name="session">
-        <label for="amount">Amount</label><input id="amount">
+        <label for="amount">Amount</label><input type="hidden"><input hidden><input id="amount">
         <label for="option">Option</label><select id="option"><option>One</option></select>
         <div><label for="wrapped">Wrapped</label><input id="wrapped"></div>
-        <label for="note">Note</label><textarea id="note"></textarea>
+        <label for="note">Note</label><input class="hidden"><textarea id="note"></textarea><input type="hidden">
       </form>
       <form id="groups">
         <div><label for="first">First</label><input id="first"></div>
@@ -186,6 +188,58 @@ function measure(cases) {
   check("hidden glyph", r(hidden.firstElementChild).width, 0);
   check("local button radius", parseFloat(style(pill).paddingInlineEnd), 16);
   check("capped field radius", parseFloat(style(rounded).paddingInlineStart), 16);
+  // CSS accepts both 0 and 0px as a radius. Both must keep the text inset.
+  for (const dir of ["ltr", "rtl"]) {
+    root.dir = dir;
+    for (const el of all("#buttons > *, #fields > input, #fields > .field, #fields [data-nw-control], #native select")) {
+      const radius = el.matches("button") ? "--button-radius" : "--field-radius";
+      for (const thirds of [0, 1]) {
+        el.style.setProperty("--control-thirds", thirds);
+        for (const zero of ["0", "0px"]) {
+          el.style.setProperty(radius, zero);
+          const info = [dir, el.localName, radius, zero, thirds].join(" ");
+          const textInset = thirds ? 32 / 3 : 8;
+          check(info + " corner", parseFloat(style(el).borderTopLeftRadius), 0);
+          check(info + " start", parseFloat(style(el).paddingInlineStart), el.firstElementChild?.matches(".icon,svg") ? 8 : textInset);
+          check(info + " end", parseFloat(style(el).paddingInlineEnd), el.lastElementChild?.matches(".icon,svg") ? 8 : textInset);
+        }
+      }
+      el.style.removeProperty(radius);
+      el.style.removeProperty("--control-thirds");
+    }
+  }
+  for (const dir of ["ltr", "rtl"]) {
+    root.dir = dir;
+    const areas = all("#multiline textarea");
+    check(dir + " native, recipe and rendered textarea", areas.length, 3);
+    for (const steps of [8, 10]) {
+      root.style.setProperty("--control-height-steps", steps);
+      for (const el of areas) {
+        el.style.setProperty("field-sizing", "fixed");
+        const height = r(el).height;
+        check(dir + " multiline height", +(height > 40), 1);
+        check(dir + " multiline start", parseFloat(style(el).paddingInlineStart), steps);
+        check(dir + " multiline end", parseFloat(style(el).paddingInlineEnd), steps);
+        check(dir + " multiline radius", parseFloat(style(el).borderTopLeftRadius), 0.75 * steps);
+        el.style.setProperty("--field-height", "48px");
+        check(dir + " local field height", parseFloat(style(el).paddingInlineStart), 12);
+        el.style.setProperty("--field-padding", "13px");
+        check(dir + " field override", parseFloat(style(el).paddingInlineEnd), 13);
+        check(dir + " preserve rows", r(el).height, height);
+        el.style.removeProperty("--field-height");
+        el.style.removeProperty("--field-padding");
+      }
+      for (const [i, link] of all("#links a").entries()) {
+        const expected = [7, steps, 9][i];
+        for (const el of [link, link.nextElementSibling]) {
+          check(dir + " recipe height " + i, r(el).height, expected * 4);
+          check(dir + " recipe inset " + i, parseFloat(style(el).paddingInlineEnd), expected);
+          check(dir + " recipe gap " + i, parseFloat(style(el).columnGap), expected);
+        }
+      }
+    }
+    root.style.removeProperty("--control-height-steps");
+  }
   const sample = one("#buttons [data-nw-control]");
   sample.style.width = "100px";
   sample.lastElementChild.textContent = "Nachrichtenbenachrichtigungen aktivieren";

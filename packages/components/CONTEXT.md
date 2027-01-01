@@ -8,4 +8,4 @@
 | Change a contract's classes | [`apps/docs/INSTRUCTIONS.md`](../../apps/docs/INSTRUCTIONS.md) | Before the edit: the examples rules hold for a contract's classes |
 | Find what a file here is | [Files](INDEX.md#files) | Before editing it |
 
-The `data-nw-*` attributes mark the parts whose classic utility stack yields to linked geometry inside `data-spacing="linked"`. Keep them in the runtime catalog. A field's actions go in its own slot beside the input, in reading order. Keep the accessible label outside the box.
+The `data-nw-*` attributes mark the parts whose classic utility stack yields to linked geometry inside `data-spacing="linked"`. Keep them in the runtime catalog. The Textarea wrapper uses data-nw-field so its label gap and multiline insets follow the local theme. A field's actions go in its own slot beside the input, in reading order. Keep the accessible label outside the box.
