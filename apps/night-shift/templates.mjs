@@ -12,7 +12,8 @@ const leading = glyph => `<span class="icon size-8 p-1.5 -ms-px" aria-hidden="tr
 const menuArrow = `<span class="icon size-8 p-2 -me-px" aria-hidden="true">${arrow}</span>`;
 const trailing = glyph => `<span class="icon size-9 p-2 -me-px" aria-hidden="true">${glyph}</span>`;
 const saveClass = "save inline-flex items-center h-8 ps-0 pe-4";
-const saveLabel = leading("+") + "<span>Save set</span>";
+// The theme-only comparison uses the organizer’s border width before site.css loads.
+const saveLabel = `<span class="icon size-8 p-1.5" style="margin-inline-start:calc(-1 * var(--border-width))" aria-hidden="true">+</span><span>Save set</span>`;
 const cta = (href,label) => `<a class="cta inline-flex items-center h-9 ps-4.5 pe-0" href="${href}.html">${label}${trailing(arrow)}</a>`;
 const acts = [
   ["Kit Stereo","8:30 PM","Disco & soul","Kit opens with a crate of rare disco singles, handclaps and the occasional B-side played at the wrong speed."],
