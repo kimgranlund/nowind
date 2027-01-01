@@ -78,7 +78,7 @@ Link core first, then the packs you use in either order. Every file declares the
 
 Add the lens script only for `.lens` and the A2UI runtime only to draw surfaces or wire scripted parts. Each part's record in the components index names what it needs beyond the core (`load`).
 
-**Control spacing in this checkout.** The `px-cap`, `ps-cap` and `pe-cap` examples require a newer stylesheet than 1.12.0. To try them before release, run `npm ci` and `npm run build` here. Copy `packages/core/dist/nowind.min.css` beside your HTML and use `<link rel="stylesheet" href="./nowind.min.css">` in place of the core CDN link.
+**Control spacing in this checkout.** The `px-cap`, `ps-cap` and `pe-cap` examples require a newer stylesheet than 1.12.0. For these examples, replace the core CDN link with `<link rel="stylesheet" href="https://nowind.nonoun.io/packages/core/dist/nowind.min.css">` to follow the documentation site’s stylesheet. The starter below uses the pinned release.
 
 The links pin release `v1.12.0`. Or copy `dist/nowind.min.css` (and `dist/nowind.fonts.css`) into your project, from the npm package or, in a clone of this repository, after `npm run build` (the built files aren't committed, so a clone has no `dist/` until it builds). The fonts file is the only one that reaches another host: it imports Inter and Inter Tight from Google Fonts, and declares Inter Field on Google's file and Paper Mono, the face of controls, labels and code, on its own file in `dist/fonts/`, so copy that folder with it. To keep every request on your own host, link `dist/nowind.fonts.local.css` in its place: the same faces (latin and latin-ext) read from the `dist/fonts/` folder beside it, with their licences, so copy the folder with it or link both from the CDN. Leave both out to use other fonts (set `--font-body`, `--font-heading`, `--font-display`, `--font-mono` and `--font-field`); without them every face falls back to the system stack. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://nowind.nonoun.io/site/docs/components-index.html), the [showcase](https://nowind.nonoun.io/site/components.html), the [specimen](https://nowind.nonoun.io/site/specimen.html) and the [class list](https://nowind.nonoun.io/site/docs/classes.html) on GitHub Pages.
 
@@ -103,7 +103,7 @@ Always include the theme, or your own replacement for it: every other part reads
   <span class="text-xs font-mono uppercase tracking-widest fg-neutral-11">Release</span>
   <h3 class="text-base font-semibold">Nowind 1.12</h3>
   <p class="fg-neutral-11">Fluid type, Radix palettes and one geometric system.</p>
-  <button class="inline-flex items-center h-8 ps-0 pe-cap rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 font-medium">
+  <button class="inline-flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 font-medium">
     <i class="icon ph ph-arrow-right size-8 p-1.5 -ms-px"></i><span>Read more</span>
   </button>
 </article>

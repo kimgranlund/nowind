@@ -130,7 +130,7 @@ test("Segment and toolbar padding account for the fixed track border as text gro
 
 test("adaptive control examples load the matching CSS before release", () => {
   for (const edge of ["px-cap", "ps-cap", "pe-cap"])
-    assert.ok(exampleStylesheet("1.12.0", edge, "cdn").includes('href="./nowind.min.css"'));
+    assert.ok(exampleStylesheet("1.12.0", edge, "cdn").includes('href="https://nowind.nonoun.io/packages/core/dist/nowind.min.css"'));
   assert.equal(exampleStylesheet("1.12.0", "px-4", "cdn"), "cdn");
   assert.equal(exampleStylesheet("1.13.0", "px-cap", "cdn"), "cdn");
   if (VERSION === "1.12.0") {

@@ -13,7 +13,7 @@ import { css as themeCSS, palettesOnly } from "./theme-preview.mjs";
 import { agentGuides } from "./guide-agents.mjs";
 import { runtimeGuides } from "./guide-runtime.mjs";
 
-import { brandMark, headerActions } from "./home.mjs";
+import { brandMark, headerActions, releasedMarkup } from "./home.mjs";
 import { SITE_MAP, site_map_main } from "./site-map.mjs";
 import { compositionRecord } from "./composition-reference.mjs";
 import { componentRecord } from "./component-record.mjs";
@@ -346,6 +346,10 @@ function external(src) {
   return src.replaceAll('from "../../packages/a2ui/src/a2ui.js"', 'from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@__VERSION__/dist/js/a2ui.bundle.js"');
 }
 
+function guideCode(filename, lang, src) {
+  return code(filename, lang, lang === "HTML" ? releasedMarkup(src, VERSION) : src);
+}
+
 export function code(filename, lang, src) {
   if (lang === "HTML") src = external(src);
   return `<figure data-doc-code class="flex flex-col min-w-0 rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden">
@@ -551,7 +555,7 @@ export function radius_section() {
     }
   }
   const rows = find(gm).filter((x) => ((x["token"] ?? "").startsWith("--radius-") && x["token"].length <= 11)).map((x) => [`<code>rounded-${x["token"].slice(9)}</code>`, E(x["formula"]), E(x["use"])]);
-  return section("radius", "Radius and nesting", p(E(gm["nesting"])), table(["Class", "Value", "Use"], rows), code("nest.html", "HTML", `<div class="rounded-md p-inset border border-neutral-5 bg-neutral-1">
+  return section("radius", "Radius and nesting", p(E(gm["nesting"])), table(["Class", "Value", "Use"], rows), guideCode("nest.html", "HTML", `<div class="rounded-md p-inset border border-neutral-5 bg-neutral-1">
   <button type="button" class="inline-flex items-center rounded-sm px-cap h-8 state border border-transparent text-base font-medium bg-neutral-3">Rename</button>
 </div>
 <div class="rounded-lg p-4 border border-transparent bg-neutral-1">
@@ -790,13 +794,13 @@ function comparison(filename, items, { frame = false } = {}) {
               ${markup}
             </div>`);
   return [`<div${frame ? " data-example" : ""} class="grid grid-cols-2 rounded-md overflow-hidden">${cells.join("")}</div>`,
-          code(filename, "HTML", items.map(([, markup]) => markup).join("\n"))];
+          guideCode(filename, "HTML", items.map(([, markup]) => markup).join("\n"))];
 }
 
 function featurePage({ slug, title, description, sections }) {
   const links = sections.map(({ id, title }) => [id, title]);
   const parts = sections.map(({ id, title, blocks }) => section(id, title, ...blocks.map(block =>
-    typeof block === "string" ? p(block) : block.html ? block.html : code(block.file, block.lang, block.source))));
+    typeof block === "string" ? p(block) : block.html ? block.html : guideCode(block.file, block.lang, block.source))));
   return doc_page(slug + ".html", title, [
     readingHead("Guides", title, description, links, ["docs-home.html", "Docs"]),
     ...parts,
@@ -1291,7 +1295,7 @@ export function ground(html_) {
 export function live(name, html_, { role_demo = false, frame = "" } = {}) {
   return [...requirements(html_), `<div data-example${(role_demo ? " data-role-demo" : "")} class="${ground(html_)}${(frame ? " " + frame : "")}">
 ${html_}
-          </div>`, code(name, "HTML", html_)];
+          </div>`, guideCode(name, "HTML", html_)];
 }
 
 // A whole classless page, rendered in its own document (a page's main can't sit inside the docs page's main),
@@ -1301,7 +1305,7 @@ export function live_page(name, html_, height) {
   const srcdoc = doc.replaceAll("&", "&amp;").replaceAll(`"`, "&quot;");
   return [...requirements(html_), `<div class="rounded-md border border-neutral-5 overflow-hidden">
 <iframe title="${name}" class="block w-full border-0" height="${height}" srcdoc="${srcdoc}"></iframe>
-          </div>`, code(name, "HTML", html_)];
+          </div>`, guideCode(name, "HTML", html_)];
 }
 
 // Several snippets in one example, a section gap apart, each in a full-width block so it keeps its own width.

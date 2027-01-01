@@ -276,9 +276,7 @@ function select({ key, title, options, initial }) {
 // Use the released link again as soon as the docs move beyond the pre-cap release.
 export function exampleStylesheet(version, source, released) {
   if (version !== "1.12.0" || !/\bp[xse]-cap\b/.test(source)) return released;
-  return `<!-- Unreleased control spacing. Run npm ci and npm run build in this Nowind checkout.
-     Copy packages/core/dist/nowind.min.css beside your HTML file. -->
-<link rel="stylesheet" href="./nowind.min.css">`;
+  return '<link rel="stylesheet" href="https://nowind.nonoun.io/packages/core/dist/nowind.min.css">';
 }
 
 function setup(version, menu, weights, segmented, toolbar, markup) {

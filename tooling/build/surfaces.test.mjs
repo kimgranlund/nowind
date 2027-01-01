@@ -352,12 +352,17 @@ function checkSections() {
     }
     if (!built) continue;
     const file = path.slice("site/docs/".length);
-    if (!/^[bcpw]-/.test(file)) continue;
+    if (!/^[bcpw]-/.test(file)) {
+      if (version === "1.12.0") {
+        for (const [, snippet] of html.matchAll(/<pre [^>]*><code>([\s\S]*?)<\/code>/g))
+          assert.doesNotMatch(snippet, /\bp[xse]-cap\b/, file + " copies an unreleased utility");
+      }
+      continue;
+    }
     const example = html.split('<section id="example"')[1];
     assert.ok(example?.includes('href="docs-home.html#start"'), file);
     const setup = example.split("</section>")[0];
-    if (version === "1.12.0" && setup.includes('href=&quot;./nowind.min.css&quot;')) {
-      assert.match(setup, /Copy packages\/core\/dist\/nowind\.min\.css beside your HTML file/, file);
+    if (version === "1.12.0" && setup.includes('href=&quot;https://nowind.nonoun.io/packages/core/dist/nowind.min.css&quot;')) {
       assert.doesNotMatch(setup, /nowind-ui@1\.12\.0\/dist\/nowind\.min\.css/, file);
       for (const edge of ["px-cap", "ps-cap", "pe-cap"]) assert.ok(css.includes("." + edge + "{"), file + " needs " + edge);
     } else {

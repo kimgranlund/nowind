@@ -27,6 +27,16 @@ export function headerActions(icons, map, close = null) {
       <a href="https://github.com/kimgranlund/nowind" class="${control} no-underline" aria-label="Nowind on GitHub">${icon("github-logo")}</a>`;
 }
 
+// The live preview uses this checkout. Copyable guides use the utilities in their pinned stylesheet.
+export function releasedMarkup(html, version) {
+  if (version !== "1.12.0") return html;
+  return html.replace(/\bclass="([^"]*)"/g, (attr, classes) => {
+    const size = classes.split(/\s+/).find(c => /^(?:h-(?:6|7|9|full)|field-(?:sm|lg))$/.test(c));
+    const step = { "h-6": "2.5", "h-7": "3.5", "h-full": "3.5", "field-sm": "3.5", "h-9": "4.5", "field-lg": "4.5" }[size] ?? "4";
+    return attr.replace(/\b(p[xse])-cap\b/g, (_, side) => side + "-" + step);
+  });
+}
+
 export function homeSources(root) {
   const text = (name) => readFileSync(join(root, name), "utf8");
   const source = (name) => text("apps/docs/build/" + name);
@@ -56,7 +66,7 @@ ${inputs}
     headline: attr(share.headline), headlineBreak: escape(share.headline).replace(". ", ".<br>"),
     support: escape(share.support), alt: attr(share.alt), version, mark, logo, accent,
     button: example.html, prompt: escape(example.prompt),
-    markup: attr(example.html).replace("bg-accent-1-9", "<mark>bg-accent-1-9</mark>"),
+    markup: attr(releasedMarkup(example.html, version)).replace("bg-accent-1-9", "<mark>bg-accent-1-9</mark>"),
     theme: escape(themes.orange).replace(accent, "<span>" + accent + "</span>"),
     themeMarkup: `:root {\n  --accent-1-9: <mark>${accent}</mark>;\n}`,
     siteHeader: block(page, "<!--nowind:top-->", "<!--/nowind:top-->"),
