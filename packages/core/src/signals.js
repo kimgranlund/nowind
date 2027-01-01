@@ -743,17 +743,11 @@ export function hydrate(root, options) {
   // Chromium fills the fields in late, perhaps only after load, and an element of the page's own as it likes. What it put
   // there goes again, but not what a person types meanwhile. It goes on when the lists stop: they may start again before.
   const settle = () => {
-    const doc = root.ownerDocument ?? root, life = new AbortController(), { signal } = life;
-    // In a load listener the page is complete, and the browser's turn may be still to come.
-    if (!refilled || (doc.readyState === "complete" && doc.defaultView.performance.getEntriesByType("navigation")[0].loadEventEnd)) return;
-    if (settling.has(root)) return;
-    settling.add(root);
-    filling.add(doc);
-    root.addEventListener("input", (event) => { for (const el of event.composedPath()) typedSince.add(el); }, { capture: true, signal });
+    const doc = root.ownerDocument ?? root, view = doc.defaultView, life = new AbortController(), { signal } = life;
+    if (!refilled || settling.has(root)) return;
     // Chromium tells an element of the page's own what it held by a microtask, which may be still to come: so this is one too.
-    doc.defaultView.addEventListener("pageshow", () => queueMicrotask(() => {
-      filling.delete(doc);
-      settling.delete(root);
+    const put = () => queueMicrotask(() => {
+      if (settling.delete(root)) filling.delete(doc);
       life.abort();
       for (const el of root.querySelectorAll(`[${VALUE}]`)) {
         const text = named.get(el);
@@ -761,7 +755,13 @@ export function hydrate(root, options) {
         if (el.localName === "select" && ![...el.options].some((option) => option.value === text)) continue;
         try { el.value = text; } catch (error) { setTimeout(() => { throw error; }); } // One that throws doesn't keep the others.
       }
-    }), { capture: true, signal });
+    });
+    // In a load listener the page is complete, and the browser's turn may be still to come; in a pageshow listener only that microtask.
+    if (doc.readyState === "complete" && view.performance.getEntriesByType("navigation")[0].loadEventEnd) return void (view.event?.type === "pageshow" && put());
+    settling.add(root);
+    filling.add(doc);
+    root.addEventListener("input", (event) => { for (const el of event.composedPath()) typedSince.add(el); }, { capture: true, signal });
+    view.addEventListener("pageshow", put, { capture: true, signal });
   };
   // One effect holds the lists, so they stop, and can be started again, together: by this function's answer, the signal or
   // the effect it is called in.
