@@ -43,12 +43,26 @@ const ICONS = {
 const drawing = (path) => `<span class="flex flex-col items-center justify-center gap-2 h-full">${DRAWINGS[path] ?? `<i class="icon ph ph-${ICONS[path] ?? "squares-four"} size-12 fg-neutral-11"></i>`}</span>`;
 
 const DEAD = /^(?:id|for|name|popover|popovertarget|popovertargetaction|commandfor|command|autofocus|autoplay|list|href|aria-(?:labelledby|describedby|controls|activedescendant|errormessage|owns))$/;
-// An example as a picture: nothing in it works, names anything or loads anything, and a link can't stand in a link. A chart's
-// tooltips are popovers, which would all show once they aren't.
-const still = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "")
+const TAG = /<(\/?)([a-z][\w-]*)(?:"[^"]*"|[^"<>])*>/g, POPOVER = /\spopover(?=[\s=>])/;
+// The popover a picture shows open, as its place in the HTML. They would all show, since they aren't popovers there. A single
+// menu, card or panel stays, which tells what the page is about, and so does one that holds the rest. Of several side by
+// side, as in a menu bar, and of tooltips none shows, as on their own page.
+const open = (html) => {
+  const tags = [...html.matchAll(TAG)], all = tags.filter(([tag]) => POPOVER.test(tag)), [first] = all;
+  if (!first || /\srole="tooltip"/.test(first[0])) return -1;
+  let depth = 0;
+  const end = tags.find((tag) => tag.index >= first.index && tag[2] === first[2] && (depth += tag[1] ? -1 : 1) === 0);
+  return all.at(-1).index < (end?.index ?? html.length) ? first.index : -1;
+};
+// An example as a picture: nothing in it works, names anything or loads anything, and a link can't stand in a link.
+const still = (html) => {
+  const shown = open(html);
+  return html.replace(TAG, (tag, slash, name, at) => (POPOVER.test(tag) && at !== shown ? tag.replace(/(?=\s*>$)/, " hidden") : tag))
+  .replace(/<script[\s\S]*?<\/script>/g, "")
   .replace(/<(?:img|video|audio|iframe|source)\b[^>]*>/g, (tag) => (/src="data:/.test(tag) ? tag : '<span class="block w-full h-32 rounded-md bg-neutral-5"></span>')).replace(/<\/(?:video|audio|iframe)>/g, "")
-  .replace(/<[a-z](?:"[^"]*"|[^"<>])*>/g, (tag) => tag.replace(/\s([\w-]+)(?:="[^"]*")?/g, (attribute, name) => (DEAD.test(name) ? "" : attribute)).replace(/(?=\s*\/?>$)/, /\srole="tooltip"/.test(tag) && /\spopover\b/.test(tag) ? " hidden" : ""))
+  .replace(/<[a-z](?:"[^"]*"|[^"<>])*>/g, (tag) => tag.replace(/\s([\w-]+)(?:="[^"]*")?/g, (attribute, name) => (DEAD.test(name) ? "" : attribute)))
   .replace(/<(\/?)a\b/g, "<$1span");
+};
 
 // ---- the page's main part. groups: [name, [{ path, name, about, html, wide }]]; href: from the map to a page.
 export function site_map_main(groups, href) {

@@ -642,7 +642,7 @@ export const BREAKS = [
     return JSON.stringify(rows);
   }, "calendar browser titles stay out of navigation and the agent chooser"],
   ["site map without one of the pages", "apps/docs/docs/site-map.html", (s) => s.replace(/<li><a href="c-slider\.html"[\s\S]*?<\/li>/, ""), "the site map has every page of the site once"],
-  ["site map picture with a tooltip showing", "apps/docs/docs/site-map.html", (s) => s.replace(/(<[^>]*role="tooltip"[^>]*) hidden>/g, "$1>"), "the site map has every page of the site once"],
+  ["site map picture with its menus showing", "apps/docs/docs/site-map.html", (s) => s.replace(/(<[^>]*anchor-bottom[^>]*) hidden>/g, "$1>"), "the site map has every page of the site once"],
   ["site map picture with a working link", "apps/docs/docs/site-map.html", (s) => s.replace("<template>", '<template><a href="c-button.html">x</a>'), "the site map has every page of the site once"],
   ["undersized docs header actions", "apps/docs/docs/colour.html", (s) => s.replace('popovertarget="site-settings" class="inline-flex items-center justify-center size-8', 'popovertarget="site-settings" class="inline-flex items-center justify-center size-6'), "docs share the product header actions and one control row"],
   ["docs section link with no target", "apps/docs/docs/colour.html", (s) => s.replace('href="#solid"', 'href="#missing-section"'), "every docs page has working section links and portable examples"],
