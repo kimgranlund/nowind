@@ -802,6 +802,7 @@ export const BREAKS = [
   ["a lane gate that lets a token through as quick", "tooling/checks/lane.mjs", (s) => s.replace('"deep", "a token or a manifest contract"', '"quick", "a token or a manifest contract"'), 'case "a token in a quick PR"'],
   ["a build check that can't read a built file", [["apps/docs/shared/search.json", () => null], ["apps/docs/shared/search.json/x", () => "x"]], null, "the fresh build couldn't be compared with the tree ("],
   ["a self-test that drops a break's options", "tooling/checks/breaks.mjs", (s) => s.replace("{ ...options, until: expect }", "{ until: expect }"), "a break its check's first error answers"],
+  ["a SOL review accepted at the cutoff", "tooling/checks/lane.mjs", (s) => s.replace("now < SOL_UNTIL", "now <= SOL_UNTIL"), 'case "SOL at expiry"'],
   ["a lane gate that takes a hedged verdict", "tooling/checks/lane.mjs", (s) => s.replace("/^pass\\s+\\((?:claude-)?(?:fable|opus|sonnet|haiku)[\\w.-]*\\)\\s+(", "/^pass.*\\s("), 'case "a hedged verdict"'],
   ["a lane gate a PR can rewrite", ".github/workflows/lane.yml", (s) => s.replace("  pull_request_target:\n", "  pull_request:\n"), "doesn't run on pull_request_target"],
   ["a lane gate that imports the repository", "tooling/checks/lane.mjs", (s) => s.replace('import { fileURLToPath } from "node:url";', 'import { fileURLToPath } from "node:url";\nimport { isMain } from "./breaks.mjs";'), "tooling/checks/lane.mjs: imports ./breaks.mjs"],
