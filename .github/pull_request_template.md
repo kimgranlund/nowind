@@ -1,6 +1,7 @@
 <!-- Lane: quick | standard | deep (AGENTS.md, Lanes and merging). tooling/checks/lane.mjs reads the two lines below. -->
 Lane: standard
 <!-- Review: pending, then "pass (<model>) <head sha>" once the reviewer agent passes that commit; a quick PR says none. -->
+<!-- gpt-6.2-sol is eligible only before 2027-01-02 16:00 UTC. -->
 Review: pending
 
 ## What changed
