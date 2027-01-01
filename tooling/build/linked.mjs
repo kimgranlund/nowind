@@ -8,6 +8,9 @@ const localSize = (name) => `--control-height: var(--${name}-height, calc(var(--
 const visible = ":not([hidden], .hidden)";
 const edge = ':is(.icon, svg, [data-nw-control="nested"])';
 
+// Preserve the reset's six-line minimum only when the author omitted rows.
+const rowlessMinimum = (box) => `${box}:where(:not([rows])) { min-block-size: max(6lh, var(--control-height)); }`;
+
 function ends(box) {
   // Also match visibility on the icon directly. Chromium can otherwise keep
   // stale padding when only the filter inside :nth-child changes.
@@ -38,6 +41,7 @@ export function linkedDefaults(buttons, fields) {
     `:where(${fields}, select:not([multiple], [size])) { padding-inline: var(--field-padding, var(--control-side-padding)); }`,
     `:where(${fields}, select:not([multiple], [size])) { ${localSize("field")}; border-radius: var(--field-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); }`,
     `:where(textarea) { ${localSize("field")}; min-block-size: var(--control-height); padding-inline: var(--field-padding, var(--control-side-padding)); border-radius: var(--field-radius, var(--control-radius)); corner-shape: var(--corner-shape); }`,
+    rowlessMinimum(":where(textarea)"),
     `:where(div:not([class], [role]):has(> :is(button, input[type="button"], input[type="submit"])), [role="toolbar"]) { align-items: center; gap: var(--button-row-gap, var(--control-gap)); }`,
     `:where(form:not([class])) { gap: var(--form-gap, var(--field-group-gap)); }`,
     `:where(label:not([class]):not(:has(input))) { margin-block-end: var(--label-gap, var(--field-label-gap)); }`,
@@ -78,6 +82,7 @@ export function linkedControls(pack) {
     `${box} { min-block-size: var(--control-height); block-size: auto; min-inline-size: 0; font-size: var(--F); line-height: var(--label-line); padding-inline: var(--control-side-padding); gap: var(--control-part-gap); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
     `${button} { ${localSize("button")}; padding-inline: var(--button-padding, var(--control-side-padding)); gap: var(--button-gap, var(--control-part-gap)); }`,
     `${multiline} { ${localSize("field")}; min-block-size: var(--control-height); padding-inline: var(--field-padding, var(--control-side-padding)); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
+    rowlessMinimum(multiline),
     `${field} { padding-inline: var(--field-padding, var(--control-side-padding)); ${localSize("field")}; }`,
     ...(recipes ? iconRules(button) : []),
     ...ends(box),

@@ -232,6 +232,26 @@ function measure(cases) {
         check(dir + " tall field inset", parseFloat(style(el).paddingInlineStart), 40);
         el.style.removeProperty("--field-height");
         check(dir + " restore multiline rows", r(el).height, height);
+        el.rows = 9;
+        const nineRows = r(el).height;
+        el.style.setProperty("--field-height", "160px");
+        check(dir + " taller rows win", r(el).height, nineRows);
+        el.style.removeProperty("--field-height");
+        el.style.removeProperty("field-sizing");
+        el.removeAttribute("rows");
+        el.style.lineHeight = "24px";
+        check(dir + " no rows", r(el).height, 144);
+        el.style.setProperty("--field-height", "44px");
+        check(dir + " no rows small minimum", r(el).height, 144);
+        el.style.setProperty("--field-height", "160px");
+        check(dir + " no rows tall minimum", r(el).height, 160);
+        el.style.lineHeight = "30px";
+        check(dir + " no rows larger line height", r(el).height, 180);
+        el.style.lineHeight = "24px";
+        el.style.removeProperty("--field-height");
+        check(dir + " no rows reset", r(el).height, 144);
+        el.style.removeProperty("line-height");
+        el.rows = 4;
       }
       for (const [i, link] of all("#links a").entries()) {
         const expected = [7, steps, 9][i];
@@ -326,6 +346,15 @@ function measure(cases) {
   check("hidden first sibling", r(iconButton).width, 32);
   root.style.removeProperty("--layout-factor");
   root.removeAttribute("data-spacing");
+  for (const el of all("#multiline textarea")) {
+    el.removeAttribute("rows");
+    el.style.setProperty("--field-height", "160px");
+    el.style.lineHeight = "24px";
+    check("classic six-line minimum", r(el).height, 144);
+    el.style.removeProperty("line-height");
+    el.style.removeProperty("--field-height");
+    el.rows = 4;
+  }
   for (const key of ["gap", "paddingInlineStart", "paddingInlineEnd", "height"]) check("undo " + key, parseFloat(style(linked)[key]), parseFloat(style(classic)[key]));
   for (const dir of ["ltr", "rtl"]) {
     root.dir = dir;
