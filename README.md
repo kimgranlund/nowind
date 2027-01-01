@@ -233,7 +233,7 @@ Start a new theme with `data-spacing="linked"` on the root. For an existing page
 </div>
 ```
 
-At a 16px base, the first button stays at 32px high with 16px padding. Save has a 32px minimum and 8px padding. The toolbar has a 40px minimum and 10px padding in each button. Set `--control-part-gap-units: 3` there for 15px between a glyph and its label. Set `--layout-factor: 0.75` for 6px between buttons. Remove the declarations to follow the parent. Remove the attribute to undo the migration. Keep `gap-2` for exactly two text steps and `px-4` for four. For a local type size, set `font-size` and the `scope` class together.
+At a 16px base, the first button stays at 32px high with 16px padding. Save has a 32px minimum and 8px padding. The toolbar has a 40px minimum and 10px padding in each button. Set `--control-part-gap-units: 3` there for 15px between a glyph and its label. Set `--layout-factor: 0.75` for 6px between buttons. Remove the declarations to follow the parent. Remove the attribute to undo the migration. Keep `gap-2` for exactly two text steps and `px-4` for four. Row and Column use linked spacing around controls and fields when you omit `gap` or set it to `auto`. Explicit values stay fixed, including `none` (zero), `sm` (four text steps) and `lg` (eight). For a local type size, set `font-size` and the `scope` class together.
 
 A local `--button-height: 40px` or `--field-height: 40px` sets that control’s minimum, makes its inner unit 5px and leaves siblings alone. This applies to individual native controls, recipes and rendered controls. Use `--control-height-steps` on a region to change all of them together.
 

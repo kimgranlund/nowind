@@ -310,11 +310,13 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         if (parts.length < 2) continue;
         const local = token === "--control-part-gap" && el.matches("button") ? "--button-gap" :
           token === "--control-gap" && !row ? "--button-row-gap" : "";
-        probe.style.width = token ? (local && c.getPropertyValue(local)) || c.getPropertyValue(token) : "0px";
+        const explicit = row && el.dataset.nwGap !== "auto" && [...el.classList].find(cls => /^gap-\d+$/.test(cls));
+        probe.style.width = explicit ? `calc(${explicit.slice(4)} * ${c.getPropertyValue("--step")})` :
+          token ? (local && c.getPropertyValue(local)) || c.getPropertyValue(token) : "0px";
         const want = R(probe).width;
         const gap = column ? c.rowGap : c.columnGap;
         const check = (actual) => {
-          if (Math.abs(actual - want) > 0.1) out.push({ rule: "linked-spacing", where: where(el), detail: `${token || "joined"}: ${actual.toFixed(2)}px (want ${want.toFixed(2)}px)` });
+          if (Math.abs(actual - want) > 0.1) out.push({ rule: "linked-spacing", where: where(el), detail: `${explicit || token || "joined"}: ${actual.toFixed(2)}px (want ${want.toFixed(2)}px)` });
         };
         check(px(gap));
         // An extra margin can double the visible gap even when CSS gap is correct.

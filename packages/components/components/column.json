@@ -18,6 +18,7 @@
     "gap": {
       "type": "enum",
       "values": [
+        "auto",
         "none",
         "3xs",
         "2xs",
@@ -26,8 +27,8 @@
         "md",
         "lg"
       ],
-      "default": "sm",
-      "description": "The space between children, a step on the space scale."
+      "default": "auto",
+      "description": "Auto uses four text steps, or the linked spacing between fields when present. An explicit size keeps its step count."
     },
     "align": {
       "type": "enum",
@@ -73,6 +74,7 @@
     "class": "flex flex-col",
     "variants": {
       "gap": {
+        "auto": "gap-4",
         "none": "gap-0",
         "3xs": "gap-1",
         "2xs": "gap-2",
@@ -108,7 +110,8 @@
     },
     "slot": "children",
     "attrs": {
-      "data-nw-layout": "column"
+      "data-nw-layout": "column",
+      "data-nw-gap": "{gap|gap=auto}"
     }
   },
   "states": {},

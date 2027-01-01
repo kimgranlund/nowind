@@ -18,6 +18,7 @@
     "gap": {
       "type": "enum",
       "values": [
+        "auto",
         "none",
         "3xs",
         "2xs",
@@ -26,8 +27,8 @@
         "md",
         "lg"
       ],
-      "default": "sm",
-      "description": "The space between children."
+      "default": "auto",
+      "description": "Auto uses four text steps, or the linked spacing between controls when present. An explicit size keeps its step count."
     },
     "justify": {
       "type": "enum",
@@ -74,6 +75,7 @@
     "class": "flex",
     "variants": {
       "gap": {
+        "auto": "gap-4",
         "none": "gap-0",
         "3xs": "gap-1",
         "2xs": "gap-2",
@@ -114,7 +116,8 @@
     },
     "slot": "children",
     "attrs": {
-      "data-nw-layout": "row"
+      "data-nw-layout": "row",
+      "data-nw-gap": "{gap|gap=auto}"
     }
   },
   "states": {},

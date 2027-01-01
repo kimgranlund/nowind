@@ -30,6 +30,9 @@ function page() {
     component("button", { label: "Add", icon: "plus", endIcon: "plus" }),
     component("button", { label: "Add" }),
   ];
+  const layouts = [undefined, "auto", "none", "3xs", "2xs", "xs", "sm", "md", "lg"].map((gap, i) =>
+    component("row", { gap, children: [controls[2], controls[5]] }) +
+    component("column", { gap, children: [text({}, "a" + i), text({}, "b" + i)] })).join("");
   return `<!doctype html><style>${read(core + "/nowind.all.min.css")}</style>
   <main><div id="legacy" class="scope" style="font-size:16px">${action("")}</div>
   <div id="profile" class="scope" data-spacing="linked">
@@ -47,6 +50,16 @@ function page() {
     <div id="more">${["number-field", "password-field", "combobox", "select", "tag-input", "button-group", "split-button"].map(id => component(id)).join("")}</div>
     <div id="invite">${renderTree(pattern.tree, contracts, { data: pattern.data })}</div>
     <div id="runtime"></div>
+    <template id="extra">
+      <div id="layouts">${layouts}</div>
+      <div id="narrow" style="width:130px">${text({ prefix: "Verrechnungskonto", suffix: "Einzeltransaktionsbetrag", value: "123456789" }, 5)}</div>
+      <div id="conditional" style="--control-thirds:1">${text({ endIcon: "minus" }, 6)}</div>
+      <form id="plain">
+        <label for="amount">Amount</label><input id="amount">
+        <label for="option">Option</label><select id="option"><option>One</option></select>
+        <div><label for="wrapped">Wrapped</label><input id="wrapped"></div>
+      </form>
+    </template>
     <div role="toolbar" aria-label="Edit" style="--control-height-steps:10;--control-part-gap-units:3">${action("")}${action("")}</div>
     <button class="h-8 px-4 gap-2">Literal</button>
   </div></main>`;
@@ -108,7 +121,7 @@ function measure(cases) {
       }
       for (const el of all("[data-nw-field]")) check("label gap", parseFloat(style(el).gap), expected.fieldLabelGap);
       for (const el of all("[data-nw-joined]")) check("joined", gap(el.children[0], el.children[1]), 0);
-      check("invite row", parseFloat(style(one("#invite [data-nw-layout=row]")).gap), expected.controlGap);
+      check("invite row keeps xs", parseFloat(style(one("#invite [data-nw-layout=row]")).gap), 3 * i.bodyPx / 4);
     }
   }
   name = "inheritance";
@@ -167,6 +180,51 @@ function measure(cases) {
   }
   root.className = "scope";
   root.style.cssText = "font-size:16px";
+  root.append(one("#extra").content);
+  root.style.setProperty("--layout-factor", "1.25");
+  for (const layout of ["row", "column"]) {
+    const auto = layout === "row" ? 10 : 20;
+    const expected = [auto, auto, 0, 4, 8, 12, 16, 24, 32];
+    for (const [i, el] of all(`#layouts [data-nw-layout=${layout}]`).entries()) {
+      check(layout + " gap " + i, parseFloat(style(el).gap), expected[i]);
+      const [a, b] = el.children;
+      check(layout + " edges " + i, layout === "row" ? gap(a, b) : r(b).top - r(a).bottom, expected[i]);
+    }
+  }
+  for (const label of all("#plain label")) check(label.htmlFor, r(label.control).top - r(label).bottom, 4);
+  check("plain groups", r(one("#plain label[for=option]")).top - r(one("#amount")).bottom, 20);
+  const narrow = one("#narrow"), editor = one("#field5");
+  for (const dir of ["ltr", "rtl"]) {
+    narrow.dir = dir;
+    for (const w of [130, 200, 360]) {
+      narrow.style.width = w + "px";
+      check("affixes fit " + w, +(narrow.scrollWidth <= w + 1), 1);
+      check("editable value " + w, +(r(editor).width >= 40), 1);
+    }
+    editor.focus();
+    editor.select();
+    check("editable selection", editor.selectionEnd - editor.selectionStart, editor.value.length);
+  }
+  const trail = one("#conditional .icon"), input = one("#field6"), before = r(input).width;
+  trail.classList.add("hidden");
+  check("hidden icon", r(trail).width, 0);
+  check("trailing thirds", parseFloat(style(input.parentElement).paddingInlineEnd), 38 / 3);
+  check("space returned", r(input).width - before, 20 + 8 + 8 - 38 / 3);
+  trail.classList.remove("hidden");
+  check("visible again", r(input).width, before);
+  const iconButton = one("#squares button"), glyph = iconButton.firstElementChild;
+  iconButton.insertAdjacentHTML("beforeend", "<span hidden>Add</span>");
+  for (const [size, width] of [["medium", 20], ["large", 24], ["small", 16]]) {
+    glyph.dataset.nwGlyph = size;
+    check(size + " actual glyph", r(glyph).width, width);
+    check(size + " named square", r(iconButton).width, 32);
+    check(size + " centered", r(glyph).left - r(iconButton).left, (32 - width) / 2);
+  }
+  iconButton.lastElementChild.hidden = false;
+  iconButton.lastElementChild.className = "hidden";
+  iconButton.prepend(iconButton.lastElementChild);
+  check("hidden first sibling", r(iconButton).width, 32);
+  root.style.removeProperty("--layout-factor");
   root.removeAttribute("data-spacing");
   for (const key of ["gap", "paddingInlineStart", "height"]) check("undo " + key, parseFloat(style(linked)[key]), parseFloat(style(classic)[key]));
   linked.dataset.spacing = "linked";
@@ -229,6 +287,22 @@ test("linked-spacing-examples-v1, native controls, recipes, contracts and rollba
     assert.ifError(exceptionDetails?.exception?.description);
     assert.ok(result.value.count > 260);
     assert.deepEqual(result.value.errors.slice(0, 15), []);
+    // Load the same geometry audit as the Docs page. Explicit counts and linked
+    // defaults must both pass, and drift on either must be reported.
+    const audits = read("apps/docs/shared/site.js").split("// Audits:")[1].split("// Layout audit")[0];
+    const findings = await send("Runtime.evaluate", { expression: `
+      document.documentElement.dataset.audit = "geometry";
+      document.querySelector("#profile").dataset.spacing = "linked";
+      // Audits:${audits}
+      (() => {
+        const drift = () => window.nowindRunGeometryAudit().filter(x => x.rule === "linked-spacing");
+        const before = drift();
+        const rows = document.querySelectorAll("#layouts [data-nw-layout=row]");
+        rows[0].style.gap = rows[2].style.gap = "30px";
+        return [before, drift().length];
+      })()`, returnByValue: true });
+    assert.ifError(findings.exceptionDetails?.exception?.description);
+    assert.deepEqual(findings.result.value, [[], 2]);
     await send("Runtime.evaluate", { expression: 'document.querySelector("#parts button").focus()' });
     for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
     const focus = await send("Runtime.evaluate", { expression: 'document.activeElement.matches("#field3:focus-visible")' });

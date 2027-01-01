@@ -9,9 +9,11 @@ const visible = ":not([hidden], .hidden)";
 const edge = ':is(.icon, svg, [data-nw-control="nested"])';
 
 function ends(box) {
+  // Also match visibility on the icon directly. Chromium can otherwise keep
+  // stale padding when only the filter inside :nth-child changes.
   return [
-    `${box}:where(:has(> ${edge}:nth-child(1 of ${visible}))) { padding-inline-start: var(--control-icon-padding); }`,
-    `${box}:where(:has(> ${edge}:nth-last-child(1 of ${visible}))) { padding-inline-end: var(--control-icon-padding); }`,
+    `${box}:where(:has(> ${edge}${visible}:nth-child(1 of ${visible}))) { padding-inline-start: var(--control-icon-padding); }`,
+    `${box}:where(:has(> ${edge}${visible}:nth-last-child(1 of ${visible}))) { padding-inline-end: var(--control-icon-padding); }`,
   ];
 }
 function square(box) {
@@ -26,13 +28,15 @@ export function linkedDefaults(buttons, fields) {
     ...ends(button),
     `${button} > :where(svg) { width: var(--icon-medium); height: var(--icon-medium); flex: none; }`,
     ':where([role="toolbar"]) { display: flex; flex-wrap: wrap; }',
-    // Text beside an icon also satisfies :only-child. Let the button grow with
-    // its contents. A lone medium glyph plus its clearance is square.
-    `${button}:where([aria-label], [aria-labelledby]):where(:has(> :is(i, .icon, svg):only-child${visible})) { inline-size: auto; min-inline-size: var(--control-height); padding-inline: max(0px, var(--medium-icon-clearance)); flex: none; }`,
+    // Center a lone visible glyph regardless of size. Anonymous text nodes also
+    // match this selector, so keep the intrinsic width when the name is visible.
+    `${button}:where([aria-label], [aria-labelledby]):where(:has(> :is(i, .icon, svg)${visible}):not(:has(> ${visible} ~ ${visible}))) { inline-size: auto; min-inline-size: var(--control-height); padding-inline: 0; flex: none; }`,
     `:where(${fields}, select:not([multiple], [size])) { ${localSize("field")}; border-radius: var(--field-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); }`,
     `:where(div:not([class], [role]):has(> :is(button, input[type="button"], input[type="submit"])), [role="toolbar"]) { align-items: center; gap: var(--button-row-gap, var(--control-gap)); }`,
     `:where(form:not([class])) { gap: var(--form-gap, var(--field-group-gap)); }`,
     `:where(label:not([class]):not(:has(input))) { margin-block-end: var(--label-gap, var(--field-label-gap)); }`,
+    // Direct children already have a grid gap. Cancel it only within a label/control pair.
+    `:where(form:not([class])) > :where(label[for]:not([class])) + :where(${fields}, select, textarea) { margin-block-start: calc(0px - var(--form-gap, var(--field-group-gap))); }`,
   ]);
 }
 
@@ -41,7 +45,7 @@ export function linkedDefaults(buttons, fields) {
 export function linkedIcons() {
   const child = ':is(button, [data-nw-control], :has(> input)) > :is(.icon, svg)';
   return scope([
-    `${child}[hidden] { display: none; }`,
+    `${child}:is([hidden], .hidden) { display: none; }`,
     `${child} { width: var(--icon-medium); height: var(--icon-medium); margin: 0; padding: 0; flex: none; }`,
     ...["small", "large"].map((size) => `${child}[data-nw-glyph="${size}"] { width: var(--icon-${size}); height: var(--icon-${size}); }`),
   ]);
@@ -65,8 +69,13 @@ export function linkedControls(pack) {
     `${select} { padding-inline-end: var(--control-icon-padding); }`,
     `${select}::picker-icon { align-self: center; inline-size: var(--icon-small); block-size: var(--icon-small); mask-size: contain; }`,
     ...(recipes ? [] : [
-      '[data-nw-layout="row"]:has(> :is([data-nw-control], [data-nw-field], [data-nw-joined]), > [data-a2ui-node] > :is([data-nw-control], [data-nw-field], [data-nw-joined])) { gap: var(--control-gap); }',
-      '[data-nw-layout="column"]:has(> [data-nw-field], > [data-a2ui-node] > [data-nw-field]) { gap: var(--field-group-gap); }',
+      '[data-nw-layout="row"][data-nw-gap="auto"]:has(> :is([data-nw-control], [data-nw-field], [data-nw-joined]), > [data-a2ui-node] > :is([data-nw-control], [data-nw-field], [data-nw-joined])) { gap: var(--control-gap); }',
+      '[data-nw-layout="column"][data-nw-gap="auto"]:has(> [data-nw-field], > [data-a2ui-node] > [data-nw-field]) { gap: var(--field-group-gap); }',
+      // Keep the editor usable on narrow screens. Long affixes can break and
+      // move onto their own line instead of consuming the input's last pixels.
+      '[data-nw-control="field"]:has(> [data-nw-affix]) { flex-wrap: wrap; }',
+      '[data-nw-control="field"] > [data-nw-affix] { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }',
+      '[data-nw-control="field"]:has(> [data-nw-affix]) > input { flex-basis: 6ch; min-inline-size: min(6ch, 100%); }',
       '[data-nw-field] { gap: var(--field-label-gap); min-inline-size: 0; }',
       ':is([data-nw-control="nested"], [data-nw-actions] button:not([popover] *)) { --control-height-steps: 6; --control-height: var(--nested-height); }',
       '[data-nw-actions] > :has(> button[aria-haspopup="menu"]) { display: flex; }',

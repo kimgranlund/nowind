@@ -239,6 +239,9 @@
             "element": "span",
             "when": "prefix",
             "class": "fg-neutral-11",
+            "attrs": {
+              "data-nw-affix": true
+            },
             "text": "{prefix}"
           },
           {
@@ -285,6 +288,9 @@
             "element": "span",
             "when": "suffix",
             "class": "fg-neutral-11",
+            "attrs": {
+              "data-nw-affix": true
+            },
             "text": "{suffix}"
           },
           {
