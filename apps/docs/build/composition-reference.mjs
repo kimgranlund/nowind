@@ -14,33 +14,53 @@ const details = (label, body) => `<details class="group min-w-0">
   <div class="flex flex-col gap-3 pt-2">${body}</div></details>`;
 const link = (name, url) => `<a class="fg-accent-1-11 hover:fg-neutral-12" href="${url}">${esc(name)}</a>`;
 
-// Only inspect actual attributes in the generated HTML. Code samples, scripts and
-// labels may contain literal style examples. A prefix alone cannot mark a copy
-// because the original may already use that prefix.
-function isolateAnchors(html) {
-  if (!html.includes("--anchor")) return html;
-  let prefix = "second-";
-  for (let n = 2; html.includes("--" + prefix); n++) prefix = "second" + n + "-";
-  const tags = /<!--[\s\S]*?-->|<(script|style|textarea|title)\b[^>]*>[\s\S]*?<\/\1\s*>|<[a-z](?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
-  return html.replace(tags, (tag, raw) => {
-    if (raw || tag.startsWith("<!--") || /\sdata-nw-anchor-copy(?=[\s>])/.test(tag.replace(/"[^"]*"|'[^']*'/g, ""))) return tag;
-    return tag.replace(/(\s[\w:-]+\s*=\s*)(["'])(.*?)\2/gs, (attr, name, quote, value) => {
-      if (!/^\sstyle\s*=/i.test(name)) return attr;
-      const css = value.replace(/((?:^|;)\s*--anchor\s*:\s*)--(?=[\w-])/g, "$1--" + prefix);
-      return css === value ? attr : name + quote + css + quote + " data-nw-anchor-copy";
-    });
+// Read only the opening tags in generated HTML. Preserve example code in
+// comments, labels and raw text, including the content of a textarea with an id.
+function mapTags(html, visit) {
+  const tags = /<!--[\s\S]*?-->|(<(script|style|textarea|title)\b(?:[^"'<>]|"[^"]*"|'[^']*')*>)([\s\S]*?<\/\2\s*>)|<[a-z](?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
+  return html.replace(tags, (tag, opening, raw, body) => {
+    if (tag.startsWith("<!--")) return tag;
+    return raw ? visit(opening) + body : visit(tag);
   });
 }
 
-// Rewrite references as well as their targets, including the floating chat's drag handle.
-// Field submission names stay intact. Radio groups need independent names in a shared form.
-export function secondInstance(html) {
-  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
-  const next = id => ids.has(id) ? "second-" + id : id;
-  return isolateAnchors(html).replace(/\s(?:id|for|list|form|aria-(?:controls|describedby|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)="[^"]*"/g,
-    attr => attr.replace(/"([^"]*)"/, (_, value) => '"' + value.split(" ").map(next).join(" ") + '"'))
-    .replace(/href="#([^"]+)"/g, (_, id) => 'href="#' + next(id) + '"')
-    .replace(/<input\b[^>]+>/g, input => input.includes('type="radio"') ? input.replace(' name="', ' name="second-') : input);
+// Choose the prefix from the original once. An author can use --second-pin
+// too, so the copy alone cannot tell us which names were already isolated.
+export function secondInstanceFor(source) {
+  const ids = new Set();
+  const attributes = /(\s([\w:-]+)\s*=\s*)(["'])(.*?)\3/gs;
+  const anchors = /((?:^|;)\s*--anchor\s*:\s*)--([\w-]+)/g;
+  const names = [];
+  mapTags(source, tag => {
+    for (const [, , name, , value] of tag.matchAll(attributes)) {
+      if (name === "id" && value) ids.add(value);
+      if (name === "id" || name === "name") names.push(value);
+      if (name.toLowerCase() === "style") {
+        for (const [, , anchor] of value.matchAll(anchors)) names.push(anchor);
+      }
+    }
+    return tag;
+  });
+  let prefix = "second-";
+  for (let n = 2; names.some(name => name.startsWith(prefix)); n++) prefix = "second" + n + "-";
+  const next = id => ids.has(id) ? prefix + id : id;
+  return html => mapTags(html, tag => {
+    const radio = /^<input\b/i.test(tag) && /\stype=["']radio["']/i.test(tag);
+    return tag.replace(attributes, (attr, start, name, quote, value) => {
+      let copy = value;
+      if (name.toLowerCase() === "style") {
+        copy = value.replace(anchors,
+          (declaration, before, anchor) => anchor.startsWith(prefix) ? declaration : before + "--" + prefix + anchor);
+      } else if (/^(?:id|for|list|form|aria-(?:controls|describedby|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)$/.test(name)) {
+        copy = value.split(" ").map(next).join(" ");
+      } else if ((name === "href" || name === "xlink:href") && value.startsWith("#")) {
+        copy = "#" + next(value.slice(1));
+      } else if (radio && name === "name" && !value.startsWith(prefix)) {
+        copy = prefix + value;
+      }
+      return start + quote + copy + quote;
+    });
+  });
 }
 
 function example(c, guide, ui) {
@@ -57,7 +77,8 @@ ${setup}
 ${c.html}
 </body>
 </html>`;
-  const second = secondInstance(c.html);
+  const isolate = secondInstanceFor(c.html);
+  const second = isolate(c.html);
   const repeat = second !== c.html
     ? "Paste this fragment after the first example inside the same body. The second copy has its own identifiers."
     : "To show two instances, repeat the contents of the body.";

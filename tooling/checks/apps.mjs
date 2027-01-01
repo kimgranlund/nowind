@@ -17,7 +17,7 @@ export function check(root, { until } = {}) {
   const rel = (p) => relative(root, p);
 
   // 0. A page's own stylesheet (data-page-css) names no Nowind class: its rules are unlayered, so they would beat the
-  // utility of the same name wherever the site's chrome uses it (the site map's grid, for one).
+  // utility of the same name wherever the site's chrome uses it (a guide's grid, for one).
   {
     const bundle = readFileSync(join(root, "packages/core/dist", "nowind.min.css"), "utf8");
     const nowindClasses = new Set([...bundle.matchAll(/\.([a-zA-Z][\w-]*)(?![\w\\-])/g)].map((m) => m[1]));
@@ -257,20 +257,13 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
     if (on?.[0].replace(/\s+/g, " ").trim() !== "on: workflow_dispatch:") errors.push(`${file}: starts by something besides a person (workflow_dispatch alone); its answers are paid for.`);
     if (!/^    if: github\.ref == 'refs\/heads\/main'$/m.test(yml) || !/^    environment: cloudflare$/m.test(yml)) errors.push(`${file}: its job runs off main or outside the environment cloudflare.`);
   }
-  // 11. The home page, and the chrome every page has (the header, site map and footer) as a page in the site map
-  // has it, its own link marked, pass the page lint but for the choices below, each made on purpose and found once on
+  // 11. The home page, and the chrome every page has (the header and footer) as a page in a section has it, the
+  // section's link marked, pass the page lint but for the choices below, each made on purpose and found once on
   // a page: any other finding fails, and so does a line here that no longer names one.
   {
     const CHOICES = [
-      ["dialog: corner rounded-none", "h-dvh", "the site map fills the viewport, so it has no corner"],
-      ["dialog: padding p-0", "h-dvh", "the site map's header and columns pad themselves, so their rule runs edge to edge"],
-      ["dialog title text is text-base", "<h3 class=\"inline-flex items-center w-fit py-1", "a group's heading is a row as its pages are, so the columns share their baselines"],
-      ["<button> is sized by padding", "", "a site map tab is a row as the pages beside it are, and a row is padded so a name that wraps grows it"],
-      ["tab: height min-h-0", "w-fit py-1", "a site map tab, for the same reason"],
-      ["tab: padding py-1 px-0", "w-fit py-1", "a site map tab, for the same reason"],
       ["figure text is text-lg", "font-extrabold", "the wordmark fits one control row"],
       ["sets text-sm but has no kind", "<code class=\"block", "a code block takes the docs' code frames' size, which the size contract doesn't list"],
-      ["title text is text-base", "<a class=\"inline-flex items-center w-fit py-1", "the current page's link in the site map is bold on a row as the others are"],
     ];
     // These exceptions apply only to the product proof, not the shared chrome or hand pages.
     const PRODUCT = [
@@ -321,7 +314,7 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
   ["home page that breaks a rule of the page lint", "apps/docs/index.html", (s) => s.replace("text-lg state hover:border-neutral-7", "text-lg hover:bg-accent-1-4 hover:border-neutral-7"), "the page lint finds: <a> tints its fill"],
-  ["site map's current link that breaks a rule of the page lint", "apps/docs/components.html", (s) => s.replace(/(<a [^>]*aria-current="page"[^>]*class=")inline-flex/, "$1hover:bg-accent-1-4 inline-flex"), "components.html's chrome: the page lint finds: <a> tints its fill"],
+  ["header's current link that breaks a rule of the page lint", "apps/docs/components.html", (s) => s.replace('<a class="fg-neutral-12 no-underline font-medium"', '<a class="hover:bg-accent-1-4 fg-neutral-12 no-underline font-medium"'), "components.html's chrome: the page lint finds: <a> tints its fill"],
   ["second home page code block, which a listed choice would hide", "apps/docs/index.html", (s) => s.replace('<code class="block p-6', '<code class="block mb-2 text-sm">x</code><code class="block p-6'), "the page lint finds again: <code"],
   ["home page choice that no longer applies", "apps/docs/index.html", (s) => s.replace('<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 text-sm ', '<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 '), 'the page lint no longer finds "sets text-sm but has no kind"'],
   ["changelog page that ends a bold name at an asterisk in its code", "apps/docs/build/templates.mjs", (s) => s.replace("first.match(/^\\*\\*((?:`[^`]+`|[^*`]|`(?![^`]*`))+?)", "first.match(/^\\*\\*([^*]+?)"), "read_releases reads a wrapped"],
@@ -460,7 +453,7 @@ export const BREAKS = [
   ["pattern loses its approved introduction", "apps/docs/docs/p-pricing.html", s => s.replace("Use the same billing unit", "Use the wrong billing unit"), "approved introductions and example notes reach both reference formats"],
   ["catalog dependency points to the wrong page", "apps/docs/build/composition-tree.mjs", s => s.replace('contract.docs ?? component', 'contract.docs ?? "missing"'), "composition paths and dependencies match the catalog and agent index"],
   ["dashboard loses a header omission", "apps/docs/docs/b-dashboard.md", s => s.replace("Omitted · crumbs, share, more", "Omitted · crumbs"), "block embeds preserve overrides, omissions and local data"],
-  ["radio groups shared by two instances", "apps/docs/build/composition-reference.mjs", s => s.replace('name="second-', 'name="'), "second copies keep local references and radio groups separate"],
+  ["radio groups shared by two instances", "apps/docs/build/composition-reference.mjs", s => s.replace('copy = prefix + value;', 'copy = value;'), "second copies keep local references and radio groups separate"],
   ["a copied chart points at the original tooltip", "apps/docs/docs/w-stocks.md", s => s.replace('interestfor="second-', 'interestfor="'), "copied widgets isolate their radio groups, tooltip targets and CSS anchors"],
   ["widget Markdown points to the editable tree for execution", "apps/docs/docs/w-metric.md", s => s.replace("packages/catalogs/dist/nowind.catalog.json", "packages/patterns/widgets/metric.json"), "composition paths and dependencies match the catalog and agent index"],
   ["copied chart reuses the original anchor", "apps/docs/docs/w-stocks.md", s => s.replace("--anchor: --second-doc-", "--anchor: --doc-"), "copied widgets isolate their radio groups, tooltip targets and CSS anchors"],
@@ -476,11 +469,14 @@ export const BREAKS = [
   ["widget preview stops stacking", "apps/docs/docs/w-calendar.html", s => s.replace('data-example class="tier-product overflow-x-auto">\n<div class="flex flex-col gap-6">', 'data-example class="tier-product overflow-x-auto">\n<div class="flex flex-row gap-6">'), "composition pages share sections, copy and links with Markdown"],
   ["large metric loses its chart gap", "apps/docs/docs/w-metric.html", s => s.replace('flex flex-col gap-4"><div class="flex flex-col gap-0 px-6', 'flex flex-col gap-0"><div class="flex flex-col gap-0 px-6'), "large Metric separates the average from the top tick"],
   ["Avatar picture lacks its fallback helper", "apps/docs/build/examples-graphics.mjs", s => s.replace("controls: true,", "controls: false,"), "Avatar adds the controls helper only to the picture"],
-  ["copied anchor gets a second prefix", "apps/docs/build/composition-reference.mjs", s => s.replace(' + " data-nw-anchor-copy";', ';'), "anchor isolation handles either quote style and leaves isolated names alone"],
-  ["only Docs anchor names get isolated", "apps/docs/build/composition-reference.mjs", s => s.replace('(?=[\\w-])', '(?=doc-)'), "second copies isolate CSS anchor names beyond Docs widgets"],
-  ["copy collides with an authored anchor", "apps/docs/build/composition-reference.mjs", s => s.replace('html.includes("--" + prefix)', 'false'), "copies isolate authored second-prefixed anchors without rewriting code or labels"],
+  ["copied anchor gets a second prefix", "apps/docs/build/composition-reference.mjs", s => s.replace('anchor.startsWith(prefix)', 'false'), "anchor isolation handles either quote style and leaves isolated names alone"],
+  ["only Docs anchor names get isolated", "apps/docs/build/composition-reference.mjs", s => s.replace('--([\\w-]+)', '--(doc-[\\w-]+)'), "second copies isolate CSS anchor names beyond Docs widgets"],
+  ["copy collides with an authored anchor", "apps/docs/build/composition-reference.mjs", s => s.replace('names.some(name => name.startsWith(prefix))', 'false'), "copies isolate authored second-prefixed anchors without rewriting code or labels"],
   ["Icon button loses its toolbar wiring", "apps/docs/build/component_docs.mjs", s => s.replace('${TOOLBAR_SCRIPT}', '${CONTROLS_SCRIPT}'), "Icon button needs controls only in its toolbar example"],
   ["every Agent toolbar button becomes a Tab stop", "apps/docs/build/examples-conversation.mjs", s => s.replace('button === active ? 0 : -1', 'button === active ? 0 : 0'), "Agent toolbars share local keyboard behavior in live and copied examples"],
+  ["App shell loses message navigation", "apps/docs/build/block_docs.mjs", s => s.replace('${AGENT_TOOLBARS}', ''), "App shell wires Message actions in the preview and both copies"],
+  ["self-closing anchor skips isolation", "apps/docs/build/composition-reference.mjs", s => s.replace('if (tag.startsWith', 'if (tag.endsWith("/>") || tag.startsWith'), "self-closing anchors stay isolated on a second pass and publish without metadata"],
+  ["model list opens without moving focus", "apps/docs/build/examples-conversation.mjs", s => s.replace('if (menu.matches(":popover-open")) focusSelected();', 'if (menu.matches(":popover-open")) return;'), "Composer and Agent sessions focus the selected model and let Tab leave"],
   ["widget preview adds a second frame", "apps/docs/docs/w-calendar.html", s => s.replace('data-example class="tier-product overflow-x-auto"', 'data-example class="tier-product p-4 overflow-x-auto"'), "composition pages share sections, copy and links with Markdown"],
   ["guide card points to the wrong page", "apps/docs/docs/docs-home.html", s => s.replace('href="palette-seeds.html" class="flex items-start', 'href="themes.html" class="flex items-start'), "every feature guide has an overview link and a search entry"],
   ["widget loses its search kind", "apps/docs/shared/search.json", s => s.replace('"docs/w-weather.html", "Widget"', '"docs/w-weather.html", "Block"'), "the search index lists each widget with its summary"],
@@ -491,10 +487,26 @@ export const BREAKS = [
   ["local accent omits scope", "apps/docs/docs/colour.html", s => s.replace('add the <code>scope</code> class', 'add the <code>palette</code> class'), "Color and Themes include the published accent steps"],
   ["missing release jump", "apps/docs/docs/changelog.html", s => s.replace(/href="#v([0-9-]+)">([0-9.]+)<\/a>/g, 'href="#wrong">$2</a>'), "every release has a dated entry and a jump link"],
   ["inline path loses break opportunities", "apps/docs/build/templates.mjs", s => s.replace('join("<wbr>")', 'join("")'), "inline paths offer breaks in WebKit and copied code stays intact"],
+  ["authored marker blocks isolation", "apps/docs/build/composition-reference.mjs", s => s.replace('if (tag.startsWith', 'if (tag.includes("data-nw-anchor-copy") || tag.startsWith'), "authored marker attributes do not bypass anchor isolation"],
+  ["textarea body gets rewritten", "apps/docs/build/composition-reference.mjs", s => s.replace('style|textarea|title', 'style|title'), "second copies update textarea targets without rewriting the sample inside"],
+  ["Escape propagates to the floating panel", "apps/docs/build/examples-conversation.mjs", s => s.replace('if (event.key === "Escape")', 'if (false)'), "Composer and Agent sessions focus the selected model and let Tab leave"],
+  ["Shift+Tab traps focus on the open trigger", "apps/docs/build/examples-conversation.mjs", s => s.replace('if (event.shiftKey) return menu.hidePopover();', ''), "Composer and Agent sessions focus the selected model and let Tab leave"],
+  ["selection leaves the old model label", "apps/docs/build/examples-conversation.mjs", s => s.replace('textContent = option.dataset.value;', 'textContent = "Fast";'), "Composer and Agent sessions focus the selected model and let Tab leave"],
+  ["SVG link points at the original", "apps/docs/build/composition-reference.mjs",
+    s => s.replace(' || name === "xlink:href"', ''), "copy prefixes ignore prose and preserve SVG and empty fragment links"],
+  // Run the browser break wherever the component suite drives Chrome.
+  ...(process.env.GITHUB_JOB === "gates" || process.env.NOWIND_CHROME ? [
+    ["Escape closes the outer chat with the model list", "apps/docs/docs/p-floating-agent-session.md",
+      s => s.replace('if (event.key === "Escape") {', 'if (event.key === "Escape") { trigger.closest("[popover]").hidePopover();'),
+      "Floating agent session selects a model and closes its popovers in order"],
+    ["Shift+Tab from the trigger enters the list instead of leaving", "apps/docs/docs/p-floating-agent-session.md",
+      s => s.replace("if (event.shiftKey) return menu.hidePopover();", ""),
+      "Floating agent session selects a model and closes its popovers in order"],
+  ] : []),
 ];
 
 // The chat's, the gateway's and the Signals fixture's unit tests are this suite's alone.
-const OWN = [...CHECKERS, "apps/docs/build/reference-pages.test.mjs", "apps/docs/build/composition-reference.test.mjs", "tooling/checks/component-reference.test.mjs", "apps/docs/build/component-actions.test.mjs", "apps/docs/build/field-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/chat.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/serve.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
+const OWN = [...CHECKERS, "tooling/checks/model-picker.test.mjs", "apps/docs/build/reference-pages.test.mjs", "apps/docs/build/composition-reference.test.mjs", "tooling/checks/component-reference.test.mjs", "apps/docs/build/component-actions.test.mjs", "apps/docs/build/field-reference.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/markdown.test.mjs", "tooling/checks/chat.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/serve.test.mjs", "tooling/checks/studio-server.test.mjs", "apps/signals-prototype/tests/stream.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS: OWN };
 

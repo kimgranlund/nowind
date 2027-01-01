@@ -22,7 +22,7 @@ import { popups } from "./examples-popups.mjs";
 import { wayfinding } from "./examples-wayfinding.mjs";
 import { navigation } from "./examples-navigation.mjs";
 import { composites } from "./examples-composites.mjs";
-import { agentToolbar, conversation } from "./examples-conversation.mjs";
+import { agentToolbar, conversation, modelPicker } from "./examples-conversation.mjs";
 import { evidence } from "./examples-evidence.mjs";
 import { activity } from "./examples-activity.mjs";
 import { status } from "./examples-status.mjs";
@@ -209,13 +209,7 @@ document.querySelectorAll("[data-composer]:not([data-composer-ready])").forEach(
     });
     s.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (!e.repeat) s.click(); } });
   }
-  form.addEventListener("click", (e) => {
-    const opt = e.target.closest('[role="option"]');
-    if (!opt) return;
-    for (const o of opt.parentElement.querySelectorAll('[role="option"]')) { o.setAttribute("aria-selected", o === opt); o.querySelector("[data-check]")?.classList.toggle("invisible", o !== opt); }
-    form.querySelector("[data-chosen]").textContent = opt.dataset.value;
-    opt.closest("[popover]").hidePopover();
-  });
+  (${modelPicker})(form);
   sync();
 });
 </script>`;

@@ -24,10 +24,10 @@ export function agentToolbar(bar) {
   });
 }
 
-// Serialize both handlers into the live picker and each standalone Utility example.
-export function agentExample(handler) {
+// Serialize the handlers into the live picker and each standalone Utility example.
+export function agentExample(...handlers) {
   return `root => {
-  (${handler})(root);
+  ${handlers.map(handler => `(${handler})(root);`).join("\n  ")}
   root.querySelectorAll("[role=toolbar]").forEach(${agentToolbar});
 }`;
 }
@@ -85,12 +85,33 @@ function compose(root) {
       context.setAttribute("aria-label", "Context: " + count + " of " + sources.length + " sources on");
     });
   }
+}
 
-  const trigger = form.querySelector("[aria-haspopup=listbox]");
-  const options = [...form.querySelectorAll("[role=option]")];
+// Use the same keyboard path in Composer and the two Agent session patterns.
+export function modelPicker(root) {
+  const trigger = root.querySelector("[aria-haspopup=listbox]");
+  if (!trigger) return;
+  const options = [...root.querySelectorAll("[role=option]")];
   const menu = options[0].closest("[popover]");
+  const focusSelected = () => menu.querySelector("[aria-selected=true]").focus();
   menu.addEventListener("toggle", () => {
-    if (menu.matches(":popover-open")) menu.querySelector("[aria-selected=true]").focus();
+    if (menu.matches(":popover-open")) focusSelected();
+  });
+  trigger.addEventListener("keydown", event => {
+    if (event.key !== "Tab" || !menu.matches(":popover-open")) return;
+    if (event.shiftKey) return menu.hidePopover();
+    event.preventDefault();
+    focusSelected();
+  });
+  menu.addEventListener("keydown", event => {
+    if (event.key !== "Escape" && event.key !== "Tab") return;
+    // Resume native Tab traversal from the toolbar, even inside a floating chat.
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    menu.hidePopover();
+    trigger.focus();
   });
   options.forEach((option, i) => {
     option.addEventListener("keydown", event => {
@@ -164,7 +185,7 @@ export function conversation(c, entry, { composer, drawnWith }) {
       "--accent-1-8": "Highlights the border when focus moves inside the form.",
       "--neutral-12": "Fills the Send button.",
     },
-    enhance: agentExample(compose),
+    enhance: agentExample(compose, modelPicker),
     cases: [
       {
         title: "New message",
@@ -183,7 +204,7 @@ export function conversation(c, entry, { composer, drawnWith }) {
       },
       {
         title: "Persistent sources",
-        note: "Open Context and toggle a switch with Space. Send clears the draft but keeps your choices. Open the model list and use the arrow keys and Enter to choose a model. Both menus work locally.",
+        note: "Open Context and toggle a switch with Space. Send clears the draft but keeps your choices. Open the model list to focus the current choice. Use the arrow keys and Enter to choose a model, or Escape to cancel. Tab leaves the list.",
         html: composer({ ident: "doc-sources", script: false }),
       },
     ],
