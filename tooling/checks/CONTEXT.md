@@ -12,6 +12,8 @@ Contents: [Checks and audits](#checks-and-audits) · [Evals](#evals)
 
 ## Checks and audits
 
+The apps check loads `tooling/checks/model-picker.test.mjs` through `tooling/checks/component-reference.test.mjs` in GitHub Actions against the built Floating agent session Markdown. It uses Chrome for native keyboard and popover behavior. To repeat it locally after the build, run `NOWIND_CHROME=/path/to/chrome node tooling/checks/model-picker.test.mjs`. The regular local check runs the browser test only when `NOWIND_CHROME` is set. With Chrome enabled, the apps self-test also breaks the first Escape in the built example to verify the browser test catches it. The handler tests run everywhere.
+
 For changes to Docs navigation or filtering, stage the site with `node tooling/build/pages.mjs review/pages`. With Python Playwright, WebKit and Chromium installed, run `python3 tooling/checks/docs-navigation.py review/pages` to verify no-script access, hidden targets, history, delayed fonts and narrow layouts. This browser probe runs separately from CI.
 
 The renderer tests in `packages/components/test/render.test.mjs` check that Image requires alt in the contract, generated types and A2UI validation, that the raw renderer preserves empty alternatives for decoration and older callers, and that a checked choice chip keeps its focus border. The component tests in `packages/components/test/chooser.test.mjs` check the chooser, protocol names and Studio recommendations. For a contract alternative, validate the original ID. In `contracts.mjs`, resolve it to the grouped Docs page when there is one and skip the link when the contract has no page. Keep Docs-only alternatives as reading links.

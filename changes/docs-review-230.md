@@ -1,0 +1,1 @@
+- **Escape closes one layer at a time in the [floating chat example](https://nowind.nonoun.io/site/docs/p-floating-agent-session.html).** Press Escape once to close the model list and return to its button. Press it again to close the chat.

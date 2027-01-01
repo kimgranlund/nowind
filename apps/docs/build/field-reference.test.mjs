@@ -56,11 +56,18 @@ test("Composer and Agent sessions focus the selected model and let Tab leave", (
     addEventListener(name, fn) { this[name] = fn; },
     focus() { focused = this; },
   });
-  const trigger = node();
-  const options = [node(), node()];
+  const label = { textContent: "Fast" };
+  const trigger = { ...node(), querySelector: () => label };
+  const options = ["Balanced", "Fast"].map((value, index) => ({
+    ...node(), dataset: { value }, selected: String(index === 1), hiddenCheck: index !== 1,
+    setAttribute(name, state) { assert.equal(name, "aria-selected"); this.selected = state; },
+    querySelector() {
+      return { classList: { toggle: (cls, hidden) => { assert.equal(cls, "invisible"); this.hiddenCheck = hidden; } } };
+    },
+  }));
   const menu = {
     ...node(), matches: () => open, hidePopover() { open = false; },
-    querySelector: selector => selector === "[aria-selected=true]" && options[1],
+    querySelector: selector => selector === "[aria-selected=true]" && options.find(o => o.selected === "true"),
   };
   options[0].closest = () => menu;
   modelPicker({ querySelector: () => trigger, querySelectorAll: () => options });
@@ -68,17 +75,43 @@ test("Composer and Agent sessions focus the selected model and let Tab leave", (
   assert.equal(focused, options[1]);
   options[1].keydown({ key: "ArrowDown", preventDefault() {}, stopPropagation() {} });
   assert.equal(focused, options[0]);
-  // Tab from an open list's trigger enters the list. Tab on an option leaves it.
-  trigger.focus();
-  let prevented = false;
-  trigger.keydown({ key: "Tab", preventDefault() { prevented = true; } });
-  assert.ok(prevented);
-  assert.equal(focused, options[1]);
-  menu.keydown({ key: "Tab" });
+
+  options[0].click();
   assert.equal(open, false);
   assert.equal(focused, trigger);
+  assert.equal(label.textContent, "Balanced");
+  assert.deepEqual(options.map(o => [o.selected, o.hiddenCheck]), [["true", false], ["false", true]]);
+
+  // Escape cancels without changing the choice or dismissing the outer chat.
+  open = true;
   menu.toggle();
+  assert.equal(focused, options[0]);
+  options[1].focus();
+  let prevented = false, stopped = false;
+  menu.keydown({ key: "Escape", preventDefault() { prevented = true; }, stopPropagation() { stopped = true; } });
+  assert.ok(prevented && stopped);
+  assert.equal(open, false);
   assert.equal(focused, trigger);
+  assert.equal(label.textContent, "Balanced");
+
+  // Only forward Tab from the open trigger enters the list. Neither exit
+  // cancels native focus traversal.
+  for (const shiftKey of [false, true]) {
+    open = true;
+    trigger.focus();
+    prevented = false;
+    trigger.keydown({ key: "Tab", shiftKey, preventDefault() { prevented = true; } });
+    assert.equal(prevented, !shiftKey);
+    assert.equal(open, !shiftKey);
+    assert.equal(focused, shiftKey ? trigger : options[0]);
+    open = true;
+    menu.toggle();
+    menu.keydown({ key: "Tab", shiftKey });
+    assert.equal(open, false);
+    assert.equal(focused, trigger);
+    menu.toggle();
+    assert.equal(focused, trigger);
+  }
 });
 
 test("Agent toolbars share local keyboard behavior in live and copied examples", () => {
