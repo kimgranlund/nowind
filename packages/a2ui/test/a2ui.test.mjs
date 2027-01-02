@@ -512,25 +512,40 @@ test("TagInput drops objects when adding and removing a bound tag", (t) => {
   same(saved, [["a", "b"], ["b"]]);
 });
 
+// What a redraw around a kept field asks of a node: its parent, its neighbours and its attributes.
+const inTree = (node, ...childNodes) => {
+  for (const c of childNodes) c.parentNode = node;
+  const put = (at) => (...more) => { const all = node.parentNode.childNodes; all.splice(all.indexOf(node) + at, 0, ...more); for (const m of more) m.parentNode = node.parentNode; };
+  return Object.assign(node, { childNodes, before: put(0), after: put(1), remove() { const all = node.parentNode.childNodes; all.splice(all.indexOf(node), 1); } });
+};
 // A surface of one component, on a stand-in that makes its fields anew at every draw, as innerHTML does.
 function fieldsOn(component, tags, props = {}, type = "text") {
   globalThis.CSS = { escape: String };
   const on = {}, sent = [], root = { activeElement: null };
-  let fields = [], gone = false;
+  let fields = [], gone = false, hidden = "";
   const attrs = {}, fire = (type, target) => { let stopped = false; for (const f of on[type]) if (!stopped) f({ type, target, stopImmediatePropagation() { stopped = true; } }); };
-  const wrap = { dataset: { a2uiNode: "root" }, querySelectorAll: (s) => fields.filter((f) => f.localName === s), querySelector: (s) => (/^\[|^\./.test(s) ? null : fields.find((f) => s.split(", ").some((t) => t.startsWith(f.localName))) ?? null) };
-  const make = () => tags.map((tag) => ({ localName: tag, tagName: tag.toUpperCase(), type, value: "Ada Love", selectionStart: 0, selectionEnd: 0, selectionDirection: "none", dataset: {}, matches: () => true, attributes: [], replaceWith(old) { fields[fields.indexOf(this)] = old; },
+  const around = (held) => ({ dataset: { a2uiNode: "root" }, localName: "div", attributes: [], querySelectorAll: (s) => held().filter((f) => f.localName === s), querySelector: (s) => (/^\[|^\./.test(s) ? null : held().find((f) => s.split(", ").some((t) => t.startsWith(f.localName))) ?? null) });
+  const wrap = inTree(around(() => fields)), box = { moved: false, level: 1 };
+  // What a template makes of the html: the component again, one element deeper when box.level is 2.
+  const template = () => {
+    const made = gone ? [] : make(), node = around(() => made), content = { querySelector: (s) => (s.startsWith("[data-a2ui-node=") && !gone ? node : null) };
+    inTree(content, inTree(node, ...(box.level === 2 ? [inTree({ localName: "p", attributes: [] }, ...made)] : made)));
+    for (const f of made) f.replaceWith = (kept) => { made[made.indexOf(f)] = kept; box.moved = true; };
+    return { content, set innerHTML(_) {} };
+  };
+  const make = () => tags.map((tag) => inTree({ localName: tag, tagName: tag.toUpperCase(), type, value: "Ada Love", disabled: hidden === tag, selectionStart: 0, selectionEnd: 0, selectionDirection: "none", dataset: {}, matches: () => true, attributes: [], getAttribute: () => null, setAttribute() {},
     closest: (s) => (s === "[data-a2ui-node]" ? wrap : s.split(", ").includes(tag) ? wrap : null),
     getRootNode: () => root, focus() { if (!this.disabled) root.activeElement = this; }, setSelectionRange(a, b, d) { Object.assign(this, { selectionStart: a, selectionEnd: b, selectionDirection: d }); } }));
-  const el = { addEventListener(t, f) { (on[t] ||= []).push(f); }, getRootNode: () => root, contains: (e) => e === el || fields.includes(e), querySelector: (s) => (s.startsWith("[data-a2ui-node=") ? wrap : null), querySelectorAll: () => [], get innerHTML() { return ""; }, set innerHTML(_) { const was = root.activeElement; if (was && was !== el) { if (was.commit) { was.value = was.commit; fire("input", was); } fire("change", was); } fields = gone ? [] : make(); if (was !== el) root.activeElement = null; },
+  const el = { addEventListener(t, f) { (on[t] ||= []).push(f); }, ownerDocument: { addEventListener(t, f) { (on[t] ||= []).push(f); }, createElement: template }, replaceChildren(content) { root.activeElement = null; fields = content.querySelector("[data-a2ui-node=").querySelectorAll(tags[0]); }, getRootNode: () => root, contains: (e) => e === el || fields.includes(e), querySelector: (s) => (s.startsWith("[data-a2ui-node=") ? wrap : null), querySelectorAll: () => [], get innerHTML() { return ""; }, set innerHTML(_) { const was = root.activeElement; if (was && was !== el) { if (was.commit) { was.value = was.commit; fire("input", was); } fire("change", was); fire("blur", was); } fields = gone ? [] : make(); wrap.childNodes = fields; for (const f of fields) f.parentNode = wrap; wrap.parentNode = el; el.childNodes = [wrap]; if (was !== el) root.activeElement = null; },
     style: { outline: "" }, removeEventListener(t, f) { on[t] = on[t].filter((g) => g !== f); }, removeAttribute(k) { delete attrs[k]; }, closest: () => ({ dataset: { a2uiNode: "outer" } }),
     hasAttribute: (k) => k in attrs, setAttribute(k, v) { attrs[k] = v; }, focus() { if ("tabindex" in attrs) root.activeElement = this; } };
   const s = new R.Surface(/** @type {any} */ (el), { catalog, contracts: lean.contracts }, { onAction: (a) => sent.push([a.name, a.context]), onError: (e) => assert.fail(e.join()) });
   s.apply({ createSurface: { surfaceId: "s", catalogId: "nowind" } });
   s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value: "Ada" } });
-  s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component, label: "Name", value: { path: "/v" }, ...props }] } });
+  s.apply({ updateComponents: { surfaceId: "s", components: [JSON.parse(JSON.stringify({ id: "root", component, label: "Name", value: { path: "/v" }, ...props }))] } });
+  on.blur ||= [];
   const key = (i, more) => { for (const f of on.keydown) f({ key: "Enter", target: fields[i], preventDefault() {}, ...more }); return sent.splice(0); };
-  return { root, key, el, attrs, blur: () => fire("blur", el),  data: s.data, type: (i, value) => { fields[i].value = value; fire("input", fields[i]); }, set: (value) => s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value } }), lose() { gone = true; }, press: (i) => { for (const f of on.click) f({ target: fields[i], preventDefault() {} }); return sent.splice(0); }, at: (i) => fields[i], redraw: () => s.apply({ updateDataModel: { surfaceId: "s", path: "/other", value: 1 } }) };
+  return { root, key, el, attrs, box, on, fire: (type, i, more) => { for (const f of on[type]) f({ type, target: fields[i], preventDefault() {}, ...more }); }, surface: s, blur: () => fire("blur", el),  data: s.data, type: (i, value) => { fields[i].value = value; fire("input", fields[i]); }, set: (value) => s.apply({ updateDataModel: { surfaceId: "s", path: "/v", value } }), lose() { gone = true; }, hide(tag) { hidden = tag; }, press: (i) => { for (const f of on.click) f({ target: fields[i], preventDefault() {} }); return sent.splice(0); }, at: (i) => fields[i], redraw: () => s.apply({ updateDataModel: { surfaceId: "s", path: "/other", value: 1 } }) };
 }
 test("a redraw keeps the focus on the same field, with its caret, and takes none it didn't have", () => {
   const f = fieldsOn("TextField", ["input", "input"]), old = f.at(1);
@@ -555,12 +570,55 @@ test("a date half typed when a redraw removes its field keeps the value the brow
 });
 test("a value set while its field has the focus stays, though removing the field ends its edit", () => {
   const f = fieldsOn("TextField", ["input"]);
-  f.at(0).focus(); f.type(0, "Bo"); const typed = f.data.v; f.set("Cy");
+  f.at(0).focus(); f.type(0, "Bo"); const typed = f.data.v; f.lose(); f.set("Cy");
   same([typed, f.data.v], ["Bo", "Cy"]);
 });
-test("a redraw keeps a number being typed, takes a number the data changed, and gives a date's focus to the surface", () => {
-  const typing = (type, was, more, now) => { const f = fieldsOn("TextField", ["input"], {}, type), old = f.at(0); old.focus(); Object.assign(old, { value: was, selectionStart: null, ...more }); if (now === undefined) f.redraw(); else f.set(now); return [f.root.activeElement === old, f.root.activeElement === f.at(0), f.root.activeElement === f.el]; };
-  same([typing("number", "Ada", { value: "", validity: { badInput: true } }), typing("number", "12"), typing("date", ""), typing("number", "1.50", {}, 1.5), typing("number", "0", {}, ""), typing("number", "", {}, "0")], [[true, true, false], [false, true, false], [false, false, true], [true, true, false], [false, true, false], [false, true, false]]);
+test("the field in use is never drawn again: it keeps what is typed in it, and takes a value the data changed", () => {
+  const f = fieldsOn("TextField", ["input"]), old = f.at(0);
+  old.focus(); f.type(0, "Ada!"); old.value = "Ada!?"; old.setSelectionRange(2, 2, "none"); let set = 0; old.setSelectionRange = () => { set++; }; f.redraw();
+  const kept = [f.at(0) === old, f.root.activeElement === old, old.value, set]; f.set("Bo");
+  same([kept, f.at(0) === old, old.value, set], [[true, true, "Ada!?", 0], true, "Bo", 1]);
+});
+test("a field whose surroundings changed moves into them, and keeps its focus and its caret", () => {
+  const f = fieldsOn("TextField", ["input"]), old = f.at(0);
+  old.focus(); old.setSelectionRange(1, 3, "none"); f.box.level = 2; f.redraw();
+  same([f.box.moved, f.at(0) === old, f.root.activeElement === old, old.selectionStart, old.selectionEnd], [true, true, true, 1, 3]);
+});
+test("a slider being dragged is never drawn again, also where it has no focus, and is once it is let go", () => {
+  const f = fieldsOn("Slider", ["input"], { min: 0, max: 9 }, "range"), old = f.at(0);
+  f.fire("pointerdown", 0); f.redraw(); const during = f.at(0) === old; f.fire("pointerup", 0); f.redraw();
+  same([during, f.at(0) === old], [true, false]);
+});
+test("a value the data changes while a word is composed waits for the word's end", async () => {
+  const f = fieldsOn("TextField", ["input"]), old = f.at(0);
+  old.focus(); f.type(0, "か"); f.fire("compositionstart", 0); f.set("app"); const during = old.value; f.fire("compositionend", 0); await new Promise((done) => setTimeout(done, 5));
+  same([during, old.value, f.at(0) === old], ["か", "app", true]);
+});
+test("a change an app makes from the blur a redraw sends is drawn after it, and not inside it", () => {
+  const f = fieldsOn("TextField", ["input", "button"]); let inside = 0, most = 0;
+  const draws = Object.getOwnPropertyDescriptor(f.el, "innerHTML"), log = [];
+  Object.defineProperty(f.el, "innerHTML", { get: draws.get, set(v) { most = Math.max(most, ++inside); draws.set.call(this, v); inside--; log.push("drawn"); } });
+  f.at(1).focus(); f.on.blur.push(() => { f.on.blur.length = 0; f.set("Bo"); }); f.redraw();
+  same([most, log.length, f.at(0).value], [1, 2, "Bo"]);
+});
+test("a surface deleted or started again under the focus takes it", () => {
+  for (const message of [{ deleteSurface: { surfaceId: "s" } }, { createSurface: { surfaceId: "s", catalogId: "nowind" } }]) {
+    const f = fieldsOn("TextField", ["input"]); f.at(0).focus(); f.lose(); f.surface.apply(message); same(f.root.activeElement === f.el, true);
+  }
+});
+test("a composer's box takes the focus from a Send that is gone, and the Enter that ends a composed word doesn't send", () => {
+  const f = fieldsOn("Composer", ["textarea", "button"], { label: undefined, models: ["a", "b"] }); f.at(1).focus(); f.hide("button"); f.redraw();
+  let sent = 0; const box = f.at(0); box.closest = (s) => (s === "[data-a2ui-node]" ? { dataset: {}, querySelector: () => ({ hidden: false, click() { sent++; } }) } : null);
+  const went = [{ isComposing: true }, { keyCode: 229 }, {}].map((more) => { f.on.keydown.at(-1)({ key: "Enter", target: box, preventDefault() {}, ...more }); return sent; });
+  same([f.root.activeElement?.localName, went], ["textarea", [0, 0, 1]]);
+});
+test("a number half typed isn't a value, stays while its data does, and gives way when the data changes", () => {
+  const f = fieldsOn("NumberField", ["input"], { min: 0, max: 99 }, "number"); f.set(5); const old = f.at(0), now = () => [f.at(0) === old, old.value, f.data.v];
+  old.focus(); old.validity = { badInput: true }; f.type(0, ""); const typed = now(); f.redraw(); const kept = now(); f.set(42);
+  same([typed, kept, now()], [[true, "", 5], [true, "", 5], [true, 42, 42]]);
+});
+test("a redraw gives the focus of a date to the surface", () => {
+  const f = fieldsOn("TextField", ["input"], {}, "date"); f.at(0).focus(); f.type(0, ""); f.redraw(); same(f.root.activeElement === f.el, true);
 });
 test("Enter in a field sends its action with the value typed, and not while a word is composed, in a text area or without an action", () => {
   const action = { name: "go", context: { name: { path: "/v" } } }, went = [["go", { name: "Ada" }]];

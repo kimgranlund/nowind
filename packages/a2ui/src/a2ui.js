@@ -404,6 +404,8 @@ export function setAt(data, path, value) {
   return data;
 }
 
+// A key an input method uses for the word being composed. 229: Safari ends a composed word with isComposing already off.
+const composing = (e) => e.isComposing || e.keyCode === 229;
 const pad = (n) => String(n).padStart(2, "0");
 
 export class Surface {
@@ -425,6 +427,7 @@ export class Surface {
     this.nodes = new Map();
     this._toasts = new Map();  // a toast's id: the seconds it has left, 0 once closed; beside the nodes, which the bridge hands out as they were sent
     this.data = {};
+    this._shown = new WeakMap();  // a field: the value it last had from the data or gave to it, and its node
     controls(el);  // first, so a bound option's mark (#pick, below) has the last word over a toolbar toggle's flip
     el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#shut(e); this.#sent(e); });
     el.addEventListener("submit", (e) => e.preventDefault());  // a composer's form sends through its action, never a page load
@@ -432,6 +435,12 @@ export class Surface {
     // Chromium ends the edit of a focused field that a redraw removes, and its change would write the old value over a new one.
     // A date or a time half typed sends input too, with the whole value its data lacks, so input passes.
     el.addEventListener("change", (e) => { if (this._drawing) e.stopImmediatePropagation(); }, true);
+    // A slider being dragged stays in the page through a redraw (#kept): WebKit gives it no focus. So does a word being composed,
+    // and a value the data changed meanwhile waits for its end, after the input event some browsers send last.
+    el.addEventListener("pointerdown", (e) => { const field = /** @type {any} */ (e.target); if (field.type === "range") this._dragged = field; }, true);
+    for (const type of ["pointerup", "pointercancel"]) el.ownerDocument?.addEventListener(type, () => { this._dragged = null; }, true);
+    el.addEventListener("compositionstart", (e) => { this._composed = e.target; });
+    el.addEventListener("compositionend", () => { this._composed = null; if (this._waits) setTimeout(() => { this._waits = false; this.draw(); }); });
     el.addEventListener("input", (e) => this.#filter(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#compose(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#otp(e));
@@ -445,7 +454,7 @@ export class Surface {
     validate(message, this.catalog.$defs.Message, "message", errors, "", this.catalog);
     if (errors.length) return this.onError(errors);
     if (message.createSurface) { this.id = message.createSurface.surfaceId; this.nodes.clear(); this._toasts.clear(); this.data = {}; }
-    else if (message.deleteSurface) { this.nodes.clear(); this._toasts.clear(); this.data = {}; this.el.innerHTML = ""; this.#toasts(); return; }
+    else if (message.deleteSurface) { this.nodes.clear(); this._toasts.clear(); this.data = {}; }
     else if (message.updateComponents) {
       for (const node of message.updateComponents.components) {
         const schema = entryOf(this.catalog.components, node.component);
@@ -491,10 +500,15 @@ export class Surface {
   }
 
   draw() {
+    if (this._drawing) { this._again = true; return; }  // from a blur or a change that taking the old elements out sends: once that is done
     if (this.nodes.size && !this.nodes.has("root")) this.onError([`surface ${this.id}: no component has id root, so nothing is drawn`]);
-    const plain = this.#html("root"), html = this.icons ? inlineIcons(plain, this.icons) : plain, focused = this.#focused();
-    this._drawing = true;
-    try { this.el.innerHTML = html; } finally { this._drawing = false; }
+    const focused = this.#focused();
+    do {
+      this._again = false;
+      const plain = this.#html("root"), html = this.icons ? inlineIcons(plain, this.icons) : plain, kept = this.#kept();
+      this._drawing = true;
+      try { if (!kept || !this.#around(kept, html)) this.el.innerHTML = html; } finally { this._drawing = false; }
+    } while (this._again);
     for (const [id, node] of this.nodes) {
       const bind = this.contracts[node.component]?.a2ui?.bind || {};
       for (const [prop, dom] of Object.entries(bind)) {
@@ -512,7 +526,7 @@ export class Surface {
         const field = this.#field(id, prop);
         if (dom === "tags") continue;  // tags draw from the bound list itself
         const value = node[prop] === undefined ? undefined : this.resolve(node[prop]);
-        if (field && value !== undefined) field[dom] = typeof value === "object" ? this.contracts[node.component].props[prop].default ?? "" : value;
+        if (field && value !== undefined) this.#show(field, dom, node, prop, typeof value === "object" ? this.contracts[node.component].props[prop].default ?? "" : value);
         else if (field && isPath(node[prop])) { setAt(this.data, node[prop].path, field[dom]); this.onData(this.data); }  // an unset binding takes the field's own start (a select's first option)
       }
       this.#compose(this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`));
@@ -537,33 +551,72 @@ export class Surface {
     }
     el.focus({ preventScroll: true });
   }
-  // What has the focus inside the surface, and a call that gives it back once the surface is drawn again: the element with
-  // its id, else the same one of its kind in its component. A text field's caret goes back where it was, an
-  // email's at the end. A number field stays itself, unless the data changed its number: it tells neither its caret nor a
-  // number half typed (1. or -). When the field is gone, or can't take the
-  // focus (disabled), the surface itself takes it (#hold), so it doesn't fall to the page; so for a date or a time, since
-  // which part was being typed is lost and the next digit would change another.
+  // Writes a value into a field, unless the field has it already: a field kept through a redraw holds what is being typed,
+  // and a number half typed (1e or -) isn't its value yet. A component sent again shows its own value again.
+  #show(field, dom, node, prop, value) {
+    const was = this._shown.get(field);
+    if (was && was.value === value && (isPath(node[prop]) || was.node === node)) return;
+    if (field === this._composed) { this._waits = true; return; }
+    this._shown.set(field, { node, value });
+    field[dom] = value;
+    if (dom === "level" && was && field.type === "range") field.value = Math.max(0, [].concat(this.resolve(node.levels) ?? []).indexOf(value));  // a new one is drawn at its level
+  }
+  // The field a person is using: it is never drawn again, so a word being composed, a drag, the caret and a number half typed
+  // all go on. Only a field that shows its component's value; a date or a time isn't one (#focused).
+  #kept() {
+    const field = this._dragged ?? /** @type {any} */ (this.el.getRootNode?.())?.activeElement;
+    if (!field || field === this.el || !this.el.contains(field) || !(field.localName === "textarea" || (field.localName === "input" && !/^(date|time|datetime-local|month|week|checkbox|radio|file|color)$/.test(field.type)))) return null;
+    const id = field.closest("[data-a2ui-node]")?.dataset.a2uiNode, bind = this.contracts[this.nodes.get(id)?.component]?.a2ui?.bind || {};
+    return Object.entries(bind).some(([prop, dom]) => (dom === "value" || dom === "level") && this.#field(id, prop) === field) ? field : null;
+  }
+  // Draws the surface around a field that stays in the page: every element it is in takes its new attributes and its new
+  // neighbours. When the field is now somewhere else, it moves there, which ends a drag or a word. False when it is gone.
+  #around(field, html) {
+    const box = this.el.ownerDocument.createElement("template"), pairs = [];
+    box.innerHTML = html;
+    const next = this.#twin(field, this.el, box.content);
+    if (next?.type !== field.type) return false;
+    let old = field, now = next;
+    for (; old !== this.el && now !== box.content && old.localName === now.localName; old = old.parentNode, now = now.parentNode) pairs.push([old, now]);
+    const stays = old === this.el && now === box.content;
+    for (const [old, now] of stays ? pairs : pairs.slice(0, 1)) {
+      for (const { name } of [...old.attributes]) if (name !== "value" && name !== "open" && !now.hasAttribute(name)) old.removeAttribute(name);
+      for (const { name, value } of [...now.attributes]) if (name !== "value" && old.getAttribute(name) !== value) old.setAttribute(name, value);
+    }
+    if (!stays) { next.replaceWith(field); this.el.replaceChildren(box.content); return true; }
+    for (const [old, now] of pairs) {
+      const all = [...now.parentNode.childNodes], at = all.indexOf(now);
+      for (const other of [...old.parentNode.childNodes]) if (other !== old) other.remove();
+      old.before(...all.slice(0, at)); old.after(...all.slice(at + 1));
+    }
+    return true;
+  }
+  // An element's counterpart in another drawing of the surface: the one with its id, else the same one of its kind in its component.
+  #twin(one, from, to) {
+    const wrap = `[data-a2ui-node="${CSS.escape(one.closest("[data-a2ui-node]")?.dataset.a2uiNode ?? "")}"]`, all = (root) => [...root.querySelector(wrap)?.querySelectorAll(one.localName) ?? []];
+    return (one.id && to.querySelector(`#${CSS.escape(one.id)}`)) || all(to)[all(from).indexOf(one)];
+  }
+  // What has the focus inside the surface, and a call that gives it back once the surface is drawn again: the same element when
+  // it was kept (#kept), else its counterpart, with a text field's caret where it was. A composer's Send hides once its box is
+  // empty, so the box takes the focus. When the field is gone, or can't take the focus (disabled), the surface itself takes it
+  // (#hold), so it doesn't fall to the page; so for a date or a time, since which part was being typed is lost and the next
+  // digit would change another.
   #focused() {
     const active = /** @type {any} */ (this.el.getRootNode?.())?.activeElement;
     if (!active || active === this.el || !this.el.contains(active)) return null;
     const id = active.closest("[data-a2ui-node]")?.dataset.a2uiNode;
     if (id === undefined) return null;
     const find = () => /** @type {HTMLElement} */ (this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`)), tag = active.localName;
-    const nth = [...find().querySelectorAll(tag)].indexOf(active), { selectionStart: start, selectionEnd: end, selectionDirection: direction, type, value: typed } = active;
-    const ring = active.matches(":focus-visible"), partial = active.validity?.badInput;
+    const nth = [...find().querySelectorAll(tag)].indexOf(active), { selectionStart: start, selectionEnd: end, selectionDirection: direction, value: typed } = active, ring = active.matches(":focus-visible");
+    const has = (one) => one && one.getRootNode().activeElement === one, composer = this.contracts[this.nodes.get(id)?.component]?.behaviour === "composer";
     return () => {
-      let next = /** @type {any} */ ((active.id && this.el.querySelector(`#${CSS.escape(active.id)}`)) || find()?.querySelectorAll(tag)[nth]);
-      if (/^(date|time|datetime-local|month|week)$/.test(next?.type)) next = null;
-      if (type === "number" && next?.type === type && (partial || (Number(next.value) === Number(typed) && !typed === !next.value))) {
-        for (const { name } of [...active.attributes]) if (name !== "value" && !next.hasAttribute(name)) active.removeAttribute(name);
-        for (const { name, value } of next.attributes) if (name !== "value" && active.getAttribute(name) !== value) active.setAttribute(name, value);
-        next.replaceWith(active);
-        next = active;
-      }
-      next?.focus({ preventScroll: true, focusVisible: ring });
-      if (!next || next.getRootNode().activeElement !== next) return this.#hold();
-      if (typeof start === "number" && typeof next.selectionStart === "number") next.setSelectionRange(start, end, direction);
-      else if (next !== active && tag === "input" && /^(email|number)$/.test(next.type)) { const own = next.type; next.type = "text"; next.setSelectionRange(next.value.length, next.value.length); next.type = own; }
+      const stayed = this.el.contains(active), kept = stayed && has(active);
+      let next = /** @type {any} */ (stayed ? active : (active.id && this.el.querySelector(`#${CSS.escape(active.id)}`)) || find()?.querySelectorAll(tag)[nth]);
+      if (!stayed && /^(date|time|datetime-local|month|week)$/.test(next?.type)) next = null;
+      if (!kept) next?.focus({ preventScroll: true, focusVisible: ring });
+      if (!has(next) && composer && tag === "button") (next = find()?.querySelector("textarea"))?.focus({ preventScroll: true });
+      if (!has(next)) return this.#hold();
+      if ((!kept || next.value !== typed) && next.localName === tag && typeof start === "number" && typeof next.selectionStart === "number") next.setSelectionRange(start, end, direction);
     };
   }
 
@@ -575,7 +628,7 @@ export class Surface {
   }
   // Enter sends a composer's text (Shift+Enter adds a line); after the send's action goes, the box empties.
   #enter(e) {
-    if (e.key !== "Enter" || e.shiftKey || e.target.tagName !== "TEXTAREA") return;
+    if (e.key !== "Enter" || e.shiftKey || composing(e) || e.target.tagName !== "TEXTAREA") return;
     const send = e.target.closest("[data-a2ui-node]")?.querySelector('[data-when="text"]');
     if (!send || send.hidden) return;
     e.preventDefault(); send.click();
@@ -628,16 +681,19 @@ export class Surface {
         for (const l of wrap.querySelectorAll("[data-chosen-level], [data-level-name]")) l.textContent = value;
         for (const l of wrap.querySelectorAll("[data-chosen-level]")) l.hidden = Number(e.target.value) === 0;  // the first level (Off) goes unnamed
         e.target.setAttribute("aria-valuetext", value);
+        this._shown.set(e.target, { node, value });
         if (isPath(node[prop])) { setAt(this.data, node[prop].path, value); changed = true; }
         continue;
       }
       if (!isPath(node[prop]) || ["tags", "code", "day"].includes(dom) || MARKS[dom]) continue;
       if (e.target.dataset.bind && e.target.dataset.bind !== prop) continue;  // a date range: only the field that changed
+      if (e.target.type === "number" && e.target.validity?.badInput) continue;  // half typed (1e or -): no number yet
       let value;
       if (dom === "group") {
         const checked = [...wrap.querySelectorAll("input:checked")].map((i) => i.value);
         value = contract.props.multiple && this.resolve(node.multiple) ? checked : checked[0] ?? "";
       } else value = contract.props[prop]?.type === "number" ? Number(e.target[dom]) : (e.target.dataset.bind ? e.target : this.#field(wrap.dataset.a2uiNode, prop))[dom];
+      if (dom === "value") this._shown.set(e.target, { node, value });
       setAt(this.data, node[prop].path, value);
       changed = true;
       const shown = wrap.querySelector('[data-value=""]');  // a bare data-value prints the value (a slider's); one with a value is an option
@@ -849,7 +905,7 @@ export class Surface {
   // Enter in a field with an action (its contract's a2ui.action is enter) sends it; the Enter that ends an input method's word doesn't.
   #submit(e) {
     const node = this.nodes.get(e.target.closest?.("[data-a2ui-node]")?.dataset.a2uiNode);
-    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229 || e.target.tagName !== "INPUT" || !node?.action || this.contracts[node.component]?.a2ui?.action !== "enter") return;  // 229: Safari ends a composed word with isComposing already off
+    if (e.key !== "Enter" || composing(e) || e.target.tagName !== "INPUT" || !node?.action || this.contracts[node.component]?.a2ui?.action !== "enter") return;
     e.preventDefault();
     this.#send(node, this.#context(node));
   }
