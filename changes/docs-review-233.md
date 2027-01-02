@@ -1,0 +1,1 @@
+- **The Docs builder supports more ways to link parts of an example.** Authors can use image maps, grouped disclosures, dialog commands, table headers, ARIA references, SVG fragments and CSS ID selectors in new examples. The builder keeps those links and groups local to each copy. Existing examples are unchanged.
