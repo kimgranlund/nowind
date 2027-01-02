@@ -20,7 +20,7 @@ const answer = () => { inside = true; if (same) send(...JSON.parse(JSON.stringif
 const s = new Surface(el, library, {
   onError: (errors) => { throw Error(errors.join()) },
   // An app that answers each change of the data with one of its own, at once.
-  onAction: (action) => sent.push(action.name),
+  onAction: (action) => { sent.push(action.name); set('/log', sent.length) },
   onData: () => { if (later && !inside) setTimeout(answer)
     if (every && !inside) { log.push('redraw'); answer() } },
 })
@@ -94,6 +94,24 @@ def run(kind, browser):
             log = p.evaluate('t.log.join(" ")')
             same([log.count('compositionstart'), log.count('compositionend'), log.endswith('compositionend')], [1, 1, True], f'one composition in {tag}')
             ends(p, f'composed in {tag}', tag, '仮名', '仮名', 2)
+        for move in [True, False]:
+            p = page('', one('Column', children=['x']), {**TEXT, 'id': 'x'})
+            use(p)
+            keys = p.context.new_cdp_session(p)
+            compose('か')
+            p.evaluate("t.set('/v', 'app')")
+            if move:
+                p.evaluate("t.send({id: 'root', component: 'Section', children: ['y']}, {id: 'y', component: 'Column', children: ['x']})")
+                p.evaluate("t.set('/v', 'second')")
+                ends(p, 'composition interrupted by a move', 'input', 'second', 'second', stays=False)
+            else:
+                p.evaluate("t.send({id: 'root', component: 'Column', children: []})")
+                p.evaluate("t.send({id: 'root', component: 'TextField', label: 'New', value: 'Ada'})")
+                use(p)
+                p.keyboard.press(right); p.keyboard.type('!')
+                p.evaluate("t.set('/other', 1)")
+                same(p.evaluate('kept.value'), 'Ada!', 'composition interrupted by removal')
+                p.close()
         # The data changes the value meanwhile: the word goes on, and what was typed last counts.
         p = page('', TEXT)
         use(p)
@@ -273,13 +291,14 @@ def run(kind, browser):
             same([p.evaluate('kept.value'), p.evaluate('t.s.data.' + path)], ['', ''], f'{part["component"]}, {how[:8]}')
             p.close()
     # A composer whose value isn't bound empties at each message, and a component sent again as the same object shows its own value.
-    for own in [{}, {'value': ''}]:
-        p = page(None, one('Composer', models=['a', 'b'], model='a', action={'name': 'send'}, **own))
+    for own in [{}, {'value': ''}, {'value': V}]:
+        p = page('', one('Composer', models=['a', 'b'], model='a', action={'name': 'send'}, **own))
         p.locator('#s textarea').click()
         for word in ['hi', 'yo', 'third']:
             p.keyboard.type(word)
             same(p.evaluate('document.activeElement.value'), word, 'a composer of its own value')
             p.keyboard.press('Enter')
+            same(p.evaluate("t.el.querySelector('[data-when=text]').hidden && t.s.data.v === ''"), True, 'send redraws and clears the draft')
         same([p.evaluate('document.activeElement.value'), p.evaluate('t.sent.length')], ['', 3], 'a composer of its own value, sent')
         p.close()
     p = page(None, one('TextField', label='Name', value='Ada'))

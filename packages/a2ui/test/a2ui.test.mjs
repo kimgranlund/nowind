@@ -640,6 +640,25 @@ test("a value of its own sent again shows again over what was typed, and not in 
   f.type(0, "Ada?"); f.surface.apply({ updateComponents: { surfaceId: "s", components: [node] } });  // the same object, as an app that keeps its tree sends it
   same(old.value, "Ada");
 });
+test("a composer empties after its action redraws around the box", () => {
+  const f = fieldsOn("Composer", ["textarea", "button"], { label: undefined, models: ["m"], model: "m", action: { name: "send", context: { text: { path: "/v" } } } });
+  const box = f.at(0), send = f.at(1), up = send.closest, sent = [];
+  box.focus(); f.type(0, "hi");
+  send.closest = (s) => s === '[data-when="text"]' ? send : up(s);
+  f.surface.onAction = (a) => { sent.push(a.context.text); f.redraw(); send.closest = () => null; };
+  f.press(1);
+  same([sent, box.value, f.data.v], [["hi"], "", ""]);
+});
+test("a composed word ends when its field moves or leaves during a redraw", () => {
+  for (const move of [true, false]) {
+    const f = fieldsOn("TextField", ["input"]), old = f.at(0);
+    old.focus(); f.type(0, "か"); f.fire("compositionstart", 0); f.set("app");
+    if (move) f.box.level = 2; else f.lose();
+    f.redraw();
+    if (move) same(old.value, "app");
+    same([!!f.surface._composed, !!f.surface._waits], [false, false]);
+  }
+});
 test("a composer whose value isn't bound empties at each message it sends", () => {
   const f = fieldsOn("Composer", ["textarea", "button"], { label: undefined, value: undefined, models: ["m"], model: "m", action: { name: "send" } }), box = f.at(0), left = [];
   box.focus();

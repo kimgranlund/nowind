@@ -431,7 +431,7 @@ export class Surface {
     this._open = new Map();  // last open prop drawn, even if the app mutates and resends the same object
     this._given = new Set();  // the ids of the components given a value of their own since the last drawing
     controls(el);  // first, so a bound option's mark (#pick, below) has the last word over a toolbar toggle's flip
-    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#shut(e); this.#sent(e); });
+    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#activate(e); });
     el.addEventListener("submit", (e) => e.preventDefault());  // a composer's form sends through its action, never a page load
     el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#paletteKey(e); this.#submit(e); });
     // Chromium ends the edit of a focused field that a redraw removes, and its change would write the old value over a new one.
@@ -508,7 +508,12 @@ export class Surface {
       this._again = false;
       const plain = this.#html("root"), html = this.icons ? inlineIcons(plain, this.icons) : plain, kept = this.#kept();
       this._drawing = true;
-      try { if (!kept || !this.#around(kept, html)) this.el.innerHTML = html; } finally { this._drawing = false; }
+      try {
+        if (!kept || !this.#around(kept, html)) {
+          this.#interrupt();
+          this.el.innerHTML = html;
+        }
+      } finally { this._drawing = false; }
     } while (this._again);
     this._open.clear();
     for (const [id, node] of this.nodes) {
@@ -589,6 +594,11 @@ export class Surface {
     const id = field.closest("[data-a2ui-node]")?.dataset.a2uiNode, bind = this.contracts[this.nodes.get(id)?.component]?.a2ui?.bind || {};
     return Object.entries(bind).some(([prop, dom]) => (dom === "value" || dom === "level") && this.#field(id, prop) === field) ? field : null;
   }
+  // A detached field cannot bubble compositionend to the surface. This draw applies any waiting value.
+  #interrupt() {
+    this._composed = null;
+    this._waits = false;
+  }
   // Draws the surface around a field that stays in the page: every element it is in takes its new attributes and its new
   // neighbours. When the field is now somewhere else, it moves there, which ends a drag or a word. False when it is gone.
   #around(field, html) {
@@ -607,7 +617,7 @@ export class Surface {
       for (const { name, value } of [...now.attributes]) if (name !== "value" && old.getAttribute(name) !== value) old.setAttribute(name, value);
     }
     field.defaultValue = next.defaultValue;
-    if (!stays) { next.replaceWith(field); this.el.replaceChildren(box.content); return true; }
+    if (!stays) { this.#interrupt(); next.replaceWith(field); this.el.replaceChildren(box.content); return true; }
     for (const [old, now] of pairs) {
       const all = [...now.parentNode.childNodes], at = all.indexOf(now);
       for (const other of [...old.parentNode.childNodes]) if (other !== old) other.remove();
@@ -665,10 +675,12 @@ export class Surface {
     if (!send || send.hidden) return;
     e.preventDefault(); send.click();
   }
-  #sent(e) {
+  #activate(e) {
+    // An action can redraw around the textarea and detach Send from its composer before the action returns.
     const send = e.target.closest('[data-when="text"]'), wrap = send?.closest("[data-a2ui-node]");
+    this.#shut(e);
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
-    if (!node) return;
+    if (this.contracts[node?.component]?.behaviour !== "composer") return;
     if (isPath(node.value)) { setAt(this.data, node.value.path, ""); this.onData(this.data); } else { node.value = ""; this._given.add(node.id); }
     this.draw();
   }
