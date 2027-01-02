@@ -202,6 +202,7 @@ export const HEAD = `<!doctype html>
 <link rel="stylesheet" href="../../packages/core/generated/reset.css">
 <link rel="stylesheet" href="../../packages/core/generated/defaults.css">
 <link rel="stylesheet" href="../../packages/core/generated/nowind.css">
+<link rel="stylesheet" href="../shared/site-frame.css">
 {packs}${siteWeights.map(iconLink).join("\n")}
 </head>
 <body class="bg-page fg-neutral-12">
@@ -440,8 +441,8 @@ export function doc_page(current, title, article_html, { head_extra = "", packs 
   const mainId = article_html.includes(' id="content"') ? "docs-content" : "content";
   const scroll = current === "classes.html" || current === "roles.html" ? " scroll-auto" : "";
   for (const link of iconLinks(article_html, extraWeights)) packs += link + "\n";
-  const layout = record ? navigation(record, families[record.prefix ?? "c"], mainId) : '<div class="px-6 lg:px-10 xl:px-12">';
-  const width = record ? "min-w-0 xl:col-span-10" : "mx-auto max-w-7xl";
+  const layout = record ? navigation(record, families[record.prefix ?? "c"], mainId) : '<div data-home-wrap>';
+  const width = record ? " min-w-0 xl:col-span-10" : "";
   let scripts = "";
   if (record) {
     head_extra += `<link rel="alternate" type="text/markdown" href="${record.file}.md">
@@ -451,7 +452,7 @@ export function doc_page(current, title, article_html, { head_extra = "", packs 
     if (record.script) scripts += `<script type="module">${record.script}</script><script>${geometryScript}</script>`;
   }
   return format(HEAD, { scroll, title: E(meta?.title ?? title), description: E(desc), head_extra: HEAD_EXTRA + head_extra, packs }) + top(path) + layout + `
-<main id="${mainId}" class="tier-product ${width}" data-reading>
+<main id="${mainId}" class="tier-product${width}" data-reading>
   <div class="grid grid-cols-12 gap-x-3">
         ${article_html}
         ${prev_next(path)}  </div>

@@ -4,6 +4,7 @@ html{scroll-padding-top:0}
 [data-map-body]{display:grid;gap:16px 32px;padding-bottom:64px}
 [data-map-rail]{display:flex;overflow-x:auto}
 [data-map-rail] a{flex:none}
+[data-map-rail] a:focus-visible{outline-offset:-4px}
 [data-map-rail] a[data-empty]{display:none}
 [data-map-page]{scroll-margin-top:calc(var(--map-top) + var(--map-bar) + 8px)}
 [data-map-group]{scroll-margin-top:calc(var(--map-top) + var(--map-bar) + 4px);break-inside:avoid-column;padding-bottom:24px}

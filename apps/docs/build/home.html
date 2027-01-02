@@ -27,6 +27,7 @@
 {{iconFonts}}
 <link rel="stylesheet" href="packages/nowind-ui/dist/nowind.fonts.local.css">
 <link rel="stylesheet" href="packages/core/dist/nowind.min.css">
+<link rel="stylesheet" href="site/shared/site-frame.css">
 <link rel="stylesheet" href="home.css">
 <script defer src="home.js"></script>
 </head>
@@ -47,16 +48,16 @@
         </div>
       </div>
       <section id="demo" class="min-w-0 bg-neutral-0 rounded-md" aria-label="Try the accent token">
-        <div data-home-views class="flex items-center gap-3 px-6 overflow-x-auto" role="tablist" aria-label="Button example">
+        <div data-home-views class="flex items-center flex-wrap gap-x-4 gap-y-2 px-4 pt-2" role="tablist" aria-label="Button example">
           <button type="button" role="tab" id="tab-preview" aria-controls="view-preview" aria-selected="true" tabindex="0" class="h-8 cursor-pointer bg-transparent font-medium px-0 border border-transparent rounded-none text-base">Preview</button><button type="button" role="tab" id="tab-html" aria-controls="view-html" aria-selected="false" tabindex="-1" class="h-8 cursor-pointer bg-transparent font-medium px-0 border border-transparent rounded-none text-base">HTML</button><button type="button" role="tab" id="tab-theme" aria-controls="view-theme" aria-selected="false" tabindex="-1" class="h-8 cursor-pointer bg-transparent font-medium px-0 border border-transparent rounded-none text-base">Theme</button>
         </div>
-        <div data-home-picker class="flex flex-wrap items-center justify-between gap-2 px-6 pt-3">
+        <div data-home-picker class="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
           <h2 class="text-base font-medium">Accent</h2>
           <div class="inline-flex items-center p-0.5 bg-neutral-3 rounded-sm" role="group" aria-label="Accent color">
             <button type="button" data-hue="orange" aria-pressed="true" class="inline-flex items-center h-8 ps-0 pe-cap border border-transparent rounded-inner text-base font-medium cursor-pointer bg-transparent state pressed:bg-neutral-1 pressed:shadow-sm fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-12"><span aria-hidden="true" class="icon size-8 -ms-px"><span data-home-dot class="rounded-full size-3"></span></span>Orange</button><button type="button" data-hue="crimson" aria-pressed="false" class="inline-flex items-center h-8 ps-0 pe-cap border border-transparent rounded-inner text-base font-medium cursor-pointer bg-transparent state pressed:bg-neutral-1 pressed:shadow-sm fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-12"><span aria-hidden="true" class="icon size-8 -ms-px"><span data-home-dot class="rounded-full size-3"></span></span>Crimson</button>
           </div>
         </div>
-        <div data-home-declaration class="flex items-center gap-2 justify-between px-6 pt-1 pb-3">
+        <div data-home-declaration class="flex items-center gap-2 justify-between px-4 pt-1 pb-3">
           <code class="text-sm font-mono">--accent-1-9: <span id="token">{{accent}}</span>;</code><button type="button" data-copy="token" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy complete CSS rule" title="Copy complete CSS rule">{{icon:copy}}</button>
         </div>
         <div id="view-preview" role="tabpanel" aria-labelledby="tab-preview" tabindex="0" data-home-preview class="flex items-center justify-center p-4">
@@ -69,12 +70,12 @@
             <p role="status" class="text-sm fg-neutral-11 mt-3">Preview only. No email will be sent.</p>
           </div>
         </div>
-        <div id="view-html" role="tabpanel" aria-labelledby="tab-html" tabindex="0" data-home-source class="p-6 bg-neutral-2" hidden>
+        <div id="view-html" role="tabpanel" aria-labelledby="tab-html" tabindex="0" data-home-source class="p-4 bg-neutral-2" hidden>
           <div class="flex items-center justify-between gap-2 mb-3"><h3 class="text-base font-semibold">The agent’s HTML</h3><button type="button" data-copy="html" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy button HTML" title="Copy button HTML">{{icon:copy}}</button></div>
           <code id="markup" class="block text-sm font-mono">{{markup}}</code>
           <p class="mt-4 text-sm fg-neutral-11">The class stays the same when you switch colors. <a href="#prompt">See the prompt</a></p>
         </div>
-        <div id="view-theme" role="tabpanel" aria-labelledby="tab-theme" tabindex="0" data-home-source class="p-6 bg-neutral-2" hidden>
+        <div id="view-theme" role="tabpanel" aria-labelledby="tab-theme" tabindex="0" data-home-source class="p-4 bg-neutral-2" hidden>
           <div class="flex items-center justify-between gap-2 mb-3"><h3 class="text-base font-semibold">Your stylesheet</h3><button type="button" data-copy="rule" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy CSS rule" title="Copy CSS rule">{{icon:copy}}</button></div>
           <code id="rule" class="block text-sm font-mono">{{themeMarkup}}</code>
           <p class="mt-4 text-sm fg-neutral-11">This rule changes the button fill. <a href="#starter">Try a theme with different type, spacing and corners.</a></p>

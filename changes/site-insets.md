@@ -1,0 +1,1 @@
+- **Page margins line up across Nowind.** The homepage, Docs and Playground index share the same gutters. Keyboard focus stays visible on the preview tabs, the section menu and the navigation links.

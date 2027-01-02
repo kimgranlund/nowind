@@ -22,6 +22,75 @@ def tab(browser, scripts=True):
     return page
 
 
+def page_frame(browser):
+    page = tab(browser)
+    def edge(selector):
+        box = page.locator(selector).first.bounding_box()
+        return box["x"]
+
+    def focus_ring(selector, container):
+        target = page.locator(selector).first
+        target.focus()
+        assert target.evaluate("""(el, scope) => {
+            const css = getComputedStyle(el);
+            const ring = parseFloat(css.outlineWidth) + parseFloat(css.outlineOffset);
+            const rect = el.getBoundingClientRect();
+            const clip = document.querySelector(scope).getBoundingClientRect();
+            const header = document.querySelector('[data-home-header]').getBoundingClientRect();
+            return el.matches(':focus-visible') && parseFloat(css.outlineWidth) > 0 &&
+                rect.top - ring >= Math.max(clip.top, header.bottom) - 1 &&
+                rect.bottom + ring <= clip.bottom + 1 &&
+                rect.left - ring >= clip.left - 1 && rect.right + ring <= clip.right + 1;
+        }""", container), (selector, width)
+
+    for width in (375, 900, 1500):
+        page.set_viewport_size({"width": width, "height": 900})
+        page.goto(base)
+        page.evaluate("document.fonts.ready")
+        start = edge("h1")
+        assert abs(start - edge("[data-home-brand]")) < 1
+        page.keyboard.press("Tab")
+        assert page.locator("[data-home-views]").evaluate("e => getComputedStyle(e).overflowY") == "visible"
+        focus_ring("#tab-preview", "#demo")
+        inset = edge("#tab-preview")
+        for sel in ("[data-home-picker] h2", "[data-home-declaration] code", "[data-home-invite]"):
+            assert abs(inset - edge(sel)) < 1, (width, sel)
+
+        for url in (base + "site/playground/", base + "site/specimen.html",
+                    base + "site/components.html", base + "site/utilities.html",
+                    docs + "docs-home.html", docs + "site-map.html",
+                    docs + "c-button.html"):
+            page.goto(url)
+            page.evaluate("document.fonts.ready")
+            assert abs(start - edge("[data-home-brand]")) < 1, (width, url)
+            assert abs(start - edge("body > footer span")) < 1, (width, url)
+            if url.endswith("c-button.html") and width >= 1280:
+                page.keyboard.press("Tab")
+                focus_ring("[data-rail] summary", "[data-rail]")
+                continue
+            assert abs(start - edge("h1")) < 1, (width, url)
+
+        if width < 1280:
+            page.keyboard.press("Tab")
+            focus_ring("[data-bar] summary", "[data-bar]")
+            page.keyboard.press("Space")
+            expect(page.locator("[data-bar] nav")).to_be_visible()
+            assert abs(start - edge("[data-bar] summary span")) < 1
+            assert abs(start - edge("[data-bar] a")) < 1
+            focus_ring("[data-bar] a", "[data-bar] ul")
+            page.keyboard.press("Escape")
+            expect(page.locator("[data-bar] summary")).to_be_focused()
+            page.keyboard.press("Space")
+            page.locator('[data-bar] a[href="#geometry"]').click()
+            expect(page.locator("[data-bar] nav")).to_be_hidden()
+            page.wait_for_url("**/c-button.html#geometry")
+            gap = page.evaluate("""() => document.querySelector('#geometry').getBoundingClientRect().top
+                - document.querySelector('[data-bar]').getBoundingClientRect().bottom""")
+            assert 0 <= gap < 30, ("section hidden or displaced", width, gap)
+    page.close()
+    print("Passed page gutters and keyboard focus clearance")
+
+
 def site_map(browser):
     page = tab(browser)
     page.goto(docs + "site-map.html")
@@ -239,6 +308,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StagedSite, directory=str(sta
                 print(engine.name, browser.version, flush=True)
                 if engine == pw.webkit:
                     narrow_layout(browser)
+                page_frame(browser)
                 site_map(browser)
                 delayed_font(browser)
                 search_reopen(browser)
