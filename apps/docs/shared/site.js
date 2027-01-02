@@ -298,16 +298,23 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     if (linked.length) {
       for (const el of linked) {
         const c = cs(el), row = el.dataset.nwLayout;
-        if (!el.hasAttribute("data-nw-control") && !row && !el.hasAttribute("data-nw-field") && !el.hasAttribute("data-nw-joined") && [...el.classList].some(cls => cls.startsWith("gap-"))) continue;
         // Use the same direct-child and A2UI wrapper rules as linked.mjs.
         // Ordinary wrappers retain the numeric gap specified on the layout.
         const selector = row === "column" ? "[data-nw-field]" : ":is([data-nw-field], [data-nw-control], [data-nw-joined])";
         const automatic = row && el.dataset.nwGap === "auto" &&
           el.querySelector(`:scope > ${selector}, :scope > [data-a2ui-node] > ${selector}`);
         const explicit = row && !automatic && [...el.classList].find(cls => /^gap-\d+$/.test(cls));
-        if (row && !automatic && !explicit) continue;
         const column = el.hasAttribute("data-nw-field") || row === "column";
         if (!column && !c.display.includes("flex")) continue;
+        const blockAxis = column || c.flexDirection.startsWith("column");
+        const responsive = c.getPropertyValue(blockAxis ? "--_responsive-y" : "--_responsive-x").trim();
+        // Literal gaps opt out on their axis only while no responsive utility wins.
+        if (!responsive) {
+          if (row && !automatic && !explicit) continue;
+          const other = blockAxis ? "gap-x-" : "gap-y-";
+          if (!row && !el.matches("[data-nw-control], [data-nw-field], [data-nw-joined]") &&
+            [...el.classList].some(cls => cls.startsWith("gap-") && !cls.startsWith(other))) continue;
+        }
         const token = el.hasAttribute("data-nw-joined") ? null : column ? (row ? "--field-group-gap" : "--field-label-gap") :
           row || el.matches('[role="toolbar"]') ? "--control-gap" : "--control-part-gap";
         const visibleParts = (parent) => [...parent.children].flatMap(child => {
@@ -321,8 +328,6 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         if (parts.length < 2) continue;
         const local = token === "--control-part-gap" && el.matches("button, .btn") ? "--button-gap" :
           token === "--control-gap" && !row ? "--button-row-gap" : "";
-        const blockAxis = column || c.flexDirection.startsWith("column");
-        const responsive = c.getPropertyValue(blockAxis ? "--_responsive-y" : "--_responsive-x").trim();
         const value = responsive || (explicit ? `calc(${explicit.slice(4)} * ${c.getPropertyValue("--spacing")})` :
           token ? (local && c.getPropertyValue(local)) || c.getPropertyValue(token) : "0px");
         const actualGap = blockAxis ? c.rowGap : c.columnGap;

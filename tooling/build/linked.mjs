@@ -15,7 +15,10 @@ const unsized = axis => `:where(:not(${classPrefix(axis)}, ${classPrefix("size")
 const edge = ':is(.icon, svg, [data-nw-control="nested"])';
 
 // Preserve the reset's six-line minimum only when the author omitted rows.
-const rowlessMinimum = (box) => `${box}:where(:not([rows])) { min-block-size: max(6lh, var(--control-height)); }`;
+const multilineMinimum = box => [
+  `${box}${unsized("h")} { min-block-size: var(--control-height); }`,
+  `${box}:where(:not([rows])) { min-block-size: max(6lh, var(--control-height)); }`,
+];
 
 // Compute both edges once in defaults. Each layer supplies its own fallback
 // for a text edge. Reset the private properties on every nested control.
@@ -66,7 +69,9 @@ function responsiveEnds([media, container]) {
   // On the query container keep the text inset. A visible glyph at an
   // exposed end moves by the difference unless a utility sets that edge.
   const variants = conditions(container, ".hidden").flatMap(c => c.variants);
-  const own = `${self}:where(:is(button, a, [data-nw-control]):has(> :is(${variants.join(", ")})))`;
+  // Transfer the inset only when the matching child rules apply.
+  // A change from flex to block alone preserves both icon edges.
+  const own = `${mask}${self}:where(:is(button, a, [data-nw-control]):has(> :is(${variants.join(", ")})))`;
   const padding = prefix => [prefix + "p", prefix + "px"].map(classPrefix).join(", ");
   rules.push(scope([
     `${own} { --_edge-start: initial; --_edge-end: initial; --_delta-start: initial; --_delta-end: initial; }`,
@@ -105,8 +110,8 @@ export function linkedDefaults(buttons, fields, queries) {
     ':where([role="toolbar"]) { display: flex; flex-wrap: wrap; }',
     `:where(${fields}, select:not([multiple], [size])) { padding-inline: var(--field-padding, var(--control-side-padding)); }`,
     `:where(${fields}, select:not([multiple], [size])) { ${localSize("field")}; border-radius: var(--field-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); }`,
-    `:where(textarea) { ${localSize("field")}; font-size: var(--F); line-height: var(--body-line); min-block-size: var(--control-height); padding-inline: var(--field-padding, var(--control-side-padding)); border-radius: var(--field-radius, var(--control-radius)); corner-shape: var(--corner-shape); }`,
-    rowlessMinimum(":where(textarea)"),
+    `:where(textarea) { ${localSize("field")}; font-size: var(--F); line-height: var(--body-line); padding-inline: var(--field-padding, var(--control-side-padding)); border-radius: var(--field-radius, var(--control-radius)); corner-shape: var(--corner-shape); }`,
+    ...multilineMinimum(":where(textarea)"),
     `:where(div:not([class], [role]):has(> :is(button, input[type="button"], input[type="submit"])), [role="toolbar"]) { align-items: center; gap: var(--button-row-gap, var(--control-gap)); }`,
     `:where(form:not([class])) { gap: var(--form-gap, var(--field-group-gap)); }`,
     `:where(label:not([class]):not(:has(input))) { margin-block-end: var(--label-gap, var(--field-label-gap)); }`,
@@ -161,8 +166,8 @@ export function linkedControls(pack) {
     `${box} { block-size: auto; min-inline-size: 0; font-size: var(--F); line-height: var(--label-line); ${insets("var(--control-side-padding)")}; gap: var(--control-part-gap); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
     `${button} { ${localSize("button")}; ${insets("var(--button-padding, var(--control-side-padding))")}; gap: var(--button-gap, var(--control-part-gap)); }`,
     `${button}${unsized("w")} { min-inline-size: var(--_square-min, 0px); }`,
-    `${multiline} { ${localSize("field")}; font-size: var(--F); line-height: var(--body-line); min-block-size: var(--control-height); padding-inline: var(--field-padding, var(--control-side-padding)); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
-    rowlessMinimum(multiline),
+    `${multiline} { ${localSize("field")}; font-size: var(--F); line-height: var(--body-line); padding-inline: var(--field-padding, var(--control-side-padding)); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
+    ...multilineMinimum(multiline),
     `${field} { ${insets("var(--field-padding, var(--control-side-padding))")}; ${localSize("field")}; }`,
     square(recipes ? ".icon-btn" : ':is([data-nw-control="icon"], [data-nw-control="nested"])'),
     `${field} > input { margin: 0; text-indent: 0; block-size: auto; flex: 1 1 0%; min-inline-size: 0; }`,
