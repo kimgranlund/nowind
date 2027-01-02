@@ -461,6 +461,54 @@ function contextualGaps() {
     link.style.removeProperty("writing-mode");
     link.style.removeProperty("inline-size");
   }
+  // A cyclic percentage contributes zero to an auto-sized flex column.
+  // A forced 10px gap makes the column 100px high, masking its own error
+  // if the audit uses that resulting height as the percentage basis.
+  for (const field of stack.children) field.style.cssText = "block-size:45px;flex:none";
+  stack.style.cssText = "display:flex;flex-direction:column;block-size:auto";
+  const container = link.parentElement;
+  container.style.cssText = "container-type:inline-size;inline-size:400px;box-sizing:border-box";
+  const css = document.createElement("style");
+  css.textContent = "#gap-context > div:first-child:has(> :nth-child(2)) {padding-inline:30px}";
+  document.head.append(css);
+  const observer = new MutationObserver(() => {});
+  observer.observe(document.body, { childList: true, attributes: true, subtree: true });
+  const audit = () => {
+    observer.takeRecords();
+    const result = findings();
+    if (observer.takeRecords().length) errors.push("audit mutated the measured region");
+    return result;
+  };
+  for (const dir of ["ltr", "rtl"]) {
+    region.dir = dir;
+    link.style.setProperty("--button-gap", "5cqi");
+    for (const [size, value, expected, wrong] of [
+      ["auto", "10%", 0, 10],
+      ["auto", "calc(10% + 9px)", 9, 20],
+      ["100px", "10%", 10, 0],
+    ]) {
+      stack.style.blockSize = size;
+      stack.style.setProperty("--field-group-gap", value);
+      const read = () => stack.lastElementChild.getBoundingClientRect().top - stack.firstElementChild.getBoundingClientRect().bottom;
+      if (Math.abs(read() - expected) > 0.1 || audit().length) errors.push([dir, size, value, read(), findings()]);
+      stack.style.setProperty("row-gap", wrong + "px", "important");
+      if (!audit().some(x => x.detail.includes("want " + expected.toFixed(2) + "px"))) errors.push([dir, size, value, "missed drift", findings()]);
+      stack.style.removeProperty("row-gap");
+      if (audit().length || Math.abs(read() - expected) > 0.1) errors.push([dir, size, value, "reset"]);
+    }
+    if (getComputedStyle(link).columnGap !== "20px") errors.push([dir, "query container size"]);
+    link.style.columnGap = "17px";
+    if (!audit().some(x => x.detail.includes("want 20.00px"))) errors.push([dir, "missed container drift"]);
+    link.style.removeProperty("column-gap");
+    link.style.flexDirection = "column";
+    link.style.setProperty("--button-gap", "10%");
+    if (audit().length) errors.push([dir, "auto column button", findings()]);
+    link.style.removeProperty("flex-direction");
+    link.style.setProperty("--button-gap", "5cqi");
+    if (audit().length) errors.push([dir, "container reset"]);
+  }
+  observer.disconnect();
+  css.remove();
   region.remove();
   return errors;
 }
