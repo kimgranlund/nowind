@@ -507,6 +507,20 @@ function contextualGaps() {
     link.style.setProperty("--button-gap", "5cqi");
     if (audit().length) errors.push([dir, "container reset"]);
   }
+  // Exercise reserved gutters even on a machine with overlay scrollbars.
+  // Measure the actual gap first because platforms reserve different widths.
+  css.textContent = "#gap-context a::-webkit-scrollbar {width:15px;height:12px}";
+  link.style.cssText = "inline-size:204px;box-sizing:border-box;border:2px solid;padding:0;overflow:scroll;scrollbar-gutter:stable both-edges;--button-gap:10%;justify-content:start";
+  for (const dir of ["ltr", "rtl"]) {
+    region.dir = dir;
+    const [a, b] = [...link.children].map(child => child.getBoundingClientRect());
+    const rendered = Math.max(a.left - b.right, b.left - a.right);
+    if (rendered <= 0 || rendered > 20 || audit().length) errors.push([dir, "reserved gutter", rendered, findings()]);
+    link.style.columnGap = rendered < 19.9 ? "20px" : "17px";
+    if (!audit().some(x => x.where.includes("a.btn"))) errors.push([dir, "missed gutter drift"]);
+    link.style.removeProperty("column-gap");
+    if (audit().length) errors.push([dir, "gutter reset"]);
+  }
   observer.disconnect();
   css.remove();
   region.remove();
