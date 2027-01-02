@@ -299,12 +299,13 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       for (const el of linked) {
         const c = cs(el), row = el.dataset.nwLayout;
         if (!el.hasAttribute("data-nw-control") && !row && !el.hasAttribute("data-nw-field") && !el.hasAttribute("data-nw-joined") && [...el.classList].some(cls => cls.startsWith("gap-"))) continue;
-        if (row && !el.querySelector(':scope > :is([data-nw-field], [data-nw-control], [data-nw-joined]), :scope > [data-a2ui-node] > :is([data-nw-field], [data-nw-control], [data-nw-joined])')) continue;
-        // Match the linked Column selector. A nested layout owns its fields.
-        const fieldGroup = row === "column" && el.querySelector(":scope > [data-nw-field], :scope > [data-a2ui-node] > [data-nw-field]");
-        const explicit = row && (el.dataset.nwGap !== "auto" || (row === "column" && !fieldGroup)) &&
-          [...el.classList].find(cls => /^gap-\d+$/.test(cls));
-        if (row === "column" && !fieldGroup && !explicit) continue;
+        // Use the same direct-child and A2UI wrapper rules as linked.mjs.
+        // Ordinary wrappers retain the numeric gap specified on the layout.
+        const selector = row === "column" ? "[data-nw-field]" : ":is([data-nw-field], [data-nw-control], [data-nw-joined])";
+        const automatic = row && el.dataset.nwGap === "auto" &&
+          el.querySelector(`:scope > ${selector}, :scope > [data-a2ui-node] > ${selector}`);
+        const explicit = row && !automatic && [...el.classList].find(cls => /^gap-\d+$/.test(cls));
+        if (row && !automatic && !explicit) continue;
         const column = el.hasAttribute("data-nw-field") || row === "column";
         if (!column && !c.display.includes("flex")) continue;
         const token = el.hasAttribute("data-nw-joined") ? null : column ? (row ? "--field-group-gap" : "--field-label-gap") :
@@ -358,23 +359,49 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           }
           return basis;
         };
-        let basis = 0;
+        // Even a fixed border box cannot be smaller than its padding. If
+        // margins, flex and both size limits are locked, measure how much
+        // of an item's growth reaches the container before inferring a size.
+        const growsWithItem = () => {
+          const vertical = blockAxis === (c.writingMode === "horizontal-tb");
+          const dimension = vertical ? "height" : "width";
+          const before = contentSize();
+          for (const item of parts) {
+            const size = R(item)[dimension];
+            const growth = sample(item, { [vertical ? "paddingBottom" : "paddingRight"]: size + before + 1 + "px" },
+              () => [R(item)[dimension] - size, contentSize() - before]);
+            if (growth[0] < 0.1) continue;
+            if (Math.abs(growth[1] - growth[0]) < 0.1) return true;
+            if (Math.abs(growth[1]) < 0.1) return false;
+          }
+          return null;
+        };
+        let basis = 0, uncertain = false;
         if (expected.includes("%") || actualGap.includes("%")) {
           basis = contentSize();
-          // A cyclic percentage contributes zero. Check whether a change in
-          // the space occupied by an in-flow item changes the column size.
-          // Ignore min/max clamps during the test. A child's own size and
-          // flex basis may be locked, so vary its margin along the main axis.
+          // Cyclic percentages contribute zero. Test whether a change in
+          // an in-flow item's contribution changes the column size. Probe
+          // beyond any locked minimum and constrain the item on both ends
+          // in case important styles lock its margin, flex basis and height.
           if (blockAxis && c.display.includes("flex") && c.flexDirection.startsWith("column")) {
             const vertical = c.writingMode === "horizontal-tb";
+            const dimension = vertical ? "height" : "width";
             const side = vertical ? "marginBottom" : "marginRight";
             const auto = sample(el, { minBlockSize: "0", maxBlockSize: "none" }, () => {
-              const extent = length => sample(parts[0], {
-                [side]: length, flexBasis: length, [vertical ? "height" : "width"]: length,
-              }, () => c.blockSize);
-              return extent("0px") !== extent("1px");
+              const high = Math.max(1, px(c.blockSize) + 1);
+              for (const item of parts) {
+                const extent = length => sample(item, {
+                  [side]: length, flexBasis: length, [dimension]: length,
+                  [vertical ? "minHeight" : "minWidth"]: length, [vertical ? "maxHeight" : "maxWidth"]: length,
+                }, () => [c.blockSize, cs(item)[dimension], cs(item)[side]]);
+                const a = extent("0px"), b = extent(high + "px");
+                if (a[0] !== b[0]) return true;
+                if (a[1] !== b[1] || a[2] !== b[2]) return false;
+              }
+              return growsWithItem();
             });
             if (auto) basis = 0;
+            if (auto === null && expected !== actualGap) uncertain = true;
           }
         }
         const gap = Math.max(0, px(resolve(actualGap, basis)));
@@ -389,19 +416,30 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
             const margin = horizontal ? "marginLeft" : "marginTop";
             const effects = [];
             try {
-              for (const part of parts.slice(1)) {
+              const dimension = horizontal ? "width" : "height";
+              let remaining = delta * (parts.length - 1);
+              for (const part of [...parts].reverse()) {
                 const style = cs(part), before = px(style[margin]);
                 const adjust = props => effects.push(part.animate([props, props], { duration: 1, fill: "both" }));
-                adjust({ [margin]: before + delta + "px" });
-                // A reset can lock every margin. In that case change the
-                // item's flex contribution by the same amount instead.
-                if (Math.abs(px(style[margin]) - before) < 0.01) {
-                  const dimension = horizontal ? "width" : "height";
-                  const size = Math.max(0, px(style[dimension]) + delta) + "px";
-                  adjust({ flexBasis: size, [dimension]: size, minWidth: "0px", minHeight: "0px" });
-                }
+                adjust({ [margin]: before + remaining + "px" });
+                remaining -= px(style[margin]) - before;
+                if (Math.abs(remaining) < 0.1) break;
+                // A reset may lock margins, width and flex simultaneously.
+                // Verify how much the item changed and carry any remainder
+                // to another item instead of trusting the requested size.
+                const original = px(style[dimension]);
+                const size = Math.max(0, original + remaining) + "px";
+                adjust({ flexBasis: size, [dimension]: size,
+                  [horizontal ? "minWidth" : "minHeight"]: size, [horizontal ? "maxWidth" : "maxHeight"]: size });
+                remaining -= px(style[dimension]) - original;
+                if (Math.abs(remaining) < 0.1) break;
               }
               basis = contentSize();
+              if (Math.abs(remaining) >= 0.1) {
+                const intrinsic = growsWithItem();
+                if (intrinsic) basis += remaining;
+                if (intrinsic === null) uncertain = true;
+              }
             } finally {
               for (const effect of effects) effect.cancel();
             }
@@ -411,6 +449,9 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         const check = (actual) => {
           if (Math.abs(actual - want) > 0.1) out.push({ rule: "linked-spacing", where: where(el), detail: `${explicit || token || "joined"}: ${actual.toFixed(2)}px (want ${want.toFixed(2)}px)` });
         };
+        if (uncertain && Math.abs(gap - want) <= 0.1) {
+          out.push({ rule: "linked-spacing", where: where(el), detail: `${explicit || token}: cannot verify percentage gap with locked item sizes` });
+        }
         check(px(gap));
         // An extra margin can double the visible gap even when CSS gap is correct.
         if (token === "--control-part-gap" && c.flexWrap === "nowrap") {
