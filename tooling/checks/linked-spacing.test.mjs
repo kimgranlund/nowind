@@ -521,6 +521,61 @@ function contextualGaps() {
     link.style.removeProperty("column-gap");
     if (audit().length) errors.push([dir, "gutter reset"]);
   }
+  // A positioned child takes no flex space. A fixed flex basis must not
+  // make a definite column appear auto-sized, even with a forced gap.
+  const floating = stack.firstElementChild.cloneNode(true);
+  const nested = document.createElement("div");
+  nested.className = "flex flex-col gap-4";
+  nested.dataset.nwLayout = "column";
+  nested.dataset.nwGap = "auto";
+  nested.style.setProperty("--layout-factor", "1.25");
+  nested.style.setProperty("--spacing", "4px");
+  nested.innerHTML = '<button data-nw-control="button">Action</button><div data-nw-layout="column" data-nw-gap="auto"><div data-nw-field>Field</div></div>';
+  region.append(nested);
+  for (const dir of ["ltr", "rtl"]) {
+    region.dir = dir;
+    stack.style.setProperty("--field-group-gap", "10%");
+    for (const position of ["absolute", "fixed", "static", "locked", "orthogonal"]) {
+      if (position === "absolute" || position === "fixed") {
+        floating.style.position = position;
+        stack.prepend(floating);
+      }
+      for (const field of stack.children) {
+        field.style.writingMode = position === "orthogonal" ? "vertical-rl" : "";
+        field.style.height = "45px";
+        field.style.setProperty("flex", "none", position === "static" ? "important" : "");
+        for (const prop of ["min-height", "max-height"]) field.style.setProperty(prop, position === "locked" ? "45px" : "", "important");
+      }
+      for (const [size, expected, wrong] of [["100px", 10, 0], ["auto", 0, 10]]) {
+        stack.style.blockSize = size;
+        const [a, b] = [...stack.children].slice(-2).map(child => child.getBoundingClientRect());
+        if (Math.abs(b.top - a.bottom - expected) > 0.1 || audit().length) errors.push([dir, position, size, "column", findings()]);
+        stack.style.setProperty("row-gap", wrong + "px", "important");
+        if (!audit().some(x => x.detail.includes("want " + expected.toFixed(2) + "px"))) errors.push([dir, position, size, "missed column drift"]);
+        stack.style.removeProperty("row-gap");
+      }
+      floating.remove();
+    }
+    // CSS gaps cannot be negative, including after percentage resolution.
+    link.style.setProperty("--button-gap", "calc(25% - 100px)");
+    if (audit().length) errors.push([dir, "clamped calculation", findings()]);
+    link.style.columnGap = "7px";
+    if (!audit().some(x => x.detail.includes("want 0.00px"))) errors.push([dir, "missed clamped drift"]);
+    link.style.removeProperty("column-gap");
+    // A field inside a nested layout affects that layout only. A direct
+    // A2UI wrapper around the field still selects field-group spacing.
+    const wrapper = nested.lastElementChild;
+    if (getComputedStyle(nested).rowGap !== "16px" || audit().length) errors.push([dir, "nested field", findings()]);
+    nested.style.rowGap = "20px";
+    if (!audit().some(x => x.detail.startsWith("gap-4:"))) errors.push([dir, "missed ordinary column drift"]);
+    nested.style.removeProperty("row-gap");
+    wrapper.dataset.a2uiNode = "field";
+    if (audit().length) errors.push([dir, "wrapped field", findings()]);
+    nested.style.rowGap = "0px";
+    if (!audit().some(x => x.detail.startsWith("--field-group-gap:"))) errors.push([dir, "missed wrapped field drift"]);
+    nested.style.removeProperty("row-gap");
+    delete wrapper.dataset.a2uiNode;
+  }
   observer.disconnect();
   css.remove();
   region.remove();

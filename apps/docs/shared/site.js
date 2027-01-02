@@ -298,19 +298,26 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         const c = cs(el), row = el.dataset.nwLayout;
         if (!el.hasAttribute("data-nw-control") && !row && !el.hasAttribute("data-nw-field") && !el.hasAttribute("data-nw-joined") && [...el.classList].some(cls => cls.startsWith("gap-"))) continue;
         if (row && !el.querySelector(':scope > :is([data-nw-field], [data-nw-control], [data-nw-joined]), :scope > [data-a2ui-node] > :is([data-nw-field], [data-nw-control], [data-nw-joined])')) continue;
-        if (row === "column" && !el.querySelector("[data-nw-field]")) continue;
+        // Match the linked Column selector. A nested layout owns its fields.
+        const fieldGroup = row === "column" && el.querySelector(":scope > [data-nw-field], :scope > [data-a2ui-node] > [data-nw-field]");
+        const explicit = row && (el.dataset.nwGap !== "auto" || (row === "column" && !fieldGroup)) &&
+          [...el.classList].find(cls => /^gap-\d+$/.test(cls));
+        if (row === "column" && !fieldGroup && !explicit) continue;
         const column = el.hasAttribute("data-nw-field") || row === "column";
         if (!column && !c.display.includes("flex")) continue;
         const token = el.hasAttribute("data-nw-joined") ? null : column ? (row ? "--field-group-gap" : "--field-label-gap") :
           row || el.matches('[role="toolbar"]') ? "--control-gap" : "--control-part-gap";
-        const visibleParts = (parent) => [...parent.children].flatMap(child =>
-          cs(child).display === "contents" ? visibleParts(child) : R(child).width && !child.matches("[popover]") ? [child] : []);
+        const visibleParts = (parent) => [...parent.children].flatMap(child => {
+          const style = cs(child);
+          if (style.display === "contents") return visibleParts(child);
+          if (style.position === "absolute" || style.position === "fixed" || child.matches("[popover]")) return [];
+          return R(child).width ? [child] : [];
+        });
         const parts = visibleParts(el);
         if (parts.length < 2) continue;
         const local = token === "--control-part-gap" && el.matches("button, .btn") ? "--button-gap" :
           token === "--control-gap" && !row ? "--button-row-gap" : "";
-        const explicit = row && el.dataset.nwGap !== "auto" && [...el.classList].find(cls => /^gap-\d+$/.test(cls));
-        const value = explicit ? `calc(${explicit.slice(4)} * ${c.getPropertyValue("--step")})` :
+        const value = explicit ? `calc(${explicit.slice(4)} * ${c.getPropertyValue("--spacing")})` :
           token ? (local && c.getPropertyValue(local)) || c.getPropertyValue(token) : "0px";
         const blockAxis = column || c.flexDirection.startsWith("column");
         const actualGap = blockAxis ? c.rowGap : c.columnGap;
@@ -344,17 +351,20 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
               }, () => px(c[size]));
             }
           }
-          // With indefinite main size both percentage flex bases fall back
-          // to content, and cyclic gap percentages contribute zero. Measuring
-          // the resulting height instead would count a forced gap in its own
-          // reference size. Test a child so even an !important gap is detected.
+          // A cyclic percentage contributes zero. Check whether a change in
+          // the space occupied by an in-flow item changes the column size.
+          // Ignore min/max clamps during the test. A child's own size and
+          // flex basis may be locked, so vary its margin along the main axis.
           if (blockAxis && c.display.includes("flex") && c.flexDirection.startsWith("column")) {
-            const item = parts[0];
-            const dimension = c.writingMode === "horizontal-tb" ? "height" : "width";
-            const extent = flexBasis => sample(item, {
-              flexBasis, flexGrow: "0", flexShrink: "0", minWidth: "0", minHeight: "0", maxWidth: "none", maxHeight: "none",
-            }, () => cs(item)[dimension]);
-            if (extent("0%") === extent("100%")) basis = 0;
+            const vertical = c.writingMode === "horizontal-tb";
+            const side = vertical ? "marginBottom" : "marginRight";
+            const auto = sample(el, { minBlockSize: "0", maxBlockSize: "none" }, () => {
+              const extent = length => sample(parts[0], {
+                [side]: length, flexBasis: length, [vertical ? "height" : "width"]: length,
+              }, () => c.blockSize);
+              return extent("0px") !== extent("1px");
+            });
+            if (auto) basis = 0;
           }
         }
         // Computed gaps can retain percentages inside calc(), min() or
@@ -363,7 +373,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           compute(gap.replace(/[-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?%/gi, term =>
             parseFloat(term) * Math.max(0, basis) / 100 + "px")) : gap;
         const want = Math.max(0, px(resolve(expected)));
-        const gap = resolve(actualGap);
+        const gap = Math.max(0, px(resolve(actualGap)));
         const check = (actual) => {
           if (Math.abs(actual - want) > 0.1) out.push({ rule: "linked-spacing", where: where(el), detail: `${explicit || token || "joined"}: ${actual.toFixed(2)}px (want ${want.toFixed(2)}px)` });
         };
