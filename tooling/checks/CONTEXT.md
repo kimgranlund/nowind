@@ -12,7 +12,7 @@ Contents: [Checks and audits](#checks-and-audits) · [Evals](#evals)
 
 ## Checks and audits
 
-The apps suite runs `tooling/checks/serve.test.mjs` against a local server for Pages routing, search, repeated atomic saves of root files, new and replaced folders on the nonrecursive fallback and media playback. The share image is checked separately on the standalone stage. The reference page tests check the Site map search count and view names, Search request ordering and retry, and Palette seeds choices against the Night Shift themes. The chrome check runs the Search initializer and lints the dialog with its controls.
+The apps suite runs `tooling/checks/serve.test.mjs` against a local server for Pages routing, search, repeated atomic saves of root files, watch registration in new and replaced folders, missed removal notifications and edits during file lookup on the nonrecursive fallback and media playback. The share image is checked separately on the standalone stage. The reference page tests check the Site map search count and view names, Search request ordering and retry, and Palette seeds choices against the Night Shift themes. The chrome check runs the Search initializer and lints the dialog with its controls.
 
 For linked geometry, run `NOWIND_CHROME=/path/to/chrome node tooling/checks/linked-spacing.test.mjs` after the build. The component reference suite also runs this test in gates. It measures all 260 shared values at 0.02 CSS px tolerance, then checks LTR and RTL parts, overrides, tier changes, rollback and A2UI interaction with the runtime bundle.
 

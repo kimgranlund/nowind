@@ -3,7 +3,7 @@
 // Keep the local Playground API ahead of the static routes.
 // Usage: npm run dev, or node apps/playground/serve.mjs [port]   (default 8765; npm run dev -- 9000 for another)
 import { createServer } from "node:http";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, watch } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, watch } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join, normalize, extname, sep } from "node:path";
@@ -62,7 +62,7 @@ for (const folder of ["apps", "packages"]) {
 // On Node 18 Linux a watch covers one directory inode. Before restaging, replace
 // those watches so newly created and recreated subtrees are covered too.
 function watchDirectory(dir) {
-  directoryWatches.push(watch(dir, invalidate));
+  directoryWatches.push({ dir, stamp: directoryStamp(dir), watcher: watch(dir, invalidate) });
   for (const item of readdirSync(dir, { withFileTypes: true })) {
     if (item.isDirectory() && item.name !== "node_modules") watchDirectory(join(dir, item.name));
   }
@@ -74,9 +74,17 @@ watch(root, (_event, name) => {
   if (!name || rootInputs.has(name)) invalidate();
 });
 
+// A removed directory can lose its last notification along with its watch.
+// Only the nonrecursive fallback needs to check directory entries on a cache hit.
+function directoryStamp(dir) {
+  const info = statSync(dir, { bigint: true, throwIfNoEntry: false });
+  return info && `${info.dev}:${info.ino}:${info.mtimeNs}`;
+}
+
 function refresh() {
-  if (!dirty) return;
-  for (const watcher of directoryWatches) watcher.close();
+  if (!dirty && !directoryWatches.some(({ dir, stamp }) => directoryStamp(dir) !== stamp)) return;
+  dirty = true;
+  for (const { watcher } of directoryWatches) watcher.close();
   directoryWatches.length = 0;
   for (const dir of fallbackRoots) watchDirectory(dir);
   rmSync(site, { recursive: true, force: true });
@@ -113,8 +121,12 @@ const server = createServer(async (req, res) => {
     res.writeHead(403, NO_CACHE).end("Forbidden");
     return;
   }
+  // A later edit can set dirty during stat or readFile. Only a failure in
+  // this request's refresh means the stage is unavailable.
+  let staging = true;
   try {
     refresh();
+    staging = false;
     let body;
     if (url === "/nowind-share.png") {
       // Only this request needs a local browser. Keep its workspace private.
@@ -156,10 +168,10 @@ const server = createServer(async (req, res) => {
     res.end(req.method === "HEAD" ? undefined : body);
     console.log(`200 ${pathname}`);
   } catch (error) {
-    if (dirty || url === "/nowind-share.png") {
+    if (staging || url === "/nowind-share.png") {
       console.error(error);
       res.writeHead(503, { "Content-Type": "text/plain; charset=utf-8", ...NO_CACHE }).end(
-        dirty ? "Could not stage Nowind. Run npm run build and check the server log." : "Could not render the share card. Check NOWIND_CHROME.");
+        staging ? "Could not stage Nowind. Run npm run build and check the server log." : "Could not render the share card. Check NOWIND_CHROME.");
       return;
     }
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", ...NO_CACHE }).end("Not found");

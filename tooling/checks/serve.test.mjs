@@ -78,15 +78,32 @@ test("the preview follows repeated atomic saves of root files", { timeout: 30000
   }
 });
 
-test("the nonrecursive preview follows new and replaced directories", { timeout: 30000 }, async t => {
+test("the nonrecursive preview follows new and replaced directories", { timeout: 60000 }, async t => {
   const fixture = previewCopy(t);
   // Exercise the Node 18 Linux fallback on hosts with native recursive watches too.
   writeFileSync(join(fixture, "nonrecursive.cjs"), `
     const fs = require("node:fs");
+    // A notification during the first file lookup invalidates the next request.
+    // It must not turn a missing file into a staging error.
+    let onChange;
+    const stat = fs.promises.stat;
+    fs.promises.stat = async (...args) => {
+      if (onChange) {
+        onChange("change", "llms.txt");
+        onChange = undefined;
+      }
+      return stat(...args);
+    };
     const watch = fs.watch;
     fs.watch = (path, options, listener) => {
       if (options?.recursive) throw Object.assign(new Error("No recursive watch"), { code: "ERR_FEATURE_UNAVAILABLE_ON_PLATFORM" });
-      return watch(path, options, listener);
+      if (path === process.cwd()) onChange = listener ?? options;
+      // Simulate a missed notification when a watched directory disappears.
+      const watcher = watch(path, (...args) => {
+        if (!fs.existsSync("drop-events")) (listener ?? options)(...args);
+      });
+      if (path.endsWith(require("node:path").join("new-theme", "styles"))) fs.writeFileSync("watch-installed", path);
+      return watcher;
     };
     require("node:module").syncBuiltinESMExports();
   `);
@@ -107,11 +124,19 @@ test("the nonrecursive preview follows new and replaced directories", { timeout:
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "app.css"), name);
     await expectText(name);
+    // A stale directory stamp could mask missing watches by restaging every request.
+    assert.equal(readFileSync(join(fixture, "watch-installed"), "utf8"), dir);
+    // In-place writes require the new directory's own watch.
+    writeFileSync(join(dir, "app.css"), name + " edit");
+    await expectText(name + " edit");
     writeFileSync(join(fixture, "incoming"), name + " update");
     renameSync(join(fixture, "incoming"), join(dir, "app.css"));
     await expectText(name + " update");
+    writeFileSync(join(fixture, "drop-events"), "");
     rmSync(dir, { recursive: true });
     await expectText("Not found");
+    rmSync(join(fixture, "drop-events"));
+    rmSync(join(fixture, "watch-installed"));
   }
 });
 

@@ -2,6 +2,12 @@ import { readFileSync } from "node:fs";
 import { css, lab, palettesOnly, preview } from "./theme-preview.mjs";
 
 const { example } = JSON.parse(readFileSync(new URL("home.json", import.meta.url), "utf8"));
+// Keep links to the retired gallery and presets on the visible introduction,
+// including when the editor is unavailable without JavaScript.
+const themeStart = ["themes", "theme-default", "theme-harbor", "theme-press", "theme-fern", "theme-iris", "theme-sunday"]
+  .reduceRight((text, id) => `<span id="${id}">${text}</span>`,
+    'Start with Nowind or one of the eight <a href="../playground/night-shift/">Night Shift</a> posters.');
+
 const steps = Array.from({ length: 12 }, (_, i) => i + 1);
 // Color and Themes share the exact library steps, also supported before 1.12.0.
 export const crimsonTokens = {
@@ -101,7 +107,7 @@ ${example.html}
     sections: [
       {
         id: "try", title: "Try your own theme", blocks: [
-          'Start with Nowind or one of the eight <a href="../playground/night-shift/">Night Shift</a> posters. Each poster keeps its accent and swaps paper and ink between light and dark. Change the seeds and copy the CSS below the preview.',
+          themeStart + ' Each poster keeps its accent and swaps paper and ink between light and dark. Change the seeds and copy the CSS below the preview.',
           "Size adjusts text, spacing and controls together. Transparent hides the default border and keeps its width.",
           ...lab(),
         ],

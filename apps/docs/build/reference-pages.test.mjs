@@ -167,6 +167,8 @@ test("Site map count uses a text palette step", () => {
 
 test("Optional fonts uses the accent on hover", () => {
   const summary = read("apps/docs/build/home.html").match(/<summary [^>]+>Optional fonts<\/summary>/)?.[0];
+  assert.match(summary, / data-home-fonts /);
+  assert.match(read("apps/docs/build/home.css"), /\[data-home-fonts\]\{line-height:/);
   assert.match(summary, /\bhover:fg-accent-1-11\b/);
 });
 
@@ -174,6 +176,11 @@ test("Palette seeds offers every Night Shift poster in one editor", () => {
   const guide = page("palette-seeds");
   assert.equal(guide.match(/data-theme-lab/g)?.length, 1);
   assert.doesNotMatch(guide, /<section id="themes"|Example themes/);
+  const intro = guide.split('<section id="try"')[1].split("data-theme-lab")[0];
+  for (const id of ["themes", "theme-default", "theme-harbor", "theme-press", "theme-fern", "theme-iris", "theme-sunday"]) {
+    assert.equal(guide.split(`id="${id}"`).length, 2, id);
+    assert.ok(intro.includes(`id="${id}"`), id);
+  }
   assert.match(guide, /type="checkbox" data-theme-transparent/);
   const picks = [...guide.matchAll(/data-theme-pick="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(picks, ["default", ...Object.keys(editions)]);
