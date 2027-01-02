@@ -536,7 +536,7 @@ function fieldsOn(component, tags, props = {}, type = "text") {
     for (const f of made) f.replaceWith = (kept) => { made[made.indexOf(f)] = kept; box.moved = true; };
     return { content, set innerHTML(_) {} };
   };
-  const make = () => tags.map((tag) => inTree(named({ localName: tag, tagName: tag.toUpperCase(), type, value: "Ada Love", disabled: hidden === tag, selectionStart: 0, selectionEnd: 0, selectionDirection: "none", dataset: {}, defaultValue: "", matches: () => true,
+  const make = () => tags.map((tag) => inTree(named({ localName: tag, tagName: tag.toUpperCase(), type, value: "Ada Love", disabled: hidden === tag, selectionStart: ["email", "number"].includes(type) ? null : 0, selectionEnd: 0, selectionDirection: "none", dataset: {}, defaultValue: "", matches: () => true,
     closest: (s) => (s === "[data-a2ui-node]" ? wrap : s.split(", ").includes(tag) ? wrap : null),
     getRootNode: () => root, focus() { if (!this.disabled) root.activeElement = this; }, setSelectionRange(a, b, d) { Object.assign(this, { selectionStart: a, selectionEnd: b, selectionDirection: d }); } }, { ...box.field })));
   const el = { addEventListener(t, f) { (on[t] ||= []).push(f); }, ownerDocument: { addEventListener(t, f, { signal }) { (on[t] ||= []).push(f); signal.addEventListener("abort", () => { on[t] = on[t].filter((g) => g !== f); }); }, createElement: template }, replaceChildren(content) { root.activeElement = null; fields = content.querySelector("[data-a2ui-node=").querySelectorAll(tags[0]); }, getRootNode: () => root, contains: (e) => e === el || fields.includes(e), querySelector: (s) => (s.startsWith("[data-a2ui-node=") ? wrap : null), querySelectorAll: () => [], get innerHTML() { return ""; }, set innerHTML(_) { const was = root.activeElement; if (was && was !== el) { if (was.commit) { was.value = was.commit; fire("input", was); } fire("change", was); fire("blur", was); } fields = gone ? [] : make(); wrap.childNodes = fields; for (const f of fields) f.parentNode = wrap; wrap.parentNode = el; el.childNodes = [wrap]; if (was !== el) root.activeElement = null; },
@@ -604,6 +604,30 @@ test("a field of another type, or one with no value to show, is drawn again", ()
   const box = fieldsOn("CheckBox", ["input"], { value: undefined, checked: { path: "/c" } }, "checkbox"), check = box.at(0); check.focus(); box.redraw();
   const free = fieldsOn("TagInput", ["input"], { value: undefined, tags: { path: "/tags" } }), tag = free.at(0); tag.focus(); free.redraw();
   same([other.at(0) === was, box.at(0) === check, free.at(0) === tag], [false, false, false]);
+});
+test("a replacement email or number takes the caret at the end", () => {
+  for (const type of ["email", "number"]) {
+    const f = fieldsOn("TextField", ["input"], {}, type), was = f.at(0);
+    was.type = "text"; was.focus();
+    f.redraw();
+    const field = f.root.activeElement;
+    same([field === was, field.type, field.selectionStart, field.selectionEnd], [false, type, field.value.length, field.value.length]);
+  }
+});
+test("an accordion closes when its literal changes, but a repeat preserves a manual opening", () => {
+  const f = fieldsOn("TextField", ["input"]), field = f.at(0), wrap = field.parentNode;
+  wrap.localName = f.box.tag = "details";
+  const node = f.surface.nodes.get("root");
+  node.open = true;
+  f.box.wrap.open = "";
+  field.focus(); f.redraw();
+  node.open = false;
+  delete f.box.wrap.open;
+  f.redraw();
+  same(wrap.hasAttribute("open"), false);
+  wrap.setAttribute("open", "");
+  f.redraw();
+  same(wrap.hasAttribute("open"), true);
 });
 test("an accordion or a dialog a person opened stays open around the field in use, and the data closes one it opened", () => {
   const open = (props, tag = "details") => { const f = fieldsOn("TextField", ["input"]), wrap = f.at(0).parentNode; f.at(0).focus(); f.surface.nodes.set("root", { ...f.surface.nodes.get("root"), ...props }); wrap.localName = f.box.tag = tag; wrap.setAttribute("open", ""); f.redraw(); return "open" in wrap.attrs; };

@@ -428,6 +428,7 @@ export class Surface {
     this._toasts = new Map();  // a toast's id: the seconds it has left, 0 once closed; beside the nodes, which the bridge hands out as they were sent
     this.data = {};
     this._shown = new WeakMap();  // a field: for each prop, the value it last had from its component or the data, or gave to it
+    this._open = new Map();  // last open prop drawn, even if the app mutates and resends the same object
     this._given = new Set();  // the ids of the components given a value of their own since the last drawing
     controls(el);  // first, so a bound option's mark (#pick, below) has the last word over a toolbar toggle's flip
     el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#shut(e); this.#sent(e); });
@@ -509,7 +510,9 @@ export class Surface {
       this._drawing = true;
       try { if (!kept || !this.#around(kept, html)) this.el.innerHTML = html; } finally { this._drawing = false; }
     } while (this._again);
+    this._open.clear();
     for (const [id, node] of this.nodes) {
+      if (node.open !== undefined) this._open.set(id, node.open);
       const bind = this.contracts[node.component]?.a2ui?.bind || {};
       for (const [prop, dom] of Object.entries(bind)) {
         if (dom === "code" || dom === "day") continue;  // drawn from the value itself
@@ -597,7 +600,9 @@ export class Surface {
     for (; old !== this.el && now !== box.content && old.localName === now.localName; old = old.parentNode, now = now.parentNode) pairs.push([old, now]);
     const stays = old === this.el && now === box.content;
     for (const [old, now] of stays ? pairs : pairs.slice(0, 1)) {
-      const opened = /^(details|dialog)$/.test(old.localName) && !isPath(this.nodes.get(old.closest("[data-a2ui-node]")?.dataset.a2uiNode)?.open);  // by a person: only the data closes it. A dialog without its open stays modal and blocks the page
+      // A repeated initial setting must not undo a manual opening. A changed setting or a binding can close it.
+      const id = old.closest("[data-a2ui-node]")?.dataset.a2uiNode, open = this.nodes.get(id)?.open;
+      const opened = /^(details|dialog)$/.test(old.localName) && !isPath(open) && this._open.get(id) === open;
       for (const { name } of [...old.attributes]) if (name !== "value" && !(opened && name === "open") && !now.hasAttribute(name)) old.removeAttribute(name);
       for (const { name, value } of [...now.attributes]) if (name !== "value" && old.getAttribute(name) !== value) old.setAttribute(name, value);
     }
@@ -637,6 +642,13 @@ export class Surface {
       const shut = has(next) && next.closest("details:not([open])");  // closing, its fields show until the movement ends
       if (!has(next) || next.checkVisibility?.() === false || (shut && !shut.querySelector("summary")?.contains(next))) return this.#hold();  // hidden, it would lose the focus to the page a moment later
       if ((!kept || next.value !== typed) && next.localName === tag && typeof start === "number" && typeof next.selectionStart === "number") next.setSelectionRange(start, end, direction);
+      else if (!kept && tag === "input" && /^(email|number)$/.test(next.type) && !next.validity?.badInput) {
+        // These types expose no selection. On refocus start at the end, without disturbing a field still in use.
+        const type = next.type;
+        next.type = "text";
+        next.setSelectionRange(next.value.length, next.value.length);
+        next.type = type;
+      }
     };
   }
 

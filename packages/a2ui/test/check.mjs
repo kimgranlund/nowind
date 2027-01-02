@@ -45,6 +45,8 @@ export const BREAKS = [
   ["field in use with its old neighbours", "packages/a2ui/src/a2ui.js", (s) => s.replace("if (other !== old) other.remove();", "if (false) other.remove();"), "the field in use and what it is in"],
   ["text field kept as a password", "packages/a2ui/src/a2ui.js", (s) => s.replace("if (next?.type !== field.type) return false;", "if (!next) return false;"), "a field of another type"],
   ["field with no value of the data kept", "packages/a2ui/src/a2ui.js", (s) => s.replace("&& this.#field(id, prop) === field) ? field : null", "&& false) || true ? field : null"), "a field of another type"],
+  ["replacement field loses the caret", "packages/a2ui/src/a2ui.js", (s) => s.replace("!kept && tag ===", "false && tag ==="), "a replacement email or number"],
+  ["literal close ignored", "packages/a2ui/src/a2ui.js", (s) => s.replace(" && this._open.get(id) === open", ""), "an accordion closes when its literal changes"],
   ["accordion closed around the field in use", "packages/a2ui/src/a2ui.js", (s) => s.replace("!(opened && name === \"open\") && ", ""), "an accordion or a dialog a person opened"],
   ["accordion the data cannot close", "packages/a2ui/src/a2ui.js", (s) => s.replace("const opened = /^(details|dialog)$/.test(old.localName) && ", "const opened = true || "), "an accordion or a dialog a person opened"],
   ["value sent again that isn't shown", "packages/a2ui/src/a2ui.js", (s) => s.replace("(isPath(node[prop]) || !this._given.has(node.id))", "true"), "a value of its own sent again"],
