@@ -36,9 +36,12 @@ python3 tests/run.py
 | `tests/app.py` | Layout from 320 to 1380 pixels and each command |
 | `tests/review.py` | The phone and paused-move findings from the prototype's review |
 | `tests/journey.py` | #165's journey: the input, focus, text range, details and DOM moves as the order changes, stale and broken proposals, rows that would cross, every Tab stop on a phone, names, and the page without scripts |
+| `tests/parts.py`, `tests/parts.mjs` | Button, Split button, Button group, Icon button, Segmented control and Action menu in the rows of a store's list, drawn from their contracts: pointer, touch and keyboard, menus open through a new order, deletion, right to left, a token of one row, measuring, stopping, and the page without scripts |
 
 All but the first run in Chromium, WebKit and Firefox, each as it comes and with the fallback forced. WebKit has no `moveBefore`, so both of its runs use the fallback. They need a browser, so they aren't in GitHub's checks. `SIGNALS_ENGINES=firefox` runs the journey in one browser. To save captures in the ignored `review` folder, run `tests/screens.py` with `SIGNALS_SCREENSHOTS=1` and the server running.
 
 ## Not covered
+
+For one frame after a `moveBefore`, Firefox 159 can send a key press to the page, not to the element with the focus. A plain `moveBefore` without Signals does the same, and the fallback, which leaves the row in use where it is, doesn't. `parts.py` waits a frame before it presses one. Whether Signals should use the fallback in Firefox is open.
 
 One flat list, explicit disposal, three actions and two ways to reorder. Screen readers, phone keyboards, input method editors, performance budgets and live provider adapters have not been tested.
