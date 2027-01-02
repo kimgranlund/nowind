@@ -15,58 +15,61 @@ const rowlessMinimum = (box) => `${box}:where(:not([rows])) { min-block-size: ma
 
 // Compute both edges once in defaults. Each layer supplies its own fallback
 // for a text edge. Reset the private properties on every nested control.
-function ends(hidden, changed = "") {
-  // Core knows markup and part hooks. Only the recipe pack names recipes.
-  const box = `:where(button, a, [data-nw-control], :has(> input, > ${edge}))`;
+function ends(hidden) {
   const visible = `:not([hidden], ${hidden})`;
-  const affected = changed ? `:where(:has(> ${changed}))` : "";
-  const named = `${box}${affected}:where(button:is([aria-label], [aria-labelledby]))`;
-  const single = `${named}:where(:has(> :is(i, .icon, svg)${visible}):not(:has(> ${visible} ~ ${visible})))`;
-  const side = (name, nth, opposite) => {
-    // A change confined to the far end must not reset this end. In particular,
-    // a container query can hide one glyph while a viewport rule hides the other.
-    const local = changed ? `:where(:has(> ${changed}:not(:${opposite}-child), > ${changed}:only-child))` : "";
-    const target = box + local;
-    return [
-      `${target} { --_edge-${name}: initial; }`,
-      `${target}:where(:has(> ${edge}${visible}:${nth}(1 of ${visible}))) { --_edge-${name}: var(--control-icon-padding); }`,
-    ];
-  };
+  const box = ":where(button, a, [data-nw-control], :has(> input, > .icon, > svg))";
+  const named = ":where(button:is([aria-label], [aria-labelledby]))";
   return [
-    ...side("start", "nth-child", "last"),
-    ...side("end", "nth-last-child", "first"),
-    `${box}${affected} { --_square-min: initial; --_square-inset: initial; }`,
-    ...(changed ? [`${named} { inline-size: auto; min-inline-size: revert-layer; flex: revert-layer; }`] : []),
-    `${single} { --_square-inset: 0px; inline-size: auto; flex: none; }`,
-    `${single}${unsized("w")} { --_square-min: var(--control-height); min-inline-size: var(--_square-min); }`,
+    `${box} { --_edge-start: initial; --_edge-end: initial; --_square-min: initial; --_square-inset: initial; --_square-flex: initial; }`,
+    `:where(:has(> ${edge}:not([hidden]):nth-child(1 of ${visible}))) { --_edge-start: var(--control-icon-padding); }`,
+    `:where(:has(> ${edge}:not([hidden]):nth-last-child(1 of ${visible}))) { --_edge-end: var(--control-icon-padding); }`,
+    `${named}:where(:has(> :is(i, .icon, svg)${visible}):not(:has(> :nth-child(2 of ${visible})))) { --_square-inset: 0px; --_square-min: var(--control-height); --_square-flex: none; }`,
   ];
 }
 
-// A later display utility can restore an icon hidden at a smaller size.
-// Mirror the utility generator's query order and exact display classes.
-function responsiveEnds({ kind, sizes, displays, selector }) {
-  let hidden = ".hidden";
-  const variants = [];
-  const rules = sizes.map(([name, width]) => {
-    const variant = cls => selector((kind === "container" ? "@" : "") + name + ":" + cls);
-    const hide = variant("hidden"), show = displays.map(variant).join(", ");
-    hidden = `:is(${hide}, ${hidden}:not(${show}))`;
-    variants.push(hide, show);
-    return `@${kind} (min-width: ${width}px) {\n${scope(ends(hidden, `:is(${hide}, ${show})`))}\n}`;
-  });
-  // A size container cannot query itself. Leave the text inset on its box
-  // and let a visible edge glyph carry the difference. When display removes
-  // that glyph the label has its normal inset, independent of outer containers.
-  if (kind === "container") {
-    const own = `:where(${selector("@container")}:is(button, a, [data-nw-control]))`;
-    const responsive = `${edge}:is(${variants.join(", ")})`;
-    rules.push(scope(["start", "end"].flatMap((side, i) => {
-      const part = `${responsive}:${i ? "last" : "first"}-child:not(:only-child)`;
-      return [
-        `${own}:where(:has(> ${part})) { --_edge-${side}: initial; }`,
-        `${own} > :where(${part}) { --_self-${side}: calc(var(--control-icon-padding) - var(--button-padding, var(--control-side-padding))); }`,
-      ];
-    })));
+// Evaluate both ends and the visible count from the same ordered display
+// rules. Container variants follow viewport variants in the utility layers.
+// A later display class restores an item hidden at an earlier breakpoint.
+function responsiveEnds([media, container]) {
+  const conditions = ({ kind, sizes, displays, selector }, base) => {
+    let hidden = base;
+    return sizes.map(([name, width]) => {
+      const variant = cls => selector((kind === "container" ? "@" : "") + name + ":" + cls);
+      const hide = variant("hidden"), show = displays.map(variant).join(", ");
+      hidden = `:is(${hide}, ${hidden}:not(${show}))`;
+      return { query: `@${kind} (min-width: ${width}px)`, hidden, variants: [hide, show] };
+    });
+  };
+  const wrap = (query, body) => `${query} {\n${body}\n}`;
+  // Only a child with a display-hiding class can change the geometry.
+  // Keep the responsive selectors out of purged sheets that need none.
+  const hides = [media, container].flatMap(q => conditions(q, ".hidden").map(c => c.variants[0]));
+  const mask = `:where(:has(> :is(.hidden, ${hides.join(", ")})))`;
+  const responsive = hidden => scope(ends(hidden).map(rule => mask + rule));
+  const within = hidden => conditions(container, hidden).map(c => wrap(c.query, responsive(c.hidden))).join("\n");
+  const rules = [within(".hidden")];
+  for (const m of conditions(media, ".hidden")) {
+    rules.push(wrap(m.query, responsive(m.hidden) + "\n" + within(m.hidden)));
+  }
+
+  // A size container cannot query itself. Its own visible glyph carries
+  // the adjustment unless the author supplied padding for that side.
+  const own = `:where(${container.selector("@container")}:is(button, a, [data-nw-control]))`;
+  const dynamicIcon = `${edge}:is(${conditions(container, ".hidden").flatMap(c => c.variants).join(", ")})`;
+  rules.push(scope(["start", "end"].flatMap((side, i) => {
+    const part = `${dynamicIcon}:${i ? "last" : "first"}-child:not(:only-child)`;
+    const automatic = ["p", "px", i ? "pe" : "ps"].map(prefix =>
+      `[class^="${prefix}-"], [class*=" ${prefix}-"]`).join(", ");
+    return [
+      `${own}:where(:has(> ${part})) { --_edge-${side}: initial; }`,
+      `${own}:where(:not(${automatic})) > :where(${part}) { --_self-${side}: calc(var(--control-icon-padding) - var(--button-padding, var(--control-side-padding))); }`,
+    ];
+  })));
+  for (const [name, width] of media.sizes) {
+    const padding = ["p", "px"].map(prefix => `[class^="${name}:${prefix}-"], [class*=" ${name}:${prefix}-"]`).join(", ");
+    rules.push(wrap(`@media (min-width: ${width}px)`, scope([
+      `${own}:where(${padding}) > :where(${edge}) { --_self-start: initial; --_self-end: initial; }`,
+    ])));
   }
   return rules.join("\n");
 }
@@ -88,6 +91,8 @@ export function linkedDefaults(buttons, fields, queries) {
     ':where([data-spacing="linked"], body, .scope, .tier-product, .tier-content, .tier-brand) { line-height: var(--body-line); }',
     `${button} { ${localSize("button")}; ${insets("var(--button-padding, var(--control-side-padding))")}; gap: var(--button-gap, var(--control-part-gap)); border-radius: var(--button-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); white-space: normal; overflow-wrap: anywhere; }`,
     ...ends(".hidden"),
+    `${button}:where([aria-label], [aria-labelledby]) { inline-size: auto; flex: var(--_square-flex, revert-layer); }`,
+    `${button}:where([aria-label], [aria-labelledby])${unsized("w")} { min-inline-size: var(--_square-min, revert-layer); }`,
     `${button} > :where(svg) { width: var(--icon-medium); height: var(--icon-medium); flex: none; }`,
     ':where([role="toolbar"]) { display: flex; flex-wrap: wrap; }',
     `:where(${fields}, select:not([multiple], [size])) { padding-inline: var(--field-padding, var(--control-side-padding)); }`,
@@ -102,7 +107,7 @@ export function linkedDefaults(buttons, fields, queries) {
     `${mixed} { row-gap: 0; }`,
     // Finish each group on the field or wrapper. Hidden siblings take no grid row.
     `${mixed} > :where(${item}:not(${label}):has(~ ${item})) { margin-block-end: var(--form-gap, var(--field-group-gap)); }`,
-  ]) + "\n" + queries.map(responsiveEnds).join("\n");
+  ]) + "\n" + responsiveEnds(queries);
 }
 
 // A classic height-sized cell spaces itself. In linked controls its content
@@ -145,8 +150,9 @@ export function linkedControls(pack) {
     `${size("sm")} { --control-height-steps: 7; }`,
     `${size("lg")} { --control-height-steps: 9; }`,
     `${box}${recipes ? unsized("h") : ""} { min-block-size: var(--control-height); }`,
-    `${box} { block-size: auto; min-inline-size: var(--_square-min, 0px); font-size: var(--F); line-height: var(--label-line); ${insets("var(--control-side-padding)")}; gap: var(--control-part-gap); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
+    `${box} { block-size: auto; min-inline-size: 0; font-size: var(--F); line-height: var(--label-line); ${insets("var(--control-side-padding)")}; gap: var(--control-part-gap); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
     `${button} { ${localSize("button")}; ${insets("var(--button-padding, var(--control-side-padding))")}; gap: var(--button-gap, var(--control-part-gap)); }`,
+    `${button}${unsized("w")} { min-inline-size: var(--_square-min, 0px); }`,
     `${multiline} { ${localSize("field")}; font-size: var(--F); line-height: var(--body-line); min-block-size: var(--control-height); padding-inline: var(--field-padding, var(--control-side-padding)); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
     rowlessMinimum(multiline),
     `${field} { ${insets("var(--field-padding, var(--control-side-padding))")}; ${localSize("field")}; }`,
