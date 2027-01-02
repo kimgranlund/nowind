@@ -2,13 +2,23 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { discoveryPlan, metadata, pageLinks } from "./discovery.mjs";
-import { homeSources } from "../../apps/docs/build/home.mjs";
+import { homeSources, releasedMarkup, WITHOUT_CAP } from "../../apps/docs/build/home.mjs";
 import { render } from "../../packages/components/lib/render.mjs";
 
 const data = (path) => JSON.parse(readFileSync(path, "utf8"));
 const record = data("apps/docs/build/home.json");
 const { files, card, mark } = homeSources(".");
 const page = files["index.html"];
+test("copied starter markup uses the classes shipped by its pinned release", () => {
+  const source = '<div class="h-8 ps-0 pe-cap"><span class="h-6 px-cap"></span></div>';
+  for (const version of ["1.12.0", "1.13.0"]) assert.equal(releasedMarkup(source, version), '<div class="h-8 ps-0 pe-4"><span class="h-6 px-2.5"></span></div>');
+  assert.equal(releasedMarkup(source, "1.14.0"), source);
+  const copied = page.match(/<code id="markup"[^>]*>([\s\S]*?)<\/code>/)[1];
+  if (WITHOUT_CAP.includes(data("packages/nowind-ui/package.json").version)) {
+    assert.match(copied, /\bpx-4\b/);
+    assert.doesNotMatch(copied, /\bpx-cap\b/);
+  }
+});
 test("the product is the canonical root and the former home keeps the query and fragment", () => {
   assert.equal(record.home.url, "https://nowind.nonoun.io/");
   assert.ok(page.includes(`<link rel="canonical" href="${record.home.url}">`));

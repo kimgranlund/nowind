@@ -30,7 +30,7 @@
 
   const ROUND = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer";
   const TRIGGER = "inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base cursor-pointer transition-colors";
-  const OPTION = "flex items-center justify-between gap-1 h-8 ps-4 pe-1 rounded-sm state border border-transparent bg-transparent fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1 text-base text-start cursor-pointer";
+  const OPTION = "flex items-center justify-between gap-1 h-8 ps-cap pe-1 rounded-sm state border border-transparent bg-transparent fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1 text-base text-start cursor-pointer";
   const HEAD = "block ps-4 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11";
   const GHOST = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer";
   const ICON = { database: "ph-database", document: "ph-file-text", file: "ph-file", folder: "ph-folder-simple", code: "ph-code" };
@@ -50,7 +50,7 @@
   const jump = document.createElement("button");
   jump.type = "button";
   jump.hidden = true;
-  jump.className = "sticky bottom-0 self-center shrink-0 inline-flex items-center h-8 ps-0 pe-4 rounded-full border border-neutral-6 bg-neutral-1 shadow-sm state fg-neutral-12 text-base cursor-pointer";
+  jump.className = "sticky bottom-0 self-center shrink-0 inline-flex items-center h-8 ps-0 pe-cap rounded-full border border-neutral-6 bg-neutral-1 shadow-sm state fg-neutral-12 text-base cursor-pointer";
   jump.innerHTML = '<i class="icon size-8 p-1.5 -ms-px ph ph-arrow-down"></i><span data-jump-label>Jump to latest</span>';
   scroller.append(jump);
   scroller.setAttribute("aria-live", "off");
@@ -233,7 +233,7 @@
     const models = config?.models || [];
     const model = models.find((m) => m.value === session.composer.model) || models[0];
     slot.innerHTML = `<form data-form class="flex flex-col rounded-lg border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-a2 transition" aria-label="Message">
-      <textarea data-input rows="2" class="px-4 py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
+      <textarea data-input rows="2" class="px-cap py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
       <div class="flex flex-wrap items-center gap-3 px-2 pb-2 select-none" role="toolbar" aria-label="Message actions">
         ${contextPicker()}
         ${alone ? `<button type="button" data-over class="${GHOST}" aria-label="Start over" hidden><i class="icon ph ph-arrow-counter-clockwise"></i></button>` : ""}
@@ -363,7 +363,7 @@
   // What the agent reads with every message: a standing setting, so one button with a count stands for it, and its
   // popover lists every source with a switch, what it holds and how long it is.
   const thousands = (n) => (n < 1000 ? String(n) : `${Math.round(n / 1000)}k`);
-  const contextPicker = () => `<button type="button" data-context popovertarget="pg-context" aria-haspopup="dialog" class="inline-flex items-center h-8 ps-0 pe-4 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base cursor-pointer"><i class="icon ph ph-stack size-8 p-1.5 -ms-px" aria-hidden="true"></i><span class="font-medium tabular-nums" data-context-count></span></button>
+  const contextPicker = () => `<button type="button" data-context popovertarget="pg-context" aria-haspopup="dialog" class="inline-flex items-center h-8 ps-0 pe-cap shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base cursor-pointer"><i class="icon ph ph-stack size-8 p-1.5 -ms-px" aria-hidden="true"></i><span class="font-medium tabular-nums" data-context-count></span></button>
         <div id="pg-context" popover role="dialog" aria-labelledby="pg-context-title" class="anchor-bottom w-80 p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
           <div class="flex items-baseline justify-between gap-4 px-4 pt-3 pb-1"><span id="pg-context-title" class="text-lg font-semibold">Context</span><span data-context-total class="text-sm fg-neutral-11 tabular-nums"></span></div>
           ${contextFile.sources.map((s) => `<label class="flex flex-col gap-0.5 px-4 py-2 rounded-sm fg-neutral-12 hover:fg-accent-1-11 cursor-pointer transition-colors">

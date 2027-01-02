@@ -228,7 +228,7 @@
                   {
                     "part": "detail",
                     "element": "div",
-                    "class": "flex items-center min-h-8 ps-0 pe-4 py-1 border border-transparent",
+                    "class": "flex items-center min-h-8 ps-0 pe-cap py-1 border border-transparent",
                     "when": "item.detail",
                     "children": [
                       {
@@ -512,7 +512,7 @@
                       {
                         "part": "detail",
                         "element": "div",
-                        "class": "flex items-center min-h-8 ps-0 pe-4 py-1 border border-transparent",
+                        "class": "flex items-center min-h-8 ps-0 pe-cap py-1 border border-transparent",
                         "when": "item.detail",
                         "children": [
                           {

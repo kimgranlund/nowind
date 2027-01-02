@@ -11,7 +11,7 @@ const block = (html, start, end) => {
   return html.slice(i, j).trimEnd();
 };
 
-const iconRenderer = (icons) => (key, size = "size-5") => icons[key].replace("<svg ", `<svg aria-hidden="true" class="${size} shrink-0" `);
+const iconRenderer = (icons) => (key, size = "size-8 p-1.5 -m-px max-w-none") => icons[key].replace("<svg ", `<svg aria-hidden="true" class="${size} shrink-0" `);
 
 export const brandMark = (logo) => logo.trim().replace('role="img" aria-label="Nowind"', 'aria-hidden="true" class="size-5"');
 
@@ -25,6 +25,19 @@ export function headerActions(icons, map, close = null) {
       <button type="button" data-search-open aria-label="Search" class="${control}">${icon("magnifying-glass")}</button>
       <button type="button" popovertarget="site-settings" class="${control}" aria-label="Display settings">${icon("sliders-horizontal-bold")}</button>
       <a href="https://github.com/kimgranlund/nowind" class="${control} no-underline" aria-label="Nowind on GitHub">${icon("github-logo")}</a>`;
+}
+
+// The releases whose stylesheet has no px-cap, ps-cap or pe-cap. Add each release cut without them.
+export const WITHOUT_CAP = ["1.12.0", "1.13.0"];
+
+// The live preview uses this checkout. Copyable guides use the utilities in their pinned stylesheet.
+export function releasedMarkup(html, version) {
+  if (!WITHOUT_CAP.includes(version)) return html;
+  return html.replace(/\bclass="([^"]*)"/g, (attr, classes) => {
+    const size = classes.split(/\s+/).find(c => /^(?:h-(?:6|7|9|full)|field-(?:sm|lg))$/.test(c));
+    const step = { "h-6": "2.5", "h-7": "3.5", "h-full": "3.5", "field-sm": "3.5", "h-9": "4.5", "field-lg": "4.5" }[size] ?? "4";
+    return attr.replace(/\b(p[xse])-cap\b/g, (_, side) => side + "-" + step);
+  });
 }
 
 export function homeSources(root) {
@@ -56,7 +69,7 @@ ${inputs}
     headline: attr(share.headline), headlineBreak: escape(share.headline).replace(". ", ".<br>"),
     support: escape(share.support), alt: attr(share.alt), version, mark, logo, accent,
     button: example.html, prompt: escape(example.prompt),
-    markup: attr(example.html).replace("bg-accent-1-9", "<mark>bg-accent-1-9</mark>"),
+    markup: attr(releasedMarkup(example.html, version)).replace("bg-accent-1-9", "<mark>bg-accent-1-9</mark>"),
     theme: escape(themes.orange).replace(accent, "<span>" + accent + "</span>"),
     themeMarkup: `:root {\n  --accent-1-9: <mark>${accent}</mark>;\n}`,
     siteHeader: block(page, "<!--nowind:top-->", "<!--/nowind:top-->"),

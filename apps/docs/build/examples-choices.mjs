@@ -69,7 +69,7 @@ export function choices(c, entry) {
       },
     ],
     measure: "select",
-    geometry: "The text starts half a control height from the edge. In a customizable select, the caret fills a square slot at the end, so that edge needs no extra padding.",
+    geometry: "The text inset follows the height and corner radius. In a customizable select, the caret fills a square slot at the end, so that edge needs no extra padding.",
     tokens: {
       "--neutral-a2": "Fills the closed field.",
       "--neutral-7": "Colors the border on hover.",

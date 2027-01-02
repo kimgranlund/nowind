@@ -2,6 +2,7 @@
 // Controls without an interactive picker keep their authored example.
 import { esc, render, renderTree } from "../../../packages/components/lib/render.mjs";
 import { contextFrame, detailsFrame, TOOLBAR_SCRIPT } from "./component_docs.mjs";
+import { WITHOUT_CAP } from "./home.mjs";
 
 function fields(contract) {
   const choices = (name) => contract.props[name].values;
@@ -270,13 +271,21 @@ function select({ key, title, options, initial }) {
   const items = options.map(([value, label]) =>
     `<option value="${esc(value)}"${value === initial ? " selected" : ""}>${esc(label)}</option>`).join("");
   return `<div class="flex flex-col gap-2 min-w-0"><label for="pick-${key}" class="text-sm font-semibold">${title}</label>
-    <select id="pick-${key}" data-prop="${key}" class="select-base w-full min-w-0 h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base">${items}</select></div>`;
+    <select id="pick-${key}" data-prop="${key}" class="select-base w-full min-w-0 h-8 ps-cap pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base">${items}</select></div>`;
 }
 
-function setup(version, menu, weights, segmented, toolbar) {
+// Use the released link again as soon as the docs move beyond the pre-cap release.
+export function exampleStylesheet(version, source, released) {
+  if (!WITHOUT_CAP.includes(version) || !/\bp[xse]-cap\b/.test(source)) return released;
+  return '<link rel="stylesheet" href="https://nowind.nonoun.io/packages/core/dist/nowind.min.css">';
+}
+
+function setup(version, menu, weights, segmented, toolbar, markup) {
   const cdn = "https://cdn.jsdelivr.net/npm/";
   const links = [`nowind-ui@${version}/dist/nowind.min.css`, `nowind-ui@${version}/dist/nowind.fonts.css`, ...weights.map(w => `@phosphor-icons/web@2.1.2/src/${w}/style.css`)];
-  const css = links.map(path => `<link rel="stylesheet" href="${cdn}${path}">`).join("\n");
+  const tags = links.map(path => `<link rel="stylesheet" href="${cdn}${path}">`);
+  tags[0] = exampleStylesheet(version, markup, tags[0]);
+  const css = tags.join("\n");
   if (segmented) return css + `
 <script type="module">
   for (const range of document.querySelectorAll('[role="group"][aria-label="Range"]')) {
@@ -307,16 +316,16 @@ export function pickerFrame({ name, menus, src, button, help, head, setupNote, m
   ground = "tier-product flex flex-col items-center justify-center min-h-36 p-4 rounded-sm border border-neutral-3 bg-neutral-1" }) {
   const compact = Object.keys(src).map(way => `<option value="${way}">${labels[way]}</option>`).join("");
   const tabs = Object.keys(src).map(way =>
-    `<button type="button" data-way="${way}" aria-pressed="${way === "utilities"}" class="inline-flex items-center h-full px-2.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>${labels[way]}</span></button>`).join("");
+    `<button type="button" data-way="${way}" aria-pressed="${way === "utilities"}" class="inline-flex items-center h-full px-cap rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium cursor-pointer"><span>${labels[way]}</span></button>`).join("");
   return `<details class="group">
-    <summary class="flex items-center gap-1 w-fit text-sm font-mono fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${help}</summary>
+    <summary class="flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent w-fit text-sm font-mono fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${help}</summary>
     <div class="pt-2 flex flex-col gap-2"><p class="text-base max-w-text">${setupNote} <a href="docs-home.html#start">Get started</a></p>
     <figure data-doc-code class="flex flex-col min-w-0 rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden">
       <figcaption class="flex items-center justify-between gap-2 ps-4 pe-1 py-1 border-b border-neutral-3"><span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">head.html</span><span class="inline-flex items-center h-8 pe-3 text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span></figcaption>
       <pre class="px-4 py-3 whitespace-pre-wrap wrap-anywhere text-sm font-mono"><code>${esc(head)}</code></pre>
     </figure></div>
   </details>
-  <div data-picker-only hidden class="grid ${caseNote ? "grid-cols-1 max-w-form w-full" : "grid-cols-4"} gap-3">${menus.map(select).join("")}</div>${caseNote ? `
+  <div data-picker-only hidden class="grid ${caseNote ? "grid-cols-1 max-w-form w-full" : "grid-cols-4"} gap-4">${menus.map(select).join("")}</div>${caseNote ? `
   <noscript><p class="fg-neutral-11 max-w-text">This preview shows the starting state. Enable JavaScript to switch examples and try the scripted behavior.</p></noscript>
   <p data-picker-only hidden data-case-note class="fg-neutral-11 max-w-text">${esc(caseNote)}</p>` : ""}
   <div data-example id="live" class="${ground}">${markup}</div>
@@ -325,7 +334,7 @@ export function pickerFrame({ name, menus, src, button, help, head, setupNote, m
   <figure data-doc-code class="flex flex-col min-w-0 rounded-sm border border-neutral-3 bg-neutral-2 overflow-hidden">
     <figcaption class="flex items-center justify-between gap-2 ps-4 pe-1 py-1 border-b border-neutral-3">
       <span class="sr-only">${esc(name)} example</span>
-      <select id="pick-format" data-picker-only hidden aria-label="Code format" class="select-base sm:hidden grow w-0 min-w-0 h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base">${compact}</select>
+      <select id="pick-format" data-picker-only hidden aria-label="Code format" class="select-base sm:hidden grow w-0 min-w-0 h-8 ps-cap pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base">${compact}</select>
       <div data-picker-only hidden role="group" aria-label="Code format" class="hidden sm:flex min-w-0 w-fit max-w-full h-8 rounded-sm border-2 border-transparent bg-neutral-a2 overflow-x-auto scrollbar-none">${tabs}</div>
       <span class="inline-flex items-center h-8 pe-3 text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
     </figcaption>
@@ -355,7 +364,7 @@ export function picker(contract, version) {
       link: "These links go to real destinations. External opens the Nowind repository in a new tab.",
       toolbar: "Tab into the row. Use the arrow keys to move and Space to toggle a format. Insert and Link only report your choice.",
       "context-menu": "Right-click the area, focus it and press Shift+F10, or use the actions button. Choose Layer to try checks and a submenu.",
-      button: "Change the classes to adjust the button.",
+      button: "Choose an icon, then change Size. The square cell grows with the button while the glyph stays the same size.",
       "split-button": "The arrow opens the menu. Give each menu a unique id and match its button’s popovertarget. Connect data-action to your own handler.",
       "button-group": "Try each action. The group has one name and each button has its own command.",
       "icon-button": "Press the icon to check its accessible name. Choosing Danger switches the action to Delete.",
@@ -369,7 +378,7 @@ export function picker(contract, version) {
         contract.frames ? " This describes the component alone. Copy Utility for the surrounding example." : ""),
   };
   const segmented = contract.id === "segmented";
-  const head = setup(version, menu, weights, segmented, toolbar);
+  const head = setup(version, menu, weights, segmented, toolbar, markup);
   const help = toolbar ? "Setup · CSS, icons and toolbar keys" : menu ? "Setup · CSS, icons and menu keys" : segmented ? "Setup · CSS and selection" : "Setup · CSS and icons";
   const setupNote = "Add this once in the document head. The font stylesheet matches the preview and is optional. " +
     (toolbar ? "The script gives each toolbar one Tab stop and adds arrow keys and toggles." : menu ? "The script adds keyboard navigation to the menu." : segmented ? "The script keeps one option selected in the Range example. Update the selector if you change its name." : button || contract.id === "button-group" ? "Skip Phosphor for text-only buttons." : "");

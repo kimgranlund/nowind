@@ -12,6 +12,8 @@ Contents: [Checks and audits](#checks-and-audits) · [Evals](#evals)
 
 ## Checks and audits
 
+For linked geometry, run `NOWIND_CHROME=/path/to/chrome node tooling/checks/linked-spacing.test.mjs` after the build. The component reference suite also runs this test in gates. It measures all 260 shared values at 0.02 CSS px tolerance, then checks LTR and RTL parts, overrides, tier changes, rollback and A2UI interaction with the runtime bundle.
+
 In the GitHub Actions `gates` job, the apps check loads `tooling/checks/model-picker.test.mjs` through `tooling/checks/component-reference.test.mjs`. Chrome renders both examples from the built Floating agent session Markdown together with the local Nowind stylesheet. The browser test checks Shift+Tab from the selected option and the trigger, click selection, and two Escape presses. The first Escape stays in the list and the second reaches the chat. The browser self-tests break the first Escape, Shift+Tab from the trigger, and Escape propagation in the second copy. Run `NOWIND_CHROME=/path/to/chrome node tooling/checks/model-picker.test.mjs` after the build to repeat the test. Set the same variable for local checks and browser self-tests. Handler tests run everywhere, including the npm publish job, which runs without Chrome.
 
 For changes to Docs navigation or filtering, stage the site with `node tooling/build/pages.mjs review/pages`. With Python Playwright, WebKit and Chromium installed, run `python3 tooling/checks/docs-navigation.py review/pages` to verify no-script access, hidden targets, history, delayed fonts and narrow layouts. This browser probe runs separately from CI.

@@ -54,12 +54,13 @@
       {
         "part": "input",
         "element": "input",
-        "class": "h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full",
+        "class": "h-8 px-cap rounded-sm border border-transparent hover:border-neutral-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full",
         "attrs": {
           "id": "{id}",
           "list": "{id}-list",
           "value": "{value}",
-          "placeholder": "{placeholder}"
+          "placeholder": "{placeholder}",
+          "data-nw-control": "input"
         }
       },
       {
@@ -79,7 +80,10 @@
           }
         ]
       }
-    ]
+    ],
+    "attrs": {
+      "data-nw-field": true
+    }
   },
   "states": {
     "focus": {

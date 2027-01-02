@@ -75,7 +75,7 @@
           {
             "part": "tool",
             "element": "button",
-            "class": "inline-flex items-center ps-1 pe-3.5 gap-0.5 fg-neutral-12 text-base font-medium h-full rounded-inner state border-0 bg-transparent cursor-pointer",
+            "class": "inline-flex items-center ps-1 pe-cap gap-0.5 fg-neutral-12 text-base font-medium h-full rounded-inner state border-0 bg-transparent cursor-pointer",
             "when": "item.kind!=divider&!item.iconOnly&item.icon",
             "attrs": {
               "type": "button",
@@ -109,7 +109,7 @@
           {
             "part": "text-tool",
             "element": "button",
-            "class": "inline-flex items-center px-3.5 fg-neutral-12 text-base font-medium h-full rounded-inner state border-0 bg-transparent cursor-pointer",
+            "class": "inline-flex items-center px-cap fg-neutral-12 text-base font-medium h-full rounded-inner state border-0 bg-transparent cursor-pointer",
             "when": "item.kind!=divider&!item.icon",
             "attrs": {
               "type": "button",

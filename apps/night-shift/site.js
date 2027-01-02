@@ -17,7 +17,8 @@
      for(const action of acts){
        const saved=read('set'+action.dataset.set)==='true'
        action.setAttribute('aria-pressed',saved)
-       action.textContent=saved?'✓ Saved':'+ Save set'
+       action.firstElementChild.textContent=saved?'✓':'+'
+       action.lastElementChild.textContent=saved?'Saved':'Save set'
        action.closest('article').hidden=mine&&!saved
        if(saved)count++
      }

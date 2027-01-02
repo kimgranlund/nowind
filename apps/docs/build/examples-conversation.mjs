@@ -169,7 +169,7 @@ function previewChat(root) {
       event.preventDefault();
       for (const row of links) row.setAttribute("aria-current", row === link ? "page" : "false");
       link.querySelector("[aria-label]")?.remove();
-      link.classList.replace("pe-1", "pe-4");
+      link.classList.replace("pe-1", "pe-cap");
       status.textContent = "Selected “" + link.dataset.value + "”.";
     });
   }

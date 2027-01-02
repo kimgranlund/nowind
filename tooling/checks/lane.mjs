@@ -50,19 +50,26 @@ export const LABELS = { hold: "hold" };
 const values = (text, key) => [...text.matchAll(new RegExp(`^${key}:(.*)$`, "gmi"))].map((m) => m[1].replaceAll("`", "").trim().toLowerCase());
 
 // The commit a review read: the whole value is "pass (<model>) <sha>", 7 or more hex digits, so neither a hedged verdict
-// nor a date in the model's name counts. The model is one word that starts with a Claude family's name. "" when it names none.
-const reviewSha = (value) => /^pass\s+\((?:claude-)?(?:fable|opus|sonnet|haiku)[\w.-]*\)\s+([0-9a-f]{7,40})$/.exec(value)?.[1] || "";
+// nor a date in the model's name counts. The only temporary exception ends at 08:00 Pacific on January 2.
+const SOL_UNTIL = Date.parse("2027-01-02T16:00:00Z");
+const reviewSha = (value, now) => {
+  if (now < SOL_UNTIL) {
+    const sol = /^pass\s+\(gpt-6\.2-sol\)\s+([0-9a-f]{7,40})$/.exec(value);
+    if (sol) return sol[1];
+  }
+  return /^pass\s+\((?:claude-)?(?:fable|opus|sonnet|haiku)[\w.-]*\)\s+([0-9a-f]{7,40})$/.exec(value)?.[1] || "";
+};
 
 // { body, labels, files, draft, head } -> { lane, reviewed, errors: [what to fix], waits: [what it waits for], state }.
 // state is the commit status lane.yml posts: only "success" lets the PR merge. "pending" is the normal course of a PR
 // (its review, a draft, the hold label), so it blocks the merge without a failed run and its email.
-export function decide({ body = "", labels = [], files = [], draft = false, head = "" }) {
+export function decide({ body = "", labels = [], files = [], draft = false, head = "" }, now = Date.now()) {
   const errors = [], waits = [];
   const text = (body || "").replace(/<!--[\s\S]*?-->/g, "");
   // One line each: two that disagree would leave the reader and the gate with different answers.
   const [laneLines, reviewLines] = [values(text, "Lane"), values(text, "Review")];
   const lane = laneLines.length === 1 && LANES.includes(laneLines[0]) ? laneLines[0] : "";
-  const sha = reviewLines.length === 1 ? reviewSha(reviewLines[0]) : "";
+  const sha = reviewLines.length === 1 ? reviewSha(reviewLines[0], now) : "";
   const reviewed = Boolean(sha && head && head.toLowerCase().startsWith(sha));
   if (!lane) errors.push(`no lane: the body needs one line "Lane: ", then one of ${LANES.join(", ")} and nothing else (.github/pull_request_template.md)`);
   if (lane === "quick" && files.length > QUICK_FILES) errors.push(`${files.length} files is more than a quick PR (${QUICK_FILES}); make it standard`);
@@ -88,7 +95,18 @@ export function decide({ body = "", labels = [], files = [], draft = false, head
 const WAITS = ["waits for its review", "the review passed another commit", "held", "a draft PR"];
 const HEAD = "4f2e08ccd786a4237c816117d2ff6d47fa6e90c4";
 const PR = (lane, review, files, labels = [], extra = "") => ({ body: `${extra}Lane: ${lane}\nReview: ${review}\n`, labels, files, head: HEAD });
+const cutoff = Date.parse("2027-01-02T08:00:00-08:00");
+const solPR = PR("deep", "pass (gpt-6.2-sol) 4f2e08c", ["tooling/checks/lane.mjs"]);
 export const CASES = [
+  ["SOL just before expiry", solPR, [], cutoff - 1],
+  ["SOL at expiry", solPR, ["can't be read"], cutoff],
+  ["SOL after expiry", solPR, ["can't be read"], cutoff + 1],
+  ["Claude after SOL expires", PR("standard", "pass (fable) 4f2e08c", []), [], cutoff + 1],
+  ["SOL on a standard PR", PR("standard", "pass (gpt-6.2-sol) " + HEAD, []), [], cutoff - 1],
+  ["SOL on a stale head", { ...solPR, head: "2fb5fc2" }, ["the review passed another commit"], cutoff - 1],
+  ["SOL on hold", { ...solPR, labels: ["hold"] }, ["held"], cutoff - 1],
+  ["another SOL version", PR("standard", "pass (gpt-6.1-sol) 4f2e08c", []), ["can't be read"], cutoff - 1],
+  ["a SOL name with a suffix", PR("standard", "pass (gpt-6.2-sol-test) 4f2e08c", []), ["can't be read"], cutoff - 1],
   ["quick one-file fix merges", PR("quick", "none", ["apps/docs/docs/colors.html", "CHANGELOG.md"]), []],
   ["no lane line", { body: "A fix.", labels: [], files: ["README.md"] }, ["no lane"]],
   ["a lane in a comment only", { body: "<!-- Lane: quick -->", labels: [], files: ["README.md"] }, ["no lane"]],
@@ -162,8 +180,8 @@ export const CASES = [
 
 export function selfTest() {
   const errors = [];
-  for (const [name, pr, want] of CASES) {
-    const d = decide(pr), got = [...d.errors, ...d.waits];
+  for (const [name, pr, want, now] of CASES) {
+    const d = decide(pr, now), got = [...d.errors, ...d.waits];
     const state = !want.length ? "success" : want.every((w) => WAITS.includes(w)) ? "pending" : "failure";
     if (d.state !== state) errors.push(`tooling/checks/lane.mjs: case "${name}" should be ${state}, but decide says ${d.state}`);
     if (!want.length && got.length) errors.push(`tooling/checks/lane.mjs: case "${name}" may merge, but decide says ${got.join("; ")}`);

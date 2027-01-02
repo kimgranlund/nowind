@@ -97,7 +97,7 @@
             "variants": {
               "display": {
                 "list": "inline-flex items-center gap-3 text-base cursor-pointer",
-                "chips": "inline-flex items-center h-6 px-2.5 rounded-full border border-neutral-6 focus-within:border-accent-1-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5",
+                "chips": "inline-flex items-center h-6 px-cap rounded-full border border-neutral-6 focus-within:border-accent-1-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5",
                 "cards": "",
                 "joined": ""
               }
