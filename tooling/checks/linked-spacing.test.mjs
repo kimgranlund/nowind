@@ -922,3 +922,91 @@ test("Explicit control sizes, hidden link icons and unrelated artwork in linked 
     });
   }
 });
+
+test("Local reading lines and wrapping affix gaps follow the linked region", async () => {
+  const scopes = ["scope", "tier-product", "tier-content", "tier-brand"];
+  const html = `<!doctype html><html style="--fluid:0"><style>${read(core + "/nowind.min.css")}</style><main>
+    ${scopes.map(cls => `<div class="${cls}" style="font-size:20px;--body-line:2"><p>Read</p><textarea aria-label="Edit"></textarea></div>`).join("")}
+    <section id="affix" class="scope" style="font-size:16px;--control-height-steps:10">
+      ${component("text-field", { id: "amount", label: "Invoice", prefix: "USD", suffix: "net" })}
+      ${component("tag-input")}
+    </section></main>`;
+  await browser(html, async send => {
+    const { evaluate } = pickerTools(send);
+    const audit = read("apps/docs/shared/site.js").split("// Audits:")[1].split("// Layout audit")[0];
+    await evaluate('document.documentElement.dataset.audit="geometry";\n// Audits:' + audit);
+    for (const dir of ["ltr", "rtl"]) {
+      const measured = await evaluate(`(() => {
+        const root = document.documentElement;
+        root.dir = "${dir}";
+        const lines = () => [...document.querySelectorAll("p, textarea")].map(e => getComputedStyle(e).lineHeight);
+        const classic = lines();
+        root.dataset.spacing = "linked";
+        const linked = lines();
+        const box = document.querySelector('[data-nw-control="field"]'), input = box.querySelector("input");
+        const drift = () => window.nowindRunGeometryAudit().filter(x => x.rule === "linked-spacing" && x.where.includes("USD")).map(x => x.detail);
+        const tags = document.querySelector('[data-nw-control="tags"] > input');
+        const inset = [getComputedStyle(tags).marginInlineStart, getComputedStyle(tags).textIndent];
+        const normal = drift();
+        input.style.marginInlineStart = "4px";
+        const forced = drift();
+        input.style.marginInlineStart = "";
+        box.style.inlineSize = "96px";
+        const wrapped = input.getBoundingClientRect().top >= box.firstElementChild.getBoundingClientRect().bottom;
+        const narrow = drift();
+        box.style.inlineSize = "";
+        delete root.dataset.spacing;
+        return { classic, linked, restored: lines(), inset, normal, forced, wrapped, narrow };
+      })()`);
+      assert.deepEqual(measured.linked, Array(2 * scopes.length).fill("40px"));
+      assert.deepEqual(measured.restored, measured.classic);
+      assert.deepEqual(measured.inset, ["0px", "0px"]);
+      assert.deepEqual(measured.normal, []);
+      assert.deepEqual(measured.forced, ["--control-part-gap: 14.00px (want 10.00px)"]);
+      assert.equal(measured.wrapped, true);
+      assert.deepEqual(measured.narrow, []);
+    }
+  });
+});
+
+test("Linked padding tracks responsive edge icons across breakpoints in both directions", async () => {
+  const parts = '<svg class="md:hidden lg:block"></svg><span>Save</span><i class="icon hidden md:flex lg:hidden"></i>';
+  const examples = [`<button>${parts}</button>`, `<a class="btn">${parts}</a>`, `<button data-nw-control="button">${parts}</button>`];
+  for (const css of ["nowind.all.min.css", "nowind.min.css nowind.recipes.min.css"]) {
+    const sheets = css.split(" ").map(name => read(core + "/" + name)).join("\n");
+    const html = `<!doctype html><html data-spacing="linked" style="--fluid:0"><style>${sheets}</style>
+      <main class="scope" style="font-size:16px;--control-height-steps:10;--control-thirds:1">
+        ${examples.join("")}<button id="text"><span>Save</span></button>
+        <button id="named" aria-label="Save"><svg></svg><span class="md:hidden lg:flex">Save</span></button>
+        <button class="px-1">${parts}</button>
+        <div style="container-type:inline-size"><button><svg class="@md:hidden"></svg><span>Save</span></button></div>
+      </main>`;
+    await browser(html, async send => {
+      const { evaluate } = pickerTools(send);
+      for (const dir of ["ltr", "rtl"]) {
+        for (const width of [760, 820, 1100, 760]) {
+          await send("Emulation.setDeviceMetricsOverride", { width, height: 700, deviceScaleFactor: 1, mobile: false });
+          const { sides, text, container } = await evaluate(`(() => {
+            document.documentElement.dir = "${dir}";
+            const sides = [...document.querySelectorAll("main > *")].map(e => {
+              const c = getComputedStyle(e);
+              return [c.paddingInlineStart, c.paddingInlineEnd];
+            });
+            const wrapper = document.querySelector("main > div");
+            const container = [400, 480, 400].map(w => {
+              wrapper.style.width = w + "px";
+              return getComputedStyle(wrapper.firstElementChild).paddingInlineStart;
+            });
+            return { sides, text: getComputedStyle(document.querySelector("#text")).paddingInlineStart, container };
+          })()`);
+          const expected = width === 820 ? [text, "10px"] : ["10px", text];
+          assert.notEqual(text, "10px");
+          assert.deepEqual(sides.slice(0, 3), examples.map(() => expected), css + " " + dir + " " + width);
+          assert.deepEqual(sides[4], width === 820 ? ["0px", "0px"] : ["10px", text]);
+          assert.deepEqual(sides[5], ["4px", "4px"]);
+          assert.deepEqual(container, ["10px", text, "10px"]);
+        }
+      }
+    });
+  }
+});

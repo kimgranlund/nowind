@@ -8,42 +8,61 @@ const localSize = (name) => `--control-height: var(--${name}-height, calc(var(--
 // As with the native defaults, an explicit axis or square size wins
 // over the linked minimum. Rendered controls own their classic stacks.
 const unsized = axis => `:where(:not([class^="${axis}-"], [class*=" ${axis}-"], [class^="size-"], [class*=" size-"]))`;
-const visible = ":not([hidden], .hidden)";
 const edge = ':is(.icon, svg, [data-nw-control="nested"])';
 
 // Preserve the reset's six-line minimum only when the author omitted rows.
 const rowlessMinimum = (box) => `${box}:where(:not([rows])) { min-block-size: max(6lh, var(--control-height)); }`;
 
-function ends(box) {
-  // Also match visibility on the icon directly. Chromium can otherwise keep
-  // stale padding when only the filter inside :nth-child changes.
+// Compute both edges once in defaults. Each layer supplies its own fallback
+// for a text edge. Reset the private properties on every nested control.
+function ends(hidden, trigger = "") {
+  // Core knows markup and part hooks. Only the recipe pack names recipes.
+  const box = `:where(button, a, [data-nw-control], :has(> input, > ${edge}))${trigger}`;
+  const visible = `:not([hidden], ${hidden})`;
+  const named = `${box}:where(button:is([aria-label], [aria-labelledby]))`;
+  const single = `${named}:where(:has(> :is(i, .icon, svg)${visible}):not(:has(> ${visible} ~ ${visible})))`;
   return [
-    `${box}:where(:has(> ${edge}${visible}:nth-child(1 of ${visible}))) { padding-inline-start: var(--control-icon-padding); }`,
-    `${box}:where(:has(> ${edge}${visible}:nth-last-child(1 of ${visible}))) { padding-inline-end: var(--control-icon-padding); }`,
+    `${box} { --_edge-start: initial; --_edge-end: initial; }`,
+    `${box}:where(:has(> ${edge}${visible}:nth-child(1 of ${visible}))) { --_edge-start: var(--control-icon-padding); }`,
+    `${box}:where(:has(> ${edge}${visible}:nth-last-child(1 of ${visible}))) { --_edge-end: var(--control-icon-padding); }`,
+    ...(trigger ? [`${named} { inline-size: auto; min-inline-size: revert-layer; flex: revert-layer; }`] : []),
+    `${single} { --_edge-start: 0px; --_edge-end: 0px; inline-size: auto; flex: none; }`,
+    `${single}${unsized("w")} { min-inline-size: var(--control-height); }`,
   ];
 }
+
+// A later display utility can restore an icon hidden at a smaller size.
+// Mirror the utility generator's query order and exact display classes.
+function responsiveEnds({ kind, sizes, displays, selector }) {
+  let hidden = ".hidden";
+  return sizes.map(([name, width]) => {
+    const variant = cls => selector((kind === "container" ? "@" : "") + name + ":" + cls);
+    const hide = variant("hidden"), show = displays.map(variant).join(", ");
+    hidden = `:is(${hide}, ${hidden}:not(${show}))`;
+    const trigger = `:where(:has(> :is(${hide}, ${show})))`;
+    return `@${kind} (min-width: ${width}px) {\n${scope(ends(hidden, trigger))}\n}`;
+  }).join("\n");
+}
+
+const insets = fallback => `padding-inline: var(--_edge-start, ${fallback}) var(--_edge-end, ${fallback})`;
+
 function square(box) {
   return `${box} { inline-size: var(--control-height); block-size: var(--control-height); padding: 0; flex: none; }`;
 }
 
-export function linkedDefaults(buttons, fields) {
+export function linkedDefaults(buttons, fields, queries) {
   const button = `:where(${buttons})`;
-  const namedIcon = `${button}:where([aria-label], [aria-labelledby]):where(:has(> :is(i, .icon, svg)${visible}):not(:has(> ${visible} ~ ${visible})))`;
   const label = "label[for]:not([class], [hidden])";
   const pair = `${label} ~ :is(${fields}, select, textarea):not([hidden], .hidden)`;
   const mixed = `:where(form:not([class]):has(> ${pair}))`;
   const item = ":not([hidden], .hidden, input[type=hidden], script, style, template)";
   return scope([
     // The reset sets its own reading line on body, even under a linked html.
-    ':where([data-spacing="linked"], body) { line-height: var(--body-line); }',
-    `${button} { ${localSize("button")}; padding-inline: var(--button-padding, var(--control-side-padding)); gap: var(--button-gap, var(--control-part-gap)); border-radius: var(--button-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); white-space: normal; overflow-wrap: anywhere; }`,
-    ...ends(button),
+    ':where([data-spacing="linked"], body, .scope, .tier-product, .tier-content, .tier-brand) { line-height: var(--body-line); }',
+    `${button} { ${localSize("button")}; ${insets("var(--button-padding, var(--control-side-padding))")}; gap: var(--button-gap, var(--control-part-gap)); border-radius: var(--button-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); white-space: normal; overflow-wrap: anywhere; }`,
+    ...ends(".hidden"),
     `${button} > :where(svg) { width: var(--icon-medium); height: var(--icon-medium); flex: none; }`,
     ':where([role="toolbar"]) { display: flex; flex-wrap: wrap; }',
-    // Center a lone visible glyph regardless of size. Anonymous text nodes also
-    // match this selector, so keep the intrinsic width when the name is visible.
-    `${namedIcon} { inline-size: auto; padding-inline: 0; flex: none; }`,
-    `${namedIcon}${unsized("w")} { min-inline-size: var(--control-height); }`,
     `:where(${fields}, select:not([multiple], [size])) { padding-inline: var(--field-padding, var(--control-side-padding)); }`,
     `:where(${fields}, select:not([multiple], [size])) { ${localSize("field")}; border-radius: var(--field-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); }`,
     `:where(textarea) { ${localSize("field")}; font-size: var(--F); line-height: var(--body-line); min-block-size: var(--control-height); padding-inline: var(--field-padding, var(--control-side-padding)); border-radius: var(--field-radius, var(--control-radius)); corner-shape: var(--corner-shape); }`,
@@ -56,7 +75,7 @@ export function linkedDefaults(buttons, fields) {
     `${mixed} { row-gap: 0; }`,
     // Finish each group on the field or wrapper. Hidden siblings take no grid row.
     `${mixed} > :where(${item}:not(${label}):has(~ ${item})) { margin-block-end: var(--form-gap, var(--field-group-gap)); }`,
-  ]);
+  ]) + "\n" + queries.map(responsiveEnds).join("\n");
 }
 
 // A classic height-sized cell spaces itself. In linked controls its content
@@ -95,12 +114,11 @@ export function linkedControls(pack) {
     `${size("sm")} { --control-height-steps: 7; }`,
     `${size("lg")} { --control-height-steps: 9; }`,
     `${box}${recipes ? unsized("h") : ""} { min-block-size: var(--control-height); }`,
-    `${box} { block-size: auto; min-inline-size: 0; font-size: var(--F); line-height: var(--label-line); padding-inline: var(--control-side-padding); gap: var(--control-part-gap); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
-    `${button} { ${localSize("button")}; padding-inline: var(--button-padding, var(--control-side-padding)); gap: var(--button-gap, var(--control-part-gap)); }`,
+    `${box} { block-size: auto; min-inline-size: 0; font-size: var(--F); line-height: var(--label-line); ${insets("var(--control-side-padding)")}; gap: var(--control-part-gap); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
+    `${button} { ${localSize("button")}; ${insets("var(--button-padding, var(--control-side-padding))")}; gap: var(--button-gap, var(--control-part-gap)); }`,
     `${multiline} { ${localSize("field")}; font-size: var(--F); line-height: var(--body-line); min-block-size: var(--control-height); padding-inline: var(--field-padding, var(--control-side-padding)); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
     rowlessMinimum(multiline),
-    `${field} { padding-inline: var(--field-padding, var(--control-side-padding)); ${localSize("field")}; }`,
-    ...ends(box),
+    `${field} { ${insets("var(--field-padding, var(--control-side-padding))")}; ${localSize("field")}; }`,
     square(recipes ? ".icon-btn" : ':is([data-nw-control="icon"], [data-nw-control="nested"])'),
     `${field} > input { margin: 0; text-indent: 0; block-size: auto; flex: 1 1 0%; min-inline-size: 0; }`,
     `${select} { padding-inline-end: var(--control-icon-padding); }`,
@@ -129,7 +147,7 @@ export function linkedControls(pack) {
       '[data-nw-joined] > button:not(:last-of-type) { border-start-end-radius: 0; border-end-end-radius: 0; }',
       `[data-nw-control="tags"] { ${localSize("field")}; flex-wrap: wrap; }`,
       '[data-nw-control="tags"] > span { max-inline-size: 100%; block-size: auto; min-block-size: var(--nested-height); overflow-wrap: anywhere; }',
-      '[data-nw-control="tags"] > input { flex: 1 1 8ch; }',
+      '[data-nw-control="tags"] > input { margin: 0; text-indent: 0; flex: 1 1 8ch; }',
     ]),
   ]);
 }

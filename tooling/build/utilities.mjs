@@ -714,7 +714,13 @@ const DEFAULTS_CSS = [
   `:where(button[data-tone]) { background-color: var(--_tone-solid, ${DT["button-bg"]}); color: var(--_tone-on, ${DT["button-fg"]}); }`,
   `@media (hover: hover) { :where(button[data-tone]):where(:not(:disabled)):hover { background-color: var(--_tone-solid-hover, ${DT["button-bg-hover"]}); } }`,
   `:where(button[data-tone]):where(:not(:disabled)):active { background-color: var(--_tone-solid-hover, ${DT["button-bg-active"]}); }`,
-  linkedDefaults(BUTTONS, TEXT_INPUT),
+  linkedDefaults(BUTTONS, TEXT_INPUT, [
+    ["media", BREAKPOINTS, LAYOUT],
+    ["container", CONTAINERS, CQ_LAYOUT],
+  ].map(([kind, sizes, names]) => ({
+    kind, sizes, displays: names.filter(name => D.get(name).startsWith("display:") && name !== "hidden"),
+    selector: name => "." + esc(name),
+  }))),
 ].map((r) => "  " + r).join("\n");
 
 // The focus ring is the main accent, which hardly shows on an accent band: what sits on one takes the black that stays put

@@ -455,10 +455,14 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         }
         check(px(gap));
         // An extra margin can double the visible gap even when CSS gap is correct.
-        if (token === "--control-part-gap" && c.flexWrap === "nowrap") {
+        if (token === "--control-part-gap") {
+          const vertical = blockAxis === (c.writingMode === "horizontal-tb");
           for (let i = 1; i < parts.length; i++) {
             const a = R(parts[i - 1]), b = R(parts[i]);
-            const vertical = blockAxis === (c.writingMode === "horizontal-tb");
+            // Wrapping is allowed on fields with affixes. Compare neighbors
+            // within each flex line, never the last and first of two lines.
+            const overlap = vertical ? a.left < b.right && b.left < a.right : a.top < b.bottom && b.top < a.bottom;
+            if (c.flexWrap !== "nowrap" && !overlap) continue;
             check(vertical ? Math.max(a.top - b.bottom, b.top - a.bottom) :
               Math.max(a.left - b.right, b.left - a.right));
           }
