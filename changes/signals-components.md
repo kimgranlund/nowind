@@ -1,0 +1,1 @@
+- **The README says how a menu works in a Signals list.** Each row's popover needs an ID of its own, which `mount` gives it.
