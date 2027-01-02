@@ -70,28 +70,71 @@ function insertPrefixes(source, positions, prefix, offset = i => i) {
   return copy + source.slice(start);
 }
 
-// Keep hashes pending until an opening brace confirms a selector. A semicolon
-// or closing brace discards values such as color: #abc. Skip quoted strings,
-// comments, unquoted URL tokens (which can contain braces and hashes) and
-// at-rule conditions such as @supports (color: #abc). A hex escape may
-// consume one CSS whitespace character, including a CRLF pair.
-function selectorIds(css, ids, prefix) {
-  const tokens = /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'|(?<![\w-])url\((?:[^"'()\\]|\\[\s\S])*\)|\\.|#((?:[\w\u0080-\uFFFF-]|\\(?:[\da-fA-F]{1,6}(?:\r\n|[ \t\n\r\f])?|.))+)|@[\w-]+|[{};]/gi;
-  const pending = [], positions = [];
-  let selectors = true;
-  for (const { 0: token, 1: name, index } of css.matchAll(tokens)) {
-    if (token.startsWith("@")) selectors = token.toLowerCase() === "@scope";
-    if (selectors && name) {
-      const id = name.replace(/\\(?:([\da-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|(.))/g, (_, hex, char) => {
-        if (!hex) return char;
-        const code = parseInt(hex, 16);
-        return String.fromCodePoint(code > 0x10ffff ? 0xfffd : code);
-      });
-      if (ids.has(id)) pending.push(index + 1);
+// Read the CSS spelling for comparisons only. One hex escape may consume
+// a single whitespace character, including a CRLF pair.
+function cssText(raw) {
+  return raw.replace(/\\(?:([\da-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|([\s\S]))/g, (_, hex, char) => {
+    if (!hex) return char;
+    const code = parseInt(hex, 16);
+    return String.fromCodePoint(!code || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff) ? 0xfffd : code);
+  });
+}
+
+// A URL can contain braces, hashes and escaped parentheses. Consume the
+// whole value even when the function name itself uses CSS escapes.
+function* cssTokens(css) {
+  const tokens = /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'|([#@]?)((?:[\w\u0080-\uFFFF-]|\\(?:[\da-fA-F]{1,6}(?:\r\n|[ \t\n\r\f])?|.))+)|\S/g;
+  const argument = /\([ \t\n\r\f]*(?:"((?:[^"\\]|\\[\s\S])*)"|'((?:[^'\\]|\\[\s\S])*)'|((?:[^"'()\\]|\\[\s\S])*))[ \t\n\r\f]*\)/y;
+  let match;
+  while ((match = tokens.exec(css))) {
+    const [token, sigil, raw] = match;
+    if (token.startsWith("/*")) continue;
+    const name = raw && cssText(raw);
+    if (!sigil && name?.toLowerCase() === "url") {
+      argument.lastIndex = tokens.lastIndex;
+      const value = argument.exec(css);
+      if (value) {
+        // A space can terminate a hex escape inside an unquoted URL.
+        const url = value[1] ?? value[2] ?? value[3].replace(/[ \t\r\n\f]+$/, "");
+        const start = tokens.lastIndex + value[0].indexOf(url);
+        tokens.lastIndex = argument.lastIndex;
+        yield { token: "url()", url, start };
+        continue;
+      }
     }
+    yield { token, sigil, name, index: match.index };
+  }
+}
+
+// Only commit pending selector IDs at a rule boundary. Custom property
+// values are data and may contain nested blocks with their own semicolons.
+function selectorIds(css, ids, prefix) {
+  const pending = [], positions = [];
+  let first = true, property = false, value = false, depth = 0, selectors = true;
+  for (const { token, sigil, name, index } of cssTokens(css)) {
+    if (value) {
+      if (!depth && (token === ";" || token === "}")) value = false;
+      else {
+        if (["(", "[", "{"].includes(token)) depth++;
+        if ([")", "]", "}"].includes(token)) depth--;
+        continue;
+      }
+    }
+    if (property && token === ":") value = true;
+    property = first && !sigil && name?.startsWith("--");
+    first = false;
+    if (sigil === "@") selectors = name.toLowerCase() === "scope";
+    // A style query may test a whole block of custom property data.
+    // Its braces do not open the body of the at-rule.
+    if (!selectors) {
+      if (token === "(" || token === "[") depth++;
+      if (token === ")" || token === "]") depth--;
+      if (depth) continue;
+    }
+    if (selectors && sigil === "#" && ids.has(name)) pending.push(index + 1);
     if (token === "{") positions.push(...pending);
     if (token === "{" || token === "}" || token === ";") {
-      selectors = true;
+      first = selectors = true;
       pending.length = 0;
     }
   }
@@ -115,12 +158,15 @@ export function secondInstanceFor(source) {
   }));
   let prefix = "second-";
   for (let n = 2; names.some(name => name.startsWith(prefix)); n++) prefix = "second" + n + "-";
-  // Skip quoted strings and comments before matching a local url() function.
-  const urls = /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'|(?<![\w-])(url\(\s*(["']?)#)([^\s"'()]+)(\2\s*\))/gi;
   const localUrls = (raw, { text, offset } = { text: raw }) => {
     const positions = [];
-    for (const { index, 1: before, 3: id } of text.matchAll(urls)) {
-      if (id && ids.has(id)) positions.push(index + before.length);
+    for (const { url, start } of cssTokens(text)) {
+      if (!url) continue;
+      const marker = url.match(/^(?:#|\\(?:[\da-fA-F]{1,6}(?:\r\n|[ \t\n\r\f])?|#))/)?.[0];
+      if (!marker || cssText(marker) !== "#") continue;
+      let id = cssText(url.slice(marker.length).replace(/\\(?:\r\n|[\r\n\f])/g, ""));
+      try { id = decodeURIComponent(id); } catch { /* A literal percent sign can be part of an ID. */ }
+      if (id && ids.has(id)) positions.push(start + marker.length);
     }
     return insertPrefixes(raw, positions, prefix, offset);
   };

@@ -380,7 +380,7 @@ test("SVG attribute URLs accept omitted quote terminators at HTML boundaries", (
 });
 
 test("external CSS URLs keep hashes and braces when a selector matches the fragment", () => {
-  for (const url of ["url(icons.svg#mark{dark})", "URL(icons\\).svg#mark{dark})", 'url("icons.svg#mark{dark}")']) {
+  for (const url of ["url(icons.svg#mark{dark})", "url(/icons/\\73 heet.svg#mark{dark})", "url(data:text/plain,\\61 #mark{literal})", "\\75rl(icons.svg#mark{dark})", "U\\52 L(icons.svg#mark{dark})", "URL(icons\\).svg#mark{dark})", 'url("icons.svg#mark{dark}")']) {
     const source = '<i id="mark"></i><style>#mark { list-style-image: ' + url + '; filter: url(#mark) } #mark { color: red }</style>';
     const isolate = secondInstanceFor(source);
     const copy = isolate(source);
@@ -409,4 +409,36 @@ test("named HTML references resolve in image maps and selectors without changing
   }
   const unrelated = '<map name="&amp;="></map><img usemap="#&amp="><img usemap="#&unknown;">';
   assert.equal(secondInstanceFor(unrelated)(unrelated), unrelated.replace('name="', 'name="second-'));
+});
+
+test("CSS custom property blocks keep hashes while nested selectors still resolve", () => {
+  for (const value of ["#abc { active }", "(#abc { active })", "{ #abc { color: #abc; } }"]) {
+    const data = "--sample /* note */ : " + value;
+    const source = '<i id="abc"></i><style>#abc { ' + data + '; & #abc { color: #abc } } #abc { ' + data + ' }</style>';
+    const isolate = secondInstanceFor(source);
+    const copy = isolate(source);
+    assert.equal(copy, '<i id="second-abc"></i><style>#second-abc { ' + data + '; & #second-abc { color: #abc } } #second-abc { ' + data + ' }</style>');
+    assert.equal(isolate(copy), copy);
+  }
+});
+
+test("CSS URLs resolve encoded local fragments and quoted parentheses", () => {
+  const escaped = '<i id="paint" style="fill: url(\\23 paint); stroke: url(#\\70 aint )"></i>';
+  assert.equal(secondInstanceFor(escaped)(escaped), '<i id="second-paint" style="fill: url(\\23 second-paint); stroke: url(#second-\\70 aint )"></i>');
+  const source = '<svg><filter id="soft(1)"/><path filter="url(&quot;#soft(1)&quot;)"/></svg>' +
+    '<i id="mark"></i><style>#mark { fill: \\75rl(#ma%72k); stroke: url(other.svg#ma%72k) }</style>';
+  const copy = secondInstanceFor(source)(source);
+  assert.equal(copy, '<svg><filter id="second-soft(1)"/><path filter="url(&quot;#second-soft(1)&quot;)"/></svg>' +
+    '<i id="second-mark"></i><style>#second-mark { fill: \\75rl(#second-ma%72k); stroke: url(other.svg#ma%72k) }</style>');
+});
+
+test("at-rule conditions preserve custom property data before real selectors", () => {
+  for (const rule of ["@container style", "@supports "]) {
+    const condition = rule + "(--theme: { #paint { dark } })";
+    const source = '<i id="paint"></i><style>' + condition + ' { #paint { opacity: .5 } }</style>';
+    assert.equal(secondInstanceFor(source)(source), '<i id="second-paint"></i><style>' + condition + ' { #second-paint { opacity: .5 } }</style>');
+  }
+  const url = 'url("#pa\\\nint")';
+  const source = '<i id="paint"></i><style>i { fill: ' + url + ' }</style>';
+  assert.equal(secondInstanceFor(source)(source), source.replace('id="paint"', 'id="second-paint"').replace('#pa', '#second-pa'));
 });
