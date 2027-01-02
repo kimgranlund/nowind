@@ -16,6 +16,8 @@ Each package's index has a row for every file the scripts write into it, naming 
 
 ## Preview the published site
 
+Run `npm run build`, then `npm run dev`. Local requests use the same stage as Pages. For a standalone deployment artifact, use the staging command below.
+
 After building, run `node tooling/build/surfaces.test.mjs` to compare the staged indexes, schemas and CSS packs with a local install of npm tarballs. The tests also check the load instructions in agent files, code examples and Playground prompts. Use `packStyles` for the published filenames. Unminified CSS in the repository can serve local examples.
 
 The Pages tests span docs, playground and built packages. Run `node tooling/checks/repo.mjs` after the build. It runs `tooling/build/home.test.mjs` for the product, share image, theme and discovery URLs and `tooling/build/surfaces.test.mjs` for the staged page titles, descriptions, example setup, static section links, class destinations, button comparisons, account previews and shared header controls. Run `node tooling/checks/links.mjs --staged <dir>` on the artifact to compare every published route, canonical, indexing directive, sitemap entry and agent pointer with the build.

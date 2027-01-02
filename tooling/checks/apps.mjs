@@ -5,6 +5,7 @@
 //   node tooling/checks/apps.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
 import { readFileSync, readdirSync, statSync, mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { join, relative } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -263,7 +264,6 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
   {
     const CHOICES = [
       ["figure text is text-lg", "font-extrabold", "the wordmark fits one control row"],
-      ["sets text-sm but has no kind", "<code class=\"block", "a code block takes the docs' code frames' size, which the size contract doesn't list"],
     ];
     // These exceptions apply only to the product proof, not the shared chrome or hand pages.
     const PRODUCT = [
@@ -292,7 +292,19 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
       const inner = "apps/docs/components.html", text = readFileSync(join(root, inner), "utf8");
       const chrome = [...text.matchAll(/<!--nowind:(top|bottom)-->[\s\S]*?<!--\/nowind:\1-->/g)].map((m) => m[0]);
       if (chrome.length !== 2 || !chrome.join("").includes("aria-current")) errors.push(`${inner}: its chrome has ${chrome.length} marked parts, or no current link, so the page lint can't read it. Fix: the nowind:top and nowind:bottom markers, or name another page here.`);
-      writeFileSync(join(dir, "chrome.html"), chrome.join("\n"));
+      // Run the Search initializer so the page lint sees the dialog, filters and Close together.
+      const site = readFileSync(join(root, "apps/docs/shared/site.js"), "utf8");
+      const search = site.match(/^[\s\S]*?^\}\)\(\);/m)?.[0];
+      const stub = { addEventListener() {}, querySelectorAll: () => [] };
+      const dialog = { ...stub, setAttribute(name, value) { this[name] = value; }, querySelector: () => stub };
+      const document = { ...stub, currentScript: { src: "https://example.org/site/shared/site.js" },
+        createElement: tag => tag === "dialog" ? dialog : null, body: { append() {} } };
+      runInNewContext(search, { document, URL });
+      if (dialog["aria-label"] !== "Search Nowind" || !dialog.className || !dialog.innerHTML?.includes('aria-label="Close"')) {
+        errors.push("apps/docs/shared/site.js: expected the Search dialog with its Close button for the page lint.");
+      }
+      const panel = `<dialog aria-label="Search Nowind" class="${dialog.className}">${dialog.innerHTML}</dialog>`;
+      writeFileSync(join(dir, "chrome.html"), [...chrome, panel].join("\n"));
       const published = join(dir, "home.html");
       writeFileSync(published, files["index.html"]);
       for (const [where, file] of [["published home", published], ["apps/docs/index.html", join(root, "apps/docs/index.html")], [`${inner}'s chrome`, join(dir, "chrome.html")]]) {
@@ -315,8 +327,8 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
 export const BREAKS = [
   ["home page that breaks a rule of the page lint", "apps/docs/index.html", (s) => s.replace("text-lg state hover:border-neutral-7", "text-lg hover:bg-accent-1-4 hover:border-neutral-7"), "the page lint finds: <a> tints its fill"],
   ["header's current link that breaks a rule of the page lint", "apps/docs/components.html", (s) => s.replace('<a class="fg-neutral-12 no-underline font-medium"', '<a class="hover:bg-accent-1-4 fg-neutral-12 no-underline font-medium"'), "components.html's chrome: the page lint finds: <a> tints its fill"],
-  ["second home page code block, which a listed choice would hide", "apps/docs/index.html", (s) => s.replace('<code class="block p-6', '<code class="block mb-2 text-sm">x</code><code class="block p-6'), "the page lint finds again: <code"],
-  ["home page choice that no longer applies", "apps/docs/index.html", (s) => s.replace('<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 text-sm ', '<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 '), 'the page lint no longer finds "sets text-sm but has no kind"'],
+  ["second home page code block, which a listed choice would hide", "apps/docs/build/home.html", s => s.replace('<code class="text-sm font-mono">', '<code class="text-sm font-mono block">x</code><code class="text-sm font-mono">'), "the page lint finds again: <code"],
+  ["home page choice that no longer applies", "apps/docs/build/home.html", s => s.replace('<code class="text-sm font-mono">', '<code class="font-mono">'), 'the page lint no longer finds "sets text-sm but has no kind"'],
   ["changelog page that ends a bold name at an asterisk in its code", "apps/docs/build/templates.mjs", (s) => s.replace("first.match(/^\\*\\*((?:`[^`]+`|[^*`]|`(?![^`]*`))+?)", "first.match(/^\\*\\*([^*]+?)"), "read_releases reads a wrapped"],
   ["chat link that goes anywhere", "apps/playground/agent-chat/markdown.js", (s) => s.replace("/^(https?:\\/\\/|mailto:)[^", "/^(\\w+:)[^"), "a link elsewhere is text"],
   ["chat Markdown that can't load", "apps/playground/agent-chat/markdown.js", (s) => s.replace("export const markdown", "const markdown"), "markdown.test.mjs: couldn't run"],
@@ -416,6 +428,7 @@ export const BREAKS = [
   ["hover that keeps the text colour", "apps/docs/components.html", (s) => s.replace("fg-danger-11 hover:fg-danger-12", "fg-danger-11"), "keeps its text colour"],
   ["hover tint in place of state", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
   ["hover tint on a product card", "apps/docs/index.html", (s) => s.replace("text-lg state hover:border-neutral-7", "text-lg hover:bg-neutral-2"), "published home: the page lint finds: <a> tints its fill"],
+  ["extra hover fill on Search Close", "apps/docs/shared/site.js", s => s.replace(/(<button\b[^>]*aria-label="Close"[^>]*class=")/, "$1hover:bg-neutral-3 "), "components.html's chrome: the page lint finds: <button> tints its fill"],
   ["Guide title outside the type scale", "apps/docs/build/templates.mjs", (s) => s.replace('text-lg font-semibold tracking-tight">Saturday', 'text-xl font-semibold tracking-tight">Saturday'), "guide section: title text is text-xl"],
   ["billing period the size of body text", "apps/docs/build/templates.mjs", (s) => s.replace('text-sm fg-neutral-11">Per month', 'text-base fg-neutral-11">Per month'), "type price: supporting text is text-base"],
   ["Color button without its height", "apps/docs/build/templates.mjs", (s) => s.replace('["Neutral", \'<button type="button" class="inline-flex items-center justify-center h-8', '["Neutral", \'<button type="button" class="inline-flex items-center justify-center'), "color Neutral: control: no height class"],
@@ -438,6 +451,8 @@ export const BREAKS = [
   ["password field loses controls", "apps/docs/build/examples-fields.mjs", s => s.replace("measure, controls: true,", "measure, controls: false,"), "Setup and preview use the controls helper only where required"],
   ["split slot omitted from schema check", "apps/docs/build/field-reference.mjs", s => s.replace("&& !hasSlots", "&& !props.children && !props.actions"), "Split rejects HTML in either pane even without an explicit A2UI opt-out"],
   ["decorative Media card icon exposed", "apps/docs/build/component_docs.mjs", s => s.replace('aria-hidden="true" class="icon ph-light ph-mountains size-6"', 'class="icon ph-light ph-mountains size-6"'), "the static Media card hides the decorative icon"],
+  ["preview skips the Pages homepage", "apps/playground/serve.mjs", s => s.replace('join(site, url)', 'join(site, url === "/" ? "/site/" : url)'), "the dev server serves the Pages homepage, redirects and published routes"],
+  ["preview ignores root file replacements", "apps/playground/serve.mjs", s => s.replace('new Set(["LICENSE", "llms.txt", "index.html"])', 'new Set(["LICENSE", "index.html"])'), "the preview follows repeated atomic saves of root files"],
   ["wrong Docs audio MIME type", "apps/playground/serve.mjs", s => s.replace("audio/wav", "text/plain"), "Docs audio and video support full responses, HEAD and seeking"],
   ["A2UI entry includes a raw HTML slot", "apps/docs/build/field-reference.mjs", (s) => s.replace("if (item.a2ui !== false && !hasSlots)", "if (true)"), "copied A2UI entries use required catalog properties and omit HTML slots"],
   ["radio picker case off the size contract", "apps/docs/build/examples-choices.mjs", (s) => s.replace('text-base cursor-pointer"><input type="radio" name="doc-period"', 'text-sm cursor-pointer"><input type="radio" name="doc-period"'), "apps/docs/build/examples-choices.mjs form-controls Radio buttons: option label"],
@@ -480,6 +495,25 @@ export const BREAKS = [
   ["self-closing anchor skips isolation", "apps/docs/build/composition-reference.mjs", s => s.replace('if (tag.startsWith', 'if (tag.endsWith("/>") || tag.startsWith'), "self-closing anchors stay isolated on a second pass and publish without metadata"],
   ["model list opens without moving focus", "apps/docs/build/examples-conversation.mjs", s => s.replace('if (menu.matches(":popover-open")) focusSelected();', 'if (menu.matches(":popover-open")) return;'), "Composer and Agent sessions focus the selected model and let Tab leave"],
   ["widget preview adds a second frame", "apps/docs/docs/w-calendar.html", s => s.replace('data-example class="tier-product overflow-x-auto"', 'data-example class="tier-product p-4 overflow-x-auto"'), "composition pages share sections, copy and links with Markdown"],
+  ["Site map view icon requires the CDN", "apps/docs/docs/site-map.html", s => s.replace(/(data-map-view="tiles"[^>]*><span [^>]*>)<svg [^>]*>[\s\S]*?<\/svg>/, '$1<i class="ph ph-squares-four"></i>'), "Site map keeps the result count with search and names both view buttons"],
+  ["Site map loses the live count", "apps/docs/docs/site-map.html", s => s.replace('role="status" data-map-count', 'data-map-count'), "Site map keeps the result count with search and names both view buttons"],
+  ["legacy palette fragment lost", "apps/docs/docs/palette-seeds.html", s => s.replace('id="theme-harbor"', 'id="lost-harbor"'), "Palette seeds offers every Night Shift poster in one editor"],
+  ["missing Night Shift theme choice", "apps/docs/docs/palette-seeds.html", s => s.replace('data-theme-pick="relay"', 'data-theme-pick="unknown"'), "Palette seeds offers every Night Shift poster in one editor"],
+  ["Tab traps focus in compact Search", "apps/docs/shared/site.js", s => s.replace(' && !compact.getClientRects().length', ''), "Search leaves both Tab directions to the browser when the compact filter is visible"],
+  ["missing Search hover border", "apps/docs/shared/site.js", s => s.replace("hover:border-neutral-7 focus-within:border-accent-1-8", "focus-within:border-accent-1-8"), "Search field shows a neutral hover border and keeps its focus border"],
+  ["Optional fonts relies on the section ID", "apps/docs/build/home.css", s => s.replace("[data-home-fonts]", "#link summary"), "Optional fonts uses the accent on hover"],
+  ["neutral Optional fonts hover", "apps/docs/build/home.html", s => s.replace(/(<summary [^>]*?)hover:fg-accent-1-11([^>]*>Optional fonts)/, "$1hover:fg-neutral-12$2"), "Optional fonts uses the accent on hover"],
+  ["Search input loses standard corners", "apps/docs/shared/site.js", s => s.replace(/(<label [^>]*?)\brounded-sm\b(?=[^>]*>\s*<i [^>]*ph-magnifying-glass)/, "$1rounded-full"), "Search input and compact filter use the standard field geometry and type"],
+  ["solid compact Search filter", "apps/docs/shared/site.js", s => s.replace(/(<select aria-label="Filter"[^>]*?)bg-neutral-a2/, "$1bg-neutral-3"), "compact Search filter shows hover and focus borders on a translucent fill"],
+  ["Site map count uses a fill step", "apps/docs/docs/site-map.html", s => s.replace(/(data-map-count[^>]*?)fg-neutral-11/, "$1fg-neutral-10"), "Site map count uses a text palette step"],
+  ["Search drops focus when the filter disappears", "apps/docs/shared/site.js", s => s.replace("document.activeElement === compact || document.activeElement === document.body", "document.activeElement === compact"), "Search leaves both Tab directions to the browser when the compact filter is visible"],
+  ["preview treats an edit during lookup as a staging failure", "apps/playground/serve.mjs", s => s.replace("if (staging || url", "if (dirty || url"), "the nonrecursive preview follows new and replaced directories"],
+  ["preview trusts missing directory notifications", "apps/playground/serve.mjs", s => s.replace(/if \(!dirty && !directoryWatches\.some.*return;/, "if (!dirty) return;"), "the nonrecursive preview follows new and replaced directories"],
+  ["nonrecursive preview watches only startup directories", "apps/playground/serve.mjs", s => s.replace(/  for \(const \{ watcher \} of directoryWatches\)[^\n]+\n  directoryWatches.length = 0;/, "  if (!directoryWatches.length)"), "the nonrecursive preview follows new and replaced directories"],
+  ["slash ignores a just-closed Search dialog", "apps/docs/shared/site.js", s => s.replace(" || (!dialog.open && dialog.contains(active))", ""), "slash reopens closed Search during focus restoration and stays text in active fields"],
+  ["older Search responses replace the current results", "apps/docs/shared/site.js", s => s.replace("if (current !== request) return;", ""), "only the latest Search request may update results or report a failure"],
+  ["Search dialog loses its corners", "apps/docs/shared/site.js", s => s.replace("m-auto rounded-lg p-inset", "m-auto p-inset"), "components.html's chrome: the page lint finds: dialog: no corner class"],
+  ["Search dialog loses its inset", "apps/docs/shared/site.js", s => s.replace("m-auto rounded-lg p-inset", "m-auto rounded-lg p-3"), "components.html's chrome: the page lint finds: dialog: padding p-3"],
   ["guide card points to the wrong page", "apps/docs/docs/docs-home.html", s => s.replace('href="palette-seeds.html" class="flex items-start', 'href="themes.html" class="flex items-start'), "every feature guide has an overview link and a search entry"],
   ["widget loses its search kind", "apps/docs/shared/search.json", s => s.replace('"docs/w-weather.html", "Widget"', '"docs/w-weather.html", "Block"'), "the search index lists each widget with its summary"],
   ["Docs accepts an unknown slug", "apps/docs/build/templates.mjs", s => s.replace('if (!title) throw new Error("Unknown Docs', 'if (false) throw new Error("Unknown Docs'), "unknown Docs slugs fail before navigation renders"],
@@ -501,7 +535,37 @@ export const BREAKS = [
   ["copied attribute names become case sensitive", "apps/docs/build/composition-reference.mjs",
     s => s.replace('name.toLowerCase()', 'name'), "copied inputs preserve attribute case and unquoted values"],
   ["copied SVG paint targets the first instance", "apps/docs/build/composition-reference.mjs",
-    s => s.replace('before + next(id) + after', 'before + id + after'), "copied CSS and SVG URLs point to local definitions"],
+    s => s.replace('id && ids.has(id)', 'false'), "copied CSS and SVG URLs point to local definitions"],
+  ["flow points into the original example", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('|flowto|', '|'), "copies keep flow targets, named maps and disclosure groups local"],
+  ["copied image targets the original map", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('? maps : ids', '? ids : ids'), "copies keep flow targets, named maps and disclosure groups local"],
+  ["disclosure group spans both copies", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('(?:details|map)', 'map'), "copies keep flow targets, named maps and disclosure groups local"],
+  ["encoded URL quotes hide a local fragment", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('if (!value.includes("&"))', 'if (true)'), "copies preserve encoded quotes around local fragment URLs"],
+  ["style selectors target the original example", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('selectorIds(localUrls(css), ids, prefix)', 'localUrls(css)'), "copies isolate CSS ID selectors without changing colors or literal hashes"],
+  ["copied map ignores equivalent numeric references", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('targets.has(text.slice(1))', 'targets.has(value.slice(1))'), "copied image maps match names by decoded value and preserve source spelling"],
+  ["continued strings become CSS selectors", "apps/docs/build/composition-reference.mjs",
+    s => s.replaceAll('\\\\[\\s\\S]', '\\\\.'), "continued CSS strings keep literal selectors and URLs"],
+  ["CSS ignores HTML character references in IDs", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('ids.add(value)', 'ids.add(raw)'), "selectors and references match decoded IDs without decoding style text as HTML"],
+  ["external URL becomes a selector", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('name?.toLowerCase() === "url"', 'false'), "external CSS URLs keep hashes and braces when a selector matches the fragment"],
+  ["at-rule braces start a rule inside a condition", "apps/docs/build/composition-reference.mjs",
+    s => s.replace("if (!selectors) {", "if (false) {"), "at-rule conditions preserve custom property data before real selectors"],
+  ["custom property values become selectors", "apps/docs/build/composition-reference.mjs",
+    s => s.replace("if (property &&", "if (false &&"), "CSS custom property blocks keep hashes while nested selectors still resolve"],
+  ["percent encoded URL misses its definition", "apps/docs/build/composition-reference.mjs",
+    s => s.replace("decodeURIComponent(id)", "id"), "CSS URLs resolve encoded local fragments and quoted parentheses"],
+  ["CSS hex escapes consume only the carriage return", "apps/docs/build/composition-reference.mjs",
+    s => s.replaceAll('\\r\\n|[ ', '[ '), "CSS hex escapes consume CRLF as a single terminator"],
+  ["named references miss the equivalent image map", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('named.get(name)', 'undefined'), "named HTML references resolve in image maps and selectors without changing their spelling"],
+  ["encoded quote must end in a semicolon", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('(?:;|(?![a-zA-Z\\d=]))', ';'), "SVG attribute URLs accept omitted quote terminators at HTML boundaries"],
   // Run the browser breaks wherever the component suite drives Chrome.
   ...(process.env.GITHUB_JOB === "gates" || process.env.NOWIND_CHROME ? [
     ["linked control audit ignores gap drift", "apps/docs/shared/site.js",

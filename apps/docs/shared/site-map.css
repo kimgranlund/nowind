@@ -18,7 +18,8 @@ html{scroll-padding-top:0}
 [data-map=tiles] [data-map-page]:hover :is(template,[data-map-picture]){background:var(--neutral-a4)}
 [data-map-real]{display:block;width:360px;zoom:.5}
 [data-map-real=wide]{width:640px;zoom:.3}
-@media(width < 768px){[data-map-rail] a{scroll-margin-top:calc(var(--map-top) + var(--map-bar))}[data-map-tools]:not([data-map-views]){order:1;flex-basis:100%}[data-map-bar] h1{flex-grow:1}}
+@media(width < 768px){[data-map-rail] a{scroll-margin-top:calc(var(--map-top) + var(--map-bar))}}
+@media(width < 36rem){[data-map-tools]:not([data-map-views]){order:1;flex-basis:100%}[data-map-bar] h1{flex-grow:1}}
 @media(min-width:768px){
 [data-map]{--map-top:73px;--map-bar:72px}
 [data-map-body]{grid-template-columns:184px minmax(0,1fr)}

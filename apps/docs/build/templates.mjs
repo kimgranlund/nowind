@@ -13,7 +13,7 @@ import { css as themeCSS, palettesOnly } from "./theme-preview.mjs";
 import { agentGuides } from "./guide-agents.mjs";
 import { runtimeGuides } from "./guide-runtime.mjs";
 
-import { brandMark, headerActions, releasedMarkup } from "./home.mjs";
+import { brandMark, headerActions, homeSources, releasedMarkup } from "./home.mjs";
 import { SITE_MAP, site_map_main } from "./site-map.mjs";
 import { compositionRecord } from "./composition-reference.mjs";
 import { componentRecord } from "./component-record.mjs";
@@ -242,9 +242,9 @@ export function map_groups() {
 }
 
 function site_map_page() {
-  const main = site_map_main(map_groups(), (path) => rel(path, SITE_MAP));
+  const main = site_map_main(map_groups(), (path) => rel(path, SITE_MAP), headerIcons);
   return format(HEAD, { scroll: "", title: "Site map", description: E(pageMetadata["site-map.html"].description),
-    head_extra: HEAD_EXTRA + '<link rel="stylesheet" href="../shared/site-map.css">\n', packs: iconLinks(main, extraWeights).map((link) => link + "\n").join("") })
+    head_extra: HEAD_EXTRA + FILTER_STYLES + '<link rel="stylesheet" href="../shared/site-map.css">\n', packs: iconLinks(main, extraWeights).map((link) => link + "\n").join("") })
     + top(SITE_MAP) + main + bottom(SITE_MAP) + '<script src="../shared/site-map.js" defer></script></body>\n</html>\n';
 }
 
@@ -1040,6 +1040,7 @@ export const ROLE_PREVIEW = {
     "Motion, anchors and select": (k) => `<span class="block size-4 p-0 rounded-xs bg-neutral-12 transition hover:bg-neutral-11 ${k}"></span>`,
 };
 
+const FILTER_STYLES = '<link rel="stylesheet" href="../shared/filters.css">\n';
 export const CLASS_FILTER = '<script src="../shared/class-filter.js" defer></script>\n';
 
 export const PACK_FIX = {
@@ -1189,7 +1190,7 @@ ${cards}
   const art = [head, search, groups, ...sections].join("\n        ");
   const packs = (role ? `<link rel="stylesheet" href="../../packages/core/generated/roles.css">
 ` : "");
-  return doc_page(fname, title_, art, { packs }).replace("</body>", () => CLASS_FILTER + "</body>");
+  return doc_page(fname, title_, art, { packs, head_extra: FILTER_STYLES }).replace("</body>", () => CLASS_FILTER + "</body>");
 }
 
 // ---------------------------------------------------------------- system pages, read from the manifests
@@ -2021,7 +2022,7 @@ export function main() {
     text = text.replaceAll("__VERSION__", () => VERSION);
     writeFileSync(fp, text);
     console.log("stamped", path);
-    files["../" + path] = text;
+    files["../" + path] = path === "index.html" ? homeSources(ROOT).files["index.html"] : text;
   }
   // The search index: pages, section headings, components, patterns, widgets, blocks and classes. Rows are [title, url, kind, detail], urls relative to site/.
   const rows = SECTIONS.flatMap(([sec, pages]) => pages.map(([pp, label]) => [(TITLES[pp] ?? label), pp, "Page", sec]));
@@ -2041,9 +2042,9 @@ export function main() {
   }
   for (const [name, text] of Object.entries(files)) {
     path = posix.normalize(posix.join("docs", name));
-    page = (TITLES[path] ?? path);
+    page = path === "index.html" ? "Nowind" : (TITLES[path] ?? path);
     for (const [sid, h] of findall(/<section id="([^"]+)"[^>]*>\s*<div[^>]*>\s*<h2[^>]*>(.*?)<\/h2>/sg, text)) {
-      rows.push([unescape(h.replace(/<[^>]+>/g, "")).trim(), `${path}#${sid}`, "Section", page]);
+      rows.push([unescape(h.replace(/<[^>]+>/g, "")).trim(), `${path === "index.html" ? "../" : path}#${sid}`, "Section", page]);
     }
   }
   for (const [cat, crows] of read_classes()) {

@@ -22,6 +22,33 @@ def tab(browser, scripts=True):
     return page
 
 
+def site_map(browser):
+    page = tab(browser)
+    page.goto(docs + "site-map.html")
+    # tab() blocks CDN requests. The only visible labels must still render.
+    for selector in ("label[data-map-tools]", "[data-map-view=tiles]", "[data-map-view=list]"):
+        expect(page.locator(selector + " svg")).to_be_visible()
+    query = page.locator("[data-map-search]")
+    links = page.locator("[data-map-page]:visible")
+    total = links.count()
+    assert total > 1
+    query.fill("button")
+    found = links.count()
+    assert 0 < found < total
+    expect(page.locator("[data-map-count]")).to_contain_text(f"{found} of {total}")
+    # Avoid timing thresholds. WebKit reevaluates the linked spacing
+    # selectors when each item or group is hidden with the global attribute.
+    expect(page.locator("[data-map-groups] :is(li, section):is([hidden], .hidden)")).to_have_count(0)
+    page.locator("[data-map-view=list]").click()
+    expect(links).to_have_count(found)
+    query.fill("xxx-no-such-page-xxx")
+    expect(links).to_have_count(0)
+    expect(page.locator("[data-map-group]:visible")).to_have_count(0)
+    query.press("Escape")
+    expect(links).to_have_count(total)
+    page.close()
+
+
 def delayed_font(browser):
     page = tab(browser)
     target = page.locator("#class-w-1-of-5")
@@ -47,6 +74,75 @@ def delayed_font(browser):
     header = page.locator("[data-home-header]").bounding_box()
     assert header["y"] + header["height"] <= box["y"] < page.viewport_size["height"] - box["height"]
     page.close()
+
+
+def search_reopen(browser):
+    page = tab(browser)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(base)
+    # Hold the first fetch until the reopened dialog has real, navigable results.
+    page.evaluate("""() => {
+        const fetch = window.fetch;
+        window.fetch = (url, ...args) => {
+            if (!String(url).endsWith("/search.json")) return fetch(url, ...args);
+            window.fetch = fetch;
+            return new Promise((_, reject) => { window.failFirst = reject; });
+        };
+    }""")
+    page.keyboard.press("/")
+    dialog = page.get_by_role("dialog", name="Search Nowind")
+    expect(dialog.locator("[aria-live]")).to_have_text("Loading…")
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    page.keyboard.press("/")
+    results = dialog.get_by_role("listbox").get_by_role("option")
+    expect(results.nth(1)).to_be_visible()
+    count = results.count()
+    page.evaluate("window.failFirst(new Error('offline'))")
+    page.keyboard.press("ArrowDown")
+    expect(results).to_have_count(count)
+    expect(results.nth(1)).to_have_attribute("aria-selected", "true")
+    expect(dialog.locator("input")).to_have_attribute("aria-activedescendant", "search-1")
+    assert not errors, errors
+    page.close()
+    print("Passed Search reopening after a delayed failure")
+
+
+def search_keyboard(browser):
+    page = tab(browser)
+    page.goto(base)
+    page.keyboard.press("Control+k")
+    dialog = page.get_by_role("dialog", name="Search Nowind")
+    search = dialog.get_by_role("combobox", name="Search")
+    compact = dialog.locator("select")
+    expect(search).to_be_focused()
+    expect(compact).to_be_visible()
+    # Some engines include the scrollable results list in the tab order.
+    for key, target in [("Tab", compact), ("Shift+Tab", search)]:
+        for _ in range(3):
+            page.keyboard.press(key)
+            if target.evaluate("el => el === document.activeElement"):
+                break
+        expect(target).to_be_focused()
+        expect(compact).to_have_value("")
+    page.set_viewport_size({"width": 320, "height": 812})
+    compact.select_option("Component")
+    compact.focus()
+    expect(compact).to_be_focused()
+    assert compact.evaluate("el => el.parentElement.scrollWidth <= el.parentElement.clientWidth")
+    page.set_viewport_size({"width": 960, "height": 812})
+    expect(compact).to_be_hidden()
+    expect(search).to_be_focused()
+    page.keyboard.type("button")
+    expect(search).to_have_value("button")
+    expect(compact).to_have_value("Component")
+    for key, value in [("Tab", "Pattern"), ("Shift+Tab", "Component")]:
+        page.keyboard.press(key)
+        expect(search).to_be_focused()
+        expect(compact).to_have_value(value)
+    page.close()
+    print("Passed compact Search focus order and wide filter shortcuts")
 
 
 def navigation(browser):
@@ -90,9 +186,10 @@ def navigation(browser):
     q = page.locator("#class-filter")
     q.fill(".")
     rows = page.locator("[data-row]")
-    assert rows.evaluate_all("""rows => rows.every(row => row.hidden !== (
+    assert rows.evaluate_all("""rows => rows.every(row => row.hasAttribute("data-filtered-out") !== (
         row.children[0].textContent.slice(1).includes(".") || row.children[1].textContent.includes(".")
     ))"""), "A bare dot must match a literal dot in the class name or declaration"
+    expect(page.locator("[data-row]:is([hidden], .hidden), [data-classes]:is([hidden], .hidden)")).to_have_count(0)
     expect(page.locator("#class-p-2_5")).to_be_visible()
     expect(page.locator("#class-w-1-of-5")).to_be_hidden()
     q.fill(".p-2.5")
@@ -142,7 +239,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StagedSite, directory=str(sta
                 print(engine.name, browser.version, flush=True)
                 if engine == pw.webkit:
                     narrow_layout(browser)
+                site_map(browser)
                 delayed_font(browser)
+                search_reopen(browser)
+                search_keyboard(browser)
                 navigation(browser)
                 browser.close()
                 print("Passed delayed fonts, no script, hidden targets, history and filtering")

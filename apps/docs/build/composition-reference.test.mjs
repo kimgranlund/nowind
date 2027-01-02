@@ -203,6 +203,44 @@ test("copied CSS and SVG URLs point to local definitions", () => {
   assert.equal(isolate(copy), copy);
 });
 
+test("copies keep flow targets, named maps and disclosure groups local", () => {
+  const source = '<p aria-flowto="step\toutside"></p><p id="step"></p>' +
+    '<img usemap="#plan"><map name="plan"></map><input name="plan">' +
+    '<map id="map-id" name="map-id"></map><object USEMAP=#map-id></object>' +
+    '<img usemap="#step"><img usemap="other.html#plan"><img usemap="#">' +
+    '<details name=days></details><DETAILS Name="days"></DETAILS><details name=""></details>';
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, '<p aria-flowto="second-step\toutside"></p><p id="second-step"></p>' +
+    '<img usemap="#second-plan"><map name="second-plan"></map><input name="plan">' +
+    '<map id="second-map-id" name="second-map-id"></map><object USEMAP=#second-map-id></object>' +
+    '<img usemap="#step"><img usemap="other.html#plan"><img usemap="#">' +
+    '<details name=second-days></details><DETAILS Name="second-days"></DETAILS><details name=""></details>');
+  assert.equal(isolate(copy), copy);
+});
+
+test("copies preserve encoded quotes around local fragment URLs", () => {
+  const source = '<svg><filter id="blur"></filter><path filter="url(&quot;#blur&quot;)" ' +
+    'style="filter: URL( &#x27;#blur&#39; ); --sample: &quot;url(#blur)&quot;; mask: url(&quot;external.svg#blur&quot;)" /></svg>';
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, source.replace('id="blur"', 'id="second-blur"')
+    .replace('&quot;#blur', '&quot;#second-blur').replace('&#x27;#blur', '&#x27;#second-blur'));
+  assert.equal(isolate(copy), copy);
+});
+
+test("copies isolate CSS ID selectors without changing colors or literal hashes", () => {
+  const source = '<section id="abc"><i id="dot.one"></i><i id="second-abc"></i></section>' +
+    '<style>/* #abc { */ #abc:is(#outside, #abc), #dot\\.one { color: #abc; content: "#abc {"; fill: url(#abc) }' +
+    '@supports (color: #abc) { @media screen { [title="#abc"] > #abc { --ink: #abc } } }</style>';
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, '<section id="second2-abc"><i id="second2-dot.one"></i><i id="second2-second-abc"></i></section>' +
+    '<style>/* #abc { */ #second2-abc:is(#outside, #second2-abc), #second2-dot\\.one { color: #abc; content: "#abc {"; fill: url(#second2-abc) }' +
+    '@supports (color: #abc) { @media screen { [title="#abc"] > #second2-abc { --ink: #abc } } }</style>');
+  assert.equal(isolate(copy), copy);
+});
+
 test("second copies isolate CSS anchor names beyond Docs widgets", () => {
   const source = '<i style="--anchor:--pin"></i><span style="--x: 5%; --anchor: --pin; --anchor-color: --ink">--anchor: --pin</span>';
   const isolate = secondInstanceFor(source);
@@ -305,4 +343,102 @@ test("large Metric separates the average from the top tick", () => {
   const preview = docs("w-metric.html").split('aria-labelledby="doc-metric-large-root-title"')[1];
   assert.ok(preview.includes('<div class="flex flex-col gap-4" data-nw-layout="column"><div class="flex flex-col gap-0 px-6" data-nw-layout="column">'));
   assert.equal(bars.reference, bars.data.reduce((sum, d) => sum + d.value, 0) / bars.data.length);
+});
+
+test("copied image maps match names by decoded value and preserve source spelling", () => {
+  const source = '<map name="plan&amp;view"></map><img usemap="#plan&#38;view"><img usemap="#plan&amp;#38;view">';
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, '<map name="second-plan&amp;view"></map><img usemap="#second-plan&#38;view"><img usemap="#plan&amp;#38;view">');
+  assert.equal(isolate(copy), copy);
+});
+
+test("continued CSS strings keep literal selectors and URLs", () => {
+  for (const newline of ["\n", "\r\n", "\f"]) {
+    const text = 'content: "Line\\' + newline + '#ink { url(#ink)";';
+    const source = '<i id="ink"></i><style>#ink::after { ' + text + ' } #ink { color: red }</style>';
+    assert.equal(secondInstanceFor(source)(source), '<i id="second-ink"></i><style>#second-ink::after { ' + text + ' } #second-ink { color: red }</style>');
+  }
+});
+
+test("selectors and references match decoded IDs without decoding style text as HTML", () => {
+  const source = '<i id="paint&amp;tone"></i><a href="#paint&#x26;tone"></a>' +
+    '<style>#paint\\&tone { color: red } #paint\\&amp\\;tone { color: blue }</style>';
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, '<i id="second-paint&amp;tone"></i><a href="#second-paint&#x26;tone"></a>' +
+    '<style>#second-paint\\&tone { color: red } #paint\\&amp\\;tone { color: blue }</style>');
+  assert.equal(isolate(copy), copy);
+});
+
+test("SVG attribute URLs accept omitted quote terminators at HTML boundaries", () => {
+  const source = '<svg><filter id="glow"></filter><path filter="url(&quot#glow&quot;)" style="filter:url(&#34#glow&#x22)" /></svg>';
+  const isolate = secondInstanceFor(source);
+  const copy = isolate(source);
+  assert.equal(copy, source.replace('id="glow"', 'id="second-glow"').replaceAll('#glow', '#second-glow'));
+  assert.equal(isolate(copy), copy);
+});
+
+test("external CSS URLs keep hashes and braces when a selector matches the fragment", () => {
+  for (const url of ["url(icons.svg#mark{dark})", "url(/icons/\\73 heet.svg#mark{dark})", "url(data:text/plain,\\61 #mark{literal})", "\\75rl(icons.svg#mark{dark})", "U\\52 L(icons.svg#mark{dark})", "URL(icons\\).svg#mark{dark})", 'url("icons.svg#mark{dark}")']) {
+    const source = '<i id="mark"></i><style>#mark { list-style-image: ' + url + '; filter: url(#mark) } #mark { color: red }</style>';
+    const isolate = secondInstanceFor(source);
+    const copy = isolate(source);
+    assert.equal(copy, '<i id="second-mark"></i><style>#second-mark { list-style-image: ' + url + '; filter: url(#second-mark) } #second-mark { color: red }</style>');
+    assert.equal(isolate(copy), copy);
+  }
+});
+
+test("CSS hex escapes consume CRLF as a single terminator", () => {
+  for (const space of ["\r\n", "\n", "\r", "\f", " ", "\t"]) {
+    const selector = "icon-\\32" + space + "x";
+    const source = '<i id="icon-2x"></i><style>#' + selector + ' { font-weight: 700 }</style>';
+    assert.equal(secondInstanceFor(source)(source), '<i id="second-icon-2x"></i><style>#second-' + selector + ' { font-weight: 700 }</style>');
+  }
+});
+
+test("named HTML references resolve in image maps and selectors without changing their spelling", () => {
+  const source = '<i id="field&colon;label"></i><a href="#field:label"></a><style>#field\\:label { color: red }</style>';
+  assert.equal(secondInstanceFor(source)(source), '<i id="second-field&colon;label"></i><a href="#second-field:label"></a><style>#second-field\\:label { color: red }</style>');
+  for (const [name, ref] of [["caf&eacute;", "caf&#233;"], ["caf&eacute", "café"], ["&euro;", "&#128;"], ["&NotEqualTilde;", "&#8770;&#824;"]]) {
+    const original = '<map name="' + name + '"></map><img usemap="&num;' + ref + '">';
+    const isolate = secondInstanceFor(original);
+    const copy = isolate(original);
+    assert.equal(copy, '<map name="second-' + name + '"></map><img usemap="&num;second-' + ref + '">');
+    assert.equal(isolate(copy), copy);
+  }
+  const unrelated = '<map name="&amp;="></map><img usemap="#&amp="><img usemap="#&unknown;">';
+  assert.equal(secondInstanceFor(unrelated)(unrelated), unrelated.replace('name="', 'name="second-'));
+});
+
+test("CSS custom property blocks keep hashes while nested selectors still resolve", () => {
+  for (const value of ["#abc { active }", "(#abc { active })", "{ #abc { color: #abc; } }"]) {
+    const data = "--sample /* note */ : " + value;
+    const source = '<i id="abc"></i><style>#abc { ' + data + '; & #abc { color: #abc } } #abc { ' + data + ' }</style>';
+    const isolate = secondInstanceFor(source);
+    const copy = isolate(source);
+    assert.equal(copy, '<i id="second-abc"></i><style>#second-abc { ' + data + '; & #second-abc { color: #abc } } #second-abc { ' + data + ' }</style>');
+    assert.equal(isolate(copy), copy);
+  }
+});
+
+test("CSS URLs resolve encoded local fragments and quoted parentheses", () => {
+  const escaped = '<i id="paint" style="fill: url(\\23 paint); stroke: url(#\\70 aint )"></i>';
+  assert.equal(secondInstanceFor(escaped)(escaped), '<i id="second-paint" style="fill: url(\\23 second-paint); stroke: url(#second-\\70 aint )"></i>');
+  const source = '<svg><filter id="soft(1)"/><path filter="url(&quot;#soft(1)&quot;)"/></svg>' +
+    '<i id="mark"></i><style>#mark { fill: \\75rl(#ma%72k); stroke: url(other.svg#ma%72k) }</style>';
+  const copy = secondInstanceFor(source)(source);
+  assert.equal(copy, '<svg><filter id="second-soft(1)"/><path filter="url(&quot;#second-soft(1)&quot;)"/></svg>' +
+    '<i id="second-mark"></i><style>#second-mark { fill: \\75rl(#second-ma%72k); stroke: url(other.svg#ma%72k) }</style>');
+});
+
+test("at-rule conditions preserve custom property data before real selectors", () => {
+  for (const rule of ["@container style", "@supports "]) {
+    const condition = rule + "(--theme: { #paint { dark } })";
+    const source = '<i id="paint"></i><style>' + condition + ' { #paint { opacity: .5 } }</style>';
+    assert.equal(secondInstanceFor(source)(source), '<i id="second-paint"></i><style>' + condition + ' { #second-paint { opacity: .5 } }</style>');
+  }
+  const url = 'url("#pa\\\nint")';
+  const source = '<i id="paint"></i><style>i { fill: ' + url + ' }</style>';
+  assert.equal(secondInstanceFor(source)(source), source.replace('id="paint"', 'id="second-paint"').replace('#pa', '#second-pa'));
 });
