@@ -13,7 +13,7 @@ export const NAMES = "packages/core/src/names.lock.json";
 // The stable packages. The others (a2ui, catalogs, components, patterns) are experimental, so nothing here holds them.
 const STABLE = { "nowind-ui": "packages/nowind-ui", "@nowind-ui/core": "packages/core", "@nowind-ui/tools": "packages/tools", "nowind": "packages/nowind" };
 // The attributes the README tells markup to write, which the core stylesheet reads.
-const ATTRIBUTES = ["data-color-mode", "data-prose", "data-tone"];
+const ATTRIBUTES = ["data-color-mode", "data-prose", "data-spacing", "data-tone"];
 const FILES = { core: "packages/core/dist/nowind.min.css", roles: "packages/core/dist/nowind.roles.min.css", recipes: "packages/core/dist/nowind.recipes.min.css" };
 const DESCRIPTION = "The released names of the stable packages, append-only. classes: by the file that ships them (core is nowind.min.css), each class with the variants it takes; attributes: those markup writes; packages: each package's exports, the files it ships in dist (the fonts aside) and its commands. node tooling/checks/check.mjs --lock-names adds what the build ships and never removes a name. A name here leaves only with an entry in deprecated: {kind, name, since, use, removeIn}, where kind is class (name may carry a variant, hover:bg-x), attribute, export, file or command (name starts with its package: nowind-ui ./all.css) and removeIn is a major release, and it ships until then. tooling/checks/repo.mjs fails a name that disappears without one.";
 

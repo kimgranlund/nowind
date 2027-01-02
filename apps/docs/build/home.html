@@ -42,22 +42,22 @@
         <h1 class="mt-4 font-display text-balance">{{heading}}</h1>
         <p id="intro" class="mt-6 fg-neutral-11 text-lg">{{intro}}</p>
         <div class="mt-8 flex flex-wrap items-center gap-3">
-          <a class="inline-flex items-center justify-center h-8 px-4 rounded-sm border border-transparent bg-neutral-12 fg-neutral-1 no-underline text-base font-medium gap-1" href="#link">Get started {{icon:arrow-right-bold:size-4}}</a>
-          <a class="inline-flex items-center justify-center h-8 px-4 rounded-sm border border-neutral-6 state fg-neutral-12 no-underline text-base font-medium gap-1" href="packages/nowind-ui/agents.json">agents.json {{icon:arrow-up-right-bold:size-4}}</a>
+          <a class="inline-flex items-center justify-center h-8 ps-cap pe-0 rounded-sm border border-transparent bg-neutral-12 fg-neutral-1 no-underline text-base font-medium" href="#link"><span>Get started</span>{{icon:arrow-right-bold:size-8 p-2 -me-px}}</a>
+          <a class="inline-flex items-center justify-center h-8 ps-cap pe-0 rounded-sm border border-neutral-6 state fg-neutral-12 no-underline text-base font-medium" href="packages/nowind-ui/agents.json"><span>agents.json</span>{{icon:arrow-up-right-bold:size-8 p-2 -me-px}}</a>
         </div>
       </div>
       <section id="demo" class="min-w-0 bg-neutral-0 rounded-md" aria-label="Try the accent token">
-        <div data-home-views class="flex items-center gap-6 px-6" role="tablist" aria-label="Button example">
+        <div data-home-views class="flex items-center gap-3 px-6 overflow-x-auto" role="tablist" aria-label="Button example">
           <button type="button" role="tab" id="tab-preview" aria-controls="view-preview" aria-selected="true" tabindex="0" class="h-8 cursor-pointer bg-transparent font-medium px-0 border border-transparent rounded-none text-base">Preview</button><button type="button" role="tab" id="tab-html" aria-controls="view-html" aria-selected="false" tabindex="-1" class="h-8 cursor-pointer bg-transparent font-medium px-0 border border-transparent rounded-none text-base">HTML</button><button type="button" role="tab" id="tab-theme" aria-controls="view-theme" aria-selected="false" tabindex="-1" class="h-8 cursor-pointer bg-transparent font-medium px-0 border border-transparent rounded-none text-base">Theme</button>
         </div>
-        <div data-home-picker class="flex items-center justify-between gap-2 px-6 pt-3">
+        <div data-home-picker class="flex flex-wrap items-center justify-between gap-2 px-6 pt-3">
           <h2 class="text-base font-medium">Accent</h2>
           <div class="inline-flex items-center p-0.5 bg-neutral-3 rounded-sm" role="group" aria-label="Accent color">
-            <button type="button" data-hue="orange" aria-pressed="true" class="inline-flex items-center gap-1 h-8 px-4 border border-transparent rounded-inner font-medium cursor-pointer bg-transparent pressed:bg-neutral-1 pressed:shadow-sm fg-neutral-11 pressed:fg-neutral-12"><span data-home-dot class="rounded-full size-3"></span>Orange</button><button type="button" data-hue="crimson" aria-pressed="false" class="inline-flex items-center gap-1 h-8 px-4 border border-transparent rounded-inner font-medium cursor-pointer bg-transparent pressed:bg-neutral-1 pressed:shadow-sm fg-neutral-11 pressed:fg-neutral-12"><span data-home-dot class="rounded-full size-3"></span>Crimson</button>
+            <button type="button" data-hue="orange" aria-pressed="true" class="inline-flex items-center h-8 ps-0 pe-cap border border-transparent rounded-inner text-base font-medium cursor-pointer bg-transparent pressed:bg-neutral-1 pressed:shadow-sm fg-neutral-11 pressed:fg-neutral-12"><span aria-hidden="true" class="inline-flex items-center justify-center size-8 -ms-px"><span data-home-dot class="rounded-full size-3"></span></span>Orange</button><button type="button" data-hue="crimson" aria-pressed="false" class="inline-flex items-center h-8 ps-0 pe-cap border border-transparent rounded-inner text-base font-medium cursor-pointer bg-transparent pressed:bg-neutral-1 pressed:shadow-sm fg-neutral-11 pressed:fg-neutral-12"><span aria-hidden="true" class="inline-flex items-center justify-center size-8 -ms-px"><span data-home-dot class="rounded-full size-3"></span></span>Crimson</button>
           </div>
         </div>
         <div data-home-declaration class="flex items-center gap-2 justify-between px-6 pt-1 pb-3">
-          <code class="text-sm font-mono">--accent-1-9: <span id="token">{{accent}}</span>;</code><button type="button" data-copy="token" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy complete CSS rule" title="Copy complete CSS rule">{{icon:copy:size-5}}</button>
+          <code class="text-sm font-mono">--accent-1-9: <span id="token">{{accent}}</span>;</code><button type="button" data-copy="token" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy complete CSS rule" title="Copy complete CSS rule">{{icon:copy}}</button>
         </div>
         <div id="view-preview" role="tabpanel" aria-labelledby="tab-preview" tabindex="0" data-home-preview class="flex items-center justify-center p-4">
           <div data-home-invite class="bg-neutral-0 p-3 rounded-md shadow-md border border-neutral-3">
@@ -70,12 +70,12 @@
           </div>
         </div>
         <div id="view-html" role="tabpanel" aria-labelledby="tab-html" tabindex="0" data-home-source class="p-6 bg-neutral-2" hidden>
-          <div class="flex items-center justify-between gap-2 mb-3"><h3 class="text-base font-semibold">The agent’s HTML</h3><button type="button" data-copy="html" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy button HTML" title="Copy button HTML">{{icon:copy:size-5}}</button></div>
+          <div class="flex items-center justify-between gap-2 mb-3"><h3 class="text-base font-semibold">The agent’s HTML</h3><button type="button" data-copy="html" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy button HTML" title="Copy button HTML">{{icon:copy}}</button></div>
           <code id="markup" class="block text-sm font-mono">{{markup}}</code>
           <p class="mt-4 text-sm fg-neutral-11">The class stays the same when you switch colors. <a href="#prompt">See the prompt</a></p>
         </div>
         <div id="view-theme" role="tabpanel" aria-labelledby="tab-theme" tabindex="0" data-home-source class="p-6 bg-neutral-2" hidden>
-          <div class="flex items-center justify-between gap-2 mb-3"><h3 class="text-base font-semibold">Your stylesheet</h3><button type="button" data-copy="rule" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy CSS rule" title="Copy CSS rule">{{icon:copy:size-5}}</button></div>
+          <div class="flex items-center justify-between gap-2 mb-3"><h3 class="text-base font-semibold">Your stylesheet</h3><button type="button" data-copy="rule" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy CSS rule" title="Copy CSS rule">{{icon:copy}}</button></div>
           <code id="rule" class="block text-sm font-mono">{{themeMarkup}}</code>
           <p class="mt-4 text-sm fg-neutral-11">This rule changes the button fill. <a href="#starter">Try a theme with different type, spacing and corners.</a></p>
         </div>
@@ -85,12 +85,12 @@
       <div class="col-span-12 md:col-span-3"><h2 class="text-lg font-semibold">Get started</h2></div>
       <div class="col-span-12 md:col-span-9 min-w-0">
         <p class="mb-3">Link the stylesheet in your HTML.</p>
-        <div data-home-snippet class="flex gap-2 items-start bg-neutral-0 rounded-md p-3"><code class="self-center font-mono text-sm break-words grow">&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/nowind-ui@{{version}}/dist/nowind.min.css&quot;&gt;</code><button type="button" data-copy="css" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy stylesheet link">{{icon:copy:size-5}}</button></div>
-        <details class="mt-4"><summary class="fg-neutral-11 cursor-pointer mb-3">Optional fonts</summary><div data-home-snippet class="flex gap-2 items-start bg-neutral-0 rounded-md p-3"><code class="self-center font-mono text-sm break-words grow">&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/nowind-ui@{{version}}/dist/nowind.fonts.css&quot;&gt;</code><button type="button" data-copy="fonts" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy fonts link">{{icon:copy:size-5}}</button></div></details>
+        <div data-home-snippet class="flex gap-2 items-start bg-neutral-0 rounded-md p-3"><code class="self-center font-mono text-sm break-words grow">&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/nowind-ui@{{version}}/dist/nowind.min.css&quot;&gt;</code><button type="button" data-copy="css" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy stylesheet link">{{icon:copy}}</button></div>
+        <details class="mt-4"><summary class="h-8 px-0 gap-0.5 rounded-xs border-0 bg-transparent fg-neutral-11 cursor-pointer mb-3">Optional fonts</summary><div data-home-snippet class="flex gap-2 items-start bg-neutral-0 rounded-md p-3"><code class="self-center font-mono text-sm break-words grow">&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/nowind-ui@{{version}}/dist/nowind.fonts.css&quot;&gt;</code><button type="button" data-copy="fonts" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy fonts link">{{icon:copy}}</button></div></details>
         <section id="starter" class="mt-8">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-lg font-semibold">Make the controls roomier</h3>
-            <a id="download-theme" href="theme.css" download="theme.css" class="inline-flex items-center justify-center gap-1 h-8 px-4 rounded-sm border border-neutral-6 state fg-neutral-12 no-underline text-base font-medium">{{icon:file-arrow-down:size-4}} Download theme.css</a>
+            <a id="download-theme" href="theme.css" download="theme.css" class="inline-flex items-center justify-center h-8 ps-0 pe-cap rounded-sm border border-neutral-6 state fg-neutral-12 no-underline text-base font-medium">{{icon:file-arrow-down:size-8 p-2 -ms-px}}<span>Download theme.css</span></a>
           </div>
           <p class="mt-2">Here’s the same button with a little more space, tighter corners and the system font. The HTML stays the same.</p>
           <div data-home-comparison class="mt-4 mb-4 flex flex-wrap gap-3">
@@ -104,9 +104,9 @@
             </figure>
           </div>
           <p class="mb-3">Save <code>theme.css</code> beside your HTML file and link it after Nowind.</p>
-          <div data-home-snippet class="flex gap-2 items-start bg-neutral-0 rounded-md p-3"><code class="self-center font-mono text-sm break-words grow">&lt;link rel=&quot;stylesheet&quot; href=&quot;theme.css&quot;&gt;</code><button type="button" data-copy="theme" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy theme link">{{icon:copy:size-5}}</button></div>
+          <div data-home-snippet class="flex gap-2 items-start bg-neutral-0 rounded-md p-3"><code class="self-center font-mono text-sm break-words grow">&lt;link rel=&quot;stylesheet&quot; href=&quot;theme.css&quot;&gt;</code><button type="button" data-copy="theme" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy theme link">{{icon:copy}}</button></div>
           <div data-home-snippet class="mt-3 flex gap-3 items-start bg-neutral-0 rounded-md p-3">
-            <code id="starter-rule" class="block grow text-sm font-mono">{{theme}}</code><button type="button" data-copy="starter" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy theme.css contents" title="Copy theme.css contents">{{icon:copy:size-5}}</button>
+            <code id="starter-rule" class="block grow text-sm font-mono">{{theme}}</code><button type="button" data-copy="starter" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy theme.css contents" title="Copy theme.css contents">{{icon:copy}}</button>
           </div>
           <p class="mt-3 text-sm fg-neutral-11"><code>--F</code> sets the spacing scale. At <code>1.25rem</code>, this button is <code>2.5rem</code> tall. Try <code>1rem</code> for a smaller button. Set <code>--radius-units</code> to <code>4</code> for rounder corners.</p>
           <p class="mt-2 text-sm fg-neutral-11">The file uses your <a href="#demo" data-open="preview">accent choice</a>. The rule applies across your page. You can also copy it into your own stylesheet.</p>
@@ -115,7 +115,7 @@
           <h3 class="text-lg font-semibold">Try the prompt</h3>
           <p class="mt-2 mb-3">Give your agent <a href="packages/nowind-ui/agents.json" download="agents.json">agents.json</a> and this prompt. The file points to the <a href="packages/nowind-ui/dist/manifests/classes.manifest.json">classes</a> and <a href="packages/nowind-ui/dist/manifests/tokens.registry.json">tokens</a>.</p>
           <div data-home-snippet class="flex gap-3 items-start bg-neutral-0 rounded-md p-3">
-            <p id="prompt-text" class="grow text-base">{{prompt}}</p><button type="button" data-copy="prompt" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy prompt" title="Copy prompt">{{icon:copy:size-5}}</button>
+            <p id="prompt-text" class="grow text-base">{{prompt}}</p><button type="button" data-copy="prompt" class="inline-flex items-center justify-center size-8 p-0 rounded-sm border border-transparent bg-transparent state fg-neutral-12 cursor-pointer shrink-0" aria-label="Copy prompt" title="Copy prompt">{{icon:copy}}</button>
           </div>
           <p class="mt-3">Our agent used <code>bg-accent-1-9</code>. A primary button stays neutral. <a href="#demo" data-open="html">Inspect the HTML</a> or <a href="#demo" data-open="theme">copy the accent rule</a>.</p>
         </div>

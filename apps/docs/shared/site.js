@@ -22,17 +22,19 @@
   dialog.className = "w-full max-w-text h-96 max-h-dvh m-auto p-0 rounded-lg bg-neutral-1 fg-neutral-12 border shadow-xl";
   dialog.innerHTML = `
     <div class="flex flex-col h-full">
-      <div class="flex items-center gap-1 shrink-0 ps-6 pe-3 py-3">
-        <i class="icon ph ph-magnifying-glass fg-neutral-11"></i>
-        <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list"
-          placeholder="Search pages, components and classes" aria-label="Search"
-          class="grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-base outline-0">
+      <div class="flex items-center gap-3 shrink-0 p-3">
+        <label class="flex items-center gap-1 grow min-w-0 h-8 ps-0 pe-cap rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-a2 text-base cursor-text transition">
+          <i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px -me-1 fg-neutral-11" aria-hidden="true"></i>
+          <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list"
+            placeholder="Search pages, components and classes" aria-label="Search"
+            class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 text-base outline-0">
+        </label>
         <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-neutral-12 cursor-pointer"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
       </div>
-      <div class="shrink-0 px-6 pb-3 border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2">
-        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
+      <div class="shrink-0 px-3 pb-3 border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2">
+        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-cap rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
       </div></div>
-      <ul id="search-results" role="listbox" aria-label="Results" class="list-none px-3 py-inset flex flex-col gap-1.5 grow min-h-0 overflow-y-auto"></ul>
+      <ul id="search-results" role="listbox" aria-label="Results" class="list-none px-3 py-inset flex flex-col grow min-h-0 overflow-y-auto"></ul>
       <div class="flex flex-wrap items-center gap-6 shrink-0 px-6 py-3 border-t text-sm fg-neutral-11">
         <span class="inline-flex items-center gap-1"><kbd class="${KEY}">↑</kbd><kbd class="${KEY}">↓</kbd><span>Navigate</span></span>
         <span class="inline-flex items-center gap-1"><kbd class="${KEY}">↵</kbd><span>Open</span></span>
@@ -59,8 +61,8 @@
   }
 
   const row = (r, i, sub) => `<li role="option" id="search-${i}" aria-selected="${i === active}">
-      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-4 pe-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 selected:bg-neutral-12 selected:fg-neutral-1">
- <span class="grow shrink-0 max-w-full truncate font-medium ${r[2] === "Class" ? "font-mono text-sm" : "text-base"}">${esc(r[0])}</span>
+      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-cap pe-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 selected:bg-neutral-12 selected:fg-neutral-1">
+ <span class="grow min-w-0 truncate font-medium ${r[2] === "Class" ? "font-mono text-sm" : "text-base"}">${esc(r[0])}</span>
         ${sub ? `<span class="min-w-0 truncate text-sm opacity-70">${esc(sub)}</span>` : ""}
         <i class="icon ph ph-arrow-elbow-down-left ${i === active ? "" : "invisible"} size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i>
       </a></li>`;
@@ -83,7 +85,7 @@
     hits = groups.flatMap(([, rs]) => rs);
     active = 0;
     let i = 0;
-    list.innerHTML = groups.map(([name, rs, sub]) => (filter ? "" : `<li role="presentation" class="px-4 pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">${esc(name)}</li>`) + rs.map((r) => row(r, i++, sub(r))).join("")).join("")
+    list.innerHTML = groups.map(([name, rs, sub]) => (filter ? "" : `<li role="presentation" class="px-cap rounded-sm pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">${esc(name)}</li>`) + rs.map((r) => row(r, i++, sub(r))).join("")).join("")
       || `<li role="presentation" class="px-4 py-6 text-base fg-neutral-11">No results for “${esc(input.value.trim())}”</li>`;
     input.setAttribute("aria-activedescendant", hits.length ? "search-0" : "");
     status.textContent = q ? `${hits.length === 60 ? "First 60" : hits.length} results` : `${rows.length} entries`;
@@ -277,6 +279,10 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
 // hides its content. Picker: a select's options are as tall as the select and nest in its picker.
 (() => {
   if (!window.nowindAudits().includes("geometry")) return;
+  const measure = "--_nw-audit-length";
+  if (CSS.registerProperty && !window.nowindRunGeometryAudit) CSS.registerProperty({
+    name: measure, syntax: "<length-percentage>", inherits: false, initialValue: "0px",
+  });
   const run = () => {
     const out = [];
     if (window.nowindOwnCSS()) { window.nowindGeometryAudit = out; return out; }
@@ -287,6 +293,214 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const sections = [...document.querySelectorAll("main section[id]")].filter((s) => !s.matches("[data-role-demo]"));
     const inScope = (el) => (frames.length ? !!el.closest("[data-example]") : sections.some((s) => s.contains(el)) && !el.closest("[data-role-demo]")) && !el.closest(".scope");
     const where = (el) => { const s = el.closest("section[id]"); return `#${s ? s.id : "?"} ${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 5).join(".")} “${el.textContent.trim().slice(0, 24)}”`; };
+    // Compare the resulting gap with the semantic length, including local overrides.
+    // Resolve calc() and relative lengths without inserting measurement nodes.
+    const linked = window.nowindQuery('main :is([data-nw-control], [data-nw-field], [data-nw-layout], [data-nw-joined], button:not(select > button), .btn, .field, [role="toolbar"])')
+      .filter((el) => el.closest('[data-spacing="linked"]') && R(el).width);
+    if (linked.length) {
+      for (const el of linked) {
+        const c = cs(el), row = el.dataset.nwLayout;
+        // Use the same direct-child and A2UI wrapper rules as linked.mjs.
+        // Ordinary wrappers retain the numeric gap specified on the layout.
+        const selector = row === "column" ? "[data-nw-field]" : ":is([data-nw-field], [data-nw-control], [data-nw-joined])";
+        const automatic = row && el.dataset.nwGap === "auto" &&
+          el.querySelector(`:scope > ${selector}, :scope > [data-a2ui-node] > ${selector}`);
+        const explicit = row && !automatic && [...el.classList].find(cls => /^gap-\d+$/.test(cls));
+        const column = el.hasAttribute("data-nw-field") || row === "column";
+        if (!column && !c.display.includes("flex")) continue;
+        const blockAxis = column || c.flexDirection.startsWith("column");
+        const responsive = c.getPropertyValue(blockAxis ? "--_responsive-y" : "--_responsive-x").trim();
+        // Literal gaps opt out on their axis only while no responsive utility wins.
+        if (!responsive) {
+          if (row && !automatic && !explicit) continue;
+          const other = blockAxis ? "gap-x-" : "gap-y-";
+          if (!row && !el.matches("[data-nw-control], [data-nw-field], [data-nw-joined]") &&
+            [...el.classList].some(cls => cls.startsWith("gap-") && !cls.startsWith(other))) continue;
+        }
+        const token = el.hasAttribute("data-nw-joined") ? null : column ? (row ? "--field-group-gap" : "--field-label-gap") :
+          row || el.matches('[role="toolbar"]') ? "--control-gap" : "--control-part-gap";
+        const visibleParts = (parent) => [...parent.children].flatMap(child => {
+          const style = cs(child);
+          if (style.display === "contents") return visibleParts(child);
+          if (style.position === "absolute" || style.position === "fixed" || child.matches("[popover]")) return [];
+          // A zero-width flex item still creates a gap on each side.
+          return child.getClientRects().length ? [child] : [];
+        });
+        const parts = visibleParts(el).sort((a, b) => px(cs(a).order) - px(cs(b).order));
+        if (parts.length < 2) continue;
+        const local = token === "--control-part-gap" && el.matches("button, .btn") ? "--button-gap" :
+          token === "--control-gap" && !row ? "--button-row-gap" : "";
+        const value = responsive || (explicit ? `calc(${explicit.slice(4)} * ${c.getPropertyValue("--spacing")})` :
+          token ? (local && c.getPropertyValue(local)) || c.getPropertyValue(token) : "0px");
+        const actualGap = blockAxis ? c.rowGap : c.columnGap;
+        // Resolve in the control's own font and container context. A typed
+        // custom property computes lengths without touching layout or being
+        // affected by important declarations on the author's properties.
+        const sample = (target, style, read) => {
+          const effect = target.animate([style, style], { duration: 1, fill: "both" });
+          try { return read(); } finally { effect.cancel(); }
+        };
+        const compute = length => CSS.registerProperty ?
+          sample(el, { [measure]: length }, () => c.getPropertyValue(measure)) :
+          sample(el, { offsetDistance: length }, () => c.offsetDistance);
+        const expected = CSS.supports("column-gap", value) && value.trim() !== "normal" ? compute(value) : "0px";
+        const resolve = (gap, basis) => gap.includes("%") ?
+          compute(gap.replace(/[-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?%/gi, term =>
+            parseFloat(term) * Math.max(0, basis) / 100 + "px")) : gap;
+        const contentSize = () => {
+          const axis = blockAxis ? "Block" : "Inline";
+          let basis = px(blockAxis ? c.blockSize : c.inlineSize);
+          if (c.boxSizing === "border-box") {
+            const borders = px(c["border" + axis + "StartWidth"]) + px(c["border" + axis + "EndWidth"]);
+            basis -= borders + px(c["padding" + axis + "Start"]) + px(c["padding" + axis + "End"]);
+            // A border box includes classic scrollbar gutters. Only use the
+            // rounded client dimensions to detect them. Read the same box
+            // as a content box to exclude both gutters at subpixel precision.
+            const vertical = blockAxis === (c.writingMode === "horizontal-tb");
+            const inset = vertical ? el.offsetHeight - el.clientHeight : el.offsetWidth - el.clientWidth;
+            if (inset > Math.round(borders)) {
+              const size = blockAxis ? "blockSize" : "inlineSize";
+              const length = Math.max(0, basis) + "px";
+              basis = sample(el, {
+                boxSizing: "content-box", [size]: length, ["min" + axis + "Size"]: length, ["max" + axis + "Size"]: length,
+              }, () => px(c[size]));
+            }
+          }
+          return basis;
+        };
+        // Even a fixed border box cannot be smaller than its padding. If
+        // margins, flex and both size limits are locked, measure how much
+        // of an item's growth reaches the container before inferring a size.
+        const growsWithItem = () => {
+          const vertical = blockAxis === (c.writingMode === "horizontal-tb");
+          const dimension = vertical ? "height" : "width";
+          const before = contentSize();
+          for (const item of parts) {
+            const size = R(item)[dimension];
+            const growth = sample(item, { [vertical ? "paddingBottom" : "paddingRight"]: size + before + 1 + "px" },
+              () => [R(item)[dimension] - size, contentSize() - before]);
+            if (growth[0] < 0.1) continue;
+            if (Math.abs(growth[1] - growth[0]) < 0.1) return true;
+            if (Math.abs(growth[1]) < 0.1) return false;
+          }
+          return null;
+        };
+        let basis = 0, uncertain = false;
+        if (expected.includes("%") || actualGap.includes("%")) {
+          basis = contentSize();
+          // Cyclic percentages contribute zero. Test whether a change in
+          // an in-flow item's contribution changes the column size. Probe
+          // beyond any locked minimum and constrain the item on both ends
+          // in case important styles lock its margin, flex basis and height.
+          if (blockAxis && c.display.includes("flex") && c.flexDirection.startsWith("column")) {
+            const vertical = c.writingMode === "horizontal-tb";
+            const dimension = vertical ? "height" : "width";
+            const side = vertical ? "marginBottom" : "marginRight";
+            const auto = sample(el, { minBlockSize: "0", maxBlockSize: "none" }, () => {
+              const high = Math.max(1, px(c.blockSize) + 1);
+              for (const item of parts) {
+                const extent = length => sample(item, {
+                  [side]: length, flexBasis: length, [dimension]: length,
+                  [vertical ? "minHeight" : "minWidth"]: length, [vertical ? "maxHeight" : "maxWidth"]: length,
+                }, () => [c.blockSize, cs(item)[dimension], cs(item)[side]]);
+                const a = extent("0px"), b = extent(high + "px");
+                if (a[0] !== b[0]) return true;
+                if (a[1] !== b[1] || a[2] !== b[2]) return false;
+              }
+              return growsWithItem();
+            });
+            if (auto) basis = 0;
+            if (auto === null && expected !== actualGap) uncertain = true;
+          }
+        }
+        const gap = Math.max(0, px(resolve(actualGap, basis)));
+        if (!blockAxis && expected.includes("%") && expected !== actualGap) {
+          // A row sized to its contents counts only the fixed part of a
+          // percentage gap during intrinsic sizing. Undo the difference on
+          // the items, so even an important forced gap cannot size its own
+          // reference box. A fixed width stays the same.
+          const delta = Math.max(0, px(resolve(expected, 0))) - Math.max(0, px(resolve(actualGap, 0)));
+          if (delta) {
+            const horizontal = c.writingMode === "horizontal-tb";
+            const margin = horizontal ? "marginLeft" : "marginTop";
+            const effects = [];
+            try {
+              const dimension = horizontal ? "width" : "height";
+              let remaining = delta * (parts.length - 1);
+              for (const part of [...parts].reverse()) {
+                const style = cs(part), before = px(style[margin]);
+                const adjust = props => effects.push(part.animate([props, props], { duration: 1, fill: "both" }));
+                adjust({ [margin]: before + remaining + "px" });
+                remaining -= px(style[margin]) - before;
+                if (Math.abs(remaining) < 0.1) break;
+                // A reset may lock margins, width and flex simultaneously.
+                // Verify how much the item changed and carry any remainder
+                // to another item instead of trusting the requested size.
+                const original = px(style[dimension]);
+                const size = Math.max(0, original + remaining) + "px";
+                adjust({ flexBasis: size, [dimension]: size,
+                  [horizontal ? "minWidth" : "minHeight"]: size, [horizontal ? "maxWidth" : "maxHeight"]: size });
+                remaining -= px(style[dimension]) - original;
+                if (Math.abs(remaining) < 0.1) break;
+              }
+              basis = contentSize();
+              if (Math.abs(remaining) >= 0.1) {
+                const intrinsic = growsWithItem();
+                if (intrinsic) basis += remaining;
+                if (intrinsic === null) uncertain = true;
+              }
+            } finally {
+              for (const effect of effects) effect.cancel();
+            }
+          }
+        }
+        const want = Math.max(0, px(resolve(expected, basis)));
+        const check = (actual) => {
+          if (Math.abs(actual - want) > 0.1) out.push({ rule: "linked-spacing", where: where(el), detail: `${responsive || explicit || token || "joined"}: ${actual.toFixed(2)}px (want ${want.toFixed(2)}px)` });
+        };
+        if (uncertain && Math.abs(gap - want) <= 0.1) {
+          out.push({ rule: "linked-spacing", where: where(el), detail: `${responsive || explicit || token}: cannot verify percentage gap with locked item sizes` });
+        }
+        check(px(gap));
+        // An extra margin can double the visible gap even when CSS gap is correct.
+        if (token === "--control-part-gap") {
+          const vertical = blockAxis === (c.writingMode === "horizontal-tb");
+          for (let i = 1; i < parts.length; i++) {
+            const a = R(parts[i - 1]), b = R(parts[i]);
+            // Wrapping is allowed on fields with affixes. Compare neighbors
+            // within each flex line, never the last and first of two lines.
+            if (c.flexWrap !== "nowrap") {
+              // A tall line can contain disjoint top and bottom aligned parts.
+              // Compare cross-axis centers under the same temporary alignment.
+              const first = parts[i - 1], next = parts[i];
+              const center = el => {
+                const r = R(el);
+                return vertical ? r.left + r.width / 2 : r.top + r.height / 2;
+              };
+              const align = { alignSelf: "center" };
+              const same = sample(first, align, () => sample(next, align, () => {
+                if (cs(first).alignSelf === "center" && cs(next).alignSelf === "center") {
+                  const mid = el => {
+                    const s = cs(el);
+                    const offset = vertical ? px(s.marginLeft) - px(s.marginRight) : px(s.marginTop) - px(s.marginBottom);
+                    return center(el) - offset / 2;
+                  };
+                  return Math.abs(mid(first) - mid(next)) <= 0.1;
+                }
+                // An important alignment can prevent the probe. In a wrapped
+                // row the next line normally restarts at the main-axis origin.
+                const reverse = c.flexDirection.endsWith("reverse") !== (blockAxis ? c.writingMode.endsWith("-rl") : c.direction === "rtl");
+                return vertical ? (reverse ? b.bottom <= a.top : b.top >= a.bottom) :
+                  (reverse ? b.right <= a.left : b.left >= a.right);
+              }));
+              if (!same) continue;
+            }
+            check(vertical ? Math.max(a.top - b.bottom, b.top - a.bottom) :
+              Math.max(a.left - b.right, b.left - a.right));
+          }
+        }
+      }
+    }
     const radius = (e) => { const r = R(e); return Math.min(px(cs(e).borderTopLeftRadius), r.width / 2, r.height / 2); };
     const painted = (e) => { const c = cs(e); return (c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.backgroundColor !== "transparent") || (["Top", "Right", "Bottom", "Left"].every((sd) => px(c[`border${sd}Width`]) > 0) && c.borderTopColor !== "rgba(0, 0, 0, 0)"); };
     const all = window.nowindQuery("main *").filter((e) => inScope(e) && cs(e).display !== "none" && R(e).width > 0);
@@ -311,7 +525,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       }
       // Insets: a sized part at the end of a rounded flex row container faces three edges evenly (an icon cell is the control's own edge, not a part inside it).
       const p = e.parentElement;
-      if (p && e === p.lastElementChild && e.matches(".size-6, .size-8, .size-7, .size-9, .size-10, .size-11, .h-full, kbd") && !e.matches("input, select, textarea, .icon") && !(p.firstElementChild && Math.abs(R(p.firstElementChild).top - r.top) > r.height / 2) && radius(p) > 0 && cs(p).display.includes("flex") && cs(p).flexDirection === "row" && painted(p)) {
+      if (p && !(p.hasAttribute("data-nw-control") && p.closest('[data-spacing="linked"]')) && e === p.lastElementChild && e.matches(".size-6, .size-8, .size-7, .size-9, .size-10, .size-11, .h-full, kbd") && !e.matches("input, select, textarea, .icon") && !(p.firstElementChild && Math.abs(R(p.firstElementChild).top - r.top) > r.height / 2) && radius(p) > 0 && cs(p).display.includes("flex") && cs(p).flexDirection === "row" && painted(p)) {
         const pr = R(p), bw = px(cs(p).borderTopWidth);
         const centred = cs(p).alignItems === "center" || cs(p).alignItems === "normal";
         const gaps = centred ? [r.top - pr.top - bw, pr.bottom - r.bottom - bw, pr.right - r.right - bw] : [r.top - pr.top - bw, pr.right - r.right - bw];
@@ -344,7 +558,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       }
       // Heights: full-size controls side by side.
       if (c.display.includes("flex") && c.flexDirection === "row" && !e.matches(".flex-wrap")) {
-        const ctrls = [...e.children].filter((k) => k.matches(".h-8, .min-h-8, .size-8, .h-7, .min-h-7, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11, .size-7, .size-9, .size-10, .size-11") && !k.matches(".rounded-full.size-8:not(button, a, input)"));  // an avatar holding initials grows to fit them, so a group may differ
+        const ctrls = [...e.children].filter((k) => k.matches(".h-8, .min-h-8, .size-8, .h-7, .min-h-7, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11, .size-7, .size-9, .size-10, .size-11") && !k.matches(".rounded-full.size-8:not(button, a, input)") && !(k.matches(".icon") && e.hasAttribute("data-nw-control") && e.closest('[data-spacing="linked"]')));  // an avatar holding initials grows to fit them, so a group may differ
         const hs = [...new Set(ctrls.map((k) => Math.round(R(k).height)))];
         if (hs.length > 1) out.push({ rule: "heights", where: where(e), detail: `controls at ${hs.join(", ")}px` });
       }
@@ -446,7 +660,11 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         const kids = [...e.children].filter(visible);
         const shortStart = ps < pe, edge = shortStart ? kids[0] : kids[kids.length - 1];
         const explained = edge && (edge.matches(".icon, .h-6, .min-h-6, .size-6, .size-8, .size-7, .size-9, .size-10, .size-11, .h-6, .size-6, .size-7, .size-8, .size-10, .size-11, .h-full:not(input, textarea, select), .rounded-full, input, kbd, img, svg") || !!edge.querySelector(":scope > .icon:only-child"));
-        if (!explained) out.push({ rule: "padding-symmetry", where: where(e), detail: `start ${ps.toFixed(1)}px, end ${pe.toFixed(1)}px` });
+        // Joined controls can have a different radius at each text edge.
+        const capped = e.matches(".px-cap, .ps-cap.pe-cap");
+        const inset = radius => (r.height + Math.min(px(radius), r.height / 2) / (px(c.getPropertyValue("--corner-factor")) || 1)) / 3;
+        const joined = capped && Math.abs(ps - inset(c.borderStartStartRadius)) < 0.1 && Math.abs(pe - inset(c.borderStartEndRadius)) < 0.1;
+        if (!explained && !joined) out.push({ rule: "padding-symmetry", where: where(e), detail: `start ${ps.toFixed(1)}px, end ${pe.toFixed(1)}px` });
       }
       // baseline: text children side by side in a row, centred rather than baseline-aligned.
       if (c.display.includes("flex") && c.flexDirection === "row" && !isControl(e) && !e.closest("button, a, summary, [role=option], [role=menuitem]")) {
@@ -647,7 +865,7 @@ for (const figure of document.querySelectorAll("main[data-reading] figure[data-d
   }
   const copy = document.createElement("button");
   copy.type = "button";
-  copy.className = "inline-flex shrink-0 items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer";
+  copy.className = "inline-flex shrink-0 items-center h-8 ps-0 pe-cap rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer";
   copy.innerHTML = '<i class="icon ph ph-copy size-8 p-1.5 -ms-px" aria-hidden="true"></i><span>Copy</span>';
   copy.setAttribute("aria-label", "Copy " + filename);
   const status = document.createElement("span");

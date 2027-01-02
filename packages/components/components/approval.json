@@ -134,7 +134,7 @@
           {
             "part": "allow",
             "element": "button",
-            "class": "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent text-base font-medium cursor-pointer",
+            "class": "inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent text-base font-medium cursor-pointer",
             "variants": {
               "tone": {
                 "neutral": "bg-neutral-12 fg-neutral-1",
@@ -157,7 +157,7 @@
           {
             "part": "deny",
             "element": "button",
-            "class": "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
+            "class": "inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
             "attrs": {
               "type": "button",
               "data-action": "deny"

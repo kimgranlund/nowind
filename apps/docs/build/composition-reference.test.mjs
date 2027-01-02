@@ -341,7 +341,7 @@ test("large Metric separates the average from the top tick", () => {
   assert.equal(series?.component, "column");
   assert.equal(series.gap, "sm");
   const preview = docs("w-metric.html").split('aria-labelledby="doc-metric-large-root-title"')[1];
-  assert.ok(preview.includes('<div class="flex flex-col gap-4"><div class="flex flex-col gap-0 px-6">'));
+  assert.ok(preview.includes('<div class="flex flex-col gap-4" data-nw-layout="column"><div class="flex flex-col gap-0 px-6" data-nw-layout="column">'));
   assert.equal(bars.reference, bars.data.reduce((sum, d) => sum + d.value, 0) / bars.data.length);
 });
 

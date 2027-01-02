@@ -21,7 +21,7 @@ function checkField(root) {
     if (warning) {
       warning.hidden = valid;
       box.classList.toggle("pe-0", !valid);
-      box.classList.toggle("pe-4", valid);
+      box.classList.toggle("pe-cap", valid);
     }
   }
   input.addEventListener("input", event => {
@@ -42,7 +42,7 @@ export function fields(c, entry) {
   };
   if (entry.slug === "text-field") return {
     measure, tokens,
-    geometry: "Each text edge gets half the field height in padding. An icon replaces that padding with a square as tall as the field, so the text starts at the far edge of a leading icon’s cell.",
+    geometry: "Each text edge gets a third of the field height plus a third of its curve-adjusted corner radius. An icon replaces that padding with a square as tall as the field, so the text starts at the far edge of a leading icon’s cell.",
     cases: [
       {
         title: "Profile name",
@@ -65,7 +65,7 @@ export function fields(c, entry) {
         note: "Use the native readonly attribute when someone needs to copy a value. Tab still reaches the field.",
         html: `<div class="flex flex-col gap-2">
   <label for="doc-account-id" class="text-sm font-semibold">Account ID</label>
-  <div class="flex items-center gap-1 h-8 ps-4 pe-0 rounded-sm border border-neutral-5 focus-within:border-accent-1-8 bg-transparent text-base cursor-text transition">
+  <div class="flex items-center gap-1 h-8 ps-cap pe-0 rounded-sm border border-neutral-5 focus-within:border-accent-1-8 bg-transparent text-base cursor-text transition">
     <input id="doc-account-id" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-11 tabular-nums" value="AC-20481" readonly>
     <i class="icon ph ph-lock-simple fg-neutral-8 size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i>
   </div>
@@ -76,7 +76,7 @@ export function fields(c, entry) {
         note: "Use the native disabled attribute for an unavailable choice. The browser skips the input when tabbing and leaves it out of form submissions.",
         html: `<div class="flex flex-col gap-2">
   <label for="doc-seat-number" class="text-sm font-semibold fg-neutral-11">Seat number</label>
-  <div class="flex items-center h-8 px-4 rounded-sm border border-transparent bg-neutral-3 text-base cursor-not-allowed opacity-50">
+  <div class="flex items-center h-8 px-cap rounded-sm border border-transparent bg-neutral-3 text-base cursor-not-allowed opacity-50">
     <input id="doc-seat-number" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" disabled aria-describedby="doc-seat-number-help">
   </div>
   <span id="doc-seat-number-help" class="text-sm fg-neutral-11">Seat selection opens at check-in.</span>

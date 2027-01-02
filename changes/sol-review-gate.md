@@ -1,0 +1,1 @@
+- **Temporary reviewer option.** The PR lane gate accepts a matching SOL GPT 6.2 review until January 2, 2027 at 08:00 Pacific.

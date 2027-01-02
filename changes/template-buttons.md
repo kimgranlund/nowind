@@ -1,0 +1,2 @@
+- **Night Shift.** All eight templates use the same button sizes and icon spacing as the Button examples. Page transitions follow your reduced motion setting.
+- **Docs.** Compare text and icon buttons at three sizes in the [Button showcase](https://nowind.nonoun.io/site/docs/c-button.html#showcase). Navigation, pickers and example controls now use consistent spacing.

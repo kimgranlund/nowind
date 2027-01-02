@@ -12,6 +12,10 @@
 
 Then check the result in `apps/docs/specimen.html` through the dev server (`node apps/playground/serve.mjs`, port 8765); browsers block reading stylesheets from `file://`, and the server turns caching off so an edited stylesheet and its imports reload fresh. The `specimen` entry in `.claude/launch.json` starts it.
 
+## Linked controls
+
+Use `data-spacing="linked"` for a new theme. The geometry manifest's `linked` record owns the vocabulary, input defaults and classic equivalents. Recompute derived lengths on the control, scope or tier that changes the inputs. Keep unconfigured layouts and literal step utilities stable. Verify the shared cases with the built stylesheet (see the core index).
+
 ## Manifests
 
 Manifests: [`packages/core/generated/theme/theme.typography.manifest.json`](../generated/theme/theme.typography.manifest.json), [`packages/core/generated/theme/theme.space.manifest.json`](../generated/theme/theme.space.manifest.json), [`packages/core/generated/theme/theme.shadows.manifest.json`](../generated/theme/theme.shadows.manifest.json), [`packages/core/generated/nowind.manifest.json`](../generated/nowind.manifest.json) and [`packages/catalogs/dist/components.manifest.json`](../../catalogs/dist/components.manifest.json) are written by their scripts; change the script, not the file. These are hand-written; update them in the same change as their CSS:

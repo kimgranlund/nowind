@@ -1,6 +1,16 @@
 @property --F { syntax: "<length>"; inherits: true; initial-value: 16px; }
+@property --_linked-radius { syntax: "<length>"; inherits: false; initial-value: 0px; }
 
 :root {
+  --control-height-steps: 8;
+  --control-side-padding-units: 2;
+  --control-icon-padding-units: 2;
+  --control-part-gap-units: 2;
+  --control-radius-units: 1.5;
+  --control-thirds: 0;
+  --layout-factor: 1;
+  --label-line: 1.25;
+  --body-line: 1.5;
   --slot-units: 6;
   --q-slope: 0.75;
   --q-offset: -6.75px;
@@ -75,18 +85,18 @@
   --gutter: calc(var(--gutter-factor) * var(--margin));
   --row-gap: max(calc(var(--row-gap-factor) * var(--margin)), var(--row-gap-floor));
   --control-height: calc(8 * var(--spacing));
-  --text-edge: calc(4 * var(--spacing));
+  --text-edge: var(--control-padding);
   --nested-height: calc(6 * var(--spacing));
-  --control-padding: calc(4 * var(--spacing));
+  --control-padding: calc((var(--control-height) + clamp(0px, var(--radius-control), var(--control-height) / 2) / var(--corner-factor)) / 3);
   --control-icon-padding: calc(1 * var(--spacing));
-  --nested-padding: calc(2.5 * var(--spacing));
+  --nested-padding: calc((var(--nested-height) + clamp(0px, var(--radius-nested), var(--nested-height) / 2) / var(--corner-factor)) / 3);
   --nested-icon-padding: 0px;
   --control-height-sm: calc(7 * var(--spacing));
-  --control-padding-sm: calc(var(--control-height-sm) / 2);
+  --control-padding-sm: calc((var(--control-height-sm) + clamp(0px, var(--radius-control-sm), var(--control-height-sm) / 2) / var(--corner-factor)) / 3);
   --control-icon-padding-sm: calc(var(--control-height-sm) / 8);
   --control-icon-box-sm: max(calc(var(--control-height-sm) * var(--icon-box-units) / 8), var(--icon-md));
   --control-height-lg: calc(9 * var(--spacing));
-  --control-padding-lg: calc(var(--control-height-lg) / 2);
+  --control-padding-lg: calc((var(--control-height-lg) + clamp(0px, var(--radius-control-lg), var(--control-height-lg) / 2) / var(--corner-factor)) / 3);
   --control-icon-padding-lg: calc(var(--control-height-lg) / 8);
   --control-icon-box-lg: max(calc(var(--control-height-lg) * var(--icon-box-units) / 8), var(--icon-md));
   --truncate-bleed: 0.3em;
@@ -138,6 +148,40 @@
   --shell-command-height: 600px;
   --shell-measure: calc(var(--shell-measure-factor) * var(--F));
   --shell-dock-width: calc(var(--shell-sidebar-width) + var(--shell-measure) + 2 * var(--page-margin));
+}
+
+:root, .scope, .tier-product, .tier-content, .tier-brand,
+[data-spacing="linked"], [data-spacing="linked"] :where(button, a, input, select, textarea, :has(> input), [data-nw-control], [data-nw-field], [data-nw-layout], [role="toolbar"], form) {
+  --step: var(--spacing);
+  --control-unit: calc(var(--control-height) / 8);
+  --control-radius: clamp(0px, var(--control-radius-units) * var(--control-unit), var(--control-height) / 2);
+  --control-side-padding: calc((1 - var(--control-thirds)) * var(--control-side-padding-units) * var(--control-unit) + var(--control-thirds) * (var(--control-height) + var(--control-radius)) / 3);
+  --control-part-gap: calc(var(--control-part-gap-units) * var(--control-unit));
+  --layout-unit: calc(var(--layout-factor) * var(--step));
+  --control-gap: calc(2 * var(--layout-unit));
+  --field-label-gap: var(--step);
+  --field-group-gap: calc(4 * var(--layout-unit));
+  --card-content-inset: calc(6 * var(--layout-unit));
+  --page-content-inset: calc(8 * var(--layout-unit));
+  --icon-small: calc(4 * var(--step));
+  --icon-medium: calc(5 * var(--step));
+  --icon-large: calc(6 * var(--step));
+  --medium-icon-outer-inset: calc((var(--control-height) - var(--icon-medium)) / 2);
+  --medium-icon-clearance: calc(var(--medium-icon-outer-inset) - var(--border-width));
+}
+
+@scope ([data-spacing="linked"]) {
+  :scope, .scope, .tier-product, .tier-content, .tier-brand, button, a, input, select, textarea, :has(> input), [data-nw-control], [data-nw-field], [data-nw-layout], [role="toolbar"], form {
+    --control-height: calc(var(--control-height-steps) * var(--step));
+    --control-icon-padding: calc(var(--control-icon-padding-units) * var(--control-unit));
+    --control-padding: var(--control-side-padding);
+    --field-gap: var(--field-label-gap);
+    --row-gap: var(--control-gap);
+    --group-gap: var(--field-group-gap);
+    --surface-padding: var(--card-content-inset);
+    --page-margin: var(--page-content-inset);
+    --container-padding: var(--page-content-inset);
+  }
 }
 
 @supports not (corner-shape: round) {

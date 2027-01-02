@@ -71,7 +71,9 @@
         "class": "select-base pe-0 border border-transparent hover:border-neutral-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full",
         "attrs": {
           "id": "{id}",
-          "disabled": "{disabled}"
+          "disabled": "{disabled}",
+          "data-nw-control": "select",
+          "data-nw-size": "{size}"
         },
         "children": [
           {
@@ -101,13 +103,16 @@
         ],
         "variants": {
           "size": {
-            "sm": "h-7 rounded-3.5 ps-3.5",
-            "md": "h-8 ps-4 rounded-sm",
-            "lg": "h-9 rounded-4.5 ps-4.5"
+            "sm": "h-7 rounded-3.5 ps-cap",
+            "md": "h-8 ps-cap rounded-sm",
+            "lg": "h-9 rounded-4.5 ps-cap"
           }
         }
       }
-    ]
+    ],
+    "attrs": {
+      "data-nw-field": true
+    }
   },
   "states": {
     "hover": {
@@ -188,7 +193,7 @@
     {
       "id": "unlabelled",
       "label": "A select with no label",
-      "html": "<select class=\"select-base w-full h-8 ps-4 pe-0 rounded-sm border border-neutral-5 bg-neutral-1 text-base\"><option>Editor</option><option>Viewer</option></select>",
+      "html": "<select class=\"select-base w-full h-8 ps-cap pe-0 rounded-sm border border-neutral-5 bg-neutral-1 text-base\"><option>Editor</option><option>Viewer</option></select>",
       "why": "Its first option looks like a label, but once something else is chosen nothing says what the choice is for, and screen readers announce no name.",
       "rule": "labelled-field"
     },

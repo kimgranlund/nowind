@@ -60,7 +60,7 @@ export function media(c, entry) {
         note: "Try a different calendar color, then reset the form. The browser restores the original swatch and the reset handler restores its hex value.",
         html: `<form class="flex flex-wrap items-center gap-4">
   ${render(c, { id: "doc-calendar-color", label: "Calendar color", value: "#8844c9" })}
-  <button type="reset" class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Reset color</span></button>
+  <button type="reset" class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Reset color</span></button>
 </form>`,
       },
     ],
