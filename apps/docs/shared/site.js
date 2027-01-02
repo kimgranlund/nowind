@@ -314,9 +314,10 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           const style = cs(child);
           if (style.display === "contents") return visibleParts(child);
           if (style.position === "absolute" || style.position === "fixed" || child.matches("[popover]")) return [];
-          return R(child).width ? [child] : [];
+          // A zero-width flex item still creates a gap on each side.
+          return child.getClientRects().length ? [child] : [];
         });
-        const parts = visibleParts(el);
+        const parts = visibleParts(el).sort((a, b) => px(cs(a).order) - px(cs(b).order));
         if (parts.length < 2) continue;
         const local = token === "--control-part-gap" && el.matches("button, .btn") ? "--button-gap" :
           token === "--control-gap" && !row ? "--button-row-gap" : "";
@@ -456,7 +457,6 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         // An extra margin can double the visible gap even when CSS gap is correct.
         if (token === "--control-part-gap" && c.flexWrap === "nowrap") {
           for (let i = 1; i < parts.length; i++) {
-            if (parts[i - 1].parentNode === el && parts[i].parentNode === el && parts[i - 1].nextElementSibling !== parts[i]) continue;
             const a = R(parts[i - 1]), b = R(parts[i]);
             const vertical = blockAxis === (c.writingMode === "horizontal-tb");
             check(vertical ? Math.max(a.top - b.bottom, b.top - a.bottom) :
