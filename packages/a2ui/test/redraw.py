@@ -2,6 +2,7 @@
 the focus and a redraw inside a redraw. Each case says what has the focus, what its field holds, what the data holds, the
 selection where the browser tells it, and that the field in use never lost the focus on the way. Composing a word needs
 Chromium's own input method calls, so the other two skip it. Build first. Run: python3 packages/a2ui/test/redraw.py [engine ...]"""
+import json
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -12,15 +13,18 @@ html = """<!doctype html><title>Redraws</title><link rel="stylesheet" href="/cor
 import {Surface, loadCatalog} from '/a2ui/dist/js/a2ui.bundle.js'
 const library = await loadCatalog(), el = document.querySelector('#s'), log = [], V = {path: '/v'}
 for (const type of ['compositionstart', 'compositionend', 'input', 'change', 'blur', 'focus']) el.addEventListener(type, () => log.push(type), true)
-let every = false, inside = false
+let every = false, inside = false, later = false
+const sent = []
 const s = new Surface(el, library, {
   onError: (errors) => { throw Error(errors.join()) },
   // An app that answers each change of the data with one of its own, at once.
-  onData: () => { if (every && !inside) { inside = true; log.push('redraw'); set('/other', Math.random()); inside = false } },
+  onAction: (action) => sent.push(action.name),
+  onData: () => { if (later && !inside) setTimeout(() => { inside = true; set('/other', Math.random()); inside = false })
+    if (every && !inside) { inside = true; log.push('redraw'); set('/other', Math.random()); inside = false } },
 })
 const set = (path, value) => s.apply({updateDataModel: {surfaceId: 's', path, value}})
 const send = (...components) => s.apply({updateComponents: {surfaceId: 's', components}})
-window.t = {s, el, log, set, send,
+window.t = {s, el, log, set, send, sent, Surface, library, later: () => later = true,
   start(value, always, ...components) { s.apply({createSurface: {surfaceId: 's', catalogId: 'nowind'}}); if (value !== null) set('/v', value); send(...components); every = always },
   field: () => window.kept = document.activeElement,
   see() { const a = document.activeElement; return {on: a === el ? 'surface' : a.localName, holds: a.value ?? null, data: s.data.v ?? null, caret: a.selectionStart ?? null} }}
@@ -230,6 +234,64 @@ def run(kind, browser):
     use(p)
     p.evaluate("t.send({id: 'root', component: 'Column', children: []})")
     ends(p, 'a field taken away', 'surface', None, 'Ada', stays=False)
+    # Leaving a field after typing, in an app that answers each change at once or a moment later: the next one gets its Tab or press.
+    form = [{'id': 'root', 'component': 'Column', 'children': ['x', 'y', 'c', 'b']}, {**TEXT, 'id': 'x'}, {**TEXT, 'id': 'y', 'label': 'Town', 'value': {'path': '/w'}},
+        {**one('CheckBox', label='Yes', checked={'path': '/c'}), 'id': 'c'}, {**one('Button', label='Go', action={'name': 'go'}), 'id': 'b'}]
+    for always in [True, False]:
+        for to in ['Tab', 'y', 'c', 'b']:
+            for first in [{**TEXT, 'id': 'x'}, {**NUMBER, 'id': 'x'}]:
+                p = page(1, form[0], first, *form[2:], always=always)
+                if not always: p.evaluate('t.later()')
+                p.locator('[data-a2ui-node=x] input').focus()
+                p.keyboard.type('12')
+                p.wait_for_timeout(20)
+                if to == 'Tab':
+                    p.keyboard.press('Tab')
+                else:
+                    box = p.evaluate("(to) => t.el.querySelector(`[data-a2ui-node=${to}] :is(input, button)`).getBoundingClientRect().toJSON()", to)
+                    p.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+                    p.mouse.down(); p.wait_for_timeout(60); p.mouse.up()
+                p.wait_for_timeout(20)
+                what = f'{first["component"]} left for {to}, {"at once" if always else "later"}'
+                if to == 'b': same(p.evaluate('t.sent'), ['go'], what)
+                elif to == 'c': same(p.evaluate('t.s.data.c'), True, what)
+                elif to == 'Tab' and first['component'] == 'NumberField': same(p.evaluate("[document.activeElement.type, document.activeElement === document.body]"), ['text' if kind.name == 'webkit' else 'button', False], what)  # its own buttons come next, which WebKit's Tab skips
+                else: same(p.evaluate("document.activeElement.closest('[data-a2ui-node]')?.dataset.a2uiNode"), 'y', what)
+                same(p.faults, [], what)
+                p.close()
+    # A value that goes away, or a field bound elsewhere: the field starts anew, and what was typed isn't written back.
+    for part, start, own in [(TEXT, 'Ada', ''), (AREA, 'Ada', ''), (NUMBER, 5, 0)]:
+        tag = 'textarea' if part is AREA else 'input'
+        for how, path in [("t.set('/', {})", 'v'), ("t.send(%s)", 'b')]:
+            p = page(start, part)
+            use(p, tag)
+            p.keyboard.press(right); p.keyboard.type('1')
+            p.evaluate(how % json.dumps({**part, 'value': {'path': '/b'}}) if '%s' in how else how)
+            same([p.evaluate('kept.value'), p.evaluate('t.s.data.' + path)], ['', ''], f'{part["component"]}, {how[:8]}')
+            p.close()
+    # Two props of one field, each drawn.
+    p = page(None, one('CheckBox', label='All', checked=True, indeterminate=True))
+    same(p.evaluate("[t.el.querySelector('input').checked, t.el.querySelector('input').indeterminate]"), [True, True], 'checked and indeterminate')
+    p.close()
+    # An accordion a person opened stays open around the field in use; one the data closes closes.
+    for bound in [False, True]:
+        p = page('Ada', one('Accordion', title='More', children=['x'], **({'open': {'path': '/open'}} if bound else {})), {**TEXT, 'id': 'x'})
+        if bound: p.evaluate("t.set('/open', true)")
+        else: p.locator('summary').click()
+        p.wait_for_timeout(300)  # it opens first
+        use(p)
+        p.evaluate("t.set('/open', false)")
+        same(p.evaluate("t.el.querySelector('details').open"), not bound, f'an accordion, bound {bound}')
+        p.close()
+    # A surface that is gone is held by nothing.
+    if kind.name == 'chromium':
+        p = page('Ada', TEXT)
+        p.evaluate("""() => { window.refs = []; for (let i = 0; i < 20; i++) { const el = document.body.appendChild(document.createElement('div')), s = new t.Surface(el, t.library)
+          for (const m of [{createSurface: {surfaceId: 's', catalogId: 'nowind'}}, {updateComponents: {surfaceId: 's', components: [{id: 'root', component: 'Slider', label: 'Size', min: 0, max: 9, value: 3}]}}]) s.apply(m)
+          el.querySelector('input').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); document.dispatchEvent(new PointerEvent('pointerup')); el.remove(); refs.push(new WeakRef(s)) } }""")
+        p.context.new_cdp_session(p).send('HeapProfiler.collectGarbage')
+        same(p.evaluate('refs.filter((ref) => ref.deref()).length'), 0, 'surfaces held after they are gone')
+        p.close()
     return done
 
 with sync_playwright() as p:
