@@ -22,6 +22,30 @@ def tab(browser, scripts=True):
     return page
 
 
+def site_map(browser):
+    page = tab(browser)
+    page.goto(docs + "site-map.html")
+    query = page.locator("[data-map-search]")
+    links = page.locator("[data-map-page]:visible")
+    total = links.count()
+    assert total > 1
+    query.fill("button")
+    found = links.count()
+    assert 0 < found < total
+    expect(page.locator("[data-map-count]")).to_contain_text(f"{found} of {total}")
+    # Avoid timing thresholds. WebKit reevaluates the linked spacing
+    # selectors when each item or group is hidden with the global attribute.
+    expect(page.locator("[data-map-groups] :is(li, section):is([hidden], .hidden)")).to_have_count(0)
+    page.locator("[data-map-view=list]").click()
+    expect(links).to_have_count(found)
+    query.fill("xxx-no-such-page-xxx")
+    expect(links).to_have_count(0)
+    expect(page.locator("[data-map-group]:visible")).to_have_count(0)
+    query.press("Escape")
+    expect(links).to_have_count(total)
+    page.close()
+
+
 def delayed_font(browser):
     page = tab(browser)
     target = page.locator("#class-w-1-of-5")
@@ -159,9 +183,10 @@ def navigation(browser):
     q = page.locator("#class-filter")
     q.fill(".")
     rows = page.locator("[data-row]")
-    assert rows.evaluate_all("""rows => rows.every(row => row.hidden !== (
+    assert rows.evaluate_all("""rows => rows.every(row => row.hasAttribute("data-filtered-out") !== (
         row.children[0].textContent.slice(1).includes(".") || row.children[1].textContent.includes(".")
     ))"""), "A bare dot must match a literal dot in the class name or declaration"
+    expect(page.locator("[data-row]:is([hidden], .hidden), [data-classes]:is([hidden], .hidden)")).to_have_count(0)
     expect(page.locator("#class-p-2_5")).to_be_visible()
     expect(page.locator("#class-w-1-of-5")).to_be_hidden()
     q.fill(".p-2.5")
@@ -211,6 +236,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StagedSite, directory=str(sta
                 print(engine.name, browser.version, flush=True)
                 if engine == pw.webkit:
                     narrow_layout(browser)
+                site_map(browser)
                 delayed_font(browser)
                 search_reopen(browser)
                 search_keyboard(browser)

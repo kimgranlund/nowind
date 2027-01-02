@@ -292,10 +292,14 @@ test("inline paths offer breaks in WebKit and copied code stays intact", () => {
 });
 
 test("a bare period finds decimal classes and values through the URL filter", () => {
+  function toggleAttribute(name, force) {
+    assert.equal(name, "data-filtered-out");
+    this.excluded = force;
+  }
   const rows = [["p-2.5", "padding: var(--spacing)"], ["opacity-50", "opacity: 0.5"], ["block", "display: block"]]
     .map(([name, declaration]) => ({ firstElementChild: { firstChild: { textContent: "." + name } },
-      children: [null, { textContent: declaration }], id: name }));
-  const section = { querySelector: () => ({}), querySelectorAll: () => rows };
+      children: [null, { textContent: declaration }], id: name, toggleAttribute }));
+  const section = { toggleAttribute, querySelector: () => ({}), querySelectorAll: () => rows };
   for (const [q, expected] of [[".", [false, false, true]], [".p-2.5", [false, true, true]]]) {
     const location = new URL("https://example.org/classes.html?q=" + q);
     const controls = new Map();
@@ -309,7 +313,8 @@ test("a bare period finds decimal classes and values through the URL filter", ()
       },
     };
     runInNewContext(read("apps/docs/shared/class-filter.js"), { document, window: { addEventListener() {} }, location, URL, URLSearchParams });
-    assert.deepEqual(rows.map(row => row.hidden), expected);
+    assert.deepEqual(rows.map(row => row.excluded), expected);
+    assert.equal(section.excluded, false);
   }
 });
 

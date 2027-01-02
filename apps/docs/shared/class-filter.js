@@ -1,6 +1,9 @@
 // The static page contains every row. Filters are shareable, and a fragment
 // takes precedence over a filter that would hide the linked class or group.
 {
+  // Bulk changes to [hidden] make WebKit recheck linked control
+  // selectors on every row. Use the same filter state as the Site map.
+  const excluded = "data-filtered-out";
   const byId = id => document.getElementById(id);
   const input = byId("class-filter");
   const count = byId("class-count");
@@ -36,7 +39,7 @@
       for (const { row, name, declaration } of rows) {
         const matches = (!pack || row.dataset.pack === pack) &&
           (!q || name.toLowerCase().includes(query) || declaration.includes(q));
-        row.hidden = !matches;
+        row.toggleAttribute(excluded, !matches);
         if (!matches) continue;
         n++;
         if (query === name.toLowerCase()) {
@@ -45,7 +48,7 @@
           exact.hidden = false;
         }
       }
-      section.hidden = !n;
+      section.toggleAttribute(excluded, !n);
       counter.textContent = n + (n === 1 ? " class" : " classes");
       shown += n;
     }
@@ -80,7 +83,7 @@
     back.parentElement?.classList.remove("bg-accent-1-3");
     back.remove();
     const target = byId(location.hash.slice(1));
-    if (target?.closest("[hidden]") && (target === groups || target.closest("[data-classes]"))) {
+    if (target?.closest(`[hidden], [${excluded}]`) && (target === groups || target.closest("[data-classes]"))) {
       // Reveal the linked target without rewriting the URL. Back to filter
       // changes only the fragment, so restore() can recover the original search.
       input.value = pack = "";

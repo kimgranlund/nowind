@@ -244,7 +244,7 @@ export function map_groups() {
 function site_map_page() {
   const main = site_map_main(map_groups(), (path) => rel(path, SITE_MAP));
   return format(HEAD, { scroll: "", title: "Site map", description: E(pageMetadata["site-map.html"].description),
-    head_extra: HEAD_EXTRA + '<link rel="stylesheet" href="../shared/site-map.css">\n', packs: iconLinks(main, extraWeights).map((link) => link + "\n").join("") })
+    head_extra: HEAD_EXTRA + FILTER_STYLES + '<link rel="stylesheet" href="../shared/site-map.css">\n', packs: iconLinks(main, extraWeights).map((link) => link + "\n").join("") })
     + top(SITE_MAP) + main + bottom(SITE_MAP) + '<script src="../shared/site-map.js" defer></script></body>\n</html>\n';
 }
 
@@ -1040,6 +1040,7 @@ export const ROLE_PREVIEW = {
     "Motion, anchors and select": (k) => `<span class="block size-4 p-0 rounded-xs bg-neutral-12 transition hover:bg-neutral-11 ${k}"></span>`,
 };
 
+const FILTER_STYLES = '<link rel="stylesheet" href="../shared/filters.css">\n';
 export const CLASS_FILTER = '<script src="../shared/class-filter.js" defer></script>\n';
 
 export const PACK_FIX = {
@@ -1189,7 +1190,7 @@ ${cards}
   const art = [head, search, groups, ...sections].join("\n        ");
   const packs = (role ? `<link rel="stylesheet" href="../../packages/core/generated/roles.css">
 ` : "");
-  return doc_page(fname, title_, art, { packs }).replace("</body>", () => CLASS_FILTER + "</body>");
+  return doc_page(fname, title_, art, { packs, head_extra: FILTER_STYLES }).replace("</body>", () => CLASS_FILTER + "</body>");
 }
 
 // ---------------------------------------------------------------- system pages, read from the manifests
