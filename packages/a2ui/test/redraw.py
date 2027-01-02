@@ -13,18 +13,20 @@ html = """<!doctype html><title>Redraws</title><link rel="stylesheet" href="/cor
 import {Surface, loadCatalog} from '/a2ui/dist/js/a2ui.bundle.js'
 const library = await loadCatalog(), el = document.querySelector('#s'), log = [], V = {path: '/v'}
 for (const type of ['compositionstart', 'compositionend', 'input', 'change', 'blur', 'focus']) el.addEventListener(type, () => log.push(type), true)
-let every = false, inside = false, later = false
+let every = false, inside = false, later = false, same = false
 const sent = []
+// What an app answers a change with: a value of its own, or its components sent again, as new objects.
+const answer = () => { inside = true; if (same) send(...JSON.parse(JSON.stringify([...s.nodes.values()]))); else set('/other', Math.random()); inside = false }
 const s = new Surface(el, library, {
   onError: (errors) => { throw Error(errors.join()) },
   // An app that answers each change of the data with one of its own, at once.
   onAction: (action) => sent.push(action.name),
-  onData: () => { if (later && !inside) setTimeout(() => { inside = true; set('/other', Math.random()); inside = false })
-    if (every && !inside) { inside = true; log.push('redraw'); set('/other', Math.random()); inside = false } },
+  onData: () => { if (later && !inside) setTimeout(answer)
+    if (every && !inside) { log.push('redraw'); answer() } },
 })
 const set = (path, value) => s.apply({updateDataModel: {surfaceId: 's', path, value}})
 const send = (...components) => s.apply({updateComponents: {surfaceId: 's', components}})
-window.t = {s, el, log, set, send, sent, Surface, library, later: () => later = true,
+window.t = {s, el, log, set, send, sent, Surface, library, later: () => later = true, same: () => same = true,
   start(value, always, ...components) { s.apply({createSurface: {surfaceId: 's', catalogId: 'nowind'}}); if (value !== null) set('/v', value); send(...components); every = always },
   field: () => window.kept = document.activeElement,
   see() { const a = document.activeElement; return {on: a === el ? 'surface' : a.localName, holds: a.value ?? null, data: s.data.v ?? null, caret: a.selectionStart ?? null} }}
@@ -237,11 +239,12 @@ def run(kind, browser):
     # Leaving a field after typing, in an app that answers each change at once or a moment later: the next one gets its Tab or press.
     form = [{'id': 'root', 'component': 'Column', 'children': ['x', 'y', 'c', 'b']}, {**TEXT, 'id': 'x'}, {**TEXT, 'id': 'y', 'label': 'Town', 'value': {'path': '/w'}},
         {**one('CheckBox', label='Yes', checked={'path': '/c'}), 'id': 'c'}, {**one('Button', label='Go', action={'name': 'go'}), 'id': 'b'}]
-    for always in [True, False]:
+    for always, resent in [(True, False), (False, False), (True, True), (False, True)]:
         for to in ['Tab', 'y', 'c', 'b']:
             for first in [{**TEXT, 'id': 'x'}, {**NUMBER, 'id': 'x'}]:
                 p = page(1, form[0], first, *form[2:], always=always)
                 if not always: p.evaluate('t.later()')
+                if resent: p.evaluate('t.same()')
                 p.locator('[data-a2ui-node=x] input').focus()
                 p.keyboard.type('12')
                 p.wait_for_timeout(20)
@@ -252,7 +255,7 @@ def run(kind, browser):
                     p.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
                     p.mouse.down(); p.wait_for_timeout(60); p.mouse.up()
                 p.wait_for_timeout(20)
-                what = f'{first["component"]} left for {to}, {"at once" if always else "later"}'
+                what = f'{first["component"]} left for {to}, {"at once" if always else "later"}, {"its components" if resent else "a value"}'
                 if to == 'b': same(p.evaluate('t.sent'), ['go'], what)
                 elif to == 'c': same(p.evaluate('t.s.data.c'), True, what)
                 elif to == 'Tab' and first['component'] == 'NumberField': same(p.evaluate("[document.activeElement.type, document.activeElement === document.body]"), ['text' if kind.name == 'webkit' else 'button', False], what)  # its own buttons come next, which WebKit's Tab skips
@@ -269,6 +272,45 @@ def run(kind, browser):
             p.evaluate(how % json.dumps({**part, 'value': {'path': '/b'}}) if '%s' in how else how)
             same([p.evaluate('kept.value'), p.evaluate('t.s.data.' + path)], ['', ''], f'{part["component"]}, {how[:8]}')
             p.close()
+    # A composer whose value isn't bound empties at each message, and a component sent again as the same object shows its own value.
+    for own in [{}, {'value': ''}]:
+        p = page(None, one('Composer', models=['a', 'b'], model='a', action={'name': 'send'}, **own))
+        p.locator('#s textarea').click()
+        for word in ['hi', 'yo', 'third']:
+            p.keyboard.type(word)
+            same(p.evaluate('document.activeElement.value'), word, 'a composer of its own value')
+            p.keyboard.press('Enter')
+        same([p.evaluate('document.activeElement.value'), p.evaluate('t.sent.length')], ['', 3], 'a composer of its own value, sent')
+        p.close()
+    p = page(None, one('TextField', label='Name', value='Ada'))
+    use(p)
+    p.keyboard.press(right); p.keyboard.type('!')
+    p.evaluate("t.send(t.s.nodes.get('root'))")
+    ends(p, 'the same object sent again', 'input', 'Ada', None)
+    # A dialog a person opened stays open around the field in use, and closes as it does without a redraw.
+    for name in ['Modal', 'Drawer']:
+        p = page('', one(name, label='Open', title='Title', children=['x']), {**TEXT, 'id': 'x'}, always=True)
+        p.locator('#s button').first.click()
+        use(p, 'dialog input')
+        p.keyboard.type('abc')
+        same(p.evaluate("[t.el.querySelector('dialog').open, t.el.querySelector('dialog').matches(':modal'), kept === document.activeElement, t.s.data.v]"), [True, True, True, 'abc'], f'typed in a {name}')
+        p.keyboard.press('Escape')
+        p.wait_for_function("!t.el.querySelector('dialog').open")
+        p.locator('#s button').first.click()
+        same([p.evaluate("t.el.querySelector('dialog').open"), p.faults], [True, []], f'a {name} opened again')
+        p.close()
+    # A field that is hidden gives the focus to the surface, at once and for good: in an accordion the data closes, and in a tab a redraw leaves.
+    for part in [one('Accordion', title='More', open={'path': '/open'}, children=['x']), one('Tabs', tabs=['One', 'Two'], children=['y', 'x'])]:
+        p = page('Ada', part, {**TEXT, 'id': 'x'}, {**TEXT, 'id': 'y', 'value': {'path': '/w'}})
+        if part['component'] == 'Tabs': p.locator('[role=tab]').nth(1).click()
+        else: p.evaluate("t.set('/open', true)")
+        p.wait_for_timeout(300)
+        p.locator('[data-a2ui-node=x] input').focus()
+        p.evaluate("t.set('/open', false)")
+        for wait in [0, 600]:
+            p.wait_for_timeout(wait)
+            same(p.evaluate('document.activeElement === t.el'), True, f'a field hidden in {part["component"]}, after {wait} ms')
+        p.close()
     # Two props of one field, each drawn.
     p = page(None, one('CheckBox', label='All', checked=True, indeterminate=True))
     same(p.evaluate("[t.el.querySelector('input').checked, t.el.querySelector('input').indeterminate]"), [True, True], 'checked and indeterminate')

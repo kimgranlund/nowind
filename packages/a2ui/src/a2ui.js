@@ -427,7 +427,8 @@ export class Surface {
     this.nodes = new Map();
     this._toasts = new Map();  // a toast's id: the seconds it has left, 0 once closed; beside the nodes, which the bridge hands out as they were sent
     this.data = {};
-    this._shown = new WeakMap();  // a field: for each prop, the value it last had from the data or gave to it, and its node
+    this._shown = new WeakMap();  // a field: for each prop, the value it last had from its component or the data, or gave to it
+    this._given = new Set();  // the ids of the components given a value of their own since the last drawing
     controls(el);  // first, so a bound option's mark (#pick, below) has the last word over a toolbar toggle's flip
     el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#shut(e); this.#sent(e); });
     el.addEventListener("submit", (e) => e.preventDefault());  // a composer's form sends through its action, never a page load
@@ -461,7 +462,7 @@ export class Surface {
         const e = [];
         validate(node, schema, `component ${node.id}`, e, "", this.catalog);
         if (e.length) errors.push(...e);
-        else { this.nodes.set(node.id, node); this._toasts.delete(node.id); }
+        else { this.nodes.set(node.id, node); this._given.add(node.id); this._toasts.delete(node.id); }
       }
     } else if (message.updateDataModel) {
       const refused = dataUpdateErrors(message.updateDataModel);
@@ -528,7 +529,7 @@ export class Surface {
         if (field && value !== undefined) this.#show(field, dom, node, prop, typeof value === "object" ? this.contracts[node.component].props[prop].default ?? "" : value);
         else if (field && isPath(node[prop])) {
           if (dom === "value" && this.#had(field, prop)) field.value = field.defaultValue;  // kept, and its value is gone from the data: as a new one
-          this.#had(field, prop, { node, value: field[dom] });
+          this.#had(field, prop, { value: field[dom] });
           setAt(this.data, node[prop].path, field[dom]); this.onData(this.data);  // an unset binding takes the field's own start (a select's first option)
         }
       }
@@ -537,6 +538,7 @@ export class Surface {
     }
     this.#toasts();
     toolbars(this.el);
+    if (!this._waits) this._given.clear();
     focused?.();
   }
 
@@ -560,6 +562,7 @@ export class Surface {
     this._dragged = field;
     for (const type of ["pointerup", "pointercancel"]) this.el.ownerDocument.addEventListener(type, () => { this._dragged = null; end.abort(); }, { capture: true, signal: end.signal });
   }
+  // What a field shows for a prop, as { value }, and now what it shows from here on.
   #had(field, prop, now) {
     const all = this._shown.get(field) ?? {}, was = all[prop];
     if (now) this._shown.set(field, { ...all, [prop]: now });
@@ -569,9 +572,9 @@ export class Surface {
   // and a number half typed (1e or -) isn't its value yet. A component sent again shows its own value again.
   #show(field, dom, node, prop, value) {
     const was = this.#had(field, prop);
-    if (was && was.value === value && (isPath(node[prop]) || was.node === node)) return;
+    if (was && was.value === value && (isPath(node[prop]) || !this._given.has(node.id))) return;
     if (field === this._composed) { this._waits = true; return; }
-    this.#had(field, prop, { node, value });
+    this.#had(field, prop, { value });
     field[dom] = value;
     if (dom === "level" && was && field.type === "range") field.value = Math.max(0, [].concat(this.resolve(node.levels) ?? []).indexOf(value));  // a new one is drawn at its level
   }
@@ -594,7 +597,7 @@ export class Surface {
     for (; old !== this.el && now !== box.content && old.localName === now.localName; old = old.parentNode, now = now.parentNode) pairs.push([old, now]);
     const stays = old === this.el && now === box.content;
     for (const [old, now] of stays ? pairs : pairs.slice(0, 1)) {
-      const opened = old.localName === "details" && !isPath(this.nodes.get(old.closest("[data-a2ui-node]")?.dataset.a2uiNode)?.open);  // by a person: only the data closes it
+      const opened = /^(details|dialog)$/.test(old.localName) && !isPath(this.nodes.get(old.closest("[data-a2ui-node]")?.dataset.a2uiNode)?.open);  // by a person: only the data closes it. A dialog without its open stays modal and blocks the page
       for (const { name } of [...old.attributes]) if (name !== "value" && !(opened && name === "open") && !now.hasAttribute(name)) old.removeAttribute(name);
       for (const { name, value } of [...now.attributes]) if (name !== "value" && old.getAttribute(name) !== value) old.setAttribute(name, value);
     }
@@ -631,7 +634,8 @@ export class Surface {
       if (!stayed && /^(date|time|datetime-local|month|week)$/.test(next?.type)) next = null;
       if (!kept) next?.focus({ preventScroll: true, focusVisible: ring });
       if (!has(next) && composer && tag === "button") (next = find()?.querySelector("textarea"))?.focus({ preventScroll: true });
-      if (!has(next) || next.checkVisibility?.() === false) return this.#hold();  // hidden, it would lose the focus to the page a moment later
+      const shut = has(next) && next.closest("details:not([open])");  // closing, its fields show until the movement ends
+      if (!has(next) || next.checkVisibility?.() === false || (shut && !shut.querySelector("summary")?.contains(next))) return this.#hold();  // hidden, it would lose the focus to the page a moment later
       if ((!kept || next.value !== typed) && next.localName === tag && typeof start === "number" && typeof next.selectionStart === "number") next.setSelectionRange(start, end, direction);
     };
   }
@@ -653,7 +657,7 @@ export class Surface {
     const send = e.target.closest('[data-when="text"]'), wrap = send?.closest("[data-a2ui-node]");
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
     if (!node) return;
-    if (isPath(node.value)) { setAt(this.data, node.value.path, ""); this.onData(this.data); } else node.value = "";
+    if (isPath(node.value)) { setAt(this.data, node.value.path, ""); this.onData(this.data); } else { node.value = ""; this._given.add(node.id); }
     this.draw();
   }
 
@@ -685,9 +689,9 @@ export class Surface {
 
   // The change a browser sends as a field is left says what its input said already. Taken as news, an app's redraw would take
   // away the button being pressed or the field Tab goes to.
-  #again(e, node, prop, value) {
-    const was = this.#had(e.target, prop, { node, value });
-    return e.type === "change" && was?.value === value && was.node === node;
+  #again(e, prop, value) {
+    const was = this.#had(e.target, prop, { value });
+    return e.type === "change" && was?.value === value;
   }
   #edit(e) {
     const wrap = e.target.closest("[data-a2ui-node]");
@@ -704,7 +708,7 @@ export class Surface {
         for (const l of wrap.querySelectorAll("[data-chosen-level], [data-level-name]")) l.textContent = value;
         for (const l of wrap.querySelectorAll("[data-chosen-level]")) l.hidden = Number(e.target.value) === 0;  // the first level (Off) goes unnamed
         e.target.setAttribute("aria-valuetext", value);
-        if (this.#again(e, node, prop, value)) continue;
+        if (this.#again(e, prop, value)) continue;
         if (isPath(node[prop])) { setAt(this.data, node[prop].path, value); changed = true; }
         continue;
       }
@@ -716,7 +720,7 @@ export class Surface {
         const checked = [...wrap.querySelectorAll("input:checked")].map((i) => i.value);
         value = contract.props.multiple && this.resolve(node.multiple) ? checked : checked[0] ?? "";
       } else value = contract.props[prop]?.type === "number" ? Number(e.target[dom]) : (e.target.dataset.bind ? e.target : this.#field(wrap.dataset.a2uiNode, prop))[dom];
-      if (dom === "value" && this.#again(e, node, prop, value)) continue;
+      if (dom === "value" && this.#again(e, prop, value)) continue;
       setAt(this.data, node[prop].path, value);
       changed = true;
       const shown = wrap.querySelector('[data-value=""]');  // a bare data-value prints the value (a slider's); one with a value is an option

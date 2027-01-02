@@ -1,4 +1,5 @@
 - **An A2UI surface can redraw while someone uses it.** The field in use stays in the page, so a word composed with an input method no longer doubles in Chromium, a slider's drag goes on, and the caret stays where it was, an email's too.
 - **A number half typed in an A2UI field is no longer saved as 0.** The data keeps its last number, and a number the data changes meanwhile shows in the field.
+- **An edit in an A2UI field is told once.** A Surface's `onData` no longer runs again for the `change` a browser sends as the field is left, when it says what the last `input` said.
 - **An A2UI Composer keeps the focus after Send**, and the Enter that ends a composed word doesn't send.
 - **An A2UI surface takes the focus when it is deleted with a field in use**, and a change an app makes from a `blur` during a redraw no longer throws in Chromium.

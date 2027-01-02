@@ -605,14 +605,31 @@ test("a field of another type, or one with no value to show, is drawn again", ()
   const free = fieldsOn("TagInput", ["input"], { value: undefined, tags: { path: "/tags" } }), tag = free.at(0); tag.focus(); free.redraw();
   same([other.at(0) === was, box.at(0) === check, free.at(0) === tag], [false, false, false]);
 });
-test("an accordion a person opened stays open around the field in use, and the data closes one it opened", () => {
-  const open = (props) => { const f = fieldsOn("TextField", ["input"]), wrap = f.at(0).parentNode; f.at(0).focus(); f.surface.nodes.set("root", { ...f.surface.nodes.get("root"), ...props }); wrap.localName = f.box.tag = "details"; wrap.setAttribute("open", ""); f.redraw(); return "open" in wrap.attrs; };
-  same([open({}), open({ open: { path: "/open" } })], [true, false]);
+test("an accordion or a dialog a person opened stays open around the field in use, and the data closes one it opened", () => {
+  const open = (props, tag = "details") => { const f = fieldsOn("TextField", ["input"]), wrap = f.at(0).parentNode; f.at(0).focus(); f.surface.nodes.set("root", { ...f.surface.nodes.get("root"), ...props }); wrap.localName = f.box.tag = tag; wrap.setAttribute("open", ""); f.redraw(); return "open" in wrap.attrs; };
+  same([open({}), open({ open: { path: "/open" } }), open({}, "dialog")], [true, false, true]);
 });
 test("a value of its own sent again shows again over what was typed, and not in a redraw", () => {
   const f = fieldsOn("TextField", ["input"], { value: "Ada" }), old = f.at(0), node = { id: "root", component: "TextField", label: "Name", value: "Ada" };
   old.focus(); f.type(0, "Ada!"); f.redraw(); const typed = old.value; f.surface.apply({ updateComponents: { surfaceId: "s", components: [node] } });
   same([typed, old.value, f.at(0) === old], ["Ada!", "Ada", true]);
+  f.type(0, "Ada?"); f.surface.apply({ updateComponents: { surfaceId: "s", components: [node] } });  // the same object, as an app that keeps its tree sends it
+  same(old.value, "Ada");
+});
+test("a composer whose value isn't bound empties at each message it sends", () => {
+  const f = fieldsOn("Composer", ["textarea", "button"], { label: undefined, value: undefined, models: ["m"], model: "m", action: { name: "send" } }), box = f.at(0), left = [];
+  box.focus();
+  for (const word of ["hi", "yo"]) { f.type(0, word); const send = f.at(1), up = send.closest; send.closest = (s) => (s === '[data-when="text"]' ? send : up(s)); f.press(1); left.push(box.value); }
+  same([left, f.at(0) === box], [["", ""], true]);
+});
+test("a field in use that is hidden, or is in an accordion that closes, gives the focus to the surface", () => {
+  const closing = (f) => { const up = f.closest; f.closest = (s) => (s === "details:not([open])" ? { querySelector: () => null } : up(s)); };
+  same([() => {}, (f) => { f.checkVisibility = () => false; }, closing].map((hide) => { const f = fieldsOn("TextField", ["input"]); f.at(0).focus(); hide(f.at(0)); f.redraw(); return f.root.activeElement === f.el; }), [false, true, true]);
+});
+test("a field in use bound elsewhere takes what is there, and what was typed isn't written to it", () => {
+  const f = fieldsOn("TextField", ["input"]), old = f.at(0);
+  old.focus(); f.type(0, "Ada!"); f.surface.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component: "TextField", label: "Name", value: { path: "/b" } }] } });
+  same([f.at(0) === old, old.value, f.data.b], [true, "", ""]);
 });
 test("a value that goes away leaves the field in use as a new one, and what was typed isn't written back", () => {
   const f = fieldsOn("TextField", ["input"]), old = f.at(0);
@@ -625,13 +642,15 @@ test("a level the data changes moves its slider while it is in use, and one a pe
   same([set, kept, f.at(0) === now, now.value, old === now], [["b", "1"], "1", true, 2, false]);
 });
 test("two props of one field are both drawn", () => {
-  const f = fieldsOn("CheckBox", ["input"], { value: undefined, checked: true, indeterminate: true }, "checkbox");
-  same([f.at(0).checked, f.at(0).indeterminate], [true, true]);
+  const f = fieldsOn("CheckBox", ["input"], { value: undefined, checked: true, indeterminate: true }, "checkbox"), first = [f.at(0).checked, f.at(0).indeterminate];
+  f.redraw(); same([first, [f.at(0).checked, f.at(0).indeterminate]], [[true, true], [true, true]]);
 });
 test("the change sent as a field is left tells an app nothing its input didn't", () => {
   const f = fieldsOn("TextField", ["input"]); let told = 0; f.surface.onData = () => { told++; };
   f.at(0).focus(); f.type(0, "Bo"); f.fire("change", 0); const once = told; f.at(0).value = "Cy"; f.fire("change", 0);
   same([once, told, f.data.v], [1, 2, "Cy"]);
+  const g = fieldsOn("TextField", ["input"]); told = 0; g.surface.onData = () => { told++; g.surface.apply({ updateComponents: { surfaceId: "s", components: [JSON.parse(JSON.stringify(g.surface.nodes.get("root")))] } }); };
+  g.at(0).focus(); g.type(0, "Bo"); g.fire("change", 0); same(told, 1);  // an app that answers with its components sent again
 });
 test("a value the data changes while a word is composed waits for the word's end", async () => {
   const f = fieldsOn("TextField", ["input"]), old = f.at(0);
