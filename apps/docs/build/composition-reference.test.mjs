@@ -378,3 +378,35 @@ test("SVG attribute URLs accept omitted quote terminators at HTML boundaries", (
   assert.equal(copy, source.replace('id="glow"', 'id="second-glow"').replaceAll('#glow', '#second-glow'));
   assert.equal(isolate(copy), copy);
 });
+
+test("external CSS URLs keep hashes and braces when a selector matches the fragment", () => {
+  for (const url of ["url(icons.svg#mark{dark})", "URL(icons\\).svg#mark{dark})", 'url("icons.svg#mark{dark}")']) {
+    const source = '<i id="mark"></i><style>#mark { list-style-image: ' + url + '; filter: url(#mark) } #mark { color: red }</style>';
+    const isolate = secondInstanceFor(source);
+    const copy = isolate(source);
+    assert.equal(copy, '<i id="second-mark"></i><style>#second-mark { list-style-image: ' + url + '; filter: url(#second-mark) } #second-mark { color: red }</style>');
+    assert.equal(isolate(copy), copy);
+  }
+});
+
+test("CSS hex escapes consume CRLF as a single terminator", () => {
+  for (const space of ["\r\n", "\n", "\r", "\f", " ", "\t"]) {
+    const selector = "icon-\\32" + space + "x";
+    const source = '<i id="icon-2x"></i><style>#' + selector + ' { font-weight: 700 }</style>';
+    assert.equal(secondInstanceFor(source)(source), '<i id="second-icon-2x"></i><style>#second-' + selector + ' { font-weight: 700 }</style>');
+  }
+});
+
+test("named HTML references resolve in image maps and selectors without changing their spelling", () => {
+  const source = '<i id="field&colon;label"></i><a href="#field:label"></a><style>#field\\:label { color: red }</style>';
+  assert.equal(secondInstanceFor(source)(source), '<i id="second-field&colon;label"></i><a href="#second-field:label"></a><style>#second-field\\:label { color: red }</style>');
+  for (const [name, ref] of [["caf&eacute;", "caf&#233;"], ["caf&eacute", "café"], ["&euro;", "&#128;"], ["&NotEqualTilde;", "&#8770;&#824;"]]) {
+    const original = '<map name="' + name + '"></map><img usemap="&num;' + ref + '">';
+    const isolate = secondInstanceFor(original);
+    const copy = isolate(original);
+    assert.equal(copy, '<map name="second-' + name + '"></map><img usemap="&num;second-' + ref + '">');
+    assert.equal(isolate(copy), copy);
+  }
+  const unrelated = '<map name="&amp;="></map><img usemap="#&amp="><img usemap="#&unknown;">';
+  assert.equal(secondInstanceFor(unrelated)(unrelated), unrelated.replace('name="', 'name="second-'));
+});

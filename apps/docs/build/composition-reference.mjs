@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { esc } from "../../../packages/components/lib/render.mjs";
 import { loadContracts, loadPatterns } from "../../../tooling/checks/contracts.mjs";
 import { compositionTree } from "./composition-tree.mjs";
@@ -36,17 +37,21 @@ function mapAttributes(tag, visit) {
 
 // Compare the characters the browser sees, but insert prefixes in the original
 // source. Track offsets only for character references emitted in example HTML.
-const named = { amp: "&", AMP: "&", lt: "<", LT: "<", gt: ">", GT: ">", quot: '"', QUOT: '"', apos: "'", nbsp: "\u00a0", num: "#" };
+// HTML defines both semicolon-terminated names and a smaller legacy set.
+// Numeric references in the C1 range have HTML's Windows-1252 replacements.
+const named = new Map(Object.entries(JSON.parse(readFileSync(new URL("./html-entities.json", import.meta.url), "utf8"))));
+const c1 = "€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ";
 function attributeText(value) {
   if (!value.includes("&")) return { text: value, offset: i => i };
-  const refs = /&(?:#(?:[xX]([\da-fA-F]+)|(\d+));?|(apos|num);|(amp|AMP|lt|LT|gt|GT|quot|QUOT|nbsp)(?:;|(?![a-zA-Z\d=])))/g;
+  const refs = /&(?:#(?:[xX]([\da-fA-F]+)|(\d+));?|([a-zA-Z][a-zA-Z\d]*(?:;|(?![a-zA-Z\d=]))))/g;
   const ends = [];
   let skipped = 0;
-  const text = value.replace(refs, (raw, hex, decimal, name, legacy, index) => {
-    let decoded = named[name ?? legacy];
+  const text = value.replace(refs, (raw, hex, decimal, name, index) => {
+    let decoded = named.get(name);
+    if (name && !decoded) return raw;
     if (!decoded) {
       const code = parseInt(hex ?? decimal, hex ? 16 : 10);
-      decoded = String.fromCodePoint(!code || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff) ? 0xfffd : code);
+      decoded = c1[code - 128] ?? String.fromCodePoint(!code || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff) ? 0xfffd : code);
     }
     skipped += raw.length - decoded.length;
     ends.push({ end: index + raw.length - skipped, skipped });
@@ -67,15 +72,17 @@ function insertPrefixes(source, positions, prefix, offset = i => i) {
 
 // Keep hashes pending until an opening brace confirms a selector. A semicolon
 // or closing brace discards values such as color: #abc. Skip quoted strings,
-// comments and at-rule conditions such as @supports (color: #abc).
+// comments, unquoted URL tokens (which can contain braces and hashes) and
+// at-rule conditions such as @supports (color: #abc). A hex escape may
+// consume one CSS whitespace character, including a CRLF pair.
 function selectorIds(css, ids, prefix) {
-  const tokens = /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'|\\.|#((?:[\w\u0080-\uFFFF-]|\\(?:[\da-fA-F]{1,6}\s?|.))+)|@[\w-]+|[{};]/g;
+  const tokens = /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'|(?<![\w-])url\((?:[^"'()\\]|\\[\s\S])*\)|\\.|#((?:[\w\u0080-\uFFFF-]|\\(?:[\da-fA-F]{1,6}(?:\r\n|[ \t\n\r\f])?|.))+)|@[\w-]+|[{};]/gi;
   const pending = [], positions = [];
   let selectors = true;
   for (const { 0: token, 1: name, index } of css.matchAll(tokens)) {
     if (token.startsWith("@")) selectors = token.toLowerCase() === "@scope";
     if (selectors && name) {
-      const id = name.replace(/\\(?:([\da-fA-F]{1,6})\s?|(.))/g, (_, hex, char) => {
+      const id = name.replace(/\\(?:([\da-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|(.))/g, (_, hex, char) => {
         if (!hex) return char;
         const code = parseInt(hex, 16);
         return String.fromCodePoint(code > 0x10ffff ? 0xfffd : code);

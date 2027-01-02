@@ -518,6 +518,12 @@ export const BREAKS = [
     s => s.replaceAll('\\\\[\\s\\S]', '\\\\.'), "continued CSS strings keep literal selectors and URLs"],
   ["CSS ignores HTML character references in IDs", "apps/docs/build/composition-reference.mjs",
     s => s.replace('ids.add(value)', 'ids.add(raw)'), "selectors and references match decoded IDs without decoding style text as HTML"],
+  ["external URL becomes a selector", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('url\\((?:', 'not-url\\((?:'), "external CSS URLs keep hashes and braces when a selector matches the fragment"],
+  ["CSS hex escapes consume only the carriage return", "apps/docs/build/composition-reference.mjs",
+    s => s.replaceAll('\\r\\n|[ ', '[ '), "CSS hex escapes consume CRLF as a single terminator"],
+  ["named references miss the equivalent image map", "apps/docs/build/composition-reference.mjs",
+    s => s.replace('named.get(name)', 'undefined'), "named HTML references resolve in image maps and selectors without changing their spelling"],
   ["encoded quote must end in a semicolon", "apps/docs/build/composition-reference.mjs",
     s => s.replace('(?:;|(?![a-zA-Z\\d=]))', ';'), "SVG attribute URLs accept omitted quote terminators at HTML boundaries"],
   // Run the browser breaks wherever the component suite drives Chrome.
