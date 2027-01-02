@@ -13,6 +13,7 @@
 @import "../../generated/theme/theme.palettes.css";
 
 :root {
+  --border: var(--neutral-7);
   --bg-page: light-dark(var(--neutral-3), oklab(from var(--paper-seed) calc(l * 0.766) calc(a * 0.6) calc(b * 0.6)));
 }
 
@@ -34,7 +35,6 @@
   --component-strong: var(--neutral-5);
 
   --border-weak: var(--neutral-6);
-  --border: var(--neutral-7);
   --border-strong: var(--neutral-8);
 
   --solid: var(--neutral-9);

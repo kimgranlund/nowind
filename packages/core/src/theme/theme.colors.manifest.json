@@ -14,14 +14,15 @@
       "--{palette}-contrast",
       "--state-{hover,focus,selected,active}",
       "--neutral-0",
-      "--bg-page"
+      "--bg-page",
+      "--border"
     ],
     "public": [
       "--colors-{name}-{1..12}",
       "--colors-{name}-a{1..12}",
       "--{palette}-contrast-{white,black}",
       "--{palette}-{surface,indicator,track}",
-      "--{bg,component,border,solid,fg}",
+      "--{bg,component,solid,fg}",
       "--{bg,component,border,solid,fg}-{weak,strong,subtle,inverse}",
       "--{bg,component,border,solid,fg}-{palette}",
       "--{bg,component,border,solid,fg}-{palette}-{weak,strong,subtle}",
@@ -272,7 +273,8 @@
           "accent": "--border-accent-N",
           "status": "--border-{status}",
           "step": 7,
-          "use": "Control borders and the focus ring."
+          "use": "Control borders and the focus ring.",
+          "neutralUse": "Default borders. Set --border to transparent to keep the width without painting the line. The input inherits through scopes and tiers. Set it to var(--neutral-7) on a local palette to use that palette’s step 7."
         },
         {
           "neutral": "--border-strong",

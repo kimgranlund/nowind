@@ -55,7 +55,7 @@ node tooling/build/icons.mjs                 # online, only after a contract or 
 node tooling/build/bundle.mjs                # always last
 node tooling/build/recipes.mjs               # after bundle.mjs: the recipes follow the utilities
 node tooling/build/a2ui.mjs                  # after a contract changes: the A2UI catalogs follow the contracts
-node tooling/build/tokens.mjs                # after any token, manifest or lock change: the DTCG tokens and registry follow the theme, including the page and panel alias from the color manifest
+node tooling/build/tokens.mjs                # after any token, manifest or lock change: the DTCG tokens and registry follow the theme, including the page and panel alias and the neutralUse override for the default border
 node apps/docs/build/templates.mjs           # after a release (it reads CHANGELOG.md), a class change (it reads packages/core/generated/classes.md) or a change to the templates
 node tooling/build/runtime.mjs               # after templates.mjs: dist/js, dist/manifests and packages/a2ui/dist (the runtime and its catalogs) follow their sources
 node tooling/build/agents.mjs                # after runtime.mjs: the components index, the chooser, the types, the icon modules, the example pages and every package's llms.txt and agents.json

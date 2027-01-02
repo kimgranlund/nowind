@@ -2,20 +2,25 @@ import { homeSources } from "../../apps/docs/build/home.mjs";
 import { pageLinks } from "../build/discovery.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { once } from "node:events";
 import { spawn } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { allFiles } from "../build/build.mjs";
 import { createInterface } from "node:readline";
 
-async function preview(t, cwd = process.cwd(), nodeArgs = []) {
+async function preview(t, cwd, nodeArgs) {
+  return (await startPreview(t, cwd, nodeArgs)).base;
+}
+
+async function startPreview(t, cwd = process.cwd(), nodeArgs = []) {
   const server = spawn(process.execPath, [...nodeArgs, "apps/playground/serve.mjs", "0"], { cwd, stdio: ["ignore", "pipe", "inherit"] });
   t.after(() => server.kill());
   const lines = createInterface({ input: server.stdout });
   const { value } = await lines[Symbol.asyncIterator]().next();
   const port = value.match(/localhost:(\d+)/)[1];
-  return "http://127.0.0.1:" + port;
+  return { server, base: "http://127.0.0.1:" + port };
 }
 
 test("the dev server serves the Pages homepage, redirects and published routes", { timeout: 15000 }, async t => {
@@ -59,6 +64,46 @@ function previewCopy(t) {
   for (const file of allFiles(process.cwd())) cpSync(file, join(fixture, file));
   return fixture;
 }
+
+test("preview cleanup protects other servers and unmarked folders", { timeout: 60000, skip: process.platform === "win32" }, async t => {
+  const fixture = previewCopy(t);
+  const review = join(fixture, "review");
+  mkdirSync(review, { recursive: true });
+  const legacy = mkdtempSync(join(review, "dev-"));
+  writeFileSync(join(legacy, "keep"), "unowned");
+  const open = async () => {
+    const before = new Set(readdirSync(review));
+    const { base, server } = await startPreview(t, fixture);
+    const created = readdirSync(review).filter(name => name.startsWith("dev-") && !before.has(name));
+    assert.equal(created.length, 1);
+    const dir = join(review, created[0]);
+    const stop = async signal => {
+      const exit = once(server, "exit");
+      assert.ok(server.kill(signal));
+      await exit;
+    };
+    return { base, dir, stop };
+  };
+  const live = await open();
+  assert.equal((await fetch(live.base + "/")).status, 200);
+  const closing = await open();
+  await closing.stop("SIGHUP");
+  assert.ok(!existsSync(closing.dir), "terminal close must remove its own stage");
+  const orphan = await open();
+  await orphan.stop("SIGKILL");
+  assert.ok(existsSync(orphan.dir));
+  const copied = mkdtempSync(join(review, "dev-"));
+  cpSync(join(orphan.dir, ".nowind-preview"), join(copied, ".nowind-preview"));
+  const next = await open();
+  assert.ok(existsSync(copied), "a copied marker does not establish ownership");
+  assert.ok(!existsSync(orphan.dir), "a restart must reclaim an abandoned preview");
+  assert.equal(readFileSync(join(legacy, "keep"), "utf8"), "unowned");
+  assert.ok(existsSync(join(live.dir, "public/index.html")));
+  assert.equal((await fetch(live.base + "/")).status, 200);
+  await next.stop("SIGTERM");
+  await live.stop("SIGINT");
+  assert.ok(!existsSync(next.dir) && !existsSync(live.dir));
+});
 
 test("the preview follows repeated atomic saves of root files", { timeout: 30000 }, async t => {
   const fixture = previewCopy(t);
