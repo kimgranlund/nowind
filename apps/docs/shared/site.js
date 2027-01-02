@@ -279,6 +279,10 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
 // hides its content. Picker: a select's options are as tall as the select and nest in its picker.
 (() => {
   if (!window.nowindAudits().includes("geometry")) return;
+  const measure = "--_nw-audit-length";
+  if (CSS.registerProperty && !window.nowindRunGeometryAudit) CSS.registerProperty({
+    name: measure, syntax: "<length-percentage>", inherits: false, initialValue: "0px",
+  });
   const run = () => {
     const out = [];
     if (window.nowindOwnCSS()) { window.nowindGeometryAudit = out; return out; }
@@ -321,20 +325,23 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           token ? (local && c.getPropertyValue(local)) || c.getPropertyValue(token) : "0px";
         const blockAxis = column || c.flexDirection.startsWith("column");
         const actualGap = blockAxis ? c.rowGap : c.columnGap;
-        // Resolve a length on the control itself, preserving its font and
-        // query containers. Inserting even a hidden sibling can change :has()
-        // and :only-child. Sample offset-distance because it takes a single
-        // length-percentage without affecting layout or the gap under test.
+        // Resolve in the control's own font and container context. A typed
+        // custom property computes lengths without touching layout or being
+        // affected by important declarations on the author's properties.
         const sample = (target, style, read) => {
           const effect = target.animate([style, style], { duration: 1, fill: "both" });
           try { return read(); } finally { effect.cancel(); }
         };
-        const compute = length => sample(el, { offsetDistance: length }, () => c.offsetDistance);
+        const compute = length => CSS.registerProperty ?
+          sample(el, { [measure]: length }, () => c.getPropertyValue(measure)) :
+          sample(el, { offsetDistance: length }, () => c.offsetDistance);
         const expected = CSS.supports("column-gap", value) && value.trim() !== "normal" ? compute(value) : "0px";
-        let basis = 0;
-        if (expected.includes("%") || actualGap.includes("%")) {
+        const resolve = (gap, basis) => gap.includes("%") ?
+          compute(gap.replace(/[-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?%/gi, term =>
+            parseFloat(term) * Math.max(0, basis) / 100 + "px")) : gap;
+        const contentSize = () => {
           const axis = blockAxis ? "Block" : "Inline";
-          basis = px(blockAxis ? c.blockSize : c.inlineSize);
+          let basis = px(blockAxis ? c.blockSize : c.inlineSize);
           if (c.boxSizing === "border-box") {
             const borders = px(c["border" + axis + "StartWidth"]) + px(c["border" + axis + "EndWidth"]);
             basis -= borders + px(c["padding" + axis + "Start"]) + px(c["padding" + axis + "End"]);
@@ -351,6 +358,11 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
               }, () => px(c[size]));
             }
           }
+          return basis;
+        };
+        let basis = 0;
+        if (expected.includes("%") || actualGap.includes("%")) {
+          basis = contentSize();
           // A cyclic percentage contributes zero. Check whether a change in
           // the space occupied by an in-flow item changes the column size.
           // Ignore min/max clamps during the test. A child's own size and
@@ -367,13 +379,37 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
             if (auto) basis = 0;
           }
         }
-        // Computed gaps can retain percentages inside calc(), min() or
-        // clamp(). Substitute only those terms and let CSS do the arithmetic.
-        const resolve = gap => gap.includes("%") ?
-          compute(gap.replace(/[-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?%/gi, term =>
-            parseFloat(term) * Math.max(0, basis) / 100 + "px")) : gap;
-        const want = Math.max(0, px(resolve(expected)));
-        const gap = Math.max(0, px(resolve(actualGap)));
+        const gap = Math.max(0, px(resolve(actualGap, basis)));
+        if (!blockAxis && expected.includes("%") && expected !== actualGap) {
+          // A row sized to its contents counts only the fixed part of a
+          // percentage gap during intrinsic sizing. Undo the difference on
+          // the items, so even an important forced gap cannot size its own
+          // reference box. A fixed width stays the same.
+          const delta = Math.max(0, px(resolve(expected, 0))) - Math.max(0, px(resolve(actualGap, 0)));
+          if (delta) {
+            const horizontal = c.writingMode === "horizontal-tb";
+            const margin = horizontal ? "marginLeft" : "marginTop";
+            const effects = [];
+            try {
+              for (const part of parts.slice(1)) {
+                const style = cs(part), before = px(style[margin]);
+                const adjust = props => effects.push(part.animate([props, props], { duration: 1, fill: "both" }));
+                adjust({ [margin]: before + delta + "px" });
+                // A reset can lock every margin. In that case change the
+                // item's flex contribution by the same amount instead.
+                if (Math.abs(px(style[margin]) - before) < 0.01) {
+                  const dimension = horizontal ? "width" : "height";
+                  const size = Math.max(0, px(style[dimension]) + delta) + "px";
+                  adjust({ flexBasis: size, [dimension]: size, minWidth: "0px", minHeight: "0px" });
+                }
+              }
+              basis = contentSize();
+            } finally {
+              for (const effect of effects) effect.cancel();
+            }
+          }
+        }
+        const want = Math.max(0, px(resolve(expected, basis)));
         const check = (actual) => {
           if (Math.abs(actual - want) > 0.1) out.push({ rule: "linked-spacing", where: where(el), detail: `${explicit || token || "joined"}: ${actual.toFixed(2)}px (want ${want.toFixed(2)}px)` });
         };
