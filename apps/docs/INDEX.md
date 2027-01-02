@@ -12,7 +12,7 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 | `apps/docs/shared/media/knock.wav` | Short door knock for Audio player | original asset |
 | `apps/docs/shared/filters.css` | Hides rows and groups marked `data-filtered-out` on Site map, Classes and Role classes without triggering linked spacing selectors. | yes |
 | `apps/docs/shared/class-filter.js` | Treats a single period literally. Filters the built Classes and Role classes rows by name, declaration and optional stylesheet. Restores linked rows, URL filters and history. | yes |
-| `apps/docs/shared/theme-lab.js` | The theme controls on Palette seeds: apply the chosen colors, fonts, size, corners and border settings to one preview and its copyable CSS. Without JavaScript the initial theme remains visible | yes |
+| `apps/docs/shared/theme-lab.js` | The theme controls on Palette seeds: apply the chosen colors, fonts, size, corners and border settings with a local neutral default to one preview and its copyable CSS. Without JavaScript the initial theme remains visible | yes |
 | `apps/docs/shared/site-frame.css` | Shared width and gutters for the homepage, Docs, Site map and Playground index | yes |
 | `apps/docs/shared/component-nav.css` | Responsive component navigation, in-flow compact menu without JavaScript and wrapping for narrow examples | yes |
 | `apps/docs/shared/component-nav.js` | Enables sticky compact navigation and tracks the current section and the space occupied by the header and menu | yes |
@@ -32,7 +32,7 @@ What each file in `apps/docs/` is, and whether it is edited by hand. The routes 
 |---|---|---|
 | `apps/docs/build/guide-install.mjs` | Package choices, stylesheet setup, CLI and build plugins | yes |
 | `apps/docs/build/guide-theme.mjs` | Theme overrides, palette seeds, links from the retired theme gallery to the editor introduction and migration examples | yes |
-| `apps/docs/build/theme-preview.mjs` | The previews on the Themes and Palette seeds pages: one small screen in light and dark, the palettes a theme generates, the Night Shift presets and their editor | yes |
+| `apps/docs/build/theme-preview.mjs` | The previews on the Themes and Palette seeds pages: local neutral borders and one small screen in light and dark, the palettes a theme generates, the Night Shift presets and their editor | yes |
 | `apps/docs/build/guide-agents.mjs` | Coding agents, Playground demos, templates and local setup | yes |
 | `apps/docs/build/guide-runtime.mjs` | A2UI messages, file editing, proposals and browser tools | yes |
 | `apps/docs/build/site-map.mjs` | The site map page (`site-map.html`): its groups, tiles, search field with a live page count, bundled SVGs for search and the icon-only view switch, the small drawings for guides, and each other page's example made still. `map_groups` in `apps/docs/build/templates.mjs` hands it the pages of `SECTIONS`, so a new page is on it by itself | yes |

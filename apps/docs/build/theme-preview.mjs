@@ -25,7 +25,7 @@ export const ramp = (name, label = name, alpha = false) => `<div class="flex fle
                 <div class="grid grid-cols-12 gap-1" aria-hidden="true">${steps.map((n) => `<span class="block aspect-square border ${n === 9 ? "rounded-full" : "rounded-xs"} bg-${name}-${alpha ? "a" : ""}${n}" title="--${name}-${alpha ? "a" : ""}${n}"></span>`).join("")}</div>
               </div>`;
 
-const region = (mode, tokens, body) => `<div class="${mode} scope palette font-sans text-base flex flex-col gap-4 min-w-0 p-4 rounded-md bg-neutral-2 fg-neutral-12" data-swatches data-theme-region style="${esc(inline(tokens))}">
+const region = (mode, tokens, body) => `<div class="${mode} scope palette font-sans text-base flex flex-col gap-4 min-w-0 p-4 rounded-md bg-neutral-2 fg-neutral-12" data-swatches data-theme-region style="${esc(inline({ "--border": "var(--neutral-7)", ...tokens }))}">
               <span class="text-sm font-mono fg-neutral-11">${mode}</span>
               ${body}
             </div>`;

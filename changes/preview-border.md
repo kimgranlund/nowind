@@ -1,0 +1,2 @@
+- **Theme borders.** Set `--border` to change the default border color or use `transparent` to keep the width without the line. Scopes and tiers now inherit this setting. For a nested palette that uses its own neutral scale, set `--border: var(--neutral-7)` on that palette.
+- **Local previews.** Closing the terminal removes the server’s preview. After a hard stop, the next launch reclaims abandoned previews it can identify and leaves other servers running.

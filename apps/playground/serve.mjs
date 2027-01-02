@@ -3,7 +3,8 @@
 // Keep the local Playground API ahead of the static routes.
 // Usage: npm run dev, or node apps/playground/serve.mjs [port]   (default 8765; npm run dev -- 9000 for another)
 import { createServer } from "node:http";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, watch } from "node:fs";
+import { hostname } from "node:os";
+import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, watch, writeFileSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join, normalize, extname, sep } from "node:path";
@@ -41,10 +42,37 @@ const NO_CACHE = { "Cache-Control": "no-store, max-age=0", Pragma: "no-cache", E
 // the published allowlists, including the guides and the Night Shift downloads.
 const review = join(root, "review");
 mkdirSync(review, { recursive: true });
+// A hard kill skips exit handlers. Only reclaim our own marked stages on this
+// host. A missing marker, a reused PID or an inaccessible process means keep.
+const marker = ".nowind-preview";
+function reclaimPreviews() {
+  for (const entry of readdirSync(review, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !/^dev-[a-zA-Z0-9]{6}$/.test(entry.name)) continue;
+    const dir = join(review, entry.name);
+    try {
+      const file = join(dir, marker);
+      const meta = lstatSync(file, { throwIfNoEntry: false });
+      if (!meta?.isFile() || meta.size > 16384 || (process.getuid && meta.uid !== process.getuid())) continue;
+      const { path, host, pid } = JSON.parse(readFileSync(file, "utf8"));
+      if (path !== dir || host !== hostname() || !Number.isSafeInteger(pid) || pid <= 0) continue;
+      if (readdirSync(dir).some(name => name !== marker && name !== "public" && !/^\.render-[a-zA-Z0-9]{6}$/.test(name))) continue;
+      try {
+        process.kill(pid, 0);
+      } catch (error) {
+        if (error.code === "ESRCH") rmSync(dir, { recursive: true, force: true });
+      }
+    } catch {
+      // A partial marker or a concurrent cleanup must not stop another server.
+    }
+  }
+}
+reclaimPreviews();
 const scratch = mkdtempSync(join(review, "dev-"));
 const site = join(scratch, "public");
 process.on("exit", () => rmSync(scratch, { recursive: true, force: true }));
-for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, () => process.exit());
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(signal, () => process.exit());
+
+writeFileSync(join(scratch, marker), JSON.stringify({ path: scratch, host: hostname(), pid: process.pid }));
 
 let dirty = true, card;
 const invalidate = () => { dirty = true; };

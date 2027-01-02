@@ -22,6 +22,48 @@ def tab(browser, scripts=True):
     return page
 
 
+def palette_borders(browser):
+    page = tab(browser)
+    page.goto(docs + "palette-seeds.html#try")
+    page.locator('[data-theme-pick="hot-wax"]').click()
+    page.locator('[data-theme-slide="border"]').press("End")
+    field = page.locator("#theme-lab .bg-neutral-a2")
+    assert field.count() == 2
+    for i in range(2):
+        expect(field.nth(i)).to_have_css("border-top-width", "4px")
+        assert field.nth(i).evaluate("""el => {
+          el.style.color = 'var(--neutral-7)';
+          return getComputedStyle(el).borderTopColor === getComputedStyle(el).color;
+        }""")
+    toggle = page.locator("[data-theme-transparent]")
+    toggle.check()
+    for i in range(2):
+        expect(field.nth(i)).to_have_css("border-top-color", "rgba(0, 0, 0, 0)")
+        expect(field.nth(i)).to_have_css("border-top-width", "4px")
+    css = page.locator("#try [data-doc-code] code").first.text_content()
+    assert "--border: transparent;" in css and "--border-width: 4px;" in css
+    toggle.uncheck()
+    for i in range(2):
+        expect(field.nth(i)).not_to_have_css("border-top-color", "rgba(0, 0, 0, 0)")
+    # Apply the copied root CSS outside the editor. Explicit colors still win.
+    page.add_style_tag(content=css)
+    page.evaluate("""() => {
+      const box = document.createElement("div");
+      box.id = "border-probe";
+      box.className = "scope palette";
+      box.innerHTML = '<div class="tier-product"><div class="border"></div><div class="border border-default"></div><div class="border border-accent-1-8"></div></div>';
+      document.body.append(box);
+    }""")
+    probes = page.locator("#border-probe .border")
+    for i in range(3):
+        expect(probes.nth(i)).to_have_css("border-top-width", "4px")
+    for i in range(2):
+        expect(probes.nth(i)).to_have_css("border-top-color", "rgba(0, 0, 0, 0)")
+    expect(probes.nth(2)).not_to_have_css("border-top-color", "rgba(0, 0, 0, 0)")
+    page.close()
+    print("Passed local palette borders, copied CSS, scope inheritance and explicit colors")
+
+
 def page_frame(browser):
     page = tab(browser)
     def edge(selector):
@@ -308,6 +350,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(StagedSite, directory=str(sta
                 print(engine.name, browser.version, flush=True)
                 if engine == pw.webkit:
                     narrow_layout(browser)
+                palette_borders(browser)
                 page_frame(browser)
                 site_map(browser)
                 delayed_font(browser)
