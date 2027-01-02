@@ -45,14 +45,15 @@
     "class": "inline-flex items-center gap-px",
     "attrs": {
       "role": "group",
-      "aria-label": "{label}"
+      "aria-label": "{label}",
+      "data-nw-joined": true
     },
     "children": [
       {
         "part": "button",
         "element": "button",
         "each": "buttons",
-        "class": "inline-flex items-center justify-center {?item.icon&!item.iconOnly:ps-0:} {?item.icon&!item.iconOnly:pe-4:} {?!item.icon&!item.iconOnly:px-4:} state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer",
+        "class": "inline-flex items-center justify-center {?item.icon&!item.iconOnly:ps-0:} {?item.icon&!item.iconOnly:pe-cap:} {?!item.icon&!item.iconOnly:px-cap:} state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer",
         "variants": {
           "first": {
             "true": "rounded-s-sm",
@@ -76,7 +77,8 @@
         "attrs": {
           "type": "button",
           "data-action": "{item.label}",
-          "aria-label": "{?item.iconOnly:{item.label}:}"
+          "aria-label": "{?item.iconOnly:{item.label}:}",
+          "data-nw-control": "{?item.iconOnly:icon:button}"
         },
         "children": [
           {

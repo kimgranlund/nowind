@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { geometry } from "./component-geometry.mjs";
 import { COMPONENTS } from "./component_docs.mjs";
-import { component_record } from "./templates.mjs";
+import { exampleStylesheet } from "./component-picker.mjs";
+import { component_record, VERSION } from "./templates.mjs";
 
 const catalog = JSON.parse(readFileSync("packages/catalogs/dist/components.manifest.json", "utf8"));
 
@@ -55,6 +56,26 @@ for (const slug of ["text-trigger", "link", "toolbar", "context-menu"]) {
   });
 }
 
+test("Button showcase compares text padding and icon cells at each size", () => {
+  const page = component_record(COMPONENTS.find(c => c.slug === "button"));
+  const { example, showcase } = Object.fromEntries(page.sections.map(s => [s.id, s]));
+  assert.match(example.html, /data-way="utilities"[^>]*h-full px-cap rounded-inner/);
+  assert.match(example.html, /data-picker-only hidden class="grid grid-cols-4 gap-4"/);
+  const row = name => showcase.source.split('role="group" aria-label="' + name + '"')[1]
+    .split("</div>")[0].match(/<button [^>]+>.*?<\/button>/g);
+  const plain = row("Text only"), icons = row("Leading icon");
+  assert.equal(plain.length, 3);
+  assert.equal(icons.length, 3);
+  for (const [i, height] of [7, 8, 9].entries()) {
+    const text = plain[i], leading = icons[i];
+    assert.ok(text.includes(`h-${height} `) && text.includes("px-cap "));
+    assert.ok(leading.includes(`h-${height} `) && leading.includes("ps-0 pe-cap "));
+    assert.ok(leading.includes(`size-${height} p-${height / 2 - 2.5}`));
+    assert.match(leading, /-ms-px/);
+    assert.doesNotMatch(leading, /gap-/);
+  }
+});
+
 test("Icon button needs controls only in its toolbar example", () => {
   const page = component_record(COMPONENTS.find(c => c.slug === "icon-button"));
   assert.equal(page.catalog.controls, false);
@@ -80,4 +101,44 @@ test("Link geometry follows the standalone type utility", () => {
   const kind = link.root.variants.kind;
   kind.standalone = kind.standalone.replace("text-base", "text-sm");
   assert.match(geometry(link).markdown, /Standalone text \| 3\.5 \| 14 px/);
+});
+
+function checkPadding(id, label, at16, at18) {
+  const contract = JSON.parse(readFileSync(`packages/components/components/${id}.json`));
+  const { html, markdown } = geometry(contract);
+  const row = html.split("</tr>").find(r => r.includes(`>${label}</th>`));
+  const line = markdown.split("\n").find(r => r.startsWith(`| ${label} |`));
+  assert.ok(row && line, `${id} needs ${label} in both geometry tables`);
+  assert.deepEqual([...row.matchAll(/>([\d.]+)px<\/span>/g)].map(m => Number(m[1])), at16, id);
+  assert.deepEqual([...line.matchAll(/([\d.]+) px/g)].map(m => Number(m[1])), at16.concat(at18 ?? []), id);
+}
+
+test("Button geometry reports curvature-adjusted text padding at each height", () => {
+  checkPadding("button", "Side padding", [12.31, 14.06, 15.82]);
+});
+
+test("Grouped and split buttons have less text padding at their joined corners", () => {
+  checkPadding("button-group", "Outer padding", [14.06], 15.82);
+  checkPadding("button-group", "Joined padding", [12.73], 14.32);
+  checkPadding("split-button", "End padding", [12.73], 14.32);
+});
+
+test("Segment and toolbar padding account for the fixed track border as text grows", () => {
+  checkPadding("segmented", "Side padding", [12.06], 13.82);
+  checkPadding("toolbar", "Label end padding", [12.06], 13.82);
+});
+
+test("adaptive control examples load the matching CSS before release", () => {
+  for (const edge of ["px-cap", "ps-cap", "pe-cap"])
+    assert.ok(exampleStylesheet("1.12.0", edge, "cdn").includes('href="https://nowind.nonoun.io/packages/core/dist/nowind.min.css"'));
+  assert.equal(exampleStylesheet("1.12.0", "px-4", "cdn"), "cdn");
+  assert.equal(exampleStylesheet("1.13.0", "px-cap", "cdn"), "cdn");
+  if (VERSION === "1.12.0") {
+    const page = component_record(COMPONENTS.find(c => c.slug === "button"));
+    const example = page.sections.find(s => s.id === "example");
+    for (const text of [example.html, example.markdown]) {
+      assert.ok(text.includes("packages/core/dist/nowind.min.css"));
+      assert.ok(!text.includes("nowind-ui@1.12.0/dist/nowind.min.css"));
+    }
+  }
 });

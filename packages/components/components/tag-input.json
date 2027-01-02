@@ -50,7 +50,7 @@
       {
         "part": "box",
         "element": "div",
-        "class": "flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition",
+        "class": "flex items-center gap-1 h-8 ps-1 pe-cap rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition",
         "children": [
           {
             "part": "tag",
@@ -70,13 +70,17 @@
                 "attrs": {
                   "type": "button",
                   "data-remove": "{item}",
-                  "aria-label": "Remove {item}"
+                  "aria-label": "Remove {item}",
+                  "data-nw-control": "nested"
                 },
                 "children": [
                   {
                     "part": "x",
                     "element": "i",
-                    "class": "icon ph-bold ph-x p-0.5"
+                    "class": "icon ph-bold ph-x p-0.5",
+                    "attrs": {
+                      "data-nw-glyph": "small"
+                    }
                   }
                 ]
               }
@@ -91,9 +95,15 @@
               "placeholder": "{placeholder}"
             }
           }
-        ]
+        ],
+        "attrs": {
+          "data-nw-control": "tags"
+        }
       }
-    ]
+    ],
+    "attrs": {
+      "data-nw-field": true
+    }
   },
   "states": {
     "focus": {

@@ -196,7 +196,7 @@ function showChecks() {
   const label = none ? "Checks: select a drawn frame" : n ? `Checks: ${n} finding${n === 1 ? "" : "s"}` : "Checks: no findings";
   checksButton.setAttribute("aria-label", label);
   checksButton.title = label;
-  checksButton.className = `inline-flex items-center justify-center shrink-0 ${n ? "h-8 ps-0 pe-4" : "size-8 p-0"} rounded-sm border border-transparent bg-transparent hover:bg-neutral-4 active:bg-neutral-5 fg-neutral-11 hover:fg-neutral-12 text-base font-medium tabular-nums cursor-pointer`;
+  checksButton.className = `inline-flex items-center justify-center shrink-0 ${n ? "h-8 ps-0 pe-cap" : "size-8 p-0"} rounded-sm border border-transparent bg-transparent hover:bg-neutral-4 active:bg-neutral-5 fg-neutral-11 hover:fg-neutral-12 text-base font-medium tabular-nums cursor-pointer`;
   checksButton.innerHTML = n ? `<i class="icon ph ph-warning fg-warning-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><span>${n}</span>` : `<i class="icon ph ph-check-circle ${none ? "" : "fg-success-11 "}size-8 p-1.5 -m-px" aria-hidden="true"></i>`;
   if (none) {
     summary.textContent = "";

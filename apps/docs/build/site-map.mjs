@@ -8,7 +8,7 @@ const slug = (name) => "map-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 // ---- pictures: a guide's is drawn here, any other page's is its own example
 const ramp = (palette, alpha = "") => `<span class="flex gap-px" data-role-demo>${Array.from({ length: 12 }, (_, i) => `<span class="size-2.5 rounded-xs bg-${palette}-${alpha}${i + 1}"></span>`).join("")}</span>`;
 const code = (text) => `<code class="text-sm font-mono whitespace-pre">${esc(text)}</code>`;
-const button = (fill, text) => `<span class="inline-flex items-center h-8 px-4 rounded-sm text-base font-medium ${fill}">${text}</span>`;
+const button = (fill, text) => `<span class="inline-flex items-center h-8 px-cap rounded-sm text-base font-medium ${fill}">${text}</span>`;
 const row = (...parts) => `<span class="flex items-center gap-2">${parts.join("")}</span>`;
 const line = (name, box) => `<span class="flex items-center gap-2 text-sm"><span class="w-10">${name}</span><span class="w-20 h-6 ${box}"></span></span>`;
 const FIELD = "rounded-sm border border-neutral-9";
@@ -30,7 +30,7 @@ const DRAWINGS = {
   "docs/surface-tools.html": code("update_ui(\n  card)"),
   "docs/reference.html": `<span class="flex gap-1 w-32 h-20">${`<span class="grow rounded-xs bg-accent-1-9"></span>`.repeat(12)}</span>`,
   "docs/resets.html": line("Plain", "border border-neutral-9") + line("Reset", FIELD),
-  "docs/recipes.html": code("btn = h-8\n  px-4\n  rounded-sm"),
+  "docs/recipes.html": code("btn = h-8\n  px-cap\n  rounded-sm"),
   "docs/classes.html": code(".flex\n.gap-2\n.rounded-md"),
   "docs/roles.html": code(".bg-surface\n.fg-weak"),
   "specimen.html": ramp("neutral") + ramp("accent-1") + `<span class="text-2xl font-display font-bold">Aa Bb 123</span>`,
@@ -73,7 +73,7 @@ export function site_map_main(groups, href) {
   return `<main id="content" class="tier-product px-3 sm:px-8 lg:px-10 xl:px-12" data-reading><div class="mx-auto max-w-7xl" data-map>
   <div data-map-bar class="flex flex-wrap items-center gap-x-6 gap-y-2 py-4 bg-page">
     <h1 class="text-2xl font-bold font-display tracking-tight">Site map</h1>
-    <label data-map-tools hidden class="flex flex-1 items-center h-8 min-w-0 ps-0 pe-4 rounded-full border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-a2 text-base cursor-text transition">
+    <label data-map-tools hidden class="flex flex-1 items-center h-8 min-w-0 ps-0 pe-cap rounded-full border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px shrink-0 fg-neutral-10" aria-hidden="true"></i>
       <input type="search" data-map-search autocomplete="off" spellcheck="false" aria-label="Find a page or a component" class="flex-1 min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12">
       <span role="status" data-map-count class="shrink-0 ms-2 text-sm font-sans font-normal tabular-nums fg-neutral-11">${count} pages</span>
@@ -81,7 +81,7 @@ export function site_map_main(groups, href) {
     <div class="flex h-8 rounded-full border-2 border-transparent bg-neutral-3" role="group" aria-label="View" data-map-tools data-map-views hidden>${view("Tiles", "squares-four")}${view("List", "list-bullets")}</div>
   </div>
   <div data-map-body>
-    <nav aria-label="On this page" data-map-rail class="overflow-x-auto scrollbar-none">${groups.map(([name, pages]) => `<a href="#${slug(name)}" class="flex items-center justify-between gap-2 px-2 py-1 rounded-sm text-sm fg-neutral-11 hover:fg-neutral-12 no-underline state"><span>${name}</span><span data-map-number class="tabular-nums">${pages.length}</span></a>`).join("")}</nav>
+    <nav aria-label="On this page" data-map-rail class="overflow-x-auto scrollbar-none">${groups.map(([name, pages]) => `<a href="#${slug(name)}" class="flex items-center justify-between gap-1 min-h-8 px-cap py-1 rounded-sm border border-transparent text-base fg-neutral-11 hover:fg-neutral-12 no-underline state"><span>${name}</span><span data-map-number class="tabular-nums">${pages.length}</span></a>`).join("")}</nav>
     <div data-map-groups>${groups.map(([name, pages]) => `<section id="${slug(name)}" aria-labelledby="${slug(name)}-title" data-map-group><h2 id="${slug(name)}-title" class="pb-2 text-base font-semibold">${name}</h2><ul role="list" class="m-0 p-0 list-none">${pages.map(tile).join("")}</ul></section>`).join("\n")}
       <p data-map-none hidden class="text-base fg-neutral-11"></p></div>
   </div>

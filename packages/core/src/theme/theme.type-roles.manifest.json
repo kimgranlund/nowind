@@ -373,6 +373,7 @@
     }
   ],
   "sizeContract": {
+    "linked": "In linked controls use the local body size with --label-line. Control icons use 4, 5 or 6 steps. Keep the standalone icon ladder independent.",
     "description": "Which size each kind of text in an example takes. Sizes follow from what an element is, not from where it sits. the examples lint (apps/docs/build/templates.mjs) will classify each element by the 'identify' rule and check its size against this table; a rendered pass will check rows, hierarchy and icon pairing. Every row is decided; 'review' marks elements the classifier cannot place yet.",
     "kinds": [
       {
@@ -543,6 +544,7 @@
     ]
   },
   "alignmentContract": {
+    "linked": "Linked fields align external labels to the box edge. Center parts on the block axis and measure inline padding logically from each inner edge. Only a text end takes thirds.",
     "description": "How text lines up with the text and boxes around it. ?audit=layout measures each rule from the font's own metrics (canvas measureText), so the check holds for any face.",
     "rules": [
       {

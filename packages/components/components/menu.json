@@ -56,7 +56,7 @@
       {
         "part": "trigger",
         "element": "button",
-        "class": "inline-flex items-center justify-center h-8 {?icon:ps-0:ps-4} pe-0 gap-1 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
+        "class": "inline-flex items-center justify-center h-8 {?icon:ps-0:ps-cap} pe-0 gap-1 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
         "attrs": {
           "type": "button",
           "popovertarget": "{id}"
@@ -108,7 +108,7 @@
                 "part": "option",
                 "element": "a",
                 "each": "options",
-                "class": "flex items-center h-8 {?item.icon:ps-0:ps-4} pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1",
+                "class": "flex items-center h-8 {?item.icon:ps-0:ps-cap} pe-cap border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1",
                 "attrs": {
                   "href": "#",
                   "role": "option",
@@ -198,9 +198,9 @@
       "name": "menu-item",
       "part": "option",
       "from": [
-        "flex items-center h-8 pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1"
+        "flex items-center h-8 pe-cap border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1"
       ],
-      "use": "A row in a menu or popover list: control height, the end cap, hover and press washes, solid when selected. Add ps-4, or ps-0 before a leading icon cell (icon size-8 p-1.5 -ms-px)."
+      "use": "A row in a menu or popover list: control height, the end cap, hover and press washes, solid when selected. Add ps-cap, or ps-0 before a leading icon cell (icon size-8 p-1.5 -ms-px)."
     }
   ]
 }

@@ -18,6 +18,8 @@ Checks before any PR (AGENTS.md, After a change): npm run build; node tooling/ch
 
 Merging: once a PR is open, turn on auto-merge (squash) and subscribe to it. GitHub merges when the gates and lane checks pass. Merge only through auto-merge, never directly: the ruleset lets admins bypass it, and threads act with my account. A push after a review needs the review again. I don't approve or merge PRs; the hold label is how I stop one. A PR open for 48 hours gets merged, closed or split. Every PR adds its changelog entry as a file in changes/ and updates the route's CONTEXT.md or INDEX.md when a route, rule or file changes.
 
+Temporary exception to the Claude-only rule in AGENTS.md. Use SOL GPT 6.2 for independent reviews until Saturday, January 2, 2027 at 08:00 Pacific (16:00 UTC). Record a pass as `Review: pass (gpt-6.2-sol) <sha>`. The lane gate checks the time when it evaluates the PR. From the cutoff onward only the usual Claude models qualify. A posted status lasts until the next PR event.
+
 Reviews: "review with <model> and merge if good" means: run the review on that model (the reviewer agent, or that model if I name another), check against AGENTS.md, set "Review: pass (<model>) <sha>" only on a pass, and let auto-merge do the rest. Report scoped-out gaps as follow-ups, not fixes.
 
 Parallel work: at most 3 build threads at once, each on its own route. Two threads never edit the same files. A change to a shared contract (a component contract, the token lock, AGENTS.md rules, a schema) merges before anything builds on it. Before merging, merge main in and rerun those checks.

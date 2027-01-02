@@ -88,6 +88,22 @@ test("packed CSS agrees with the class, recipe and agent guides", t => {
       return JSON.parse(json);
     };
     const classes = manifest("classes"), recipes = manifest("nowind.recipes"), utilities = manifest("nowind");
+    const { linked } = manifest("theme.geometry");
+    const installed = path => JSON.parse(readFileSync(join(root, path), "utf8"));
+    const registry = installed("dist/manifests/tokens.registry.json");
+    assert.deepEqual(registry.themes.spacing, linked);
+    assert.deepEqual(JSON.parse(read("packages/catalogs/dist/components.manifest.json")).linked, linked);
+    assert.ok(installed("agents.json").rules.some(rule => rule.includes('data-spacing="linked"')));
+    const search = JSON.parse(read("site/shared/search.json"));
+    const reference = read("site/docs/reference.html");
+    assert.ok(reference.includes('id="linked"'));
+    for (const role of linked.roles) {
+      assert.ok(reference.includes(role.token), role.token);
+      assert.ok(search.some(([title, url]) => title.includes(role.token) && url === "docs/reference.html#linked"), role.token);
+      const record = registry.tokens.find(t => t.token === role.token);
+      assert.equal(record.linked.term, role.term);
+      assert.equal(record.linked.change, role.change);
+    }
     assert.deepEqual(classes.stylesheets, files);
     assert.deepEqual(utilities.setup.stylesheets, files);
     assert.deepEqual(utilities.setup.link, [files.core]);
@@ -328,6 +344,8 @@ function docFiles() {
 }
 
 function checkSections() {
+  const version = JSON.parse(read("packages/core/package.json")).version;
+  const css = read("packages/core/dist/nowind.min.css");
   const generated = docFiles().map(f => "site/docs/" + f);
   assert.ok(generated.includes("site/docs/guide.html"));
   const hand = readdirSync(join(stagedRoot(), "site")).filter(f => f.endsWith(".html")).map(f => "site/" + f);
@@ -350,10 +368,22 @@ function checkSections() {
     }
     if (!built) continue;
     const file = path.slice("site/docs/".length);
-    if (!/^[bcpw]-/.test(file)) continue;
+    if (!/^[bcpw]-/.test(file)) {
+      if (version === "1.12.0") {
+        for (const [, snippet] of html.matchAll(/<pre [^>]*><code>([\s\S]*?)<\/code>/g))
+          assert.doesNotMatch(snippet, /\bp[xse]-cap\b/, file + " copies an unreleased utility");
+      }
+      continue;
+    }
     const example = html.split('<section id="example"')[1];
     assert.ok(example?.includes('href="docs-home.html#start"'), file);
-    assert.match(example, /nowind-ui@[\d.]+\/dist\/nowind\.min\.css/, file);
+    const setup = example.split("</section>")[0];
+    if (version === "1.12.0" && setup.includes('href=&quot;https://nowind.nonoun.io/packages/core/dist/nowind.min.css&quot;')) {
+      assert.doesNotMatch(setup, /nowind-ui@1\.12\.0\/dist\/nowind\.min\.css/, file);
+      for (const edge of ["px-cap", "ps-cap", "pe-cap"]) assert.ok(css.includes("." + edge + "{"), file + " needs " + edge);
+    } else {
+      assert.ok(setup.includes("nowind-ui@" + version + "/dist/nowind.min.css"), file);
+    }
     for (const [, source] of example.matchAll(/<figure data-doc-code [^>]*>[\s\S]*?<pre [^>]*><code>([\s\S]*?)<\/code>/g)) {
       assert.ok(!source.includes("../../packages/"), file);
       if (source.includes("controls(document)")) assert.match(source, /@nowind-ui\/a2ui@[\d.]+\/dist\/js\/a2ui\.bundle\.js/, file);
@@ -501,6 +531,8 @@ test("Night Shift shares ticket artwork and copyable theme inputs with all eight
   const inputs = new Set(JSON.parse(read("packages/core/dist/manifests/tokens.registry.json")).tokens
     .filter(t => t.kind==="input").map(t => t.token));
   const ids = ["catnap","signal","moonpool","lunar-garden","moon-garden","hot-wax","relay-radio","relay"];
+  const transition = "@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}";
+  assert.ok(gallery.includes(transition));
   const plates = new Set();
   for (const id of ids) {
     const mono = read(base+"assets/"+id+"-mono.svg");
@@ -514,6 +546,9 @@ test("Night Shift shares ticket artwork and copyable theme inputs with all eight
     for (const [,token] of css.matchAll(/^  (--[\w-]+):/gm)) assert.ok(token.startsWith("--night-") || inputs.has(token),token);
     for (const page of ["index","lineup","visit","tickets","design-system"]) {
       const html = read(base+id+"/"+page+".html");
+      assert.ok(html.includes(transition), id + "/" + page);
+      assert.match(html, /class="pass [^"]*h-8 ps-0 pe-cap"[^>]*><span class="icon size-8 p-1.5 -ms-px"/);
+      assert.match(html, /class="cta [^"]*h-9 ps-cap pe-0"[^>]*>[^<]*<span class="icon size-9 p-2 -me-px"/);
       assert.ok(html.includes('href="theme.css"') && html.includes('content="noindex"'));
       assert.ok(html.includes('href="../'+id+'.zip"') && html.includes('href="design-system.html"'));
     }
@@ -521,6 +556,10 @@ test("Night Shift shares ticket artwork and copyable theme inputs with all eight
     assert.equal(archive.readUInt32LE(-22 + archive.length),0x06054b50);
     const system = read(base+id+"/design-system.html");
     assert.equal((system.match(/<iframe /g)||[]).length,3);
+    const edge = ".save > .icon{margin-inline-start:calc(-1 * var(--border-width))}";
+    assert.ok(read(base+"site.css").includes(edge));
+    assert.equal(system.split(edge).length - 1, 3, id);
+    assert.doesNotMatch(system, /style=(?:"|&quot;)margin-inline-start/);
     assert.ok(system.includes('download the five-page site') && system.includes(id+"-mono.svg"));
     assert.ok(archive.includes("assets/"+id+"-mono.svg"));
     assert.ok(archive.includes("assets/grain.svg") && archive.includes("assets/sky.svg"));

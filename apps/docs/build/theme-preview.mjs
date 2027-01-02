@@ -10,13 +10,13 @@ export const css = (tokens, selector = ":root") =>
 // A region can't change the root size its text steps read, so a size reaches them through the tiers' own offset.
 const inline = (tokens) => Object.entries(tokens).map(([k, v]) => `${k}: ${v}${k === "font-size" ? `; --tier-text: calc(${v} - 1rem)` : ""}`).join("; ");
 
-const button = "inline-flex items-center justify-center state border border-transparent cursor-pointer h-8 px-4 rounded-sm text-base font-medium";
+const button = "inline-flex items-center justify-center state border border-transparent cursor-pointer h-8 px-cap rounded-sm text-base font-medium";
 const badge = "inline-flex items-center w-fit h-6 shrink-0 rounded-full border text-sm font-medium whitespace-nowrap px-2";
 
 const screen = (lab) => `<div class="flex flex-col gap-4 p-md rounded-md border border-transparent bg-neutral-0">
                 <div class="flex flex-wrap items-center justify-between gap-3"><span class="text-2xl font-bold font-display tracking-tight fg-neutral-12">Team invites</span><span class="${badge} bg-accent-1-3${lab ? "" : " border-accent-1-6"} fg-accent-1-11"><span>3 waiting</span></span></div>
                 <p class="text-base fg-neutral-11">Invites expire after seven days. <span class="fg-accent-1-11 underline">See who joined</span></p>
-                <div class="flex items-center h-8 px-4 rounded-sm border${lab ? "" : " border-accent-1-8"} bg-neutral-a2 text-base fg-neutral-12">ada@example.com</div>
+                <div class="flex items-center h-8 px-cap rounded-sm border${lab ? "" : " border-accent-1-8"} bg-neutral-a2 text-base fg-neutral-12">ada@example.com</div>
                 <div class="flex flex-wrap gap-3"><button type="button" class="${button} bg-accent-1-9 fg-accent-1-contrast">Send invite</button><button type="button" class="${button} bg-neutral-12 fg-neutral-1">Copy link</button></div>
               </div>`;
 
@@ -66,14 +66,14 @@ const initial = THEMES[1];
 
 // Without JavaScript the initial preview and CSS still work.
 const well = (key, label, value) => `<label class="flex items-center gap-2 text-base"><input class="size-8 p-0 shrink-0 rounded-sm border border-neutral-6 bg-neutral-1 cursor-pointer" type="color" value="${value}" data-theme-input="${key}"><span>${label}</span></label>`;
-const slide = (key, label, min, max, value, unit) => `<label class="flex flex-col gap-1 text-sm"><span class="flex justify-between gap-3"><span>${label}</span><span class="fg-neutral-11 tabular-nums" data-theme-value="${key}">${value}${unit}</span></span><input class="w-full" type="range" min="${min}" max="${max}" value="${value}" data-theme-slide="${key}" data-unit="${unit}"></label>`;
+const slide = (key, label, min, max, value, unit) => `<label class="flex flex-col gap-2 text-sm"><span class="flex justify-between gap-3"><span>${label}</span><span class="fg-neutral-11 tabular-nums" data-theme-value="${key}">${value}${unit}</span></span><input class="w-full" type="range" min="${min}" max="${max}" value="${value}" data-theme-slide="${key}" data-unit="${unit}"></label>`;
 export const lab = () => [
   { html: `<div data-theme-lab hidden class="flex flex-col gap-4">
-            <div id="themes" class="flex flex-wrap gap-2" role="group" aria-label="Start from a theme">${THEMES.map((t) => `<button type="button" class="${button} bg-neutral-a3 fg-neutral-12 pressed:bg-neutral-12 pressed:fg-neutral-1" aria-pressed="${t === initial}" data-theme-pick="${t.id}">${t.name}</button>`).join("")}</div>
+            <div id="themes" class="flex flex-wrap gap-3" role="group" aria-label="Start from a theme">${THEMES.map((t) => `<button type="button" class="${button} bg-neutral-a3 fg-neutral-12 pressed:bg-neutral-12 pressed:fg-neutral-1" aria-pressed="${t === initial}" data-theme-pick="${t.id}">${t.name}</button>`).join("")}</div>
             <div class="flex flex-wrap gap-x-6 gap-y-3">${well("accent-light", "Accent, light", initial.spot)}${well("accent-dark", "Accent, dark", initial.spot)}${well("paper-light", "Paper, light", initial.light)}${well("paper-dark", "Paper, dark", initial.dark)}${well("ink-light", "Ink, light", initial.dark)}${well("ink-dark", "Ink, dark", initial.light)}</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3">
-              <label class="flex flex-col gap-1 text-sm"><span>Text font</span><select class="w-full" data-theme-font="body">${FONTS.map((f) => `<option value="${f.id}">${f.name}</option>`).join("")}</select></label>
-              <label class="flex flex-col gap-1 text-sm"><span>Headline font</span><select class="w-full" data-theme-font="display">${FONTS.map((f) => `<option value="${f.id}">${f.name}</option>`).join("")}</select></label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <label class="flex flex-col gap-2 text-sm"><span>Text font</span><select class="select-base w-full min-w-0 h-8 ps-cap pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base" data-theme-font="body">${FONTS.map((f) => `<option value="${f.id}">${f.name}</option>`).join("")}</select></label>
+              <label class="flex flex-col gap-2 text-sm"><span>Headline font</span><select class="select-base w-full min-w-0 h-8 ps-cap pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base" data-theme-font="display">${FONTS.map((f) => `<option value="${f.id}">${f.name}</option>`).join("")}</select></label>
               ${slide("size", "Size", 14, 20, 18, "px")}
               ${slide("corners", "Corners", 0, 8, 4, "")}
               ${slide("border", "Border", 1, 4, 1, "px")}

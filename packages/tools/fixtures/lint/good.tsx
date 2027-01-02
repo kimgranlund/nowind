@@ -22,10 +22,10 @@ export function Good({ tone, small, items, rest }: { tone: Tone; small: boolean;
           </div>
           <div>
             <label htmlFor="good-name" className="block text-sm font-medium">Name</label>
-            <input id="good-name" type="text" className="h-8 px-4 rounded-sm border border-transparent bg-neutral-a2 w-full" />
+            <input id="good-name" type="text" className="h-8 px-cap rounded-sm border border-transparent bg-neutral-a2 w-full" />
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" aria-pressed={on} onClick={() => setOn(!on)} className={clsx("inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11", "pressed:bg-accent-1-9 pressed:fg-accent-1-contrast text-base font-medium")}><span>Pin</span></button>
+            <button type="button" aria-pressed={on} onClick={() => setOn(!on)} className={clsx("inline-flex items-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11", "pressed:bg-accent-1-9 pressed:fg-accent-1-contrast text-base font-medium")}><span>Pin</span></button>
             <button type="submit" className="btn btn-primary"><span>Save</span></button>
             <button type="button" className="btn btn-sm btn-secondary"><span>Reset</span></button>
           </div>

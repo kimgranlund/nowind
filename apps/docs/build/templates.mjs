@@ -13,13 +13,13 @@ import { css as themeCSS, palettesOnly } from "./theme-preview.mjs";
 import { agentGuides } from "./guide-agents.mjs";
 import { runtimeGuides } from "./guide-runtime.mjs";
 
-import { brandMark, headerActions, homeSources } from "./home.mjs";
+import { brandMark, headerActions, homeSources, releasedMarkup } from "./home.mjs";
 import { SITE_MAP, site_map_main } from "./site-map.mjs";
 import { compositionRecord } from "./composition-reference.mjs";
 import { componentRecord } from "./component-record.mjs";
 import { article, markdown, variants } from "./component-reference.mjs";
 import { geometry, geometryScript } from "./component-geometry.mjs";
-import { picker } from "./component-picker.mjs";
+import { exampleStylesheet, picker } from "./component-picker.mjs";
 import { navigation } from "./component-nav.mjs";
 import { COMPONENTS, CONTROLS_SCRIPT, drawn, itemExamples } from "./component_docs.mjs";
 import { PATTERNS } from "./pattern_docs.mjs";
@@ -258,7 +258,7 @@ export function top(path) {
   <div data-home-wrap class="flex items-center py-4 mx-auto max-w-7xl">
     <a data-home-brand href="${rel("index.html", path)}" class="inline-flex items-center gap-1 sm:gap-2 fg-neutral-12 hover:fg-accent-1-11 transition-colors no-underline" aria-label="${brand}">${mark}<span class="font-display font-extrabold text-lg tracking-tight">${brand}</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-center gap-6 ms-8">${sections}</nav>
-    <div class="flex items-center ms-auto gap-1.5 sm:gap-1">
+    <div class="flex items-center ms-auto gap-1.5 sm:gap-3">
       ${actions(path)}
     </div>
   </div>
@@ -267,19 +267,19 @@ export function top(path) {
   <div class="flex flex-col gap-4">
   <div class="flex flex-col gap-1">
     <span class="fg-neutral-11">Theme</span>
-    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Theme"><button type="button" data-setting="theme" data-value="light" aria-pressed="false" class="grow inline-flex items-center justify-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><i class="icon ph ph-sun"></i><span>Light</span></button><button type="button" data-setting="theme" data-value="dark" aria-pressed="false" class="grow inline-flex items-center justify-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><i class="icon ph ph-moon"></i><span>Dark</span></button><button type="button" data-setting="theme" data-value="system" aria-pressed="false" class="grow inline-flex items-center justify-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><i class="icon ph ph-desktop"></i><span>System</span></button></div>
+    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Theme"><button type="button" data-setting="theme" data-value="light" aria-pressed="false" class="grow inline-flex items-center justify-center h-full ps-1 pe-cap gap-0.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><i class="icon ph ph-sun"></i><span>Light</span></button><button type="button" data-setting="theme" data-value="dark" aria-pressed="false" class="grow inline-flex items-center justify-center h-full ps-1 pe-cap gap-0.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><i class="icon ph ph-moon"></i><span>Dark</span></button><button type="button" data-setting="theme" data-value="system" aria-pressed="false" class="grow inline-flex items-center justify-center h-full ps-1 pe-cap gap-0.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><i class="icon ph ph-desktop"></i><span>System</span></button></div>
   </div>
   <div class="flex flex-col gap-1">
     <span class="fg-neutral-11">Base size</span>
-    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Base size"><button type="button" data-setting="size" data-value="12" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>12</span></button><button type="button" data-setting="size" data-value="14" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>14</span></button><button type="button" data-setting="size" data-value="16" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>16</span></button><button type="button" data-setting="size" data-value="18" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>18</span></button></div>
+    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Base size"><button type="button" data-setting="size" data-value="12" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-cap rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>12</span></button><button type="button" data-setting="size" data-value="14" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-cap rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>14</span></button><button type="button" data-setting="size" data-value="16" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-cap rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>16</span></button><button type="button" data-setting="size" data-value="18" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-cap rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>18</span></button></div>
   </div>
   <div class="flex flex-col gap-1">
     <span class="fg-neutral-11">Fluid scale</span>
-    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Fluid scale"><button type="button" data-setting="fluid" data-value="on" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>On</span></button><button type="button" data-setting="fluid" data-value="off" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Off</span></button></div>
+    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Fluid scale"><button type="button" data-setting="fluid" data-value="on" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-cap rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>On</span></button><button type="button" data-setting="fluid" data-value="off" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-cap rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Off</span></button></div>
   </div>
   <div class="flex flex-col gap-1">
     <span class="fg-neutral-11">Tier</span>
-    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Tier"><button type="button" data-setting="tier" data-value="product" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Product</span></button><button type="button" data-setting="tier" data-value="content" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Content</span></button><button type="button" data-setting="tier" data-value="brand" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Brand</span></button></div>
+    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Tier"><button type="button" data-setting="tier" data-value="product" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-cap rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Product</span></button><button type="button" data-setting="tier" data-value="content" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-cap rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Content</span></button><button type="button" data-setting="tier" data-value="brand" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-cap rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Brand</span></button></div>
   </div>
   </div>
 </div>
@@ -344,6 +344,10 @@ export function callout(kind, body_html) {
 // A copied example runs outside this repository. The preview keeps the local development build.
 function external(src) {
   return src.replaceAll('from "../../packages/a2ui/src/a2ui.js"', 'from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@__VERSION__/dist/js/a2ui.bundle.js"');
+}
+
+function guideCode(filename, lang, src) {
+  return code(filename, lang, lang === "HTML" ? releasedMarkup(src, VERSION) : src);
 }
 
 export function code(filename, lang, src) {
@@ -478,8 +482,8 @@ const PRICE_EXAMPLE = `<div class="flex flex-col gap-1">
 </div>`;
 
 const COLOR_BUTTONS = [
-  ["Neutral", '<button type="button" class="inline-flex items-center justify-center h-8 px-4 rounded-sm border border-transparent text-base font-medium bg-neutral-12 fg-neutral-1 state">Save</button>'],
-  ["Accent", '<button type="button" class="inline-flex items-center justify-center h-8 px-4 rounded-sm border border-transparent text-base font-medium bg-accent-1-9 fg-accent-1-contrast state">Save</button>'],
+  ["Neutral", '<button type="button" class="inline-flex items-center justify-center h-8 px-cap rounded-sm border border-transparent text-base font-medium bg-neutral-12 fg-neutral-1 state">Save</button>'],
+  ["Accent", '<button type="button" class="inline-flex items-center justify-center h-8 px-cap rounded-sm border border-transparent text-base font-medium bg-accent-1-9 fg-accent-1-contrast state">Save</button>'],
 ];
 
 const RESET_BUTTONS = [
@@ -551,8 +555,8 @@ export function radius_section() {
     }
   }
   const rows = find(gm).filter((x) => ((x["token"] ?? "").startsWith("--radius-") && x["token"].length <= 11)).map((x) => [`<code>rounded-${x["token"].slice(9)}</code>`, E(x["formula"]), E(x["use"])]);
-  return section("radius", "Radius and nesting", p(E(gm["nesting"])), table(["Class", "Value", "Use"], rows), code("nest.html", "HTML", `<div class="rounded-md p-inset border border-neutral-5 bg-neutral-1">
-  <button type="button" class="rounded-sm px-4 h-8 bg-neutral-3">Rename</button>
+  return section("radius", "Radius and nesting", p(E(gm["nesting"])), table(["Class", "Value", "Use"], rows), guideCode("nest.html", "HTML", `<div class="rounded-md p-inset border border-neutral-5 bg-neutral-1">
+  <button type="button" class="inline-flex items-center rounded-sm px-cap h-8 state border border-transparent text-base font-medium bg-neutral-3">Rename</button>
 </div>
 <div class="rounded-lg p-4 border border-transparent bg-neutral-1">
   <div class="rounded-inner bg-neutral-2 p-3">Project notes</div>
@@ -565,10 +569,49 @@ export function lengths_section() {
   return section("lengths", "Where each length goes", p("Choose the part you’re building, then read across for its height, padding, gap and corner radius."), table(["Part", "Identified by", "Height", "Padding", "Gap", "Corner"], rows), p(gc["rules"].map((r) => E(r)).join(" ")));
 }
 
+const linkedSpacing = _m("packages/core/src/theme/theme.geometry.manifest.json").linked;
+
+function linked_section() {
+  const action = `<button type="button"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2"/></svg><span>Add</span></button>`;
+  const demo = `<div class="flex flex-wrap gap-6">
+  <div class="space-y-2">
+    <p>Classic</p>
+    <div>${action}</div>
+  </div>
+  <div class="space-y-2" data-spacing="linked">
+    <p>Linked</p>
+    <div>${action}</div>
+  </div>
+  <div class="space-y-2" data-spacing="linked" style="--control-height-steps: 10">
+    <p>Linked, taller</p>
+    <div>${action}</div>
+  </div>
+</div>`;
+  return section("linked", "Linked control spacing",
+    p(E(linkedSpacing.migration)),
+    ...live("linked.html", demo),
+    subhead("Change one row"),
+    p("At a 16px base the classic button is 32px high with 4px between the SVG and label. Linked keeps the height and uses 8px for both the part gap and the padding inside each border. Ten steps give a 40px minimum height and 10px inside. Separate buttons stay 8px apart. Set <code>--layout-factor: 1.25</code> to give them 10px between buttons instead."),
+    code("toolbar.css", "CSS", `[role="toolbar"] {
+  --control-height-steps: 10;
+  --control-part-gap-units: 3;
+}`),
+    p("Here each gap inside a button grows to 15px. Remove the two declarations to follow the parent again. Keep <code>gap-2</code> when you mean exactly two text steps. Keep <code>h-8</code> and <code>px-4</code> for an explicit eight steps high and four on each side."),
+    subhead("Which part owns the space?"),
+    p("Put the glyph, optional prefix, label or value, suffix and trailing glyph in reading order. Omit an absent part. Each pair gets one gap. Use a separate menu button beside an input for a tag menu. In Text field, use the children slot for the action and keep the label outside the box."),
+    p("Use <code>--control-thirds: 1</code> to change only exposed text ends to (height + capped radius) ÷ 3. Set <code>--control-radius-units</code> to 0, 1.5 or 4 for square, rounded or pill corners. A named icon-only button centers its glyph in a square. Keep standalone icon sizes separate."),
+    p("In a classless form, use <code>--form-gap</code> between groups and <code>--label-gap</code> inside each pair. If the form has a direct label and field, a CSS <code>row-gap</code> adds to both distances between grid rows. Set <code>--form-gap: 0px</code> to use the CSS gap alone between groups. Wrapping each pair keeps its label and field in one grid row."),
+    subhead("Linked roles"),
+    p(E(linkedSpacing.scope)),
+    table(["Design term", "CSS", "Rule", "Scope", "Classic equivalent", "Migration"], linkedSpacing.roles.map((r) =>
+      [E(r.term), `<code>${E(r.token)}</code>`, E(r.unit), E(r.scope), r.classic ? `<code>${E(r.classic)}</code>` : "—", E(r.change)])),
+    p('Use <code>nowind find --control-part-gap --json</code> for the linked derivation, dependencies and scope. The token registry keeps the unconfigured value at the top level. See the <a href="' + E(linkedSpacing.decision) + '">shared examples</a>.'));
+}
+
 export function reference() {
   const art = [
         readingHead("Reference", "Page grid and shell", 'Give the main content more room than the sidebar, then stack them on a narrow screen. For a complete page with a sticky header, start with <a href="guide.html">Page layout</a>.',
-          [["grid","Grid"], ["spacing","Spacing"], ["tiers","Tiers"], ["radius","Corners"], ["lengths","Lengths"], ["breakpoints","Breakpoints"]]),
+          [["grid","Grid"], ["spacing","Spacing"], ["linked","Linked controls"], ["tiers","Tiers"], ["radius","Corners"], ["lengths","Lengths"], ["breakpoints","Breakpoints"]]),
         section("grid", "Page grid",
           p("Start with four columns and let both items span the full row. At 768px the grid switches to twelve columns. Content takes eight and Aside takes four."),
           ...requirements("", true),
@@ -597,6 +640,7 @@ export function reference() {
                 ["<code>w-1/4</code>", "An app shell's sidebar", "a quarter"],
                 ["<code>max-w-text</code>", "A reading column, a command palette", "68ch"],
             ], ["left", "left", "right"]), callout("note", `For spacing by purpose, look up <code>p-surface</code>, <code>gap-field</code> and <code>w-sidebar</code> in the <a href="roles.html">role class list</a>.`)),
+        linked_section(),
         section("tiers", "Tiers",
           p("Give a reading area larger text while the surrounding controls keep their size. Change <code>tier-content</code> to <code>tier-product</code> on the article. Its body text shrinks by 2px and its padding shrinks with it."),
           ...live("tier.html", `<article class="tier-content flex flex-col gap-6 py-8 max-w-text">
@@ -746,7 +790,7 @@ export function changelog(history = RELEASES) {
     section("breaking", "Breaking changes",
       p('Since 1.0, stable packages keep public names across minor releases. Appearance can change. The <a href="packages.html#packages">experimental packages</a> can also introduce breaking changes in a minor release.'),
       `<details class="group">
-          <summary class="flex items-center gap-1 cursor-pointer hover:fg-accent-1-11"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${breaking.length} entries marked “breaking”</summary>
+          <summary class="flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent cursor-pointer hover:fg-accent-1-11"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${breaking.length} entries marked “breaking”</summary>
           <ul role="list" class="flex flex-col gap-2 pt-3 max-w-text">${breaking.join("")}</ul>
         </details>`),
     section("pin", "Pin a release",
@@ -770,7 +814,7 @@ function readingHead(kicker, title, intro, sections, parent = null, actions = nu
             <span class="inline-flex items-center gap-1"><i aria-hidden="true" class="icon ph ph-arrow-down fg-accent-1-11"></i>On this page</span>
             ${links.slice(0, 8).join("\n            ")}
             ${links.length > 8 ? `<details class="group w-full">
-              <summary class="inline-flex items-center gap-1 py-2 cursor-pointer hover:fg-accent-1-11"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${links.length - 8} more</summary>
+              <summary class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent cursor-pointer hover:fg-accent-1-11"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${links.length - 8} more</summary>
               <div class="flex flex-wrap gap-x-5 gap-y-2">${links.slice(8).join("\n")}</div>
             </details>` : ""}
           </nav>`}
@@ -779,7 +823,7 @@ function readingHead(kicker, title, intro, sections, parent = null, actions = nu
 
 function optionalLink(label, file, link) {
   return `<details class="group">
-            <summary class="flex items-center gap-1 w-fit text-sm font-mono fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${label}</summary>
+            <summary class="flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent w-fit text-sm font-mono fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i aria-hidden="true" class="icon ph ph-caret-down p-0.5 transition group-open:rotate-180"></i>${label}</summary>
             <div class="pt-2 flex flex-col gap-2">${file === "head.html" ? '<p class="text-base">Add these styles to the <code>&lt;head&gt;</code> once. Paste the example into the body. <a href="docs-home.html#start">Get started</a></p>' : ""}${code(file, "HTML", link)}</div>
           </details>`;
 }
@@ -790,13 +834,13 @@ function comparison(filename, items, { frame = false } = {}) {
               ${markup}
             </div>`);
   return [`<div${frame ? " data-example" : ""} class="grid grid-cols-2 rounded-md overflow-hidden">${cells.join("")}</div>`,
-          code(filename, "HTML", items.map(([, markup]) => markup).join("\n"))];
+          guideCode(filename, "HTML", items.map(([, markup]) => markup).join("\n"))];
 }
 
 function featurePage({ slug, title, description, sections }) {
   const links = sections.map(({ id, title }) => [id, title]);
   const parts = sections.map(({ id, title, blocks }) => section(id, title, ...blocks.map(block =>
-    typeof block === "string" ? p(block) : block.html ? block.html : code(block.file, block.lang, block.source))));
+    typeof block === "string" ? p(block) : block.html ? block.html : guideCode(block.file, block.lang, block.source))));
   return doc_page(slug + ".html", title, [
     readingHead("Guides", title, description, links, ["docs-home.html", "Docs"]),
     ...parts,
@@ -1115,7 +1159,7 @@ ${rows_html.join("\n")}
   const coreCount = available.filter(k => pack_of(k) === "core").length;
   const choices = [["", "All", total], ["core", "Core", coreCount], ["roles", "Roles pack", total - coreCount]];
   const packButtons = choices.map(([pack, label, n]) =>
-    `<button type="button" data-filter-pack="${pack}" aria-pressed="${!pack}" class="inline-flex items-center justify-center h-8 px-4 rounded-sm border border-transparent text-base font-medium state pressed:bg-neutral-12 pressed:fg-neutral-1"><span>${label} ${n}</span></button>`).join("");
+    `<button type="button" data-filter-pack="${pack}" aria-pressed="${!pack}" class="inline-flex items-center justify-center h-8 px-cap rounded-sm border border-transparent text-base font-medium state pressed:bg-neutral-12 pressed:fg-neutral-1"><span>${label} ${n}</span></button>`).join("");
   const search = `<div id="filter" class="col-span-12 flex flex-col gap-3 pb-5">
           <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             ${picks.map(([k, label]) => `<a href="#${class_id(k)}">${label} · <code>${k}</code></a>`).join("\n            ")}
@@ -1123,10 +1167,10 @@ ${rows_html.join("\n")}
           ${role ? optionalLink("Link the roles pack", "roles.html", packLink("roles")) : ""}
           <div id="class-tools" hidden>
             <div class="flex flex-col gap-3">
-              ${role ? `<div role="group" aria-label="Stylesheet" class="flex flex-wrap gap-1">${packButtons}</div>` : ""}
-              <div class="flex flex-wrap items-center gap-2">
-                <input id="class-filter" aria-describedby="class-help" type="search" placeholder="Class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-neutral-5 hover:border-neutral-7 bg-neutral-2 text-base transition-colors">
-                <button type="button" hidden id="clear-filter" class="h-8 px-4 border border-transparent rounded-sm bg-neutral-3 state text-base font-medium">Clear</button>
+              ${role ? `<div role="group" aria-label="Stylesheet" class="flex flex-wrap gap-3">${packButtons}</div>` : ""}
+              <div class="flex flex-wrap items-center gap-3">
+                <input id="class-filter" aria-describedby="class-help" type="search" placeholder="Class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-cap rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-a2 text-base transition-colors">
+                <button type="button" hidden id="clear-filter" class="h-8 px-cap border border-transparent rounded-sm bg-neutral-3 state text-base font-medium">Clear</button>
                 <span id="class-count" data-all="${total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">${total} classes</span>
               </div>
               <p id="class-help" class="text-sm fg-neutral-11">Search with or without the leading dot. A dot by itself finds periods in names and CSS values.</p>
@@ -1291,7 +1335,7 @@ export function ground(html_) {
 export function live(name, html_, { role_demo = false, frame = "" } = {}) {
   return [...requirements(html_), `<div data-example${(role_demo ? " data-role-demo" : "")} class="${ground(html_)}${(frame ? " " + frame : "")}">
 ${html_}
-          </div>`, code(name, "HTML", html_)];
+          </div>`, guideCode(name, "HTML", html_)];
 }
 
 // A whole classless page, rendered in its own document (a page's main can't sit inside the docs page's main),
@@ -1301,7 +1345,7 @@ export function live_page(name, html_, height) {
   const srcdoc = doc.replaceAll("&", "&amp;").replaceAll(`"`, "&quot;");
   return [...requirements(html_), `<div class="rounded-md border border-neutral-5 overflow-hidden">
 <iframe title="${name}" class="block w-full border-0" height="${height}" srcdoc="${srcdoc}"></iframe>
-          </div>`, code(name, "HTML", html_)];
+          </div>`, guideCode(name, "HTML", html_)];
 }
 
 // Several snippets in one example, a section gap apart, each in a full-width block so it keeps its own width.
@@ -1341,10 +1385,10 @@ function _material_card(m) {
       ${label}
       <span class="block text-lg font-semibold">Invite your team</span>
     </div>
-    <input class="relief-field h-8 px-4 rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="name@example.com" aria-label="Email">
+    <input class="relief-field h-8 px-cap rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="name@example.com" aria-label="Email">
     <div class="flex flex-wrap gap-3">
-      <button class="relief-raised-solid inline-flex items-center h-8 px-4 rounded-sm border border-transparent bg-neutral-12 state fg-neutral-1 text-base font-medium cursor-pointer"><span>Invite</span></button>
-      <button class="relief-raised inline-flex items-center h-8 px-4 rounded-sm border bg-neutral-3 state fg-neutral-12 text-base font-medium cursor-pointer"><span>Later</span></button>
+      <button class="relief-raised-solid inline-flex items-center h-8 px-cap rounded-sm border border-transparent bg-neutral-12 state fg-neutral-1 text-base font-medium cursor-pointer"><span>Invite</span></button>
+      <button class="relief-raised inline-flex items-center h-8 px-cap rounded-sm border bg-neutral-3 state fg-neutral-12 text-base font-medium cursor-pointer"><span>Later</span></button>
     </div>
   </div>`;
 }
@@ -1356,16 +1400,16 @@ export const MATERIAL_DEMOS = {
 ` + ["flat", "physical", "frosted", "glass", "outline"].map((m) => _material_card(m)).join("\n") + "\n</div>\n</div>",
     "reliefs": `<div class="material-physical p-6 rounded-md relief-ground bg-neutral-1 border border-neutral-3 max-w-form space-y-4">
   <span class="block text-sm fg-neutral-11">relief-ground: the panel others sit on</span>
-  <input class="relief-field h-8 px-4 rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="relief-field: cut into the ground" aria-label="Field">
+  <input class="relief-field h-8 px-cap rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="relief-field: cut into the ground" aria-label="Field">
   <div class="flex flex-wrap gap-3">
-    <button class="relief-raised-solid inline-flex items-center h-8 px-4 rounded-sm border border-transparent bg-neutral-12 state fg-neutral-1 text-base font-medium cursor-pointer"><span>relief-raised-solid</span></button>
-    <button class="relief-raised inline-flex items-center h-8 px-4 rounded-sm border bg-neutral-3 state fg-neutral-12 text-base font-medium cursor-pointer"><span>relief-raised</span></button>
+    <button class="relief-raised-solid inline-flex items-center h-8 px-cap rounded-sm border border-transparent bg-neutral-12 state fg-neutral-1 text-base font-medium cursor-pointer"><span>relief-raised-solid</span></button>
+    <button class="relief-raised inline-flex items-center h-8 px-cap rounded-sm border bg-neutral-3 state fg-neutral-12 text-base font-medium cursor-pointer"><span>relief-raised</span></button>
   </div>
   <div class="relief-recessed flex flex-wrap items-center gap-1 p-inset rounded-sm border border-transparent bg-neutral-2">
-    <span class="relief-raised inline-flex items-center h-6 px-2.5 rounded-xs border bg-neutral-1 fg-neutral-12 text-sm"><span>relief-recessed: a tray</span></span>
-    <span class="relief-raised inline-flex items-center h-6 px-2.5 rounded-xs border bg-neutral-1 fg-neutral-12 text-sm"><span>holds raised parts</span></span>
+    <span class="relief-raised inline-flex items-center h-6 px-cap rounded-xs border bg-neutral-1 fg-neutral-12 text-sm"><span>relief-recessed: a tray</span></span>
+    <span class="relief-raised inline-flex items-center h-6 px-cap rounded-xs border bg-neutral-1 fg-neutral-12 text-sm"><span>holds raised parts</span></span>
   </div>
-  <span class="relief-etched flex items-center h-8 px-4 rounded-sm border border-transparent bg-neutral-2 fg-neutral-12 text-base"><span>relief-etched: a value shown in review</span></span>
+  <span class="relief-etched flex items-center h-8 px-cap rounded-sm border border-transparent bg-neutral-2 fg-neutral-12 text-base"><span>relief-etched: a value shown in review</span></span>
   <div class="relief-overlay p-4 rounded-md border border-transparent bg-neutral-1 fg-neutral-12 text-sm">relief-overlay: a menu, popover or dialog body, above the page</div>
 </div>`,
     "glass": `<div data-glass-slider class="flex flex-col gap-4 p-12 rounded-md bg-neutral-3 fg-neutral-7 bg-dots bg-dots-md">
@@ -1388,7 +1432,7 @@ export const RECIPE_DEMOS = [
   <button class="btn btn-soft"><span>Soft</span></button>
   <button class="btn btn-ghost"><span>Ghost</span></button>
   <button class="btn btn-danger ps-0"><i class="icon ph ph-trash size-8 p-1.5 -ms-px"></i><span>Delete</span></button>
-  <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
+  <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
 </div>`],
     ["sizes", "Sizes", "Keep the base class when you add a size, as in <code>btn btn-lg</code>, <code>icon-btn icon-btn-lg</code> and <code>field field-lg</code>. At a 16px base, the small, medium and large controls are 28, 32 and 36px tall. Omit the size for medium.",
      `<div class="flex flex-col gap-6">
@@ -1398,14 +1442,14 @@ export const RECIPE_DEMOS = [
     <button class="btn btn-lg btn-secondary"><span>Large</span></button>
   </div>
   <div class="flex flex-wrap items-center gap-3">
-    <button class="icon-btn icon-btn-sm btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
-    <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
-    <button class="icon-btn icon-btn-lg btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
+    <button class="icon-btn icon-btn-sm btn-secondary" aria-label="Settings"><i class="icon ph ph-gear size-7 p-1 -m-px" aria-hidden="true"></i></button>
+    <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+    <button class="icon-btn icon-btn-lg btn-secondary" aria-label="Settings"><i class="icon ph ph-gear size-9 p-2 -m-px" aria-hidden="true"></i></button>
   </div>
-  <div class="flex flex-col gap-3 max-w-form">
-    <div class="field field-sm px-3.5"><input aria-label="Small" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Small"></div>
-    <div class="field px-4"><input aria-label="Medium" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Medium"></div>
-    <div class="field field-lg px-4.5"><input aria-label="Large" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Large"></div>
+  <div class="flex flex-col gap-4 max-w-form">
+    <div class="field field-sm px-cap"><input aria-label="Small" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Small"></div>
+    <div class="field px-cap"><input aria-label="Medium" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Medium"></div>
+    <div class="field field-lg px-cap"><input aria-label="Large" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Large"></div>
   </div>
 </div>`],
     ["small", "Segments", "Place each <code>segment</code> inside a <code>segmented</code> group. Set <code>aria-pressed</code> to false on Day and true on Week. The solid fill moves to Week. Your app handles clicks and updates those attributes.",
@@ -1416,11 +1460,11 @@ export const RECIPE_DEMOS = [
     <button class="segment" aria-pressed="false"><span>Month</span></button>
   </div>
 </div>`],
-    ["fields", "Fields and badges", "Apply <code>field</code> to the box around the input. Use <code>px-4</code> around text or <code>ps-0 pe-4</code> with a leading icon. Wrap the badge text in a <code>span</code>.",
+    ["fields", "Fields and badges", "Apply <code>field</code> to the box around the input. Use <code>px-cap</code> around text or <code>ps-0 pe-cap</code> with a leading icon. Wrap the badge text in a <code>span</code>.",
      `<div class="flex flex-col gap-6 max-w-form">
   <div class="flex flex-col gap-2">
     <label for="cv-email" class="text-sm font-medium">Email</label>
-    <div class="field ps-0 pe-4">
+    <div class="field ps-0 pe-cap">
       <i class="icon ph ph-envelope-simple fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="cv-email" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="ada@example.com">
     </div>
@@ -1612,10 +1656,10 @@ export function states_page() {
 
 // ---------------------------------------------------------------- control layouts
 // Where a control's label goes. The same two fields are stacked, then side by side, so the two can be compared.
-const _FIELD = "flex items-center h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition";
+const _FIELD = "flex items-center h-8 px-cap rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition";
 const _INPUT = "grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12";
-const _SELECT = "select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base";
-const _BUTTON = "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer";
+const _SELECT = "select-base h-8 ps-cap pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base";
+const _BUTTON = "inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer";
 const _ZONES = "<option>Europe/Helsinki</option><option>Europe/London</option><option>America/New_York</option>";
 export const LAYOUT_DEMOS = {
     "stacked": `<div class="flex flex-col gap-4 max-w-form">
@@ -1653,7 +1697,7 @@ export const LAYOUT_DEMOS = {
   </div>
 </div>`,
     "row": `<div class="flex flex-wrap items-center gap-3">
-  <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input class="${_INPUT}" type="search" aria-label="Search projects" placeholder="Search projects"></div>
+  <div class="flex items-center gap-1 h-8 ps-0 pe-cap rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i><input class="${_INPUT}" type="search" aria-label="Search projects" placeholder="Search projects"></div>
   <select class="${_SELECT} w-fit" aria-label="Status"><option>Any status</option><option>Active</option><option>Archived</option></select>
   <button type="button" class="${_BUTTON}"><span>Export</span></button>
 </div>`,
@@ -1776,7 +1820,7 @@ function requirements(html, setup = false) {
   const deps = [];
   if (setup) {
     const title = icons.length ? "Setup · Nowind and Phosphor icons" : "Setup · Nowind stylesheet";
-    deps.push(optionalLink(title, "head.html", [coreLink, ...icons].join("\n")));
+    deps.push(optionalLink(title, "head.html", [exampleStylesheet(VERSION, html, coreLink), ...icons].join("\n")));
   } else if (icons.length) deps.push(optionalLink(icons.length === 1 ? "Phosphor icon stylesheet" : "Phosphor icon stylesheets", "icons.html", icons.join("\n")));
   if (html.includes("../../packages/a2ui/src/a2ui.js")) {
     deps.push(p("Keep the module script with this example. It loads the Nowind controls from the CDN."));
@@ -1810,7 +1854,7 @@ export function component_record(c) {
       };
     },
     related: slug => ({ name: ALT_NAME(slug), url: ALT_PAGE(slug) }),
-    setup: source => [coreLink, ...iconLinks(source)].join("\n"),
+    setup: source => [exampleStylesheet(VERSION, source, coreLink), ...iconLinks(source)].join("\n"),
     classes: html => classes_of(html).flatMap(name => {
       const base = name.split(":").at(-1);
       if (!referenceData.declarations.has(base)) return [];
@@ -1830,7 +1874,7 @@ export function composition_record(c, prefix) {
     drawn: Boolean(treeHTML && c.html.startsWith(treeHTML)),
     version: VERSION, prefix, folder, directory,
     source: _m("packages/patterns/" + folder + "/" + c.slug + ".json"), requirements, ground, code, external,
-    setup: html => [coreLink, ...iconLinks(html)].join("\n"),
+    setup: html => [exampleStylesheet(VERSION, html, coreLink), ...iconLinks(html)].join("\n"),
     related: slug => ({ name: ALT_NAME(slug), url: ALT_PAGE(slug) + "#example" }),
     classes: html => classes_of(html).map(name => {
       const base = name.split(":").at(-1);
@@ -1981,6 +2025,7 @@ export function main() {
   }
   // The search index: pages, section headings, components, patterns, widgets, blocks and classes. Rows are [title, url, kind, detail], urls relative to site/.
   const rows = SECTIONS.flatMap(([sec, pages]) => pages.map(([pp, label]) => [(TITLES[pp] ?? label), pp, "Page", sec]));
+  for (const role of linkedSpacing.roles) rows.push([role.term + " " + role.token, "docs/reference.html#linked", "Section", "Linked control spacing"]);
   rows.push([TITLES[SITE_MAP], SITE_MAP, "Page", "Docs"]);
   for (const c of COMPONENTS) {
     rows.push([c["name"], `docs/c-${c["slug"]}.html`, "Component", unescape(c["summary"].replace(/<[^>]+>/g, ""))]);
@@ -2011,6 +2056,7 @@ export function main() {
   // The component manifest: each component's contract as data, from the same source as its pages.
   const comp = {"file": "site/docs/c-*.html", "generated": "apps/docs/build/templates.mjs from apps/docs/build/component_docs.mjs",
             "description": `Every component, pattern, block and widget Nowind documents. Each entry gives its page, purpose, usage guidance and example classes. Patterns, blocks and widgets list their components. Blocks also list their patterns. The since field names the first release or says unreleased. The scripted flag means an example contains a script. The controls flag means the primary example imports the A2UI controls helper. A local script alone does not require that helper. The recipes field lists recipes (${packFiles.recipes}) that can replace a complete set of classes on an element. Examples use regular classes only.`,
+            "linked": linkedSpacing,
             "components": BY_GROUP.map(c => catalog.get(c.slug)),
             "patterns": PATTERNS.map((x) => ({"slug": x["slug"], "name": x["name"], "group": x["group"], "page": `site/docs/p-${x["slug"]}.html`,
                           "summary": unescape(x["summary"].replace(/<[^>]+>/g, "")),

@@ -39,7 +39,7 @@ function theme([id, paper, ink, spot, shape, weight, width, alt, story, act, lea
   --accent-1-contrast: ${onSpot};
   --font-heading: ${display};
   --border-width: ${width}px;
-  --button-radius: ${shape};
+  --button-radius: ${shape === "0" ? "0px" : shape};
   --button-bg: var(--neutral-12);
   --button-fg: ${reverse};
   --button-bg-hover: var(--accent-1-9);
