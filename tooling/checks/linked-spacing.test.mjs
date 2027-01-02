@@ -1037,7 +1037,11 @@ test("A viewport and a query container can independently hide opposite icons", a
   const html = `<!doctype html><html data-spacing="linked" style="--fluid:0"><style>${read(core + "/nowind.all.min.css")}</style>
     <main class="scope" style="font-size:16px;--control-height-steps:10;--control-thirds:1">
       <button id="text">Save</button>
-      <div class="@container"><button>${parts}</button><a class="btn">${parts}</a></div>
+      <div class="@container">
+        <button>${parts}</button><a class="btn">${parts}</a>
+        <button id="badge"><svg class="md:hidden"></svg><span class="@md:hidden">New</span><span>Save</span></button>
+        <button class="btn" aria-label="Save" id="swap"><svg class="hidden @md:block"></svg><span class="md:hidden">Save</span><span class="hidden md:block @md:hidden">Save</span></button>
+      </div>
       <button class="@container justify-start"><svg class="@md:hidden"></svg><span>Save</span></button>
     </main>`;
   await browser(html, async send => {
@@ -1046,21 +1050,31 @@ test("A viewport and a query container can independently hide opposite icons", a
       for (const width of [760, 820]) {
         await send("Emulation.setDeviceMetricsOverride", { width, height: 700, deviceScaleFactor: 1, mobile: false });
         for (const size of [400, 520, 400]) {
-          const { text, controls, inset } = await evaluate(`(() => {
+          const { text, controls, measured, badge, widthOnly } = await evaluate(`(() => {
             document.documentElement.dir = "${dir}";
             const [wrapper, self] = document.querySelectorAll('[class~="@container"]');
             wrapper.style.width = self.style.width = "${size}px";
-            const controls = [...wrapper.children].map(el => {
+            const controls = [...wrapper.children].slice(0, 2).map(el => {
               const s = getComputedStyle(el);
               return [s.paddingInlineStart, s.paddingInlineEnd];
             });
-            const part = [...self.children].find(el => el.getClientRects().length).getBoundingClientRect();
-            const box = self.getBoundingClientRect();
-            const inset = ("${dir}" === "ltr" ? part.left - box.left : box.right - part.right) - parseFloat(getComputedStyle(self).borderInlineStartWidth);
-            return { controls, text: getComputedStyle(document.querySelector("#text")).paddingInlineStart, inset };
+            const badge = getComputedStyle(document.querySelector("#badge")).paddingInlineStart;
+            const widthOnly = document.querySelector("#swap").offsetWidth;
+            const measured = ["", "px-4", "ps-4", "md:px-4"].map(cls => {
+              self.className = "@container justify-start " + cls;
+              const part = [...self.children].find(el => el.getClientRects().length).getBoundingClientRect();
+              const box = self.getBoundingClientRect();
+              return ("${dir}" === "ltr" ? part.left - box.left : box.right - part.right) - parseFloat(getComputedStyle(self).borderInlineStartWidth);
+            });
+            return { controls, text: getComputedStyle(document.querySelector("#text")).paddingInlineStart, measured, badge, widthOnly };
           })()`);
           for (const sides of controls) assert.deepEqual(sides, [width === 820 ? text : "10px", size === 520 ? text : "10px"]);
-          assert.ok(Math.abs(inset - (size === 520 ? parseFloat(text) : 10)) < 0.1, "container's own inset " + inset);
+          assert.equal(badge, width === 820 ? text : "10px");
+          if (size === 520 && width === 820) assert.equal(widthOnly, 40);
+          else assert.ok(widthOnly > 40);
+          const automatic = size === 520 ? parseFloat(text) : 10;
+          const expected = [automatic, 16, 16, width === 820 ? 16 : automatic];
+          measured.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) < 0.1, "container's own inset " + value + " expected " + expected[i]));
         }
       }
     }
