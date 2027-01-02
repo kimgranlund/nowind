@@ -7,7 +7,11 @@ const scope = (rules) => `@scope ([data-spacing="linked"]) {\n${rules.map((r) =>
 const localSize = (name) => `--control-height: var(--${name}-height, calc(var(--control-height-steps) * var(--step))); --_linked-radius: var(--${name}-radius, calc(var(--control-radius-units) * var(--control-unit))); --control-radius: clamp(0px, var(--_linked-radius), var(--control-height) / 2)`;
 // As with the native defaults, an explicit axis or square size wins
 // over the linked minimum. Rendered controls own their classic stacks.
-const unsized = axis => `:where(:not([class^="${axis}-"], [class*=" ${axis}-"], [class^="size-"], [class*=" size-"]))`;
+// Match a utility at any HTML class boundary, including formatted markup.
+// Full six-digit escapes survive whitespace folding in CSS minifiers.
+export const classPrefix = prefix => ["", " ", "\\000009", "\\00000a", "\\00000c", "\\00000d"]
+  .map(space => `[class${space ? "*" : "^"}="${space}${prefix}-"]`).join(", ");
+const unsized = axis => `:where(:not(${classPrefix(axis)}, ${classPrefix("size")}))`;
 const edge = ':is(.icon, svg, [data-nw-control="nested"])';
 
 // Preserve the reset's six-line minimum only when the author omitted rows.
@@ -45,30 +49,33 @@ function responsiveEnds([media, container]) {
   // Keep the responsive selectors out of purged sheets that need none.
   const hides = [media, container].flatMap(q => conditions(q, ".hidden").map(c => c.variants[0]));
   const mask = `:where(:has(> :is(.hidden, ${hides.join(", ")})))`;
-  const responsive = hidden => scope(ends(hidden).map(rule => mask + rule));
+  const self = `:where(${container.selector("@container")})`;
+  const responsive = hidden => scope(ends(hidden).map(rule => mask + rule).concat([
+    // A container can query its own width only on its children. Apply the
+    // same visibility filter there, including siblings hidden by either query.
+    `${mask}${self} > :where(${edge}) { --_self-start: initial; --_self-end: initial; }`,
+    ...["start", "end"].map((side, i) =>
+      `${mask}${self} > :where(${edge}:nth-${i ? "last-" : ""}child(1 of :not([hidden], ${hidden}))) { --_self-${side}: var(--_delta-${side}, 0px); }`),
+  ]));
   const within = hidden => conditions(container, hidden).map(c => wrap(c.query, responsive(c.hidden))).join("\n");
-  const rules = [within(".hidden")];
+  const rules = [responsive(".hidden"), within(".hidden")];
   for (const m of conditions(media, ".hidden")) {
     rules.push(wrap(m.query, responsive(m.hidden) + "\n" + within(m.hidden)));
   }
 
-  // A size container cannot query itself. Its own visible glyph carries
-  // the adjustment unless the author supplied padding for that side.
-  const own = `:where(${container.selector("@container")}:is(button, a, [data-nw-control]))`;
-  const dynamicIcon = `${edge}:is(${conditions(container, ".hidden").flatMap(c => c.variants).join(", ")})`;
-  rules.push(scope(["start", "end"].flatMap((side, i) => {
-    const part = `${dynamicIcon}:${i ? "last" : "first"}-child:not(:only-child)`;
-    const automatic = ["p", "px", i ? "pe" : "ps"].map(prefix =>
-      `[class^="${prefix}-"], [class*=" ${prefix}-"]`).join(", ");
-    return [
-      `${own}:where(:has(> ${part})) { --_edge-${side}: initial; }`,
-      `${own}:where(:not(${automatic})) > :where(${part}) { --_self-${side}: calc(var(--control-icon-padding) - var(--button-padding, var(--control-side-padding))); }`,
-    ];
-  })));
+  // On the query container keep the text inset. A visible glyph at an
+  // exposed end moves by the difference unless a utility sets that edge.
+  const variants = conditions(container, ".hidden").flatMap(c => c.variants);
+  const own = `${self}:where(:is(button, a, [data-nw-control]):has(> :is(${variants.join(", ")})))`;
+  const padding = prefix => [prefix + "p", prefix + "px"].map(classPrefix).join(", ");
+  rules.push(scope([
+    `${own} { --_edge-start: initial; --_edge-end: initial; --_delta-start: initial; --_delta-end: initial; }`,
+    ...["start", "end"].map((side, i) =>
+      `${own}:where(:not(${padding("")}, ${classPrefix(i ? "pe" : "ps")})) { --_delta-${side}: calc(var(--control-icon-padding) - var(--button-padding, var(--control-side-padding))); }`),
+  ]));
   for (const [name, width] of media.sizes) {
-    const padding = ["p", "px"].map(prefix => `[class^="${name}:${prefix}-"], [class*=" ${name}:${prefix}-"]`).join(", ");
     rules.push(wrap(`@media (min-width: ${width}px)`, scope([
-      `${own}:where(${padding}) > :where(${edge}) { --_self-start: initial; --_self-end: initial; }`,
+      `${self}:where(${padding(name + ":")}) { --_delta-start: initial; --_delta-end: initial; }`,
     ])));
   }
   return rules.join("\n");
@@ -90,6 +97,7 @@ export function linkedDefaults(buttons, fields, queries) {
     // The reset sets its own reading line on body, even under a linked html.
     ':where([data-spacing="linked"], body, .scope, .tier-product, .tier-content, .tier-brand) { line-height: var(--body-line); }',
     `${button} { ${localSize("button")}; ${insets("var(--button-padding, var(--control-side-padding))")}; gap: var(--button-gap, var(--control-part-gap)); border-radius: var(--button-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); white-space: normal; overflow-wrap: anywhere; }`,
+    ':where(button, a, [data-nw-control], [data-nw-joined], [data-nw-layout], [data-nw-field], [role="toolbar"], [class*="gap-"]) { --_responsive-x: initial; --_responsive-y: initial; }',
     ...ends(".hidden"),
     `${button}:where([aria-label], [aria-labelledby]) { inline-size: auto; flex: var(--_square-flex, revert-layer); }`,
     `${button}:where([aria-label], [aria-labelledby])${unsized("w")} { min-inline-size: var(--_square-min, revert-layer); }`,

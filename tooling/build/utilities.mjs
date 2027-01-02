@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { loadContracts } from "../checks/contracts.mjs";
-import { linkedDefaults, linkedIcons, linkedControls } from "./linked.mjs";
+import { classPrefix, linkedDefaults, linkedIcons, linkedControls } from "./linked.mjs";
 import { packStyles } from "./packages.mjs";
 import { partClasses, withDefaults } from "../../packages/components/lib/render.mjs";
 import { dirname, join } from "node:path";
@@ -625,7 +625,7 @@ const TEXT_INPUT = 'input:not([type="checkbox"], [type="radio"], [type="range"],
 const BUTTONS = 'button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]';  // a select's own button belongs to the select
 // A control whose classes size it (h-8, min-h-6, size-8, h-full, a recipe) takes no default height, so a default never
 // outgrows its own; nor does an input drawn bare inside a field box (p-0 or border-0). Any other control keeps one.
-const HAS_HEIGHT = ['[class^="h-"]', '[class*=" h-"]', '[class*="min-h-"]', '[class*="size-"]', '[class*="btn"]', '[class*="segment"]', '[class*="field"]', '[class~="tab"]', '[class~="menu-item"]', '[class~="select"]', '[class~="select-sm"]', '[class~="select-lg"]'].join(", ");
+const HAS_HEIGHT = [classPrefix("h"), '[class*="min-h-"]', '[class*="size-"]', '[class*="btn"]', '[class*="segment"]', '[class*="field"]', '[class~="tab"]', '[class~="menu-item"]', '[class~="select"]', '[class~="select-sm"]', '[class~="select-lg"]'].join(", ");
 const BARE_INPUT = ['[class~="p-0"]', '[class~="border-0"]'].join(", ");
 // What a person presses, sets or reads as a name takes the control face; a paragraph inside one keeps the body's.
 // A link at a control's height is a button to look at, so it takes the control face too; a link in text keeps the text's.
@@ -1270,16 +1270,26 @@ for (const [prefix, pre, hoverOnly, post = ""] of GROUP_VARIANTS) {
   for (const c of GROUP_CLASSES) out.push(`  ${hoverOnly ? "  " : ""}${pre}.${esc(`${prefix}:${c}`)}${post} { ${D.get(c)}; }`);
   if (hoverOnly) out.push("  }");
 }
+// The geometry audit needs the winning gap, including query conditions,
+// source order and the axis. Let the cascade resolve it alongside the utility.
+const layoutRule = (prefix, name) => {
+  const decl = D.get(name);
+  const gap = /^(?:(row|column)-)?gap: (.+)$/.exec(decl);
+  if (!gap) return rule(prefix + ":" + name, decl);
+  const x = gap[1] === "row" ? "" : `; --_responsive-x: ${gap[2]}`;
+  const y = gap[1] === "column" ? "" : `; --_responsive-y: ${gap[2]}`;
+  return rule(prefix + ":" + name, decl + x + y);
+};
 for (const [bp, w] of BREAKPOINTS) {
   out.push(`  @media (min-width: ${w}px) {`);
-  for (const c of LAYOUT) out.push(`  ${rule(`${bp}:${c}`, D.get(c))}`);
+  for (const c of LAYOUT) out.push(`  ${layoutRule(bp, c)}`);
   out.push("  }");
 }
 // Container queries (Tailwind v4 names): @container marks a query container; @sm: to @2xl: apply a layout class when
 // the nearest one is at least that wide, so a component adapts to its slot, not the window.
 for (const [cq, w] of CONTAINERS) {
   out.push(`  @container (min-width: ${w}px) {`);
-  for (const c of CQ_LAYOUT) out.push(`  ${rule(`@${cq}:${c}`, D.get(c))}`);
+  for (const c of CQ_LAYOUT) out.push(`  ${layoutRule("@" + cq, c)}`);
   out.push("  }");
 }
 // Scroll-state queries: a child of a scroll-state container (a sticky bar, a snap target) changes when the container
