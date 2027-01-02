@@ -423,7 +423,12 @@ async function interactions(catalog, runtime) {
 // against its ancestor. Each wrong value previously fooled the audit.
 function contextualGaps() {
   const errors = [];
+  // Only exercise this fixture during repeated measurements. The full
+  // profile was checked above and is restored before interaction checks.
+  const profile = document.querySelector("#profile");
+  profile.removeAttribute("data-spacing");
   const region = document.createElement("section");
+
   region.id = "gap-context";
   region.dataset.spacing = "linked";
   region.style.cssText = "container-type:size;width:400px;height:300px";
@@ -576,9 +581,40 @@ function contextualGaps() {
     nested.style.removeProperty("row-gap");
     delete wrapper.dataset.a2uiNode;
   }
+  nested.remove();
+  stack.remove();
+  // The audit must sample the linked layout, even when declarations on a
+  // part or the control win over animations and when a forced gap resizes it.
+  const parts = [...link.children];
+  const drift = (expected, wrong, name) => {
+    const read = () => {
+      const [a, b] = parts.map(part => part.getBoundingClientRect());
+      return Math.max(a.left - b.right, b.left - a.right);
+    };
+    if (Math.abs(read() - expected) > 0.1 || audit().length) errors.push([region.dir, name, read(), findings()]);
+    link.style.setProperty("column-gap", wrong + "px", "important");
+    if (Math.abs(read() - wrong) > 0.1 || !audit().some(x => x.detail.includes("want " + expected.toFixed(2) + "px"))) {
+      errors.push([region.dir, name, "missed drift", read(), findings()]);
+    }
+    link.style.removeProperty("column-gap");
+    if (audit().length || Math.abs(read() - expected) > 0.1) errors.push([region.dir, name, "reset", findings()]);
+  };
+  for (const part of parts) part.style.cssText = "inline-size:45px;flex:none";
+  for (const dir of ["ltr", "rtl"]) {
+    region.dir = dir;
+    link.style.cssText = "display:inline-flex;inline-size:auto;padding:0;justify-content:start;--button-gap:25%";
+    drift(22.5, 30, "intrinsic button");
+    for (const part of parts) part.style.setProperty("margin", "0", "important");
+    drift(22.5, 30, "locked margins");
+    for (const part of parts) part.style.removeProperty("margin");
+    link.style.cssText = "inline-size:220px;justify-content:start;font-size:20px;--button-gap:1em;offset-distance:0px !important";
+    drift(20, 0, "locked offset");
+    link.style.removeProperty("offset-distance");
+  }
   observer.disconnect();
   css.remove();
   region.remove();
+  profile.dataset.spacing = "linked";
   return errors;
 }
 
