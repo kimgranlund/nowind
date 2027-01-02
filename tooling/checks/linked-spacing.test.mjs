@@ -816,6 +816,16 @@ test("Linked Select options match the local field height and corner at every siz
         }
       };
       await openAll(48, "11px", "16px", "20px");
+      for (const thirds of [0, 1]) {
+        const padding = await evaluate(`(() => {
+          document.querySelector("main").style.setProperty("--control-thirds", "${thirds}");
+          return [...document.querySelectorAll("select")].map(el => [
+            getComputedStyle(el).paddingInlineStart, ...[...el.options].map(o => getComputedStyle(o).paddingInlineEnd)
+          ]);
+        })()`);
+        for (const [start, ...ends] of padding) assert.deepEqual(ends, [start, start]);
+      }
+      await evaluate('document.querySelector("main").style.removeProperty("--control-thirds")');
       await evaluate('document.querySelector("main").style.removeProperty("--field-radius")');
       assert.deepEqual(await closed(), classic.map(() => [48, "9px", "48px", "9px"]));
       await evaluate('document.querySelector("main").style.cssText = "font-size:20px;--field-height:3em;--field-radius:.55em;--label-line:1.125"');
@@ -948,20 +958,28 @@ test("Local reading lines and wrapping affix gaps follow the linked region", asy
         const tags = document.querySelector('[data-nw-control="tags"] > input');
         const inset = [getComputedStyle(tags).marginInlineStart, getComputedStyle(tags).textIndent];
         const normal = drift();
+        box.style.minBlockSize = "140px";
+        box.firstElementChild.style.alignSelf = "flex-start";
+        input.style.alignSelf = "flex-end";
+        const separated = input.getBoundingClientRect().top >= box.firstElementChild.getBoundingClientRect().bottom;
+        const clean = drift();
         input.style.marginInlineStart = "4px";
         const forced = drift();
         input.style.marginInlineStart = "";
+        box.style.minBlockSize = box.firstElementChild.style.alignSelf = input.style.alignSelf = "";
         box.style.inlineSize = "96px";
         const wrapped = input.getBoundingClientRect().top >= box.firstElementChild.getBoundingClientRect().bottom;
         const narrow = drift();
         box.style.inlineSize = "";
         delete root.dataset.spacing;
-        return { classic, linked, restored: lines(), inset, normal, forced, wrapped, narrow };
+        return { classic, linked, restored: lines(), inset, normal, separated, clean, forced, wrapped, narrow };
       })()`);
       assert.deepEqual(measured.linked, Array(2 * scopes.length).fill("40px"));
       assert.deepEqual(measured.restored, measured.classic);
       assert.deepEqual(measured.inset, ["0px", "0px"]);
       assert.deepEqual(measured.normal, []);
+      assert.ok(measured.separated);
+      assert.deepEqual(measured.clean, []);
       assert.deepEqual(measured.forced, ["--control-part-gap: 14.00px (want 10.00px)"]);
       assert.equal(measured.wrapped, true);
       assert.deepEqual(measured.narrow, []);
@@ -977,7 +995,7 @@ test("Linked padding tracks responsive edge icons across breakpoints in both dir
     const html = `<!doctype html><html data-spacing="linked" style="--fluid:0"><style>${sheets}</style>
       <main class="scope" style="font-size:16px;--control-height-steps:10;--control-thirds:1">
         ${examples.join("")}<button id="text"><span>Save</span></button>
-        <button id="named" aria-label="Save"><svg></svg><span class="md:hidden lg:flex">Save</span></button>
+        <button id="named" class="btn" aria-label="Save"><svg></svg><span class="md:hidden lg:flex">Save</span></button>
         <button class="px-1">${parts}</button>
         <div style="container-type:inline-size"><button><svg class="@md:hidden"></svg><span>Save</span></button></div>
       </main>`;
@@ -986,7 +1004,7 @@ test("Linked padding tracks responsive edge icons across breakpoints in both dir
       for (const dir of ["ltr", "rtl"]) {
         for (const width of [760, 820, 1100, 760]) {
           await send("Emulation.setDeviceMetricsOverride", { width, height: 700, deviceScaleFactor: 1, mobile: false });
-          const { sides, text, container } = await evaluate(`(() => {
+          const { sides, text, container, size } = await evaluate(`(() => {
             document.documentElement.dir = "${dir}";
             const sides = [...document.querySelectorAll("main > *")].map(e => {
               const c = getComputedStyle(e);
@@ -997,10 +1015,13 @@ test("Linked padding tracks responsive edge icons across breakpoints in both dir
               wrapper.style.width = w + "px";
               return getComputedStyle(wrapper.firstElementChild).paddingInlineStart;
             });
-            return { sides, text: getComputedStyle(document.querySelector("#text")).paddingInlineStart, container };
+            const size = document.querySelector("#named").offsetWidth;
+            return { sides, text: getComputedStyle(document.querySelector("#text")).paddingInlineStart, container, size };
           })()`);
           const expected = width === 820 ? [text, "10px"] : ["10px", text];
           assert.notEqual(text, "10px");
+          if (width === 820) assert.equal(size, 40);
+          else assert.ok(size > 40);
           assert.deepEqual(sides.slice(0, 3), examples.map(() => expected), css + " " + dir + " " + width);
           assert.deepEqual(sides[4], width === 820 ? ["0px", "0px"] : ["10px", text]);
           assert.deepEqual(sides[5], ["4px", "4px"]);
@@ -1009,4 +1030,39 @@ test("Linked padding tracks responsive edge icons across breakpoints in both dir
       }
     });
   }
+});
+
+test("A viewport and a query container can independently hide opposite icons", async () => {
+  const parts = '<svg class="md:hidden"></svg><span>Save</span><svg class="@md:hidden"></svg>';
+  const html = `<!doctype html><html data-spacing="linked" style="--fluid:0"><style>${read(core + "/nowind.all.min.css")}</style>
+    <main class="scope" style="font-size:16px;--control-height-steps:10;--control-thirds:1">
+      <button id="text">Save</button>
+      <div class="@container"><button>${parts}</button><a class="btn">${parts}</a></div>
+      <button class="@container justify-start"><svg class="@md:hidden"></svg><span>Save</span></button>
+    </main>`;
+  await browser(html, async send => {
+    const { evaluate } = pickerTools(send);
+    for (const dir of ["ltr", "rtl"]) {
+      for (const width of [760, 820]) {
+        await send("Emulation.setDeviceMetricsOverride", { width, height: 700, deviceScaleFactor: 1, mobile: false });
+        for (const size of [400, 520, 400]) {
+          const { text, controls, inset } = await evaluate(`(() => {
+            document.documentElement.dir = "${dir}";
+            const [wrapper, self] = document.querySelectorAll('[class~="@container"]');
+            wrapper.style.width = self.style.width = "${size}px";
+            const controls = [...wrapper.children].map(el => {
+              const s = getComputedStyle(el);
+              return [s.paddingInlineStart, s.paddingInlineEnd];
+            });
+            const part = [...self.children].find(el => el.getClientRects().length).getBoundingClientRect();
+            const box = self.getBoundingClientRect();
+            const inset = ("${dir}" === "ltr" ? part.left - box.left : box.right - part.right) - parseFloat(getComputedStyle(self).borderInlineStartWidth);
+            return { controls, text: getComputedStyle(document.querySelector("#text")).paddingInlineStart, inset };
+          })()`);
+          for (const sides of controls) assert.deepEqual(sides, [width === 820 ? text : "10px", size === 520 ? text : "10px"]);
+          assert.ok(Math.abs(inset - (size === 520 ? parseFloat(text) : 10)) < 0.1, "container's own inset " + inset);
+        }
+      }
+    }
+  });
 });

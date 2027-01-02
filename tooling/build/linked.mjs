@@ -15,19 +15,30 @@ const rowlessMinimum = (box) => `${box}:where(:not([rows])) { min-block-size: ma
 
 // Compute both edges once in defaults. Each layer supplies its own fallback
 // for a text edge. Reset the private properties on every nested control.
-function ends(hidden, trigger = "") {
+function ends(hidden, changed = "") {
   // Core knows markup and part hooks. Only the recipe pack names recipes.
-  const box = `:where(button, a, [data-nw-control], :has(> input, > ${edge}))${trigger}`;
+  const box = `:where(button, a, [data-nw-control], :has(> input, > ${edge}))`;
   const visible = `:not([hidden], ${hidden})`;
-  const named = `${box}:where(button:is([aria-label], [aria-labelledby]))`;
+  const affected = changed ? `:where(:has(> ${changed}))` : "";
+  const named = `${box}${affected}:where(button:is([aria-label], [aria-labelledby]))`;
   const single = `${named}:where(:has(> :is(i, .icon, svg)${visible}):not(:has(> ${visible} ~ ${visible})))`;
+  const side = (name, nth, opposite) => {
+    // A change confined to the far end must not reset this end. In particular,
+    // a container query can hide one glyph while a viewport rule hides the other.
+    const local = changed ? `:where(:has(> ${changed}:not(:${opposite}-child), > ${changed}:only-child))` : "";
+    const target = box + local;
+    return [
+      `${target} { --_edge-${name}: initial; }`,
+      `${target}:where(:has(> ${edge}${visible}:${nth}(1 of ${visible}))) { --_edge-${name}: var(--control-icon-padding); }`,
+    ];
+  };
   return [
-    `${box} { --_edge-start: initial; --_edge-end: initial; }`,
-    `${box}:where(:has(> ${edge}${visible}:nth-child(1 of ${visible}))) { --_edge-start: var(--control-icon-padding); }`,
-    `${box}:where(:has(> ${edge}${visible}:nth-last-child(1 of ${visible}))) { --_edge-end: var(--control-icon-padding); }`,
-    ...(trigger ? [`${named} { inline-size: auto; min-inline-size: revert-layer; flex: revert-layer; }`] : []),
-    `${single} { --_edge-start: 0px; --_edge-end: 0px; inline-size: auto; flex: none; }`,
-    `${single}${unsized("w")} { min-inline-size: var(--control-height); }`,
+    ...side("start", "nth-child", "last"),
+    ...side("end", "nth-last-child", "first"),
+    `${box}${affected} { --_square-min: initial; --_square-inset: initial; }`,
+    ...(changed ? [`${named} { inline-size: auto; min-inline-size: revert-layer; flex: revert-layer; }`] : []),
+    `${single} { --_square-inset: 0px; inline-size: auto; flex: none; }`,
+    `${single}${unsized("w")} { --_square-min: var(--control-height); min-inline-size: var(--_square-min); }`,
   ];
 }
 
@@ -35,16 +46,32 @@ function ends(hidden, trigger = "") {
 // Mirror the utility generator's query order and exact display classes.
 function responsiveEnds({ kind, sizes, displays, selector }) {
   let hidden = ".hidden";
-  return sizes.map(([name, width]) => {
+  const variants = [];
+  const rules = sizes.map(([name, width]) => {
     const variant = cls => selector((kind === "container" ? "@" : "") + name + ":" + cls);
     const hide = variant("hidden"), show = displays.map(variant).join(", ");
     hidden = `:is(${hide}, ${hidden}:not(${show}))`;
-    const trigger = `:where(:has(> :is(${hide}, ${show})))`;
-    return `@${kind} (min-width: ${width}px) {\n${scope(ends(hidden, trigger))}\n}`;
-  }).join("\n");
+    variants.push(hide, show);
+    return `@${kind} (min-width: ${width}px) {\n${scope(ends(hidden, `:is(${hide}, ${show})`))}\n}`;
+  });
+  // A size container cannot query itself. Leave the text inset on its box
+  // and let a visible edge glyph carry the difference. When display removes
+  // that glyph the label has its normal inset, independent of outer containers.
+  if (kind === "container") {
+    const own = `:where(${selector("@container")}:is(button, a, [data-nw-control]))`;
+    const responsive = `${edge}:is(${variants.join(", ")})`;
+    rules.push(scope(["start", "end"].flatMap((side, i) => {
+      const part = `${responsive}:${i ? "last" : "first"}-child:not(:only-child)`;
+      return [
+        `${own}:where(:has(> ${part})) { --_edge-${side}: initial; }`,
+        `${own} > :where(${part}) { --_self-${side}: calc(var(--control-icon-padding) - var(--button-padding, var(--control-side-padding))); }`,
+      ];
+    })));
+  }
+  return rules.join("\n");
 }
 
-const insets = fallback => `padding-inline: var(--_edge-start, ${fallback}) var(--_edge-end, ${fallback})`;
+const insets = fallback => `padding-inline: var(--_square-inset, var(--_edge-start, ${fallback})) var(--_square-inset, var(--_edge-end, ${fallback}))`;
 
 function square(box) {
   return `${box} { inline-size: var(--control-height); block-size: var(--control-height); padding: 0; flex: none; }`;
@@ -84,16 +111,20 @@ function iconRules(parent, glyph = ":where(.icon, svg)") {
   const child = `${parent} > ${glyph}`;
   return [
     `${child}:is([hidden], .hidden) { display: none; }`,
-    `${child} { width: var(--icon-medium); height: var(--icon-medium); margin: 0; padding: 0; flex: none; }`,
+    `${child} { width: var(--icon-medium); height: var(--icon-medium); margin: 0; margin-inline: var(--_self-start, 0px) var(--_self-end, 0px); padding: 0; flex: none; }`,
     ...["small", "large"].map((size) => `${child}[data-nw-glyph="${size}"] { width: var(--icon-${size}); height: var(--icon-${size}); }`),
   ];
 }
 
 export function linkedIcons(pack) {
-  if (pack === "recipes") return scope(iconRules(":where(.btn, .icon-btn, .field)"));
+  // The option text end follows the linked role even when the classic
+  // picker measures its end from the curvature of the field.
+  const option = name => `:is(select).${name} option { padding-inline-end: var(--control-padding); }`;
+  if (pack === "recipes") return scope([...iconRules(":where(.btn, .icon-btn, .field)"), option("select")]);
   // Author-supplied utilities outrank defaults. Only a rendered control’s
   // own icon cell needs to replace its baked-in classic size and insets.
   return scope([
+    option("select-base"),
     ...iconRules(":where(button, [data-nw-control])"),
     ...iconRules("[data-nw-control]", ".icon"),
   ]);
@@ -114,7 +145,7 @@ export function linkedControls(pack) {
     `${size("sm")} { --control-height-steps: 7; }`,
     `${size("lg")} { --control-height-steps: 9; }`,
     `${box}${recipes ? unsized("h") : ""} { min-block-size: var(--control-height); }`,
-    `${box} { block-size: auto; min-inline-size: 0; font-size: var(--F); line-height: var(--label-line); ${insets("var(--control-side-padding)")}; gap: var(--control-part-gap); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
+    `${box} { block-size: auto; min-inline-size: var(--_square-min, 0px); font-size: var(--F); line-height: var(--label-line); ${insets("var(--control-side-padding)")}; gap: var(--control-part-gap); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
     `${button} { ${localSize("button")}; ${insets("var(--button-padding, var(--control-side-padding))")}; gap: var(--button-gap, var(--control-part-gap)); }`,
     `${multiline} { ${localSize("field")}; font-size: var(--F); line-height: var(--body-line); min-block-size: var(--control-height); padding-inline: var(--field-padding, var(--control-side-padding)); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
     rowlessMinimum(multiline),
