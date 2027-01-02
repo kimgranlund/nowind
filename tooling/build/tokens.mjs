@@ -348,7 +348,8 @@ function describer() {
     if (Array.isArray(o)) return o.forEach(walk);
     if (!o || typeof o !== "object") return;
     const use = o.use || o.note;
-    for (const k of ["token", "easing", "duration", "neutral", "accent", "status"]) add(o[k], use);
+    for (const k of ["token", "easing", "duration", "accent", "status"]) add(o[k], use);
+    add(o.neutral, o.neutralUse ?? use);
     if (typeof o.role === "string") add(o.role, use);
     Object.values(o).forEach(walk);
   };

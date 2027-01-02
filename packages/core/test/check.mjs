@@ -175,6 +175,15 @@ function registryErrors(root) {
   const { tokens = [] } = JSON.parse(readFileSync(join(root, REGISTRY), "utf8"));
   const by = new Map(tokens.map((t) => [t.token, t]));
   const errors = [];
+  const colors = JSON.parse(readFileSync(join(root, "packages/core/src/theme/theme.colors.manifest.json"), "utf8"));
+  const border = colors.roles.flatMap(group => group.tokens).find(row => row.neutral === "--border");
+  const roles = [...Object.keys(colors.palettes).filter(name => name.startsWith("accent-")), ...colors.statuses.palettes];
+  for (const name of ["--border", ...roles.map(role => "--border-" + role)]) {
+    const purpose = name === "--border" ? border?.neutralUse : border?.use;
+    if (!purpose || border.neutralUse === border.use || by.get(name)?.purpose !== purpose) {
+      errors.push(`${REGISTRY}: ${name} needs its own border purpose. Fix: keep neutralUse separate from use in the color manifest and rebuild.`);
+    }
+  }
   for (const t of want) {
     const r = by.get(t);
     if (!r) { errors.push(`${REGISTRY}: lacks ${t}, which ${LOCK} has. Fix: buildRegistry in tooling/build/tokens.mjs.`); continue; }
@@ -562,6 +571,12 @@ export const BREAKS = [
     lock.public.push("--border");
     return JSON.stringify(lock);
   }, "--border is an input but still listed as public only"],
+  ["registry gives an accent border the input instructions", REGISTRY, (s) => {
+    const data = JSON.parse(s);
+    const get = token => data.tokens.find(row => row.token === token);
+    get("--border-accent-1").purpose = get("--border").purpose;
+    return JSON.stringify(data);
+  }, "--border-accent-1 needs its own border purpose"],
   ["registry drops a supported input", REGISTRY, (s) => s.replace('"token":"--border","kind":"input"', '"token":"--border","kind":"public"'), "--border must be marked input"],
   ["token registry missing a lock token", "packages/core/generated/tokens.registry.json", (s) => s.replace(/\n    \{"token":"--spacing",[^\n]*/, ""), "tokens.registry.json: lacks --spacing"],
   ["brand example setting an internal token", "packages/core/examples/brand.css", (s) => s.replace("--radius-units: 3;", "--radius-units: 3;\n  --q-slope: 2;"), "sets --q-slope, which is not an input"],
