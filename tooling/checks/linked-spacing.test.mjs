@@ -855,7 +855,22 @@ test("Linked multiline text follows the reading line in native, recipe and rende
       main.className = "scope";
       main.style.fontSize = "20px";
       main.dataset.spacing = "linked";
-      return { classic, linked, double, restored, regional: read() };
+      const regional = read();
+      main.className = "";
+      main.style.cssText = "--control-height-steps:12";
+      const heights = () => fields.map(el => el.offsetHeight);
+      const explicit = ["h-8", "size-8"].map(cls => {
+        for (const field of fields) field.classList.add(cls);
+        const rowless = heights();
+        for (const field of fields) field.rows = 4;
+        const sized = heights();
+        for (const field of fields) {
+          field.removeAttribute("rows");
+          field.classList.remove(cls);
+        }
+        return { rowless, sized };
+      });
+      return { classic, linked, double, restored, regional, explicit };
     })()` });
     assert.ifError(exceptionDetails?.exception?.description);
     const { classic, linked, double, restored, regional } = result.value;
@@ -863,6 +878,10 @@ test("Linked multiline text follows the reading line in native, recipe and rende
     assert.deepEqual(double, Array(3).fill(["32px", 192]));
     assert.deepEqual(restored, classic);
     assert.deepEqual(regional, Array(3).fill(["40px", 240]));
+    for (const { rowless, sized } of result.value.explicit) {
+      assert.deepEqual(rowless, [192, 192, 192]);
+      assert.deepEqual(sized, [32, 32, 32]);
+    }
   });
 });
 
@@ -1074,6 +1093,12 @@ test("A viewport and a query container can independently hide opposite icons", a
               const box = self.getBoundingClientRect();
               measured.push(("${dir}" === "ltr" ? part.left - box.left : box.right - part.right) - parseFloat(getComputedStyle(self).borderInlineStartWidth));
             }
+            // Changing display without hiding a part must preserve both icon edges.
+            self.innerHTML = '<svg></svg><span class="flex @md:block">Save</span><svg></svg>';
+            const s = getComputedStyle(self);
+            for (const [child, side] of [[self.firstElementChild, "Start"], [self.lastElementChild, "End"]]) {
+              measured.push(parseFloat(s["paddingInline" + side]) + parseFloat(getComputedStyle(child)["marginInline" + side]));
+            }
             self.innerHTML = original;
             return { controls, text: getComputedStyle(document.querySelector("#text")).paddingInlineStart, measured, badge, widthOnly };
           })()`);
@@ -1083,7 +1108,7 @@ test("A viewport and a query container can independently hide opposite icons", a
           else assert.ok(widthOnly > 40);
           const automatic = size === 520 ? parseFloat(text) : 10;
           const responsive = width === 820 ? 16 : automatic;
-          const expected = [automatic, 16, 16, responsive, 16, responsive, 16, 16, size === 520 ? 10 : parseFloat(text), 10];
+          const expected = [automatic, 16, 16, responsive, 16, responsive, 16, 16, size === 520 ? 10 : parseFloat(text), 10, 10, 10];
           measured.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) < 0.1, "container's own inset " + value + " expected " + expected[i]));
         }
       }
@@ -1098,6 +1123,9 @@ test("The linked audit follows the winning responsive gap on the measured axis",
       <button class="md:gap-y-4 @md:gap-y-5"><svg></svg><span>Other axis</span></button>
       <button class="flex-col md:gap-y-4 @md:gap-y-5"><svg></svg><span>Column</span></button>
       <div class="md:gap-4"><button><svg></svg><span>Inherited</span></button></div>
+      <button class="gap-3 md:gap-4 @md:gap-x-5"><svg></svg><span>Base and responsive</span></button>
+      <button class="btn flex-col gap-y-3 md:gap-y-4 @md:gap-5"><svg></svg><span>Column with base</span></button>
+      <button class="gap-y-3"><svg></svg><span>Base on other axis</span></button>
     </section></main>`;
   await browser(html, async send => {
     const { evaluate } = pickerTools(send);
@@ -1111,17 +1139,28 @@ test("The linked audit follows the winning responsive gap on the measured axis",
           section.style.width = "${size}px";
           const buttons = [...section.querySelectorAll("button")];
           const drift = () => window.nowindRunGeometryAudit().filter(x => x.rule === "linked-spacing");
-          const gaps = buttons.map((el, i) => getComputedStyle(el)[i === 2 ? "rowGap" : "columnGap"]);
+          const axis = el => getComputedStyle(el).flexDirection.startsWith("column") ? "rowGap" : "columnGap";
+          const gaps = buttons.map(el => getComputedStyle(el)[axis(el)]);
           const clean = drift();
-          buttons[0].style.columnGap = "3px";
-          const forced = drift().map(x => x.detail);
-          buttons[0].style.columnGap = "";
+          const forced = buttons.map(el => {
+            const property = axis(el);
+            el.style[property] = "3px";
+            const errors = drift().map(x => x.detail);
+            el.style[property] = "";
+            return errors;
+          });
           return { gaps, clean, forced };
         })()`);
         const expected = size === 520 ? 20 : width === 820 ? 16 : 8;
-        assert.deepEqual(result.gaps, [expected + "px", "8px", expected + "px", "8px"]);
+        const mixed = size === 400 && width === 760 ? 12 : expected;
+        const wanted = [expected, 8, expected, 8, mixed, mixed, 8];
+        assert.deepEqual(result.gaps, wanted.map(gap => gap + "px"));
         assert.deepEqual(result.clean, []);
-        assert.ok(result.forced.some(x => x.includes("3.00px (want " + expected.toFixed(2) + "px)")));
+        result.forced.forEach((errors, i) => {
+          // A literal base gap on this axis opts out only while it wins.
+          if ((i === 4 || i === 5) && mixed === 12) assert.deepEqual(errors, []);
+          else assert.ok(errors.some(x => x.includes("3.00px (want " + wanted[i].toFixed(2) + "px)")), "missed button " + i + " at " + width + "/" + size);
+        });
       }
     }
   });
