@@ -461,6 +461,15 @@ function contextualGaps() {
     link.style.removeProperty("writing-mode");
     link.style.removeProperty("inline-size");
   }
+  // Classic scrollbars reserve space on both sides. Overlay scrollbars
+  // reserve none. In either case the forced value must be distinguishable.
+  link.style.cssText = "inline-size:204px;box-sizing:border-box;border:2px solid;padding:0;overflow:scroll;scrollbar-gutter:stable both-edges;--button-gap:10%";
+  const expected = link.clientWidth / 10;
+  const [first, second] = [...link.children].map(child => child.getBoundingClientRect());
+  const rendered = Math.max(first.left - second.right, second.left - first.right);
+  if (Math.abs(rendered - expected) > 0.1 || findings().length) errors.push(["scrollbar gutter", rendered, expected, findings()]);
+  link.style.columnGap = expected < 19.9 ? "20px" : "17px";
+  if (!findings().some(x => x.detail.includes("want " + expected.toFixed(2) + "px"))) errors.push(["missed scrollbar drift", findings()]);
   region.remove();
   return errors;
 }

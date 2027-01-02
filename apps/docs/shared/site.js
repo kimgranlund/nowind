@@ -329,9 +329,13 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           const axis = blockAxis ? "Block" : "Inline";
           let size = px(blockAxis ? c.blockSize : c.inlineSize);
           if (c.boxSizing === "border-box") {
-            for (const edge of ["Start", "End"]) {
-              size -= px(c["padding" + axis + edge]) + px(c["border" + axis + edge + "Width"]);
-            }
+            const borders = px(c["border" + axis + "StartWidth"]) + px(c["border" + axis + "EndWidth"]);
+            const vertical = blockAxis === (c.writingMode === "horizontal-tb");
+            // The client box excludes reserved scrollbars. Use the integer
+            // difference only for the gutter, keeping fractional sizes intact.
+            const inset = vertical ? el.offsetHeight - el.clientHeight : el.offsetWidth - el.clientWidth;
+            const gutter = Math.max(0, inset - Math.round(borders));
+            size -= borders + gutter + px(c["padding" + axis + "Start"]) + px(c["padding" + axis + "End"]);
           }
           probe.style.width = Math.max(0, size) + "px";
         }
