@@ -1,6 +1,6 @@
 {
   "name": "@nowind-ui/core",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "description": "Use Nowind’s CSS utilities and optional fonts with DTCG design tokens and VS Code class data. Agents can start with llms.txt.",
   "keywords": [
     "css",

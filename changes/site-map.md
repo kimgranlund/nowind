@@ -1,1 +1,0 @@
-- **The docs' site map is a page of its own.** It shows every page as tiles with small pictures or as a list, and one search finds a page by its name or description in either view. The menu button leads there, the X takes you back, and the page can be bookmarked and works without scripts.

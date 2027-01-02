@@ -1,6 +1,6 @@
 {
   "name": "nowind",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "description": "Run npx nowind to find, lint or purge Nowind classes. To use Nowind in a project, install nowind-ui. Agents can start with llms.txt.",
   "keywords": [
     "css",
@@ -29,7 +29,7 @@
     "agents.json"
   ],
   "dependencies": {
-    "nowind-ui": "1.12.0"
+    "nowind-ui": "1.13.0"
   },
   "publishConfig": {
     "access": "public",
