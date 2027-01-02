@@ -1036,7 +1036,9 @@ out.push("  .select-base.h-9 { --_option-h: calc(var(--spacing) * 9); --_option-
 out.push("  .select-base:open::picker(select) { display: flex; flex-direction: column; gap: var(--inset); }");  // only while open: a display on the closed picker would show it
 out.push("  .select-base option { display: flex; align-items: center; gap: var(--gutter); min-block-size: var(--_option-h, var(--control-height)); padding-inline: max(0px, calc(var(--control-icon-padding) - var(--inset) - var(--border-width))) var(--control-padding); border: var(--border-width) solid transparent; border-radius: var(--_option-r, var(--radius-sm)); corner-shape: var(--corner-shape); }");
 out.push("  .select-base optgroup { font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-medium); color: var(--fg-weak); }");
-out.push("  .select-base optgroup option { font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: var(--font-weight-normal); }");
+// Undo the group heading's smaller type. A linked option must resolve em
+// lengths in the same type as the select, including inside a local scope.
+out.push("  .select-base optgroup option { font-size: var(--_option-font, var(--text-base)); line-height: var(--_option-line, var(--text-base--line-height)); font-weight: var(--font-weight-normal); }");
 out.push("  .select-base optgroup option:not(:disabled, :checked) { color: var(--fg); }");
 out.push("  .select-base option::checkmark { content: \"\"; flex: none; inline-size: var(--icon-box); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-check) center / var(--icon-sm) no-repeat; }");
 // WebKit paints the value the field shows with its option's own rules, so a state's paint leaves that copy out.

@@ -761,25 +761,71 @@ test("Linked Select options match the local field height and corner at every siz
       el.getBoundingClientRect().height, getComputedStyle(el).borderTopLeftRadius,
       getComputedStyle(el.options[0]).minBlockSize, getComputedStyle(el.options[0]).borderTopLeftRadius
     ])`);
+    // Move the second option under a heading, leaving the first ungrouped.
+    await evaluate(`for (const el of document.querySelectorAll("select")) {
+      const group = document.createElement("optgroup");
+      group.label = "Other";
+      group.append(el.options[1]);
+      el.append(group);
+    }`);
     const classic = await closed();
     assert.deepEqual(classic.map(row => row[0]), [28, 28, 32, 32, 36, 36]);
     for (const dir of ["ltr", "rtl"]) {
       await evaluate(`document.documentElement.dir = "${dir}"; document.querySelector("main").dataset.spacing = "linked"`);
       assert.deepEqual(await closed(), classic.map(() => [48, "11px", "48px", "11px"]));
-      for (let i = 0; i < classic.length; i++) {
-        const drawn = await evaluate(`(async () => {
-          const el = document.querySelectorAll("select")[${i}];
-          el.showPicker();
-          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-          return el.matches(":open") && [...el.options].map(o => [o.getBoundingClientRect().height, getComputedStyle(o).borderTopLeftRadius]);
-        })()`);
-        assert.deepEqual(drawn, [[48, "11px"], [48, "11px"]], dir + " picker " + i);
-        for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
-      }
+      const openAll = async (height, radius, font, line) => {
+        for (let i = 0; i < classic.length; i++) {
+          const drawn = await evaluate(`(async () => {
+            const el = document.querySelectorAll("select")[${i}];
+            el.showPicker();
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            return el.matches(":open") && [el, ...el.options].map(o => {
+              const css = getComputedStyle(o);
+              return [o.getBoundingClientRect().height, css.borderTopLeftRadius, css.fontSize, css.lineHeight];
+            });
+          })()`);
+          const expected = [height, radius, font, line];
+          assert.deepEqual(drawn, [expected, expected, expected], dir + " picker " + i);
+          for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+        }
+      };
+      await openAll(48, "11px", "16px", "20px");
       await evaluate('document.querySelector("main").style.removeProperty("--field-radius")');
       assert.deepEqual(await closed(), classic.map(() => [48, "9px", "48px", "9px"]));
-      await evaluate('document.querySelector("main").style.setProperty("--field-radius", "11px"); delete document.querySelector("main").dataset.spacing');
+      await evaluate('document.querySelector("main").style.cssText = "font-size:20px;--field-height:3em;--field-radius:.55em;--label-line:1.125"');
+      await openAll(60, "11px", "20px", "22.5px");
+      await evaluate('document.querySelector("main").style.cssText = "font-size:16px;--field-height:48px;--field-radius:11px"; delete document.querySelector("main").dataset.spacing');
       assert.deepEqual(await closed(), classic);
     }
+  });
+});
+
+test("Linked multiline text follows the reading line in native, recipe and rendered fields", async () => {
+  const html = `<!doctype html><html style="--fluid:0;--label-line:1.125"><style>${read(core + "/nowind.all.min.css")}</style>
+    <main><textarea></textarea><textarea class="textarea"></textarea>${component("textarea", { id: "notes", label: "Notes" })}</main></html>`;
+  await browser(html, async send => {
+    const { result, exceptionDetails } = await send("Runtime.evaluate", { returnByValue: true, expression: `(() => {
+      const root = document.documentElement, main = document.querySelector("main");
+      const fields = [...main.querySelectorAll("textarea")];
+      for (const el of fields) el.removeAttribute("rows");
+      const read = () => fields.map(el => [getComputedStyle(el).lineHeight, el.getBoundingClientRect().height]);
+      const classic = read();
+      root.dataset.spacing = "linked";
+      const linked = read();
+      root.style.setProperty("--body-line", "2");
+      const double = read();
+      delete root.dataset.spacing;
+      const restored = read();
+      main.className = "scope";
+      main.style.fontSize = "20px";
+      main.dataset.spacing = "linked";
+      return { classic, linked, double, restored, regional: read() };
+    })()` });
+    assert.ifError(exceptionDetails?.exception?.description);
+    const { classic, linked, double, restored, regional } = result.value;
+    assert.deepEqual(linked, Array(3).fill(["24px", 144]));
+    assert.deepEqual(double, Array(3).fill(["32px", 192]));
+    assert.deepEqual(restored, classic);
+    assert.deepEqual(regional, Array(3).fill(["40px", 240]));
   });
 });
