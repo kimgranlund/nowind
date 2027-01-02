@@ -42,6 +42,6 @@ All but the first run in Chromium, WebKit and Firefox, each as it comes and with
 
 ## Not covered
 
-For one frame after any `moveBefore`, Firefox sends a key press to the page, not to the element with the focus. Signals can't help that, so `parts.py` waits a frame before it presses one.
+For one frame after a `moveBefore`, Firefox 159 can send a key press to the page, not to the element with the focus. A plain `moveBefore` without Signals does the same, and the fallback, which leaves the row in use where it is, doesn't. `parts.py` waits a frame before it presses one. Whether Signals should use the fallback in Firefox is open.
 
 One flat list, explicit disposal, three actions and two ways to reorder. Screen readers, phone keyboards, input method editors, performance budgets and live provider adapters have not been tested.

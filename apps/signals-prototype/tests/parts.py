@@ -40,7 +40,7 @@ def run(kind, browser, fallback, rtl, touch):
     row = lambda id: page.locator(f'#list > [data-nw-key={id}]')
     order = lambda: see("[...document.querySelectorAll('#list > li')].map((el) => el.dataset.nwKey ?? el.getAttribute('data-nw-key')).join('')")
     focus = lambda: see("(() => { const el = document.activeElement; return [el.closest('li')?.getAttribute('data-nw-key') ?? '', el.getAttribute('aria-label') ?? el.textContent.trim()]; })()")
-    # For a frame after any moveBefore, Firefox sends a key to the page, not to the element with the focus.
+    # For a frame after a moveBefore, Firefox can send a key to the page, not to the element with the focus.
     frame = lambda: see('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))')
     press = lambda locator: locator.tap() if touch else locator.click()
     button = lambda id, name: row(id).get_by_role('button', name=name, exact=True)
