@@ -288,20 +288,10 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const inScope = (el) => (frames.length ? !!el.closest("[data-example]") : sections.some((s) => s.contains(el)) && !el.closest("[data-role-demo]")) && !el.closest(".scope");
     const where = (el) => { const s = el.closest("section[id]"); return `#${s ? s.id : "?"} ${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 5).join(".")} “${el.textContent.trim().slice(0, 24)}”`; };
     // Compare the resulting gap with the semantic length, including local overrides.
-    // Resolve calc() and relative lengths as gaps, without changing the live control.
+    // Resolve calc() and relative lengths without inserting measurement nodes.
     const linked = window.nowindQuery('main :is([data-nw-control], [data-nw-field], [data-nw-layout], [data-nw-joined], button:not(select > button), .btn, .field, [role="toolbar"])')
       .filter((el) => el.closest('[data-spacing="linked"]') && R(el).width);
     if (linked.length) {
-      const probe = document.createElement("div");
-      probe.style.cssText = "all:initial;position:fixed;visibility:hidden;height:0;overflow:hidden;pointer-events:none";
-      const length = document.createElement("span");
-      length.style.cssText = "all:initial;display:block;visibility:hidden";
-      probe.append(length);
-      document.body.append(probe);
-      // A gap can use em, lh or glyph metrics inside a calculation. The font
-      // shorthand can serialize as empty, so copy the computed longhands.
-      const metrics = [...cs(probe)].filter(name => name.startsWith("font-") ||
-        name === "line-height" || name === "writing-mode" || name === "text-orientation");
       for (const el of linked) {
         const c = cs(el), row = el.dataset.nwLayout;
         if (!el.hasAttribute("data-nw-control") && !row && !el.hasAttribute("data-nw-field") && !el.hasAttribute("data-nw-joined") && [...el.classList].some(cls => cls.startsWith("gap-"))) continue;
@@ -318,37 +308,49 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         const local = token === "--control-part-gap" && el.matches("button, .btn") ? "--button-gap" :
           token === "--control-gap" && !row ? "--button-row-gap" : "";
         const explicit = row && el.dataset.nwGap !== "auto" && [...el.classList].find(cls => /^gap-\d+$/.test(cls));
-        for (const name of metrics) probe.style.setProperty(name, c.getPropertyValue(name));
         const value = explicit ? `calc(${explicit.slice(4)} * ${c.getPropertyValue("--step")})` :
           token ? (local && c.getPropertyValue(local)) || c.getPropertyValue(token) : "0px";
         const blockAxis = column || c.flexDirection.startsWith("column");
         const actualGap = blockAxis ? c.rowGap : c.columnGap;
-        // A computed gap may still contain percentages, even inside calc() or
-        // clamp(). Resolve both values against the same logical content size.
-        if (value.includes("%") || actualGap.includes("%")) {
+        // Resolve a length on the control itself, preserving its font and
+        // query containers. Inserting even a hidden sibling can change :has()
+        // and :only-child. Sample offset-distance because it takes a single
+        // length-percentage without affecting layout or the gap under test.
+        const sample = (target, style, read) => {
+          const effect = target.animate([style, style], { duration: 1, fill: "both" });
+          try { return read(); } finally { effect.cancel(); }
+        };
+        const compute = length => sample(el, { offsetDistance: length }, () => c.offsetDistance);
+        const expected = CSS.supports("column-gap", value) && value.trim() !== "normal" ? compute(value) : "0px";
+        let basis = 0;
+        if (expected.includes("%") || actualGap.includes("%")) {
           const axis = blockAxis ? "Block" : "Inline";
-          let size = px(blockAxis ? c.blockSize : c.inlineSize);
+          basis = px(blockAxis ? c.blockSize : c.inlineSize);
           if (c.boxSizing === "border-box") {
             for (const edge of ["Start", "End"]) {
-              size -= px(c["padding" + axis + edge]) + px(c["border" + axis + edge + "Width"]);
+              basis -= px(c["padding" + axis + edge]) + px(c["border" + axis + edge + "Width"]);
             }
           }
-          probe.style.width = Math.max(0, size) + "px";
+          // With indefinite main size both percentage flex bases fall back
+          // to content, and cyclic gap percentages contribute zero. Measuring
+          // the resulting height instead would count a forced gap in its own
+          // reference size. Test a child so even an !important gap is detected.
+          if (blockAxis && c.display.includes("flex") && c.flexDirection.startsWith("column")) {
+            const item = parts[0];
+            const dimension = c.writingMode === "horizontal-tb" ? "height" : "width";
+            const extent = flexBasis => sample(item, {
+              flexBasis, flexGrow: "0", flexShrink: "0", minWidth: "0", minHeight: "0", maxWidth: "none", maxHeight: "none",
+            }, () => cs(item)[dimension]);
+            if (extent("0%") === extent("100%")) basis = 0;
+          }
         }
-        // Query units select their container by axis. Let the browser use
-        // the control's ancestors, including nested inline-size containers.
-        const contextual = /cq(?:w|h|i|b|min|max)/i.test(value);
-        if (contextual) el.parentElement.append(probe);
-        probe.style.removeProperty("column-gap");
-        probe.style.columnGap = value;
-        const resolve = (gap) => {
-          if (!gap.includes("%")) return gap;
-          length.style.width = gap;
-          return cs(length).width;
-        };
-        const want = px(resolve(cs(probe).columnGap));
+        // Computed gaps can retain percentages inside calc(), min() or
+        // clamp(). Substitute only those terms and let CSS do the arithmetic.
+        const resolve = gap => gap.includes("%") ?
+          compute(gap.replace(/[-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?%/gi, term =>
+            parseFloat(term) * Math.max(0, basis) / 100 + "px")) : gap;
+        const want = Math.max(0, px(resolve(expected)));
         const gap = resolve(actualGap);
-        if (contextual) document.body.append(probe);
         const check = (actual) => {
           if (Math.abs(actual - want) > 0.1) out.push({ rule: "linked-spacing", where: where(el), detail: `${explicit || token || "joined"}: ${actual.toFixed(2)}px (want ${want.toFixed(2)}px)` });
         };
@@ -364,7 +366,6 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           }
         }
       }
-      probe.remove();
     }
     const radius = (e) => { const r = R(e); return Math.min(px(cs(e).borderTopLeftRadius), r.width / 2, r.height / 2); };
     const painted = (e) => { const c = cs(e); return (c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.backgroundColor !== "transparent") || (["Top", "Right", "Bottom", "Left"].every((sd) => px(c[`border${sd}Width`]) > 0) && c.borderTopColor !== "rgba(0, 0, 0, 0)"); };
