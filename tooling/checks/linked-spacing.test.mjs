@@ -540,25 +540,33 @@ function contextualGaps() {
   for (const dir of ["ltr", "rtl"]) {
     region.dir = dir;
     stack.style.setProperty("--field-group-gap", "10%");
-    for (const position of ["absolute", "fixed", "static", "locked", "orthogonal"]) {
+    for (const position of ["absolute", "fixed", "static", "locked", "orthogonal", "rigid", "clamped"]) {
       if (position === "absolute" || position === "fixed") {
         floating.style.position = position;
         stack.prepend(floating);
       }
       for (const field of stack.children) {
+        field.style.removeProperty("margin");
         field.style.writingMode = position === "orthogonal" ? "vertical-rl" : "";
         field.style.height = "45px";
+        if (position === "rigid" || position === "clamped") {
+          field.style.cssText = "height:45px!important;flex:0 0 45px!important;margin:0!important";
+          if (position === "clamped") field.style.cssText += ";min-height:45px!important;max-height:45px!important";
+          continue;
+        }
         field.style.setProperty("flex", "none", position === "static" ? "important" : "");
         for (const prop of ["min-height", "max-height"]) field.style.setProperty(prop, position === "locked" ? "45px" : "", "important");
       }
-      for (const [size, expected, wrong] of [["100px", 10, 0], ["auto", 0, 10]]) {
-        stack.style.blockSize = size;
+      for (const [size, expected, wrong] of [["100px", 10, 0], ["auto", 0, 10], ["minimum", 0, 10]]) {
+        stack.style.blockSize = size === "minimum" ? "auto" : size;
+        stack.style.setProperty("min-height", size === "minimum" ? "100px" : "", "important");
         const [a, b] = [...stack.children].slice(-2).map(child => child.getBoundingClientRect());
         if (Math.abs(b.top - a.bottom - expected) > 0.1 || audit().length) errors.push([dir, position, size, "column", findings()]);
         stack.style.setProperty("row-gap", wrong + "px", "important");
         if (!audit().some(x => x.detail.includes("want " + expected.toFixed(2) + "px"))) errors.push([dir, position, size, "missed column drift"]);
         stack.style.removeProperty("row-gap");
       }
+      stack.style.removeProperty("min-height");
       floating.remove();
     }
     // CSS gaps cannot be negative, including after percentage resolution.
@@ -580,6 +588,15 @@ function contextualGaps() {
     if (!audit().some(x => x.detail.startsWith("--field-group-gap:"))) errors.push([dir, "missed wrapped field drift"]);
     nested.style.removeProperty("row-gap");
     delete wrapper.dataset.a2uiNode;
+  }
+  // Ordinary wrappers do not opt a column into field-group spacing.
+  nested.innerHTML = '<div><div data-nw-field>A</div></div><div><div data-nw-field>B</div></div>';
+  for (const dir of ["ltr", "rtl"]) {
+    region.dir = dir;
+    if (getComputedStyle(nested).rowGap !== "16px" || audit().length) errors.push([dir, "ordinary wrappers", findings()]);
+    nested.style.rowGap = "0px";
+    if (!audit().some(x => x.detail.startsWith("gap-4:"))) errors.push([dir, "missed wrapped numeric gap"]);
+    nested.style.removeProperty("row-gap");
   }
   nested.remove();
   stack.remove();
@@ -606,7 +623,17 @@ function contextualGaps() {
     drift(22.5, 30, "intrinsic button");
     for (const part of parts) part.style.setProperty("margin", "0", "important");
     drift(22.5, 30, "locked margins");
-    for (const part of parts) part.style.removeProperty("margin");
+    for (const part of parts) part.style.cssText = "width:45px!important;flex:0 0 45px!important;margin:0!important";
+    drift(22.5, 30, "locked item dimensions");
+    for (const part of parts) part.style.cssText += ";min-width:45px!important;max-width:45px!important";
+    drift(22.5, 30, "clamped item dimensions");
+    link.style.boxSizing = "content-box";
+    link.style.inlineSize = "120px";
+    drift(30, 22.5, "fixed width with locked items");
+    link.style.setProperty("column-gap", "30px", "important");
+    if (audit().length) errors.push([region.dir, "equivalent fixed gap", findings()]);
+    link.style.removeProperty("column-gap");
+    for (const part of parts) part.style.cssText = "inline-size:45px;flex:none";
     link.style.cssText = "inline-size:220px;justify-content:start;font-size:20px;--button-gap:1em;offset-distance:0px !important";
     drift(20, 0, "locked offset");
     link.style.removeProperty("offset-distance");
