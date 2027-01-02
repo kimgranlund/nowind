@@ -638,6 +638,24 @@ function contextualGaps() {
     drift(20, 0, "locked offset");
     link.style.removeProperty("offset-distance");
   }
+  const between = document.createElement("span");
+  between.textContent = "Hidden";
+  link.insertBefore(between, parts[1]);
+  link.style.cssText = "inline-size:220px;justify-content:start;--button-gap:10px";
+  for (const dir of ["ltr", "rtl"]) {
+    region.dir = dir;
+    for (const hidden of ["display:none", "position:absolute", "position:fixed"]) {
+      between.style.cssText = hidden;
+      if (audit().length) errors.push([dir, hidden, "clean", findings()]);
+      parts[1].style.marginInlineStart = "4px";
+      if (!audit().some(x => x.detail.includes("14.00px (want 10.00px)"))) errors.push([dir, hidden, "missed margin drift", findings()]);
+      parts[1].style.removeProperty("margin-inline-start");
+    }
+    between.style.cssText = "width:0;overflow:hidden;flex:none";
+    if (audit().length) errors.push([dir, "zero-width flex item", findings()]);
+    between.style.cssText = "order:1";
+    if (audit().length) errors.push([dir, "reordered flex item", findings()]);
+  }
   observer.disconnect();
   css.remove();
   region.remove();
@@ -745,6 +763,29 @@ test("Linked reading line applies to the document or a region and rolls back", a
   });
 });
 
+function pickerTools(send) {
+  const evaluate = async expression => {
+    const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, userGesture: true, returnByValue: true, awaitPromise: true });
+    assert.ifError(exceptionDetails?.exception?.description);
+    return result.value;
+  };
+  const open = async index => {
+    const drawn = await evaluate(`(async () => {
+      const el = document.querySelectorAll("select")[${index}];
+      el.showPicker();
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return el.matches(":open") && [el, ...el.options].map(o => {
+        const css = getComputedStyle(o);
+        return [o.getBoundingClientRect().height, css.borderTopLeftRadius, css.fontSize, css.lineHeight];
+      });
+    })()`);
+    for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    assert.ok(drawn, "select " + index + " opens");
+    return drawn;
+  };
+  return { evaluate, open };
+}
+
 test("Linked Select options match the local field height and corner at every size", async () => {
   const sizes = ["sm", "md", "lg"];
   const fields = sizes.map(size => component("select", { id: size, label: "Format", size, options: ["Email", "Text"] }) +
@@ -752,11 +793,7 @@ test("Linked Select options match the local field height and corner at every siz
   const html = `<!doctype html><style>${read(core + "/nowind.all.min.css")}</style>
     <main class="scope" style="font-size:16px;--field-height:48px;--field-radius:11px">${fields.join("")}</main>`;
   await browser(html, async send => {
-    const evaluate = async expression => {
-      const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, userGesture: true, returnByValue: true, awaitPromise: true });
-      assert.ifError(exceptionDetails?.exception?.description);
-      return result.value;
-    };
+    const { evaluate, open } = pickerTools(send);
     const closed = () => evaluate(`[...document.querySelectorAll("select")].map(el => [
       el.getBoundingClientRect().height, getComputedStyle(el).borderTopLeftRadius,
       getComputedStyle(el.options[0]).minBlockSize, getComputedStyle(el.options[0]).borderTopLeftRadius
@@ -775,18 +812,7 @@ test("Linked Select options match the local field height and corner at every siz
       assert.deepEqual(await closed(), classic.map(() => [48, "11px", "48px", "11px"]));
       const openAll = async (height, radius, font, line) => {
         for (let i = 0; i < classic.length; i++) {
-          const drawn = await evaluate(`(async () => {
-            const el = document.querySelectorAll("select")[${i}];
-            el.showPicker();
-            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-            return el.matches(":open") && [el, ...el.options].map(o => {
-              const css = getComputedStyle(o);
-              return [o.getBoundingClientRect().height, css.borderTopLeftRadius, css.fontSize, css.lineHeight];
-            });
-          })()`);
-          const expected = [height, radius, font, line];
-          assert.deepEqual(drawn, [expected, expected, expected], dir + " picker " + i);
-          for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+          assert.deepEqual(await open(i), Array(3).fill([height, radius, font, line]), dir + " picker " + i);
         }
       };
       await openAll(48, "11px", "16px", "20px");
@@ -828,4 +854,71 @@ test("Linked multiline text follows the reading line in native, recipe and rende
     assert.deepEqual(restored, classic);
     assert.deepEqual(regional, Array(3).fill(["40px", 240]));
   });
+});
+
+test("Linked spacing preserves explicit icon utilities and the utility Select ladder", async () => {
+  const icons = ['<svg class="size-6 p-1"></svg>', '<i class="icon size-6 p-1"></i>'];
+  const actions = icons.map(icon => `<button>${icon}<span>Save</span></button>
+    <button class="btn">${icon}<span>Save</span></button><button aria-label="Save">${icon}</button>
+    <button class="icon-btn" aria-label="Save">${icon}</button>`).join("");
+  const selects = [7, 8, 9].map(n => `<select class="select-base h-${n} ps-${n / 2} pe-0 rounded-${n === 8 ? "sm" : n / 2} border border-transparent hover:border-neutral-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full">
+    <option>First</option><optgroup label="Options"><option>Second</option></optgroup></select>`).join("");
+  const html = `<!doctype html><html style="--fluid:0"><style>${read(core + "/nowind.all.min.css")}</style>
+    <main class="scope" style="font-size:16px;--control-height-steps:10">${actions}${selects}</main>`;
+  await browser(html, async send => {
+    const { evaluate, open } = pickerTools(send);
+    const readIcons = () => evaluate(`[...document.querySelectorAll("button > :is(svg, .icon)")].map(el => {
+      const css = getComputedStyle(el);
+      return [css.width, css.height, css.paddingInlineStart, css.paddingInlineEnd];
+    })`);
+    const classic = await readIcons();
+    assert.deepEqual(classic, Array(8).fill(["24px", "24px", "4px", "4px"]));
+    for (const dir of ["ltr", "rtl"]) {
+      await evaluate(`document.documentElement.dir = "${dir}"; document.querySelector("main").dataset.spacing = "linked"`);
+      assert.deepEqual(await readIcons(), classic);
+      for (const [i, height] of [28, 32, 36].entries()) {
+        const boxes = (await open(i)).map(row => row.slice(0, 2));
+        assert.deepEqual(boxes, Array(3).fill([height, height / 2 + "px"]), dir + " select " + i);
+      }
+      await evaluate('delete document.querySelector("main").dataset.spacing');
+      assert.deepEqual(await readIcons(), classic);
+    }
+  });
+});
+
+test("Explicit control sizes, hidden link icons and unrelated artwork in linked regions", async () => {
+  const html = `<main style="--control-height-steps:10">
+    <button class="size-6 p-1" aria-label="Add"><svg class="size-4"></svg></button>
+    <button class="icon-btn size-6 p-1" aria-label="Add"><i class="icon size-4"></i></button>
+    <button class="btn w-24 h-8">Save</button>
+    <a class="btn w-24 h-8" href="#"><i class="icon"></i><span>Edit</span></a>
+    <div class="field h-8 w-32"><input class="p-0 border-0"></div>
+    <select class="select h-8 w-32"><option>First</option></select>
+    <form><svg width="64" height="48"></svg><input type="hidden" name="token"></form>
+  </main>`;
+  for (const css of ["nowind.all.min.css", "nowind.min.css nowind.recipes.min.css"]) {
+    const sheets = css.split(" ").map(name => read(core + "/" + name)).join("\n");
+    await browser(`<!doctype html><html style="--fluid:0"><style>${sheets}</style>${html}`, async send => {
+      const { evaluate } = pickerTools(send);
+      for (const dir of ["ltr", "rtl"]) {
+        const actual = await evaluate(`(() => {
+          const main = document.querySelector("main"), icon = main.querySelector("a .icon");
+          main.dir = "${dir}";
+          main.dataset.spacing = "linked";
+          const boxes = [...main.querySelectorAll(":scope > :not(form), form svg")].map(el => {
+            const r = el.getBoundingClientRect();
+            return [r.width, r.height];
+          });
+          icon.classList.add("hidden");
+          const hidden = icon.offsetWidth;
+          icon.classList.remove("hidden");
+          return { boxes, hidden, restored: icon.offsetWidth, option: getComputedStyle(main.querySelector("option")).minBlockSize };
+        })()`);
+        assert.deepEqual(actual, {
+          boxes: [[24, 24], [24, 24], [96, 32], [96, 32], [128, 32], [128, 32], [64, 48]],
+          hidden: 0, restored: 20, option: "32px",
+        }, css + " " + dir);
+      }
+    });
+  }
 });

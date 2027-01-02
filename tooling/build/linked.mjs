@@ -5,6 +5,9 @@
 const scope = (rules) => `@scope ([data-spacing="linked"]) {\n${rules.map((r) => "  :where(:scope, :scope *)" + r).join("\n")}\n}`;
 // The registered length converts a unitless zero to 0px before clamp mixes lengths.
 const localSize = (name) => `--control-height: var(--${name}-height, calc(var(--control-height-steps) * var(--step))); --_linked-radius: var(--${name}-radius, calc(var(--control-radius-units) * var(--control-unit))); --control-radius: clamp(0px, var(--_linked-radius), var(--control-height) / 2)`;
+// As with the native defaults, an explicit axis or square size wins
+// over the linked minimum. Rendered controls own their classic stacks.
+const unsized = axis => `:where(:not([class^="${axis}-"], [class*=" ${axis}-"], [class^="size-"], [class*=" size-"]))`;
 const visible = ":not([hidden], .hidden)";
 const edge = ':is(.icon, svg, [data-nw-control="nested"])';
 
@@ -25,6 +28,7 @@ function square(box) {
 
 export function linkedDefaults(buttons, fields) {
   const button = `:where(${buttons})`;
+  const namedIcon = `${button}:where([aria-label], [aria-labelledby]):where(:has(> :is(i, .icon, svg)${visible}):not(:has(> ${visible} ~ ${visible})))`;
   const label = "label[for]:not([class], [hidden])";
   const pair = `${label} ~ :is(${fields}, select, textarea):not([hidden], .hidden)`;
   const mixed = `:where(form:not([class]):has(> ${pair}))`;
@@ -38,7 +42,8 @@ export function linkedDefaults(buttons, fields) {
     ':where([role="toolbar"]) { display: flex; flex-wrap: wrap; }',
     // Center a lone visible glyph regardless of size. Anonymous text nodes also
     // match this selector, so keep the intrinsic width when the name is visible.
-    `${button}:where([aria-label], [aria-labelledby]):where(:has(> :is(i, .icon, svg)${visible}):not(:has(> ${visible} ~ ${visible}))) { inline-size: auto; min-inline-size: var(--control-height); padding-inline: 0; flex: none; }`,
+    `${namedIcon} { inline-size: auto; padding-inline: 0; flex: none; }`,
+    `${namedIcon}${unsized("w")} { min-inline-size: var(--control-height); }`,
     `:where(${fields}, select:not([multiple], [size])) { padding-inline: var(--field-padding, var(--control-side-padding)); }`,
     `:where(${fields}, select:not([multiple], [size])) { ${localSize("field")}; border-radius: var(--field-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); }`,
     `:where(textarea) { ${localSize("field")}; font-size: var(--F); line-height: var(--body-line); min-block-size: var(--control-height); padding-inline: var(--field-padding, var(--control-side-padding)); border-radius: var(--field-radius, var(--control-radius)); corner-shape: var(--corner-shape); }`,
@@ -56,8 +61,8 @@ export function linkedDefaults(buttons, fields) {
 
 // A classic height-sized cell spaces itself. In linked controls its content
 // becomes the actual icon box. Adjacent boxes are separated by flex gap alone.
-function iconRules(parent) {
-  const child = `${parent} > :is(.icon, svg)`;
+function iconRules(parent, glyph = ":where(.icon, svg)") {
+  const child = `${parent} > ${glyph}`;
   return [
     `${child}:is([hidden], .hidden) { display: none; }`,
     `${child} { width: var(--icon-medium); height: var(--icon-medium); margin: 0; padding: 0; flex: none; }`,
@@ -65,8 +70,14 @@ function iconRules(parent) {
   ];
 }
 
-export function linkedIcons() {
-  return scope(iconRules(":is(button, [data-nw-control], :has(> input))"));
+export function linkedIcons(pack) {
+  if (pack === "recipes") return scope(iconRules(":where(.btn, .icon-btn, .field)"));
+  // Author-supplied utilities outrank defaults. Only a rendered control’s
+  // own icon cell needs to replace its baked-in classic size and insets.
+  return scope([
+    ...iconRules(":where(button, [data-nw-control])"),
+    ...iconRules("[data-nw-control]", ".icon"),
+  ]);
 }
 
 export function linkedControls(pack) {
@@ -83,19 +94,24 @@ export function linkedControls(pack) {
   return scope([
     `${size("sm")} { --control-height-steps: 7; }`,
     `${size("lg")} { --control-height-steps: 9; }`,
-    `${box} { min-block-size: var(--control-height); block-size: auto; min-inline-size: 0; font-size: var(--F); line-height: var(--label-line); padding-inline: var(--control-side-padding); gap: var(--control-part-gap); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
+    `${box}${recipes ? unsized("h") : ""} { min-block-size: var(--control-height); }`,
+    `${box} { block-size: auto; min-inline-size: 0; font-size: var(--F); line-height: var(--label-line); padding-inline: var(--control-side-padding); gap: var(--control-part-gap); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
     `${button} { ${localSize("button")}; padding-inline: var(--button-padding, var(--control-side-padding)); gap: var(--button-gap, var(--control-part-gap)); }`,
     `${multiline} { ${localSize("field")}; font-size: var(--F); line-height: var(--body-line); min-block-size: var(--control-height); padding-inline: var(--field-padding, var(--control-side-padding)); border-radius: var(--control-radius); corner-shape: var(--corner-shape); }`,
     rowlessMinimum(multiline),
     `${field} { padding-inline: var(--field-padding, var(--control-side-padding)); ${localSize("field")}; }`,
-    ...(recipes ? iconRules(button) : []),
     ...ends(box),
     square(recipes ? ".icon-btn" : ':is([data-nw-control="icon"], [data-nw-control="nested"])'),
     `${field} > input { margin: 0; text-indent: 0; block-size: auto; flex: 1 1 0%; min-inline-size: 0; }`,
     `${select} { padding-inline-end: var(--control-icon-padding); }`,
     `${picker} { --_option-h: var(--control-height); --_option-r: var(--control-radius); --_option-font: var(--F); --_option-line: var(--label-line); }`,
+    ...(recipes ? [7, 8, 9].map(n =>
+      `.select:is(.h-${n}, .size-${n}) { --_option-h: calc(${n} * var(--spacing)); }`) : []),
     `${select}::picker-icon { align-self: center; inline-size: var(--icon-small); block-size: var(--icon-small); mask-size: contain; }`,
     ...(recipes ? [] : [
+      // h-7 and h-9 already have literal picker sizes. Keep h-8 literal
+      // too when it is the author's stack, outside the component contract.
+      '.select-base.h-8:where(:not([data-nw-control])) { --_option-h: calc(8 * var(--spacing)); }',
       '[data-nw-layout="row"][data-nw-gap="auto"]:has(> :is([data-nw-control], [data-nw-field], [data-nw-joined]), > [data-a2ui-node] > :is([data-nw-control], [data-nw-field], [data-nw-joined])) { gap: var(--control-gap); }',
       '[data-nw-layout="column"][data-nw-gap="auto"]:has(> [data-nw-field], > [data-a2ui-node] > [data-nw-field]) { gap: var(--field-group-gap); }',
       // Keep the editor usable on narrow screens. Long affixes can break and
