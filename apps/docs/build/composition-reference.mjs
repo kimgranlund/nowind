@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { esc } from "../../../packages/components/lib/render.mjs";
 import { loadContracts, loadPatterns } from "../../../tooling/checks/contracts.mjs";
 import { compositionTree } from "./composition-tree.mjs";
@@ -15,7 +16,7 @@ const details = (label, body) => `<details class="group min-w-0">
 const link = (name, url) => `<a class="fg-accent-1-11 hover:fg-neutral-12" href="${url}">${esc(name)}</a>`;
 
 // Work on generated opening tags. Preserve raw text and comments, including
-// markup inside a textarea. Only CSS fragment URLs change inside style blocks.
+// markup inside a textarea. Pass style blocks to the CSS rewriter.
 function mapTags(html, visit, css = text => text) {
   const tags = /<!--[\s\S]*?-->|(<(script|style|textarea|title)\b(?:[^"'<>]|"[^"]*"|'[^']*')*>)([\s\S]*?)(<\/\2\s*>)|<[a-z](?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
   return html.replace(tags, (tag, opening, raw, body, closing) => {
@@ -34,13 +35,121 @@ function mapAttributes(tag, visit) {
   });
 }
 
+// Compare the characters the browser sees, but insert prefixes in the original
+// source. Track offsets only for character references emitted in example HTML.
+// HTML defines both semicolon-terminated names and a smaller legacy set.
+// Numeric references in the C1 range have HTML's Windows-1252 replacements.
+const named = new Map(Object.entries(JSON.parse(readFileSync(new URL("./html-entities.json", import.meta.url), "utf8"))));
+const c1 = "€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ";
+function attributeText(value) {
+  if (!value.includes("&")) return { text: value, offset: i => i };
+  const refs = /&(?:#(?:[xX]([\da-fA-F]+)|(\d+));?|([a-zA-Z][a-zA-Z\d]*(?:;|(?![a-zA-Z\d=]))))/g;
+  const ends = [];
+  let skipped = 0;
+  const text = value.replace(refs, (raw, hex, decimal, name, index) => {
+    let decoded = named.get(name);
+    if (name && !decoded) return raw;
+    if (!decoded) {
+      const code = parseInt(hex ?? decimal, hex ? 16 : 10);
+      decoded = c1[code - 128] ?? String.fromCodePoint(!code || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff) ? 0xfffd : code);
+    }
+    skipped += raw.length - decoded.length;
+    ends.push({ end: index + raw.length - skipped, skipped });
+    return decoded;
+  });
+  return { text, offset: i => i + (ends.findLast(ref => ref.end <= i)?.skipped ?? 0) };
+}
+
+function insertPrefixes(source, positions, prefix, offset = i => i) {
+  let start = 0, copy = "";
+  for (const position of positions) {
+    const at = offset(position);
+    copy += source.slice(start, at) + prefix;
+    start = at;
+  }
+  return copy + source.slice(start);
+}
+
+// Read the CSS spelling for comparisons only. One hex escape may consume
+// a single whitespace character, including a CRLF pair.
+function cssText(raw) {
+  return raw.replace(/\\(?:([\da-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|([\s\S]))/g, (_, hex, char) => {
+    if (!hex) return char;
+    const code = parseInt(hex, 16);
+    return String.fromCodePoint(!code || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff) ? 0xfffd : code);
+  });
+}
+
+// A URL can contain braces, hashes and escaped parentheses. Consume the
+// whole value even when the function name itself uses CSS escapes.
+function* cssTokens(css) {
+  const tokens = /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'|([#@]?)((?:[\w\u0080-\uFFFF-]|\\(?:[\da-fA-F]{1,6}(?:\r\n|[ \t\n\r\f])?|.))+)|\S/g;
+  const argument = /\([ \t\n\r\f]*(?:"((?:[^"\\]|\\[\s\S])*)"|'((?:[^'\\]|\\[\s\S])*)'|((?:[^"'()\\]|\\[\s\S])*))[ \t\n\r\f]*\)/y;
+  let match;
+  while ((match = tokens.exec(css))) {
+    const [token, sigil, raw] = match;
+    if (token.startsWith("/*")) continue;
+    const name = raw && cssText(raw);
+    if (!sigil && name?.toLowerCase() === "url") {
+      argument.lastIndex = tokens.lastIndex;
+      const value = argument.exec(css);
+      if (value) {
+        // A space can terminate a hex escape inside an unquoted URL.
+        const url = value[1] ?? value[2] ?? value[3].replace(/[ \t\r\n\f]+$/, "");
+        const start = tokens.lastIndex + value[0].indexOf(url);
+        tokens.lastIndex = argument.lastIndex;
+        yield { token: "url()", url, start };
+        continue;
+      }
+    }
+    yield { token, sigil, name, index: match.index };
+  }
+}
+
+// Only commit pending selector IDs at a rule boundary. Custom property
+// values are data and may contain nested blocks with their own semicolons.
+function selectorIds(css, ids, prefix) {
+  const pending = [], positions = [];
+  let first = true, property = false, value = false, depth = 0, selectors = true;
+  for (const { token, sigil, name, index } of cssTokens(css)) {
+    if (value) {
+      if (!depth && (token === ";" || token === "}")) value = false;
+      else {
+        if (["(", "[", "{"].includes(token)) depth++;
+        if ([")", "]", "}"].includes(token)) depth--;
+        continue;
+      }
+    }
+    if (property && token === ":") value = true;
+    property = first && !sigil && name?.startsWith("--");
+    first = false;
+    if (sigil === "@") selectors = name.toLowerCase() === "scope";
+    // A style query may test a whole block of custom property data.
+    // Its braces do not open the body of the at-rule.
+    if (!selectors) {
+      if (token === "(" || token === "[") depth++;
+      if (token === ")" || token === "]") depth--;
+      if (depth) continue;
+    }
+    if (selectors && sigil === "#" && ids.has(name)) pending.push(index + 1);
+    if (token === "{") positions.push(...pending);
+    if (token === "{" || token === "}" || token === ";") {
+      first = selectors = true;
+      pending.length = 0;
+    }
+  }
+  return insertPrefixes(css, positions, prefix);
+}
+
 // Choose the prefix from the original once. An author can use --second-pin
 // too, so the copy alone cannot tell us which names were already isolated.
 export function secondInstanceFor(source) {
-  const ids = new Set();
+  const ids = new Set(), maps = new Set();
   const anchors = /((?:^|;)\s*--anchor\s*:\s*)--([\w-]+)/g;
   const names = [];
-  mapTags(source, tag => mapAttributes(tag, (name, value) => {
+  mapTags(source, tag => mapAttributes(tag, (name, raw) => {
+    const { text: value } = attributeText(raw);
+    if (name === "name" && value && /^<map(?=[\s>])/i.test(tag)) maps.add(value);
     if (name === "id" && value) ids.add(value);
     if (name === "id" || name === "name") names.push(value);
     if (name === "style") {
@@ -49,30 +158,46 @@ export function secondInstanceFor(source) {
   }));
   let prefix = "second-";
   for (let n = 2; names.some(name => name.startsWith(prefix)); n++) prefix = "second" + n + "-";
-  const next = id => ids.has(id) ? prefix + id : id;
-  // Skip quoted strings and comments before matching a local url() function.
-  const urls = /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|(?<![\w-])(url\(\s*(["']?)#)([^\s"'()]+)(\2\s*\))/gi;
-  const localUrls = css => css.replace(urls, (token, before, quote, id, after) => id ? before + next(id) + after : token);
+  const localUrls = (raw, { text, offset } = { text: raw }) => {
+    const positions = [];
+    for (const { url, start } of cssTokens(text)) {
+      if (!url) continue;
+      const marker = url.match(/^(?:#|\\(?:[\da-fA-F]{1,6}(?:\r\n|[ \t\n\r\f])?|#))/)?.[0];
+      if (!marker || cssText(marker) !== "#") continue;
+      let id = cssText(url.slice(marker.length).replace(/\\(?:\r\n|[\r\n\f])/g, ""));
+      try { id = decodeURIComponent(id); } catch { /* A literal percent sign can be part of an ID. */ }
+      if (id && ids.has(id)) positions.push(start + marker.length);
+    }
+    return insertPrefixes(raw, positions, prefix, offset);
+  };
   return html => mapTags(html, tag => {
     const radio = /^<input\b/i.test(tag) && [...tag.matchAll(attributes)].some(([, , name, , quoted, bare]) =>
       name.toLowerCase() === "type" && (quoted ?? bare).toLowerCase() === "radio");
+    const grouped = radio || /^<(?:details|map)(?=[\s>])/i.test(tag);
     return mapAttributes(tag, (name, value) => {
+      const decoded = attributeText(value);
+      const { text, offset } = decoded;
       let copy = value;
       if (name === "style") {
-        copy = localUrls(value).replace(anchors,
+        copy = localUrls(value, decoded).replace(anchors,
           (declaration, before, anchor) => anchor.startsWith(prefix) ? declaration : before + "--" + prefix + anchor);
       } else if (/^(?:fill|stroke|clip-path|mask|filter|cursor|marker(?:-start|-mid|-end)?)$/.test(name)) {
-        copy = localUrls(value);
-      } else if (/^(?:id|for|list|form|headers|commandfor|aria-(?:controls|describedby|details|errormessage|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)$/.test(name)) {
-        copy = value.replace(/[^\t\n\f\r ]+/g, next);
-      } else if ((name === "href" || name === "xlink:href") && value.startsWith("#")) {
-        copy = "#" + next(value.slice(1));
-      } else if (radio && name === "name" && value && !value.startsWith(prefix)) {
+        copy = localUrls(value, decoded);
+      } else if (/^(?:id|for|list|form|headers|commandfor|aria-(?:controls|describedby|details|errormessage|flowto|labelledby|owns|activedescendant)|popovertarget|interestfor|data-drag)$/.test(name)) {
+        const positions = [];
+        for (const match of text.matchAll(/[^\t\n\f\r ]+/g)) {
+          if (ids.has(match[0])) positions.push(match.index);
+        }
+        copy = insertPrefixes(value, positions, prefix, offset);
+      } else if (text.startsWith("#") && (name === "href" || name === "xlink:href" || name === "usemap")) {
+        const targets = name === "usemap" ? maps : ids;
+        if (targets.has(text.slice(1))) copy = insertPrefixes(value, [1], prefix, offset);
+      } else if (grouped && name === "name" && value && !text.startsWith(prefix)) {
         copy = prefix + value;
       }
       return copy;
     });
-  }, localUrls);
+  }, css => selectorIds(localUrls(css), ids, prefix));
 }
 
 function example(c, guide, ui) {
