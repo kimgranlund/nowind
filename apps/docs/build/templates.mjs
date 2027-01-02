@@ -569,10 +569,49 @@ export function lengths_section() {
   return section("lengths", "Where each length goes", p("Choose the part you’re building, then read across for its height, padding, gap and corner radius."), table(["Part", "Identified by", "Height", "Padding", "Gap", "Corner"], rows), p(gc["rules"].map((r) => E(r)).join(" ")));
 }
 
+const linkedSpacing = _m("packages/core/src/theme/theme.geometry.manifest.json").linked;
+
+function linked_section() {
+  const action = `<button type="button"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2"/></svg><span>Add</span></button>`;
+  const demo = `<div class="flex flex-wrap gap-6">
+  <div class="space-y-2">
+    <p>Classic</p>
+    <div>${action}</div>
+  </div>
+  <div class="space-y-2" data-spacing="linked">
+    <p>Linked</p>
+    <div>${action}</div>
+  </div>
+  <div class="space-y-2" data-spacing="linked" style="--control-height-steps: 10">
+    <p>Linked, taller</p>
+    <div>${action}</div>
+  </div>
+</div>`;
+  return section("linked", "Linked control spacing",
+    p(E(linkedSpacing.migration)),
+    ...live("linked.html", demo),
+    subhead("Change one row"),
+    p("At a 16px base the classic button is 32px high with 4px between the SVG and label. Linked keeps the height and uses 8px for both the part gap and the padding inside each border. Ten steps give a 40px minimum height and 10px inside. Separate buttons stay 8px apart. Set <code>--layout-factor: 1.25</code> to give them 10px between buttons instead."),
+    code("toolbar.css", "CSS", `[role="toolbar"] {
+  --control-height-steps: 10;
+  --control-part-gap-units: 3;
+}`),
+    p("Here each gap inside a button grows to 15px. Remove the two declarations to follow the parent again. Keep <code>gap-2</code> when you mean exactly two text steps. Keep <code>h-8</code> and <code>px-4</code> for an explicit eight steps high and four on each side."),
+    subhead("Which part owns the space?"),
+    p("Put the glyph, optional prefix, label or value, suffix and trailing glyph in reading order. Omit an absent part. Each pair gets one gap. Use a separate menu button beside an input for a tag menu. In Text field, use the children slot for the action and keep the label outside the box."),
+    p("Use <code>--control-thirds: 1</code> to change only exposed text ends to (height + capped radius) ÷ 3. Set <code>--control-radius-units</code> to 0, 1.5 or 4 for square, rounded or pill corners. A named icon-only button centers its glyph in a square. Keep standalone icon sizes separate."),
+    p("In a classless form, use <code>--form-gap</code> between groups and <code>--label-gap</code> inside each pair. If the form has a direct label and field, a CSS <code>row-gap</code> adds to both distances between grid rows. Set <code>--form-gap: 0px</code> to use the CSS gap alone between groups. Wrapping each pair keeps its label and field in one grid row."),
+    subhead("Linked roles"),
+    p(E(linkedSpacing.scope)),
+    table(["Design term", "CSS", "Rule", "Scope", "Classic equivalent", "Migration"], linkedSpacing.roles.map((r) =>
+      [E(r.term), `<code>${E(r.token)}</code>`, E(r.unit), E(r.scope), r.classic ? `<code>${E(r.classic)}</code>` : "—", E(r.change)])),
+    p('Use <code>nowind find --control-part-gap --json</code> for the linked derivation, dependencies and scope. The token registry keeps the unconfigured value at the top level. See the <a href="' + E(linkedSpacing.decision) + '">shared examples</a>.'));
+}
+
 export function reference() {
   const art = [
         readingHead("Reference", "Page grid and shell", 'Give the main content more room than the sidebar, then stack them on a narrow screen. For a complete page with a sticky header, start with <a href="guide.html">Page layout</a>.',
-          [["grid","Grid"], ["spacing","Spacing"], ["tiers","Tiers"], ["radius","Corners"], ["lengths","Lengths"], ["breakpoints","Breakpoints"]]),
+          [["grid","Grid"], ["spacing","Spacing"], ["linked","Linked controls"], ["tiers","Tiers"], ["radius","Corners"], ["lengths","Lengths"], ["breakpoints","Breakpoints"]]),
         section("grid", "Page grid",
           p("Start with four columns and let both items span the full row. At 768px the grid switches to twelve columns. Content takes eight and Aside takes four."),
           ...requirements("", true),
@@ -601,6 +640,7 @@ export function reference() {
                 ["<code>w-1/4</code>", "An app shell's sidebar", "a quarter"],
                 ["<code>max-w-text</code>", "A reading column, a command palette", "68ch"],
             ], ["left", "left", "right"]), callout("note", `For spacing by purpose, look up <code>p-surface</code>, <code>gap-field</code> and <code>w-sidebar</code> in the <a href="roles.html">role class list</a>.`)),
+        linked_section(),
         section("tiers", "Tiers",
           p("Give a reading area larger text while the surrounding controls keep their size. Change <code>tier-content</code> to <code>tier-product</code> on the article. Its body text shrinks by 2px and its padding shrinks with it."),
           ...live("tier.html", `<article class="tier-content flex flex-col gap-6 py-8 max-w-text">
@@ -1985,6 +2025,7 @@ export function main() {
   }
   // The search index: pages, section headings, components, patterns, widgets, blocks and classes. Rows are [title, url, kind, detail], urls relative to site/.
   const rows = SECTIONS.flatMap(([sec, pages]) => pages.map(([pp, label]) => [(TITLES[pp] ?? label), pp, "Page", sec]));
+  for (const role of linkedSpacing.roles) rows.push([role.term + " " + role.token, "docs/reference.html#linked", "Section", "Linked control spacing"]);
   rows.push([TITLES[SITE_MAP], SITE_MAP, "Page", "Docs"]);
   for (const c of COMPONENTS) {
     rows.push([c["name"], `docs/c-${c["slug"]}.html`, "Component", unescape(c["summary"].replace(/<[^>]+>/g, ""))]);
@@ -2015,6 +2056,7 @@ export function main() {
   // The component manifest: each component's contract as data, from the same source as its pages.
   const comp = {"file": "site/docs/c-*.html", "generated": "apps/docs/build/templates.mjs from apps/docs/build/component_docs.mjs",
             "description": `Every component, pattern, block and widget Nowind documents. Each entry gives its page, purpose, usage guidance and example classes. Patterns, blocks and widgets list their components. Blocks also list their patterns. The since field names the first release or says unreleased. The scripted flag means an example contains a script. The controls flag means the primary example imports the A2UI controls helper. A local script alone does not require that helper. The recipes field lists recipes (${packFiles.recipes}) that can replace a complete set of classes on an element. Examples use regular classes only.`,
+            "linked": linkedSpacing,
             "components": BY_GROUP.map(c => catalog.get(c.slug)),
             "patterns": PATTERNS.map((x) => ({"slug": x["slug"], "name": x["name"], "group": x["group"], "page": `site/docs/p-${x["slug"]}.html`,
                           "summary": unescape(x["summary"].replace(/<[^>]+>/g, "")),

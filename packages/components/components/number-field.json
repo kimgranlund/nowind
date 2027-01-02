@@ -71,13 +71,17 @@
             "attrs": {
               "type": "button",
               "data-step": "down",
-              "aria-label": "Fewer {unit}"
+              "aria-label": "Fewer {unit}",
+              "data-nw-control": "nested"
             },
             "children": [
               {
                 "part": "minus",
                 "element": "i",
-                "class": "icon ph ph-minus size-6 p-1.5 -m-px"
+                "class": "icon ph ph-minus size-6 p-1.5 -m-px",
+                "attrs": {
+                  "data-nw-glyph": "small"
+                }
               }
             ]
           },
@@ -102,19 +106,29 @@
             "attrs": {
               "type": "button",
               "data-step": "up",
-              "aria-label": "More {unit}"
+              "aria-label": "More {unit}",
+              "data-nw-control": "nested"
             },
             "children": [
               {
                 "part": "plus",
                 "element": "i",
-                "class": "icon ph ph-plus size-6 p-1.5 -m-px"
+                "class": "icon ph ph-plus size-6 p-1.5 -m-px",
+                "attrs": {
+                  "data-nw-glyph": "small"
+                }
               }
             ]
           }
-        ]
+        ],
+        "attrs": {
+          "data-nw-control": "field"
+        }
       }
-    ]
+    ],
+    "attrs": {
+      "data-nw-field": true
+    }
   },
   "states": {
     "focus": {

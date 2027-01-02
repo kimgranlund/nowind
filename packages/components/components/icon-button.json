@@ -80,7 +80,10 @@
     },
     "attrs": {
       "type": "button",
-      "aria-label": "{label}"
+      "aria-label": "{label}",
+      "data-nw-control": "icon",
+      "data-nw-size": "{size}",
+      "data-nw-shape": "{shape}"
     },
     "children": [
       {

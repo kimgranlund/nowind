@@ -109,6 +109,22 @@
       "default": false,
       "description": "Reserves end padding for a nested control when there is no error icon. Supply the control separately.",
       "a2ui": "omit"
+    },
+    "prefix": {
+      "type": "string",
+      "description": "Text before the editable value."
+    },
+    "children": {
+      "type": "children",
+      "description": "Independent actions before the value, such as a tag menu. Keep each action outside the label."
+    },
+    "suffix": {
+      "type": "string",
+      "description": "Text after the editable value."
+    },
+    "endIcon": {
+      "type": "icon",
+      "description": "A decorative trailing icon. An error replaces this icon."
     }
   },
   "root": {
@@ -134,6 +150,11 @@
             "sm": "h-7 rounded-3.5 gap-1",
             "md": "h-8 rounded-sm gap-1",
             "lg": "h-9 rounded-4.5 gap-1"
+          },
+          "size|endIcon": {
+            "sm": "pe-0",
+            "md": "pe-0",
+            "lg": "pe-0"
           },
           "size|icon": {
             "sm": "ps-0",
@@ -192,7 +213,8 @@
             "when": "icon",
             "class": "icon ph ph-{icon} fg-neutral-11 -ms-px -me-1",
             "attrs": {
-              "aria-hidden": "true"
+              "aria-hidden": "true",
+              "data-nw-glyph": "{iconSize}"
             },
             "variants": {
               "size": {
@@ -216,6 +238,26 @@
                 "small": "p-2.5"
               }
             }
+          },
+          {
+            "part": "prefix",
+            "element": "span",
+            "when": "prefix",
+            "class": "fg-neutral-11",
+            "attrs": {
+              "data-nw-affix": true
+            },
+            "text": "{prefix}"
+          },
+          {
+            "part": "actions",
+            "element": "div",
+            "when": "children&children!=",
+            "class": "contents",
+            "attrs": {
+              "data-nw-actions": true
+            },
+            "slot": "children"
           },
           {
             "part": "input",
@@ -247,6 +289,32 @@
             }
           },
           {
+            "part": "suffix",
+            "element": "span",
+            "when": "suffix",
+            "class": "fg-neutral-11",
+            "attrs": {
+              "data-nw-affix": true
+            },
+            "text": "{suffix}"
+          },
+          {
+            "part": "end-icon",
+            "element": "i",
+            "when": "endIcon&!error",
+            "class": "icon ph ph-{endIcon} fg-neutral-11 -me-px -ms-1",
+            "attrs": {
+              "aria-hidden": "true"
+            },
+            "variants": {
+              "size": {
+                "sm": "size-7 p-1",
+                "md": "size-8 p-1.5",
+                "lg": "size-9 p-2"
+              }
+            }
+          },
+          {
             "part": "invalid",
             "element": "i",
             "when": "error",
@@ -262,7 +330,11 @@
               }
             }
           }
-        ]
+        ],
+        "attrs": {
+          "data-nw-control": "field",
+          "data-nw-size": "{size}"
+        }
       },
       {
         "part": "help",
@@ -290,6 +362,9 @@
         "true": "grow min-w-48",
         "false": ""
       }
+    },
+    "attrs": {
+      "data-nw-field": true
     }
   },
   "recipes": [

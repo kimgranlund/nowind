@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { loadContracts } from "../checks/contracts.mjs";
+import { classPrefix, linkedDefaults, linkedIcons, linkedControls } from "./linked.mjs";
 import { packStyles } from "./packages.mjs";
 import { partClasses, withDefaults } from "../../packages/components/lib/render.mjs";
 import { dirname, join } from "node:path";
@@ -643,7 +644,7 @@ const TEXT_INPUT = 'input:not([type="checkbox"], [type="radio"], [type="range"],
 const BUTTONS = 'button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]';  // a select's own button belongs to the select
 // A control whose classes size it (h-8, min-h-6, size-8, h-full, a recipe) takes no default height, so a default never
 // outgrows its own; nor does an input drawn bare inside a field box (p-0 or border-0). Any other control keeps one.
-const HAS_HEIGHT = ['[class^="h-"]', '[class*=" h-"]', '[class*="min-h-"]', '[class*="size-"]', '[class*="btn"]', '[class*="segment"]', '[class*="field"]', '[class~="tab"]', '[class~="menu-item"]', '[class~="select"]', '[class~="select-sm"]', '[class~="select-lg"]'].join(", ");
+const HAS_HEIGHT = [classPrefix("h"), '[class*="min-h-"]', '[class*="size-"]', '[class*="btn"]', '[class*="segment"]', '[class*="field"]', '[class~="tab"]', '[class~="menu-item"]', '[class~="select"]', '[class~="select-sm"]', '[class~="select-lg"]'].join(", ");
 const BARE_INPUT = ['[class~="p-0"]', '[class~="border-0"]'].join(", ");
 // What a person presses, sets or reads as a name takes the control face; a paragraph inside one keeps the body's.
 // A link at a control's height is a button to look at, so it takes the control face too; a link in text keeps the text's.
@@ -732,6 +733,13 @@ const DEFAULTS_CSS = [
   `:where(button[data-tone]) { background-color: var(--_tone-solid, ${DT["button-bg"]}); color: var(--_tone-on, ${DT["button-fg"]}); }`,
   `@media (hover: hover) { :where(button[data-tone]):where(:not(:disabled)):hover { background-color: var(--_tone-solid-hover, ${DT["button-bg-hover"]}); } }`,
   `:where(button[data-tone]):where(:not(:disabled)):active { background-color: var(--_tone-solid-hover, ${DT["button-bg-active"]}); }`,
+  linkedDefaults(BUTTONS, TEXT_INPUT, [
+    ["media", BREAKPOINTS, LAYOUT],
+    ["container", CONTAINERS, CQ_LAYOUT],
+  ].map(([kind, sizes, names]) => ({
+    kind, sizes, displays: names.filter(name => D.get(name).startsWith("display:") && name !== "hidden"),
+    selector: name => "." + esc(name),
+  }))),
 ].map((r) => "  " + r).join("\n");
 
 // The focus ring is the main accent, which hardly shows on an accent band: what sits on one takes the black that stays put
@@ -1007,6 +1015,9 @@ out.push(ORDER);
 out.push('@property --_cap-r { syntax: "<length>"; inherits: false; initial-value: 0px; }\n');
 out.push("@property --_wash { syntax: \"*\"; inherits: false; }\n");
 out.push("@property --_leading { syntax: \"*\"; inherits: false; }\n");
+// The audit reads the winning utility on the control, never on its ancestors.
+out.push("@property --_responsive-x { syntax: \"*\"; inherits: false; }\n");
+out.push("@property --_responsive-y { syntax: \"*\"; inherits: false; }\n");
 out.push("@property --first-line { syntax: \"<length>\"; inherits: true; initial-value: 0px; }\n");
 out.push(reset);
 out.push(`\n@layer nowind.defaults {\n${DEFAULTS_CSS}\n}\n`);
@@ -1038,6 +1049,7 @@ out.push(`  .state:active::after { opacity: var(--state-active); }`);
 out.push(`  .state:is(:disabled, [aria-disabled="true"])::after { opacity: 0; }`);
 out.push(`  .focus\\:not-sr-only:focus, .focus-visible\\:not-sr-only:focus-visible { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }`);
 out.push("  :where(.icon) { width: var(--icon-box); height: var(--icon-box); }");
+out.push(linkedIcons(), linkedControls("contracts"));
 out.push("  .icon::before { font-size: 100cqmin; }");
 out.push("  .icon > svg { width: 100%; height: 100%; fill: currentColor; }");
 out.push("  .items-first-line > .icon { height: var(--first-line); }");
@@ -1054,7 +1066,9 @@ out.push("  .select-base.h-9 { --_option-h: calc(var(--spacing) * 9); --_option-
 out.push("  .select-base:open::picker(select) { display: flex; flex-direction: column; gap: var(--inset); }");  // only while open: a display on the closed picker would show it
 out.push(`  .select-base option { display: flex; align-items: center; gap: var(--gutter); min-block-size: var(--_option-h, var(--control-height)); padding-inline: max(0px, calc(var(--control-icon-padding) - var(--inset) - var(--border-width))) ${cap("var(--_option-h, var(--control-height))", "var(--_option-r, var(--radius-sm))")}; border: var(--border-width) solid transparent; border-radius: var(--_option-r, var(--radius-sm)); corner-shape: var(--corner-shape); }`);
 out.push("  .select-base optgroup { font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-medium); color: var(--fg-weak); }");
-out.push("  .select-base optgroup option { font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: var(--font-weight-normal); }");
+// Undo the group heading's smaller type. A linked option must resolve em
+// lengths in the same type as the select, including inside a local scope.
+out.push("  .select-base optgroup option { font-size: var(--_option-font, var(--text-base)); line-height: var(--_option-line, var(--text-base--line-height)); font-weight: var(--font-weight-normal); }");
 out.push("  .select-base optgroup option:not(:disabled, :checked) { color: var(--fg); }");
 out.push("  .select-base option::checkmark { content: \"\"; flex: none; inline-size: var(--icon-box); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-check) center / var(--icon-sm) no-repeat; }");
 // WebKit paints the value the field shows with its option's own rules, so a state's paint leaves that copy out.
@@ -1280,16 +1294,26 @@ for (const [prefix, pre, hoverOnly, post = ""] of GROUP_VARIANTS) {
   for (const c of GROUP_CLASSES) out.push(`  ${hoverOnly ? "  " : ""}${pre}.${esc(`${prefix}:${c}`)}${post} { ${D.get(c)}; }`);
   if (hoverOnly) out.push("  }");
 }
+// The geometry audit needs the winning gap, including query conditions,
+// source order and the axis. Let the cascade resolve it alongside the utility.
+const layoutRule = (prefix, name) => {
+  const decl = D.get(name);
+  const gap = /^(?:(row|column)-)?gap: (.+)$/.exec(decl);
+  if (!gap) return rule(prefix + ":" + name, decl);
+  const x = gap[1] === "row" ? "" : `; --_responsive-x: ${gap[2]}`;
+  const y = gap[1] === "column" ? "" : `; --_responsive-y: ${gap[2]}`;
+  return rule(prefix + ":" + name, decl + x + y);
+};
 for (const [bp, w] of BREAKPOINTS) {
   out.push(`  @media (min-width: ${w}px) {`);
-  for (const c of LAYOUT) out.push(`  ${rule(`${bp}:${c}`, D.get(c))}`);
+  for (const c of LAYOUT) out.push(`  ${layoutRule(bp, c)}`);
   out.push("  }");
 }
 // Container queries (Tailwind v4 names): @container marks a query container; @sm: to @2xl: apply a layout class when
 // the nearest one is at least that wide, so a component adapts to its slot, not the window.
 for (const [cq, w] of CONTAINERS) {
   out.push(`  @container (min-width: ${w}px) {`);
-  for (const c of CQ_LAYOUT) out.push(`  ${rule(`@${cq}:${c}`, D.get(c))}`);
+  for (const c of CQ_LAYOUT) out.push(`  ${layoutRule("@" + cq, c)}`);
   out.push("  }");
 }
 // Scroll-state queries: a child of a scroll-state container (a sticky bar, a snap target) changes when the container

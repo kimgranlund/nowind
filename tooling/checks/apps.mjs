@@ -469,7 +469,7 @@ export const BREAKS = [
   ["breaking jump links contain links", "apps/docs/build/templates.mjs", s => s.replace('const topic = (name ||', 'const topic = text || (name ||'), "breaking links have unique targets and never contain another link"],
   ["Color loses the wrapping contrast class", "apps/docs/docs/colour.html", s => s.replace('<code class="wrap-anywhere">fg-accent-1-contrast', '<code>fg-accent-1-contrast'), "Color and Themes include the published accent steps"],
   ["widget preview stops stacking", "apps/docs/docs/w-calendar.html", s => s.replace('data-example class="tier-product overflow-x-auto">\n<div class="flex flex-col gap-6">', 'data-example class="tier-product overflow-x-auto">\n<div class="flex flex-row gap-6">'), "composition pages share sections, copy and links with Markdown"],
-  ["large metric loses its chart gap", "apps/docs/docs/w-metric.html", s => s.replace('flex flex-col gap-4"><div class="flex flex-col gap-0 px-6', 'flex flex-col gap-0"><div class="flex flex-col gap-0 px-6'), "large Metric separates the average from the top tick"],
+  ["large metric loses its chart gap", "apps/docs/docs/w-metric.html", s => s.replace('<div class="flex flex-col gap-4" data-nw-layout="column"><div class="flex flex-col gap-0 px-6" data-nw-layout="column">', match => match.replace("gap-4", "gap-0")), "large Metric separates the average from the top tick"],
   ["Avatar picture lacks its fallback helper", "apps/docs/build/examples-graphics.mjs", s => s.replace("controls: true,", "controls: false,"), "Avatar adds the controls helper only to the picture"],
   ["copied anchor gets a second prefix", "apps/docs/build/composition-reference.mjs", s => s.replace('anchor.startsWith(prefix)', 'false'), "anchor isolation handles either quote style and leaves isolated names alone"],
   ["only Docs anchor names get isolated", "apps/docs/build/composition-reference.mjs", s => s.replace('--([\\w-]+)', '--(doc-[\\w-]+)'), "second copies isolate CSS anchor names beyond Docs widgets"],
@@ -504,6 +504,9 @@ export const BREAKS = [
     s => s.replace('before + next(id) + after', 'before + id + after'), "copied CSS and SVG URLs point to local definitions"],
   // Run the browser breaks wherever the component suite drives Chrome.
   ...(process.env.GITHUB_JOB === "gates" || process.env.NOWIND_CHROME ? [
+    ["linked control audit ignores gap drift", "apps/docs/shared/site.js",
+      s => s.replace("check(px(gap));", "check(want);"),
+      "linked-spacing-examples-v1, native controls, recipes, contracts and rollback"],
     ["Escape closes the outer chat with the model list", "apps/docs/docs/p-floating-agent-session.md",
       s => s.replace('if (event.key === "Escape") {', 'if (event.key === "Escape") { trigger.closest("[popover]").hidePopover();'),
       "Floating agent session selects a model and closes its popovers in order"],
