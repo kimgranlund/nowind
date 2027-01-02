@@ -327,8 +327,19 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           const axis = blockAxis ? "Block" : "Inline";
           basis = px(blockAxis ? c.blockSize : c.inlineSize);
           if (c.boxSizing === "border-box") {
-            for (const edge of ["Start", "End"]) {
-              basis -= px(c["padding" + axis + edge]) + px(c["border" + axis + edge + "Width"]);
+            const borders = px(c["border" + axis + "StartWidth"]) + px(c["border" + axis + "EndWidth"]);
+            basis -= borders + px(c["padding" + axis + "Start"]) + px(c["padding" + axis + "End"]);
+            // A border box includes classic scrollbar gutters. Only use the
+            // rounded client dimensions to detect them. Read the same box
+            // as a content box to exclude both gutters at subpixel precision.
+            const vertical = blockAxis === (c.writingMode === "horizontal-tb");
+            const inset = vertical ? el.offsetHeight - el.clientHeight : el.offsetWidth - el.clientWidth;
+            if (inset > Math.round(borders)) {
+              const size = blockAxis ? "blockSize" : "inlineSize";
+              const length = Math.max(0, basis) + "px";
+              basis = sample(el, {
+                boxSizing: "content-box", [size]: length, ["min" + axis + "Size"]: length, ["max" + axis + "Size"]: length,
+              }, () => px(c[size]));
             }
           }
           // With indefinite main size both percentage flex bases fall back
