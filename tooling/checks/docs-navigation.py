@@ -25,6 +25,9 @@ def tab(browser, scripts=True):
 def site_map(browser):
     page = tab(browser)
     page.goto(docs + "site-map.html")
+    # tab() blocks CDN requests. The only visible labels must still render.
+    for selector in ("label[data-map-tools]", "[data-map-view=tiles]", "[data-map-view=list]"):
+        expect(page.locator(selector + " svg")).to_be_visible()
     query = page.locator("[data-map-search]")
     links = page.locator("[data-map-page]:visible")
     total = links.count()

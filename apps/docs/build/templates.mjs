@@ -242,7 +242,7 @@ export function map_groups() {
 }
 
 function site_map_page() {
-  const main = site_map_main(map_groups(), (path) => rel(path, SITE_MAP));
+  const main = site_map_main(map_groups(), (path) => rel(path, SITE_MAP), headerIcons);
   return format(HEAD, { scroll: "", title: "Site map", description: E(pageMetadata["site-map.html"].description),
     head_extra: HEAD_EXTRA + FILTER_STYLES + '<link rel="stylesheet" href="../shared/site-map.css">\n', packs: iconLinks(main, extraWeights).map((link) => link + "\n").join("") })
     + top(SITE_MAP) + main + bottom(SITE_MAP) + '<script src="../shared/site-map.js" defer></script></body>\n</html>\n';

@@ -21,8 +21,11 @@ test("Site map keeps the result count with search and names both view buttons", 
   const field = map.match(/<label data-map-tools[^>]*>([\s\S]*?)<\/label>/)?.[1];
   assert.match(field, /<input [^>]*data-map-search[^>]*aria-label=/);
   assert.match(field, /<span role="status" data-map-count/);
+  // Icon-only controls must remain recognizable when web fonts are offline.
+  assert.match(field, /<svg [^>]*><path /);
   for (const name of ["Tiles", "List"]) {
-    assert.ok(map.includes(`data-map-view="${name.toLowerCase()}" aria-label="${name}"`));
+    const button = map.split(`data-map-view="${name.toLowerCase()}" aria-label="${name}"`)[1]?.split("</button>")[0];
+    assert.match(button, /<svg [^>]*><path /);
   }
 });
 
