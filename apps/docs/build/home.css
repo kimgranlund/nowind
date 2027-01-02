@@ -5,6 +5,7 @@
 [data-home-hero] h1{font-size:clamp(var(--text-4xl),5.25vw,4.7rem);line-height:1.01;letter-spacing:-.028em;font-weight:700;max-width:16ch}
 #intro{line-height:1.5;letter-spacing:-.015em;max-width:42ch}
 #demo{overflow:hidden}
+#link summary{line-height:calc(8 * var(--spacing))}
 [data-hue=orange] [data-home-dot]{background:var(--colors-orange-9)}
 [data-hue=crimson] [data-home-dot]{background:var(--colors-crimson-9)}
 [data-home-preview]{background-color:var(--neutral-2);background-image:radial-gradient(var(--neutral-a5) 1px,transparent 1px);background-size:var(--F) var(--F);background-position:center}
