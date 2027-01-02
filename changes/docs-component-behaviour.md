@@ -1,2 +1,0 @@
-- **Tab enters a toolbar once.** With `controls()`, arrow keys skip unavailable tools and Tab returns to the last focused tool if it is still available. A new toolbar starts with its first available tool. This also applies to the Composer and Response actions toolbars.
-- **Decorative images keep `alt=""`.** Image, Attachment and Media card now keep an explicitly empty alternative when rendered from a component contract.

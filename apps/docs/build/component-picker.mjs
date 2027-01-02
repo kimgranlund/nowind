@@ -2,6 +2,7 @@
 // Controls without an interactive picker keep their authored example.
 import { esc, render, renderTree } from "../../../packages/components/lib/render.mjs";
 import { contextFrame, detailsFrame, TOOLBAR_SCRIPT } from "./component_docs.mjs";
+import { WITHOUT_CAP } from "./home.mjs";
 
 function fields(contract) {
   const choices = (name) => contract.props[name].values;
@@ -275,7 +276,7 @@ function select({ key, title, options, initial }) {
 
 // Use the released link again as soon as the docs move beyond the pre-cap release.
 export function exampleStylesheet(version, source, released) {
-  if (version !== "1.12.0" || !/\bp[xse]-cap\b/.test(source)) return released;
+  if (!WITHOUT_CAP.includes(version) || !/\bp[xse]-cap\b/.test(source)) return released;
   return '<link rel="stylesheet" href="https://nowind.nonoun.io/packages/core/dist/nowind.min.css">';
 }
 

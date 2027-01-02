@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { geometry } from "./component-geometry.mjs";
 import { COMPONENTS } from "./component_docs.mjs";
 import { exampleStylesheet } from "./component-picker.mjs";
+import { WITHOUT_CAP } from "./home.mjs";
 import { component_record, VERSION } from "./templates.mjs";
 
 const catalog = JSON.parse(readFileSync("packages/catalogs/dist/components.manifest.json", "utf8"));
@@ -129,16 +130,16 @@ test("Segment and toolbar padding account for the fixed track border as text gro
 });
 
 test("adaptive control examples load the matching CSS before release", () => {
-  for (const edge of ["px-cap", "ps-cap", "pe-cap"])
-    assert.ok(exampleStylesheet("1.12.0", edge, "cdn").includes('href="https://nowind.nonoun.io/packages/core/dist/nowind.min.css"'));
-  assert.equal(exampleStylesheet("1.12.0", "px-4", "cdn"), "cdn");
-  assert.equal(exampleStylesheet("1.13.0", "px-cap", "cdn"), "cdn");
-  if (VERSION === "1.12.0") {
+  for (const version of ["1.12.0", "1.13.0"]) for (const edge of ["px-cap", "ps-cap", "pe-cap"])
+    assert.ok(exampleStylesheet(version, edge, "cdn").includes('href="https://nowind.nonoun.io/packages/core/dist/nowind.min.css"'));
+  assert.equal(exampleStylesheet("1.13.0", "px-4", "cdn"), "cdn");
+  assert.equal(exampleStylesheet("1.14.0", "px-cap", "cdn"), "cdn");
+  if (WITHOUT_CAP.includes(VERSION)) {
     const page = component_record(COMPONENTS.find(c => c.slug === "button"));
     const example = page.sections.find(s => s.id === "example");
     for (const text of [example.html, example.markdown]) {
       assert.ok(text.includes("packages/core/dist/nowind.min.css"));
-      assert.ok(!text.includes("nowind-ui@1.12.0/dist/nowind.min.css"));
+      assert.ok(!text.includes(`nowind-ui@${VERSION}/dist/nowind.min.css`));
     }
   }
 });

@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.13.0 (2027-01-02)
+
+- **Color guide.** Use one seed to generate a palette in Nowind 1.12.0 or later. The guide also shows how to match the exact library colors or support an earlier version.
+- **Open contracts directly.** The component and pattern indexes include a full URL for each source file. The existing package-relative paths still work.
+- **Load only the scripts the example uses.** The index distinguishes local scripts from A2UI imports for patterns, blocks and widgets. Avatar’s Initials example works without the helper. The Picture example includes it for fallback behavior.
+- **Tab leaves a toolbar after a click on a disabled tool.** Disabled tools no longer send actions. Shift+Tab also leaves the toolbar, and returning focus restores the enabled stop.
+- **The raw Image renderer supplies an empty alternative.** An omitted description renders as `alt=""`. Provide a description for any picture that adds information.
+- **Tab enters a toolbar once.** With `controls()`, arrow keys skip unavailable tools and Tab returns to the last focused tool if it is still available. A new toolbar starts with its first available tool. This also applies to the Composer and Response actions toolbars.
+- **Decorative images keep `alt=""`.** Image, Attachment and Media card now keep an explicitly empty alternative when rendered from a component contract.
+- **The component index lists what each primary example needs.** Load A2UI when the example calls `controls()`. Additional examples list their own imports. Local scripts such as the Button picker work without it. The agent guide explains where to resolve component and pattern files.
+- **The examples and their copies agree.** Action menu preserves option order in JSON. Link reads its size from the type scale. Text trigger and Context menu explain when to use them. The Media card hides its decorative icon from screen readers.
+- **The preview server supports seeking.** The local server returns byte ranges for the Audio player and Video examples.
+- **Breaking change for experimental Image users.** The generated types and A2UI validation require `alt` on Image. Describe the information the picture adds or pass `alt: ""` for decoration. The raw HTML renderer still accepts older calls.
+- **Tab enters each Agent toolbar once.** In Composer, Response actions, Agent session and Floating agent session, use the arrow keys to move between tools. Home and End reach the first and last available tools. The same keys work in copied examples.
+- **Copied examples keep their own CSS anchors.** Even names that start with `--second-` stay separate from the original. Code and labels keep their text.
+- **Composer names its message context as a group.** The context labels carry no actions, so assistive technology now announces a group instead of a toolbar.
+- **Tab enters the App shell message toolbar once.** Use the arrow keys to move between actions in the preview and its copies.
+- **The model picker opens on the selected model.** In Composer and both Agent session examples, use the arrow keys to browse, Enter to choose, Escape to cancel or Tab to leave the list.
+- **Escape closes one layer at a time in the [floating chat example](https://nowind.nonoun.io/site/docs/p-floating-agent-session.html).** Press Escape once to close the model list and return to its button. Press it again to close the chat.
+- **Copied Docs examples keep their own links.** When you paste a second example, buttons target its dialogs, table cells point to its headers, and SVG fills and filters use its own definitions. Links to other files stay intact.
+- **A long chat in the playground keeps going.** One very long answer, or a long talk in all, no longer makes every later message fail. The agent gets the newest part that fits.
+- **Lists written in HTML, for Signals.** `hydrate(root, { lists })` from `@nowind-ui/core/signals` runs `<template data-nw-each="tickets" data-nw-key="id">` on the same keyed list as `each`, and takes over the rows a server wrote, with what a person typed before the script came. `data-nw-text`, `data-nw-value` and `data-nw-pressed` bind a named field; there are no expressions, and data is never read as HTML. After Back or a reload the data is shown, not what the browser filled in again. [README, Signals](README.md#signals).
+- **A keyed list in Signals does better in five cases.** A `<select>` whose options are the rows starts on its first option, not its last. The focus goes on when a row leaves with a list inside it or from its own modal dialog, and `focusout` says where it goes. In Firefox a textarea keeps the focus and still tells of its change when the rows move. A row or a list may be a form with a control named `remove`, `contains`, `append` or `children`. An effect that changes its own row once no longer stops a list of more than 100 rows.
+- **The docs' site map is a page of its own.** It shows every page as tiles with small pictures or as a list, and one search finds a page by its name or description in either view. The menu button leads there, the X takes you back, and the page can be bookmarked and works without scripts.
+
 ## 1.12.0 (2026-12-31)
 
 - **Try Text trigger, Link, Toolbar and Context menu in Docs.** Change the example, inspect its measurements and copy the matching HTML, props or A2UI. The Toolbar example includes one Tab stop and a disabled tool. The two Context menus work with a pointer, a keyboard or an actions button.

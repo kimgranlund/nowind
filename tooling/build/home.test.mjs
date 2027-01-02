@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { discoveryPlan, metadata, pageLinks } from "./discovery.mjs";
-import { homeSources, releasedMarkup } from "../../apps/docs/build/home.mjs";
+import { homeSources, releasedMarkup, WITHOUT_CAP } from "../../apps/docs/build/home.mjs";
 import { render } from "../../packages/components/lib/render.mjs";
 
 const data = (path) => JSON.parse(readFileSync(path, "utf8"));
@@ -11,10 +11,10 @@ const { files, card, mark } = homeSources(".");
 const page = files["index.html"];
 test("copied starter markup uses the classes shipped by its pinned release", () => {
   const source = '<div class="h-8 ps-0 pe-cap"><span class="h-6 px-cap"></span></div>';
-  assert.equal(releasedMarkup(source, "1.12.0"), '<div class="h-8 ps-0 pe-4"><span class="h-6 px-2.5"></span></div>');
-  assert.equal(releasedMarkup(source, "1.13.0"), source);
+  for (const version of ["1.12.0", "1.13.0"]) assert.equal(releasedMarkup(source, version), '<div class="h-8 ps-0 pe-4"><span class="h-6 px-2.5"></span></div>');
+  assert.equal(releasedMarkup(source, "1.14.0"), source);
   const copied = page.match(/<code id="markup"[^>]*>([\s\S]*?)<\/code>/)[1];
-  if (data("packages/nowind-ui/package.json").version === "1.12.0") {
+  if (WITHOUT_CAP.includes(data("packages/nowind-ui/package.json").version)) {
     assert.match(copied, /\bpx-4\b/);
     assert.doesNotMatch(copied, /\bpx-cap\b/);
   }
