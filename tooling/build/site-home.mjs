@@ -1,4 +1,4 @@
-// Pages-only output. No new browser dependency for npm builds or consumers.
+// The dev server defers the card until requested. No new browser dependency for npm builds or consumers.
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { homedir } from "node:os";
@@ -38,7 +38,7 @@ export function renderCard(dir, document) {
 export function stageHome(out, root, render = renderCard) {
   const { files, card } = homeSources(root);
   for (const [file, content] of Object.entries(files)) writeFileSync(join(out, file), content);
-  writeFileSync(join(out, "nowind-share.png"), render(out, card()));
+  if (render) writeFileSync(join(out, "nowind-share.png"), render(out, card()));
   const site = join(out, "site");
   for (const file of readdirSync(site, { recursive:true }).filter((p) => p.endsWith(".html"))) {
     const path = join(site, file), prefix = relative(dirname(path), out).replaceAll("\\", "/") + "/";
@@ -46,5 +46,5 @@ export function stageHome(out, root, render = renderCard) {
     const revised = source.replace('<link rel="icon" href="data:,">', `<link rel="icon" type="image/svg+xml" href="${prefix}nowind.svg">`);
     if (revised !== source) writeFileSync(path, revised);
   }
-  return Object.keys(files).length - 2 + 1;
+  return Object.keys(files).length - 2 + (render ? 1 : 0);
 }

@@ -57,7 +57,9 @@ const urlOf = (disk) => toUrl(disk).slice(1);
 const pages = (() => {
   const want = opt("pages", "");
   const found = [
-    ...readdirSync(join(root, "apps/docs")).filter((n) => n.endsWith(".html")).map((n) => urlOf(`apps/docs/${n}`)),
+    // Audit the product directly. The old site index only redirects, so its load event can race the product.
+    "index.html",
+    ...readdirSync(join(root, "apps/docs")).filter((n) => n.endsWith(".html") && n !== "index.html").map((n) => urlOf(`apps/docs/${n}`)),
     ...readdirSync(join(root, "apps/docs/docs")).filter((n) => n.endsWith(".html")).map((n) => urlOf(`apps/docs/docs/${n}`)),
     // The playground: its index, each project's page, and the A2UI demo's gallery (every pattern and component drawn
     // through the runtime, as an agent's surfaces are).
@@ -584,7 +586,10 @@ async function main() {
       else { put(await behaviourPage(send, s)); put(await eachOverlay(evIn(s), page, () => behaviourPage(send, s))); }
       return out;
     }
-    const expr = `(async () => { for (let i = 0; i < 100 && !(document.readyState === "complete" && ${JSON.stringify(Object.values(globals))}.every((g) => typeof window[g] === "function")); i++) await new Promise((r) => setTimeout(r, 100)); await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const out = {}; ${audits.map((a) => `out.${a} = window.${globals[a]} ? window.${globals[a]}() : [{ rule: \"missing\", where: \"page\", detail: \"${globals[a]} is not defined\" }];`).join(" ")} return JSON.stringify(out); })()`;
+    // A just-loaded transparent control can still be fading from the browser's default fill.
+    // Measure settled borders and padding, without waiting on looping keyframe animations.
+    const settle = domain === "form" ? "await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition && a.playState === 'running').map(a => a.finished));" : "";
+    const expr = `(async () => { for (let i = 0; i < 100 && !(document.readyState === "complete" && ${JSON.stringify(Object.values(globals))}.every((g) => typeof window[g] === "function")); i++) await new Promise((r) => setTimeout(r, 100)); await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); ${settle} const out = {}; ${audits.map((a) => `out.${a} = window.${globals[a]} ? window.${globals[a]}() : [{ rule: \"missing\", where: \"page\", detail: \"${globals[a]} is not defined\" }];`).join(" ")} return JSON.stringify(out); })()`;
     let { result, exceptionDetails } = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, s);
     if (!exceptionDetails && /"rule":"missing"/.test(result.value)) {
       // A page that loaded too slowly to run site.js gets one more try before its audits count as missing.

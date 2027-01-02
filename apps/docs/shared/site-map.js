@@ -5,6 +5,9 @@
   if (!map) return;
   const all = (what, from = map) => [...from.querySelectorAll(what)], one = (what) => map.querySelector(what);
   const input = one("[data-map-search]"), count = one("[data-map-count]"), none = one("[data-map-none]"), views = all("[data-map-view]");
+  // Bulk changes to [hidden] make WebKit recheck the linked control
+  // selectors for every result. Keep the filter state local to the map.
+  const excluded = "data-filtered-out";
   const groups = all("[data-map-group]").map((el) => {
     const link = one(`[data-map-rail] a[href="#${el.id}"]`);
     return { el, link, number: link.querySelector("[data-map-number]"), pages: all("[data-map-page]", el).map((a) => ({ a, item: a.parentElement, word: a.querySelector("[data-map-name]"), name: a.querySelector("[data-map-name]").textContent, about: a.dataset.about })) };
@@ -31,7 +34,7 @@
   const line = () => one("[data-map-bar]").getBoundingClientRect().bottom;
   let last = null, stood = 0;
   function at() {
-    const y = line(), seen = last && !last.el.hidden && last.el.getBoundingClientRect(), open = groups.filter((g) => !g.el.hidden).map((g) => ({ g, box: g.el.getBoundingClientRect() }));
+    const y = line(), seen = last && !last.el.hasAttribute(excluded) && last.el.getBoundingClientRect(), open = groups.filter((g) => !g.el.hasAttribute(excluded)).map((g) => ({ g, box: g.el.getBoundingClientRect() }));
     // The page hasn't been scrolled since a group was shown, so that is the one, also where the page is too short to bring
     // it to the line, or a late font moved it.
     if (seen && Math.abs(scrollY - stood) < 2) return last;
@@ -59,6 +62,12 @@
   }
 
   // Names first. Only when no name has the word are the descriptions read, and then the line that has it is shown.
+  const wide = matchMedia("(min-width: 768px)");
+  const detail = document.createElement("span");
+  detail.textContent = ", by description";
+  const fitCount = () => detail.classList.toggle("sr-only", !wide.matches);
+  wide.addEventListener("change", fitCount);
+  fitCount();
   let found = pages;
   function search() {
     const q = input.value.trim().toLowerCase(), has = (text) => text.toLowerCase().includes(q);
@@ -66,7 +75,7 @@
     found = about ? pages.filter((p) => has(p.about)) : named;
     const hits = new Set(found);
     for (const p of pages) {
-      p.item.hidden = !hits.has(p);
+      p.item.toggleAttribute(excluded, !hits.has(p));
       const i = q && !about ? p.name.toLowerCase().indexOf(q) : -1;
       if (i < 0) p.word.textContent = p.name;
       else {
@@ -84,14 +93,15 @@
     }
     for (const g of groups) {
       const n = g.pages.filter((p) => hits.has(p)).length;
-      g.el.hidden = !n;
+      g.el.toggleAttribute(excluded, !n);
       g.number.textContent = n || "";
       g.link.toggleAttribute("data-empty", !n);
       g.link.inert = !n;
     }
     none.hidden = !!found.length;
     none.textContent = found.length ? "" : `Nothing matches “${input.value.trim()}”. Try a shorter word.`;
-    count.textContent = q ? `${found.length} of ${pages.length}${about && found.length ? ", by description" : ""}` : `${pages.length} pages`;
+    count.textContent = q ? `${found.length} of ${pages.length}` : `${pages.length} pages`;
+    if (about && found.length) count.append(detail);
   }
 
   // The way back: to the page this one was opened from, where the reader left it. Opened on its own, to the docs.
@@ -130,7 +140,7 @@
   let turn = 0;
   for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(type, () => { turn++; }, { passive: true, capture: true });
   const settle = (g) => {
-    const mine = turn, place = () => requestAnimationFrame(() => { if (turn === mine && !g.el.hidden) { measure(); show(g, g.el.hasAttribute("data-map-chosen")); } });
+    const mine = turn, place = () => requestAnimationFrame(() => { if (turn === mine && !g.el.hasAttribute(excluded)) { measure(); show(g, g.el.hasAttribute("data-map-chosen")); } });
     const fonts = () => document.fonts.ready.then(place);
     if (document.readyState !== "complete") addEventListener("load", () => { place(); requestAnimationFrame(fonts); }, { once: true });
     else if (document.fonts.status === "loading") fonts();

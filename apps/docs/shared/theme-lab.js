@@ -8,6 +8,7 @@
   const fonts = JSON.parse(lab.querySelector("[data-theme-fonts]").textContent), faces = [...lab.querySelectorAll("[data-theme-font]")], slides = [...lab.querySelectorAll("[data-theme-slide]")];
   // Where each slider writes, and what it stands at when the theme leaves it alone.
   const SLIDES = { size: ["font-size", 16], corners: ["--radius-units", 4], border: ["--border-width", 1] };
+  const transparent = lab.querySelector("[data-theme-transparent]");
   let tokens = {};
   const show = () => {
     for (const region of regions) {
@@ -44,6 +45,7 @@
     }
   };
   const fill = () => {
+    transparent.checked = tokens["--border"] === "transparent";
     for (const face of faces) face.value = fonts.find((font) => font.stack === (tokens[`--font-${face.dataset.themeFont}`] ?? null))?.id ?? "default";
     for (const slide of slides) {
       const [token, usual] = SLIDES[slide.dataset.themeSlide];
@@ -83,7 +85,14 @@
     press(null);
     show();
   });
-  tokens = { ...themes.find((theme) => theme.id === "harbor").tokens };
+  transparent.addEventListener("change", () => {
+    if (transparent.checked) tokens["--border"] = "transparent";
+    else delete tokens["--border"];
+    press(null);
+    show();
+  });
+  const initial = picks.find((pick) => pick.getAttribute("aria-pressed") === "true");
+  tokens = { ...themes.find((theme) => theme.id === initial.dataset.themePick).tokens };
   // The page wrote the wells' first colors. Read from the regions here, before the stylesheets apply, they can all be the light ones.
   for (const input of inputs) input.value = input.defaultValue;
   fill();
