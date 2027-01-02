@@ -1122,7 +1122,11 @@ test("The linked audit follows the winning responsive gap on the measured axis",
       <button class="md:gap-4 @md:gap-x-5"><svg></svg><span>Save</span></button>
       <button class="md:gap-y-4 @md:gap-y-5"><svg></svg><span>Other axis</span></button>
       <button class="flex-col md:gap-y-4 @md:gap-y-5"><svg></svg><span>Column</span></button>
-      <div class="md:gap-4"><button><svg></svg><span>Inherited</span></button></div>
+      <div class="flex flex-col md:gap-4 @md:gap-5">
+        <button><svg></svg><span>Inherited</span></button>
+        <label class="field"><svg></svg><input aria-label="Recipe field"></label>
+        <span role="button" tabindex="0" class="btn flex-col"><svg></svg><span>Recipe action</span></span>
+      </div>
       <button class="gap-3 md:gap-4 @md:gap-x-5"><svg></svg><span>Base and responsive</span></button>
       <button class="btn flex-col gap-y-3 md:gap-y-4 @md:gap-5"><svg></svg><span>Column with base</span></button>
       <button class="gap-y-3"><svg></svg><span>Base on other axis</span></button>
@@ -1137,12 +1141,12 @@ test("The linked audit follows the winning responsive gap on the measured axis",
         const result = await evaluate(`(() => {
           const section = document.querySelector("#responsive");
           section.style.width = "${size}px";
-          const buttons = [...section.querySelectorAll("button")];
+          const controls = [...section.querySelectorAll("button, .btn, .field")];
           const drift = () => window.nowindRunGeometryAudit().filter(x => x.rule === "linked-spacing");
           const axis = el => getComputedStyle(el).flexDirection.startsWith("column") ? "rowGap" : "columnGap";
-          const gaps = buttons.map(el => getComputedStyle(el)[axis(el)]);
+          const gaps = controls.map(el => getComputedStyle(el)[axis(el)]);
           const clean = drift();
-          const forced = buttons.map(el => {
+          const forced = controls.map(el => {
             const property = axis(el);
             el.style[property] = "3px";
             const errors = drift().map(x => x.detail);
@@ -1153,13 +1157,13 @@ test("The linked audit follows the winning responsive gap on the measured axis",
         })()`);
         const expected = size === 520 ? 20 : width === 820 ? 16 : 8;
         const mixed = size === 400 && width === 760 ? 12 : expected;
-        const wanted = [expected, 8, expected, 8, mixed, mixed, 8];
+        const wanted = [expected, 8, expected, 8, 8, 8, mixed, mixed, 8];
         assert.deepEqual(result.gaps, wanted.map(gap => gap + "px"));
         assert.deepEqual(result.clean, []);
         result.forced.forEach((errors, i) => {
           // A literal base gap on this axis opts out only while it wins.
-          if ((i === 4 || i === 5) && mixed === 12) assert.deepEqual(errors, []);
-          else assert.ok(errors.some(x => x.includes("3.00px (want " + wanted[i].toFixed(2) + "px)")), "missed button " + i + " at " + width + "/" + size);
+          if ((i === 6 || i === 7) && mixed === 12) assert.deepEqual(errors, []);
+          else assert.ok(errors.some(x => x.includes("3.00px (want " + wanted[i].toFixed(2) + "px)")), "missed control " + i + " at " + width + "/" + size);
         });
       }
     }

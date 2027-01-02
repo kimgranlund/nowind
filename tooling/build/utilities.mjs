@@ -1015,6 +1015,9 @@ out.push(ORDER);
 out.push('@property --_cap-r { syntax: "<length>"; inherits: false; initial-value: 0px; }\n');
 out.push("@property --_wash { syntax: \"*\"; inherits: false; }\n");
 out.push("@property --_leading { syntax: \"*\"; inherits: false; }\n");
+// The audit reads the winning utility on the control, never on its ancestors.
+out.push("@property --_responsive-x { syntax: \"*\"; inherits: false; }\n");
+out.push("@property --_responsive-y { syntax: \"*\"; inherits: false; }\n");
 out.push("@property --first-line { syntax: \"<length>\"; inherits: true; initial-value: 0px; }\n");
 out.push(reset);
 out.push(`\n@layer nowind.defaults {\n${DEFAULTS_CSS}\n}\n`);
