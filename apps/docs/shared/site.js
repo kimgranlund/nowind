@@ -463,8 +463,32 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
             const a = R(parts[i - 1]), b = R(parts[i]);
             // Wrapping is allowed on fields with affixes. Compare neighbors
             // within each flex line, never the last and first of two lines.
-            const overlap = vertical ? a.left < b.right && b.left < a.right : a.top < b.bottom && b.top < a.bottom;
-            if (c.flexWrap !== "nowrap" && !overlap) continue;
+            if (c.flexWrap !== "nowrap") {
+              // A tall line can contain disjoint top and bottom aligned parts.
+              // Compare cross-axis centers under the same temporary alignment.
+              const first = parts[i - 1], next = parts[i];
+              const center = el => {
+                const r = R(el);
+                return vertical ? r.left + r.width / 2 : r.top + r.height / 2;
+              };
+              const align = { alignSelf: "center" };
+              const same = sample(first, align, () => sample(next, align, () => {
+                if (cs(first).alignSelf === "center" && cs(next).alignSelf === "center") {
+                  const mid = el => {
+                    const s = cs(el);
+                    const offset = vertical ? px(s.marginLeft) - px(s.marginRight) : px(s.marginTop) - px(s.marginBottom);
+                    return center(el) - offset / 2;
+                  };
+                  return Math.abs(mid(first) - mid(next)) <= 0.1;
+                }
+                // An important alignment can prevent the probe. In a wrapped
+                // row the next line normally restarts at the main-axis origin.
+                const reverse = c.flexDirection.endsWith("reverse") !== (blockAxis ? c.writingMode.endsWith("-rl") : c.direction === "rtl");
+                return vertical ? (reverse ? b.bottom <= a.top : b.top >= a.bottom) :
+                  (reverse ? b.right <= a.left : b.left >= a.right);
+              }));
+              if (!same) continue;
+            }
             check(vertical ? Math.max(a.top - b.bottom, b.top - a.bottom) :
               Math.max(a.left - b.right, b.left - a.right));
           }
