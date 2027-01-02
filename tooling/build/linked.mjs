@@ -102,7 +102,6 @@ export function linkedDefaults(buttons, fields, queries) {
     // The reset sets its own reading line on body, even under a linked html.
     ':where([data-spacing="linked"], body, .scope, .tier-product, .tier-content, .tier-brand) { line-height: var(--body-line); }',
     `${button} { ${localSize("button")}; ${insets("var(--button-padding, var(--control-side-padding))")}; gap: var(--button-gap, var(--control-part-gap)); border-radius: var(--button-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); white-space: normal; overflow-wrap: anywhere; }`,
-    ':where(button, a, [data-nw-control], [data-nw-joined], [data-nw-layout], [data-nw-field], [role="toolbar"], [class*="gap-"]) { --_responsive-x: initial; --_responsive-y: initial; }',
     ...ends(".hidden"),
     `${button}:where([aria-label], [aria-labelledby]) { inline-size: auto; flex: var(--_square-flex, revert-layer); }`,
     `${button}:where([aria-label], [aria-labelledby])${unsized("w")} { min-inline-size: var(--_square-min, revert-layer); }`,
