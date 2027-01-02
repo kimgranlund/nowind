@@ -58,7 +58,7 @@
       {
         "part": "trigger",
         "element": "button",
-        "class": "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
+        "class": "inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
         "attrs": {
           "type": "button",
           "commandfor": "{id}",
@@ -114,7 +114,7 @@
                   {
                     "part": "close",
                     "element": "button",
-                    "class": "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
+                    "class": "inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
                     "attrs": {
                       "type": "button",
                       "commandfor": "{id}",
@@ -175,7 +175,7 @@
           "<p class=\"text-base fg-neutral-11\">This removes the project for everyone.</p>"
         ],
         "actions": [
-          "<button class=\"inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer\" type=\"button\"><span>Delete</span></button>"
+          "<button class=\"inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer\" type=\"button\"><span>Delete</span></button>"
         ]
       }
     },
@@ -189,7 +189,7 @@
           "<p class=\"text-base fg-neutral-11\">This removes the project for everyone.</p>"
         ],
         "actions": [
-          "<button class=\"inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer\" type=\"button\"><span>Delete</span></button>"
+          "<button class=\"inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer\" type=\"button\"><span>Delete</span></button>"
         ],
         "alert": true
       }

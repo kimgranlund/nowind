@@ -46,9 +46,19 @@ const STEPS = [["0", "0"], ...SPACE.map((s) => [s, `var(--space-${s})`]), ...NUM
 const neg = (v) => (v === "1px" ? "-1px" : `calc(${v} * -1)`);
 const box = { "": ["{p}"], t: ["{p}-top"], r: ["{p}-right"], b: ["{p}-bottom"], l: ["{p}-left"], x: ["{p}-inline"], y: ["{p}-block"], s: ["{p}-inline-start"], e: ["{p}-inline-end"] };
 
+// Clamp the radius before curvature adjustment. Joined controls may use a different
+// radius at either text edge. The height of a segment excludes its parent's frame.
+const cap = (h, r, factor = "var(--corner-factor)") =>
+  `calc((${h} + clamp(0px, ${r}, ${h} / 2) / ${factor}) / 3)`;
+const capSide = side => `var(--_cap-${side}, var(--_cap, var(--control-padding)))`;
+const caps = `${capSide("s")} ${capSide("e")}`;
+const capHeight = value => `--_cap-h: ${value}; --_inner-h: calc(var(--_cap-h) - 2 * (var(--_bw) + var(--_inset)))`;
+
 // Spacing
 for (const [pre, prop] of [["p", "padding"], ["m", "margin"]]) {
   for (const [side, ps] of Object.entries(box)) {
+    if (pre === "p" && ["x", "s", "e"].includes(side))
+      add(`p${side}-cap`, `${ps[0].replace("{p}", prop)}: ${side === "x" ? caps : capSide(side)}`);
     for (const [s, v] of STEPS) add(`${pre}${side}-${s}`, ps.map((p) => `${p.replace("{p}", prop)}: ${v}`).join("; ") + (pre === "p" && side === "" ? `; --_inset: ${s === "0" ? "0px" : v}` : ""));
   }
 }
@@ -73,6 +83,10 @@ for (const [s, v] of STEPS) {
 for (const [n, v] of NUM.map((n) => [n, nv(n)])) {
   for (const [c, d] of [["h", "height"], ["w", "width"], ["min-w", "min-width"], ["min-h", "min-height"], ["max-h", "max-height"], ["max-w", "max-width"], ["inset", "inset"], ["top", "top"], ["bottom", "bottom"], ["start", "inset-inline-start"], ["end", "inset-inline-end"]]) add(`${c}-${n}`, `${d}: ${v}`);
   add(`size-${n}`, `width: ${v}; height: ${v}`);
+  for (const prefix of ["h", "min-h"]) {
+    const cls = `${prefix}-${n}`;
+    add(cls, `${D.get(cls)}; ${capHeight(v)}`);
+  }
 }
 for (const [s, v] of STEPS.slice(1)) add(`scroll-mt-${s}`, `scroll-margin-block-start: ${v}`);
 for (const [s, v] of STEPS.slice(1)) add(`scroll-pt-${s}`, `scroll-padding-block-start: ${v}`);
@@ -261,7 +275,9 @@ for (const s of ["solid", "dashed", "dotted", "none"]) add(`border-${s}`, `borde
 // an author's own CSS stays round, unless it sits on an element a default already rounds (a button, a field).
 const SHAPE = "corner-shape: var(--corner-shape)";
 const shaped = (n, corners) => corners.map((c) => `; corner-${c}-shape: ${n === "full" ? "round" : "var(--corner-shape)"}`).join("");
-const nest = (cls, r, more = `; ${SHAPE}`) => add(cls, `border-radius: ${r}; --_nest: max(0px, calc(${r} - var(--corner-factor) * (var(--_inset) + var(--_bw))))${more}`);
+// A radius utility replaces any pill or joined edge set by a recipe.
+const capRadius = r => `--_cap-r: ${r}; --_cap-k: ${r === "9999px" ? "1" : "var(--corner-factor)"}; --_cap-s: initial; --_cap-e: initial`;
+const nest = (cls, r, more = `; ${SHAPE}`) => add(cls, `border-radius: ${r}; ${capRadius(r)}; --_nest: max(0px, calc(${r} - var(--corner-factor) * (var(--_inset) + var(--_bw))))${more}`);
 nest("rounded-none", "0px");
 nest("rounded-2xs", "var(--radius-2xs)");
 nest("rounded-xs", "var(--radius-xs)");
@@ -272,10 +288,10 @@ nest("rounded-xl", "var(--radius-xl)");
 nest("rounded-full", "9999px", "; corner-shape: round");
 // Numeric corners: rounded-4 is the control corner (rounded-sm), and each step a quarter of it, so rounded-3.5 and rounded-4.5 are the sm and lg controls' corners and follow --radius-units.
 for (const n of ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5", "6"]) nest(`rounded-${n}`, `calc(var(--radius-control) * ${n} / 4)`);  // n quarters of the control corner: n spacing units at the default --radius-units, and every one follows the radius dial
-add("rounded-inner", `border-radius: var(--_nest, var(--radius-sm)); ${SHAPE}`);
+add("rounded-inner", `${capRadius("var(--_nest, var(--radius-sm))")}; border-radius: var(--_nest, var(--radius-sm)); ${SHAPE}`);
 for (const [n, r] of [["none", "0px"], ["2xs", "var(--radius-2xs)"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]]) {
-  add(`rounded-s-${n}`, `border-start-start-radius: ${r}; border-end-start-radius: ${r}${shaped(n, ["start-start", "end-start"])}`);
-  add(`rounded-e-${n}`, `border-start-end-radius: ${r}; border-end-end-radius: ${r}${shaped(n, ["start-end", "end-end"])}`);
+  add(`rounded-s-${n}`, `--_cap-s: ${cap("var(--_cap-h)", r, n === "full" ? "1" : "var(--_cap-side-k)")}; border-start-start-radius: ${r}; border-end-start-radius: ${r}${shaped(n, ["start-start", "end-start"])}`);
+  add(`rounded-e-${n}`, `--_cap-e: ${cap("var(--_cap-h)", r, n === "full" ? "1" : "var(--_cap-side-k)")}; border-start-end-radius: ${r}; border-end-end-radius: ${r}${shaped(n, ["start-end", "end-end"])}`);
 }
 // One logical corner each (Tailwind v4's names), after the sides so a corner beside rounded-* or rounded-s/e-* wins.
 for (const [n, r] of [["none", "0px"], ["2xs", "var(--radius-2xs)"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]])
@@ -349,7 +365,10 @@ add("anchor-below", "max-width: none; max-height: none; inset: var(--shell-heade
 // The customizable select (appearance: base-select): the picker takes the theme's overlay look.
 add("select-base", "appearance: base-select; align-items: center");
 add("range-pair", "display: grid; align-items: center; isolation: isolate");
-for (const k of ["round", "squircle", "bevel", "scoop", "notch", "square"]) add(`corner-${k}`, `corner-shape: ${k}`);
+for (const k of ["round", "squircle", "bevel", "scoop", "notch", "square"]) {
+  const edge = k === "round" ? "; --_cap-k: 1; --_cap-side-k: 1" : k === "square" ? `; ${capRadius("0px")}` : "";
+  add(`corner-${k}`, `corner-shape: ${k}${edge}`);
+}
 add("stagger", "transition-delay: calc((sibling-index() - 1) * var(--duration-stagger)); animation-delay: calc((sibling-index() - 1) * var(--duration-stagger))");
 add("scroll-state", "container-type: scroll-state");
 // A table that stacks on a phone: below md each row is one item, its primary cell (data-primary, else the first) a
@@ -387,7 +406,7 @@ add("resize-x", "resize: horizontal");
 for (const [d, p, u] of [["w", "width", "vw"], ["h", "height", "vh"]]) {
   add(`${d}-0`, `${p}: 0`);
   add(`${d}-auto`, `${p}: auto`);
-  add(`${d}-full`, `${p}: 100%`);
+  add(`${d}-full`, `${p}: 100%${d === "h" ? "; --_cap-h: var(--_inner-h, var(--control-height))" : ""}`);
   add(`${d}-screen`, `${p}: 100${u}`);
   add(`${d}-fit`, `${p}: fit-content`);
   add(`${d}-max`, `${p}: max-content`);
@@ -546,7 +565,7 @@ const CONTAINERS = [...geometryCss.matchAll(/--container-(sm|md|lg|xl|2xl):\s*(\
 // packages/core/generated/nowind.defaults.manifest.json lists every token, its fallback and its use.
 const DEFAULT_TOKENS = [
   ["button-height", "var(--control-height)", "Button block size, for a button whose classes set no height (h-*, min-h-*, size-* or a recipe)"],
-  ["button-padding", "var(--control-padding)", "Button inline padding"],
+  ["button-padding", caps, "Button text insets from its height, radius and corner factor"],
   ["button-gap", "var(--gutter)", "Gap between a button's glyph and label when the glyph isn't an icon cell (an .icon spaces itself, so a button holding one has no gap)"],
   ["button-radius", "var(--radius-sm)", "Button corner"],
   ["button-border", "transparent", "Button border colour (the width is the border width)"],
@@ -561,7 +580,7 @@ const DEFAULT_TOKENS = [
   ["field-font", "var(--font-field)", "Text input face (the control face with a caret as tall as its line)"],
   ["field-height", "var(--control-height)", "Text input and select block size, for one whose classes set no height and that isn't drawn bare (p-0, border-0) in a field box"],
   ["field-width", "100%", "Text input, select and textarea inline size"],
-  ["field-padding", "var(--control-padding)", "Field inline padding"],
+  ["field-padding", caps, "Field text insets from its height, radius and corner factor"],
   ["field-padding-block", "var(--margin)", "Textarea block padding"],
   ["field-radius", "var(--radius-sm)", "Field corner"],
   ["field-bg", "var(--neutral-a2)", "Field fill: a translucent wash, a step darker than whatever it sits on, so a field reads by its fill"],
@@ -631,7 +650,7 @@ const BARE_INPUT = ['[class~="p-0"]', '[class~="border-0"]'].join(", ");
 const LINKED = ["6", "7", "8", "9"].flatMap((n) => [`.h-${n}`, `.min-h-${n}`, `.size-${n}`]).join(", ");
 const NAMED = 'button, select, textarea, input, label, legend, summary, th, [role="button"], [role="tab"], [role="option"], [role^="menuitem"]';
 const DEFAULTS_CSS = [
-  `:where(${BUTTONS}) { display: inline-flex; align-items: center; justify-content: center; gap: ${DT["button-gap"]}; padding-inline: ${DT["button-padding"]}; border: var(--border-width) solid ${DT["button-border"]}; border-radius: ${DT["button-radius"]}; corner-shape: var(--corner-shape); background-color: ${DT["button-bg"]}; color: ${DT["button-fg"]}; font-weight: ${DT["button-weight"]}; }`,
+  `:where(${BUTTONS}) { --_cap-h: ${DT["button-height"]}; --_cap-r: ${DT["button-radius"]}; display: inline-flex; align-items: center; justify-content: center; gap: ${DT["button-gap"]}; padding-inline: ${DT["button-padding"]}; border: var(--border-width) solid ${DT["button-border"]}; border-radius: ${DT["button-radius"]}; corner-shape: var(--corner-shape); background-color: ${DT["button-bg"]}; color: ${DT["button-fg"]}; font-weight: ${DT["button-weight"]}; }`,
   `:where(${BUTTONS}):where(:not(${HAS_HEIGHT})) { min-block-size: ${DT["button-height"]}; }`,
   `:where(${BUTTONS}):where(:has(> .icon)) { gap: 0; }`,
   `@media (hover: hover) { :where(${BUTTONS}):where(:not(:disabled)):hover { background-color: ${DT["button-bg-hover"]}; } }`,
@@ -646,8 +665,8 @@ const DEFAULTS_CSS = [
   `:where(${TEXT_INPUT}) { font-family: ${DT["field-font"]}; }`,
   `:where(${TEXT_INPUT}, select:not([multiple], [size])) { padding-inline: ${DT["field-padding"]}; }`,
   `:where(${TEXT_INPUT}, select:not([multiple], [size])):where(:not(${HAS_HEIGHT}, ${BARE_INPUT})) { min-block-size: ${DT["field-height"]}; }`,
-  `:where(textarea) { padding: ${DT["field-padding-block"]} ${DT["field-padding"]}; }`,
-  `:where(${TEXT_INPUT}, select, textarea) { inline-size: ${DT["field-width"]}; border-radius: ${DT["field-radius"]}; corner-shape: var(--corner-shape); border-color: ${DT["field-border"]}; background-color: ${DT["field-bg"]}; }`,
+  `:where(textarea) { padding-block: ${DT["field-padding-block"]}; padding-inline: ${DT["field-padding"]}; }`,
+  `:where(${TEXT_INPUT}, select, textarea) { --_cap-h: ${DT["field-height"]}; --_cap-r: ${DT["field-radius"]}; inline-size: ${DT["field-width"]}; border-radius: ${DT["field-radius"]}; corner-shape: var(--corner-shape); border-color: ${DT["field-border"]}; background-color: ${DT["field-bg"]}; }`,
   `:where(.cursor-text) > :where(${TEXT_INPUT}, textarea) { border-radius: 0; }`,
   `@media (hover: hover) { :where(${TEXT_INPUT}, select, textarea):where(:not(:disabled)):hover { border-color: ${EDGE_HOVER}; } }`,
   `@media ${MORE} { :where(${TEXT_INPUT}, select, textarea) { border-color: ${EDGE_MORE}; } }`,
@@ -701,7 +720,7 @@ const DEFAULTS_CSS = [
   `:where(small:not([class])) { font-size: ${DT["help-size"]}; line-height: var(--text-sm--line-height); color: ${DT["help-color"]}; }`,
   `:where(div:not([class])) > :where(input, select, textarea) + :where(small:not([class])) { display: block; margin-block-start: var(--space-3xs); }`,
   `:where([role="group"]:not([class]):has(> button[aria-pressed])) { display: inline-flex; align-items: center; min-block-size: var(--control-height); border: 2px solid transparent; border-radius: var(--radius-sm); corner-shape: var(--corner-shape); background-color: ${DT["segment-bg"]}; }`,
-  `:where([role="group"]:not([class])) > :where(button[aria-pressed]) { align-self: stretch; min-block-size: 0; padding-inline: var(--nested-padding); border: 0; border-radius: max(0px, calc(var(--radius-sm) - var(--corner-factor) * 2px)); corner-shape: var(--corner-shape); background-color: transparent; color: var(--fg-weak); }`,
+  `:where([role="group"]:not([class])) > :where(button[aria-pressed]) { align-self: stretch; min-block-size: 0; --_cap-h: calc(var(--control-height) - 4px); --_cap-r: max(0px, calc(var(--radius-sm) - var(--corner-factor) * 2px)); padding-inline: ${caps}; border: 0; border-radius: var(--_cap-r); corner-shape: var(--corner-shape); background-color: transparent; color: var(--fg-weak); }`,
   `:where([role="group"]:not([class])) > :where(button[aria-pressed="true"]) { background-color: ${DT["segment-pressed-bg"]}; color: ${DT["segment-pressed-fg"]}; }`,
   `@media (hover: hover) { :where([role="group"]:not([class])) > :where(button[aria-pressed="false"]):hover { background-color: var(--neutral-a5); } }`,
   `:where(button, [role="alert"], [role="status"], [role="note"])[data-tone="danger"] { --_tone-solid: var(--danger-9); --_tone-solid-hover: var(--danger-10); --_tone-on: var(--danger-contrast); --_tone-soft: var(--danger-3); --_tone-border: var(--danger-6); }`,
@@ -726,7 +745,7 @@ const BANDS = [1, 2, 3, 4].flatMap((n) => [`.bg-accent-${n}-9`, `.bg-accent-${n}
 const GROUNDS = [...Array.from({ length: 13 }, (_, n) => `.bg-neutral-${n}`), ".bg-page", ".bg-white", ".bg-black"];
 const ROLE_BAND = /^bg-solid-accent-\d(-strong)?$/, ROLE_GROUND = /^bg(-strong|-component(-weak|-strong)?|-solid(-strong)?|-inverse)?$/;  // the roles pack's own
 const reset = `@layer nowind.reset {
-  :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; }
+  :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; --_cap-h: var(--control-height); --_cap-r: 0px; --_cap-k: var(--corner-factor); --_cap-side-k: var(--corner-factor); --_cap-s: initial; --_cap-e: initial; --_cap: ${cap("var(--_cap-h)", "var(--_cap-r)", "var(--_cap-k)")}; }
   :where(hr) { block-size: 0; border-block-start-width: var(--border-width); color: inherit; }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), textarea, select) { border-width: var(--border-width); border-color: var(--border-weak); }
   :where(button, select, input) { white-space: nowrap; }
@@ -984,6 +1003,8 @@ ${rings(BANDS, "var(--neutral-contrast-black)")}
 const ORDER = "@layer nowind.theme, nowind.packs, nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities;\n";
 const out = [];
 out.push(ORDER);
+// Normalize unitless zero from radius overrides to a length before using it in clamp().
+out.push('@property --_cap-r { syntax: "<length>"; inherits: false; initial-value: 0px; }\n');
 out.push("@property --_wash { syntax: \"*\"; inherits: false; }\n");
 out.push("@property --_leading { syntax: \"*\"; inherits: false; }\n");
 out.push("@property --first-line { syntax: \"<length>\"; inherits: true; initial-value: 0px; }\n");
@@ -1031,7 +1052,7 @@ out.push("  .select-base::picker(select) { appearance: base-select; position-are
 out.push("  .select-base.h-7 { --_option-h: calc(var(--spacing) * 7); --_option-r: calc(var(--radius-control) * 3.5 / 4); }");
 out.push("  .select-base.h-9 { --_option-h: calc(var(--spacing) * 9); --_option-r: calc(var(--radius-control) * 4.5 / 4); }");
 out.push("  .select-base:open::picker(select) { display: flex; flex-direction: column; gap: var(--inset); }");  // only while open: a display on the closed picker would show it
-out.push("  .select-base option { display: flex; align-items: center; gap: var(--gutter); min-block-size: var(--_option-h, var(--control-height)); padding-inline: max(0px, calc(var(--control-icon-padding) - var(--inset) - var(--border-width))) var(--control-padding); border: var(--border-width) solid transparent; border-radius: var(--_option-r, var(--radius-sm)); corner-shape: var(--corner-shape); }");
+out.push(`  .select-base option { display: flex; align-items: center; gap: var(--gutter); min-block-size: var(--_option-h, var(--control-height)); padding-inline: max(0px, calc(var(--control-icon-padding) - var(--inset) - var(--border-width))) ${cap("var(--_option-h, var(--control-height))", "var(--_option-r, var(--radius-sm))")}; border: var(--border-width) solid transparent; border-radius: var(--_option-r, var(--radius-sm)); corner-shape: var(--corner-shape); }`);
 out.push("  .select-base optgroup { font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-medium); color: var(--fg-weak); }");
 out.push("  .select-base optgroup option { font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: var(--font-weight-normal); }");
 out.push("  .select-base optgroup option:not(:disabled, :checked) { color: var(--fg); }");
@@ -1436,7 +1457,8 @@ const manifest = {
     stagger: "stagger: each sibling waits its sibling-index() less one times --duration-stagger (40ms) before its transition or animation starts, so a list fades in one after another. Put it on each item. A browser without sibling-index() starts them together; prefers-reduced-motion cuts the delay.",
     scrollState: "scroll-state on a sticky bar or a snap target makes it a scroll-state container (container-type: scroll-state); stuck: and snapped: on a child apply shadow-xs, -sm, -md and -none, opacity-*, bg-neutral-1 to -3, bg-accent-1-9, border-neutral-2 to -8, border-transparent and fg-neutral-11, -12, fg-accent-1-11 and -contrast when the container is stuck to the start of its scroller (stuck: block-start) or is the snapped item (snapped: inline). A container can't query itself, so the class goes on a child: a sticky header's inner bar takes stuck:shadow-sm. scroll-state can't share an element with @container (one container-type); the examples lint fails a stuck: or snapped: class with no scroll-state ancestor.",
     data: "start-(--x), start-(--lo), bottom-(--y), top-(--y), bottom-(--y0), w-(--w), w-(--span), h-(--h), clip-(--shape), anchor-name-(--anchor), position-anchor-(--anchor): Tailwind v4's names for a length read from a custom property the markup carries (style=\"--x: 20%\"), so a chart's marks sit where their data puts them in any container. style may hold only these properties (the examples lint). h-mark: the thickness of a thin mark (a range bar, a track), the 2xs space; w-mark the width of an upright one (an agenda entry's bar), the 3xs space. mask-fade: fades an element to transparent towards its bottom (an area chart's fill). bg-dash: dashes in the text colour along the inline axis (a chart's bridge over missing data). interest-delay-0: an interest invoker (interestfor) shows its target at once, as a chart's tooltip does.",
-    controls: "the control ladder in numeric classes: h-8 px-4 rounded-sm (a square is size-8 p-0), small h-7 px-3.5 rounded-3.5 and large h-9 px-4.5 rounded-4.5 (28, 32 and 36px at a 16px base), and h-6 px-2.5 for a control nested in an inset; min-h-* where the box may grow; gap-px (one border width: the hairline between the buttons of a group or a split button)",
+    caps: "px-cap pads both text edges, ps-cap the start and pe-cap the end. Each uses (height + min(radius, height / 2) / corner factor) / 3. Keep icon edges at zero.",
+    controls: "the control ladder: h-8 px-cap rounded-sm (a square is size-8 p-0), small h-7 px-cap rounded-3.5 and large h-9 px-cap rounded-4.5 (28, 32 and 36px at a 16px base), and h-6 px-cap for a control nested in an inset; min-h-* where the box may grow; gap-px (one border width: the hairline between the buttons of a group or a split button)",
     levels: "p-surface, p-dialog (each minus the border), p-region, p-page, with px- and py- versions; gap-field, gap-row, gap-group, gap-section, gap-page; space-y-field, space-y-row, space-y-group, space-y-section (the same levels as a card's stack); mt-section, mb-section. After Affine's container levels.",
     materials: "material-flat, -physical, -frosted, -glass, -outline set a region's material (nearest wins, by @scope); relief-raised, -raised-solid, -recessed, -field, -etched, -ground, -overlay say what a part is. After Massimo.",
     grid: "gap-grid, gap-x-grid (2M), p-grid-inset (M), px-grid (slot), px-grid-compact; shell: w-sidebar (16F + 16), w-rail, h-header (a minimum height: keep its content on one line, since top-header and h-below-header, h-command (a command palette: 600px, at most the viewport below the header) assume that height), top-header (a sticky offset under the header), scroll-pt-header (on <html>, so in-page links land below a sticky header), h-below-header, max-h-below-header, max-w-measure (44F). After Affine.",
@@ -1457,7 +1479,7 @@ const manifest = {
     "No m-full / p-full: margin and padding percentages are of the width, not a full size.",
     "Margins and padding x/y use logical properties (margin-inline, padding-block).",
     "text-{size} also sets the matching line height, as Tailwind v4.",
-    "The reset keeps link underlines, zeroes button padding as Tailwind's preflight does, before the defaults layer gives bare buttons control padding (p-0 zeroes it again beside size-8, for an icon-only button), and adds a 2026 baseline: :where() selectors (no specificity), interpolate-size, text-size-adjust, font-synthesis none, headings set from the type roles (h1 heading-xl … h6 title-sm) unless a text-{size} class sizes them, in which case they read as text at that size (body face, normal tracking; add font-heading or a weight to change it), text-wrap balance/pretty, field-sizing content, accent and caret colours, a :focus-visible ring (the main accent, black on an accent band), :target scroll margin, [hidden] enforced, role=list, tabular table figures, ::backdrop, ::selection and ::placeholder (neutral-10, the same in every browser) from tokens, and reduced-motion handling, and a forced-colors (Windows High Contrast) block: controls and overlays keep an outline, selected, pressed and current items a Highlight outline, and checkboxes, radios, switches and sliders are redrawn in system colors. Focus: buttons, links and checkable controls get a 2px accent ring on :focus-visible, 2px out; text fields (text-like inputs, textarea, select) draw the same ring over their own border, a Highlight outline in forced colours. Native controls without a base appearance are themed in the reset: the file input's button looks like a secondary button, progress is an inverse-surface bar on a component track (with no value, a third of it moves from end to end), a range fills its track up to the thumb, mark takes the warning tint, and meter turns success, warning or danger from its low, high and optimum attributes; each gets system colours in forced colours. field-sizing-content and field-sizing-fixed size a field to its content or not (textareas grow by default). Controls share one recipe in utilities, enforced by tooling/checks/check.mjs: h-8 px-4 (or size-8 p-0), a border width (border-transparent on solid fills, never border-0), rounded-sm and a control type role. caret, on an icon box (icon caret), is the one disclosure chevron; select-base draws the same chevron as its picker icon, and both turn over when open. bg-dots paints a dot grid in currentColor (set the colour with fg-*), spaced by bg-dots-xs, -sm, -md or -lg. lens refracts the backdrop through an SVG displacement filter (id nowind-lens, a bend along the rim with an R/G/B fringe) when the page sets data-lens=\"on\" on the root; only Chromium applies an SVG filter in backdrop-filter, so the page sets it after checking the engine, and without it the material's own blur applies. Every interactive element (links, buttons, summaries, fields, labels and the button, tab, option, menuitem and switch roles) transitions its colours, opacity, shadow and transforms by default, at the motion duration and easing; prefers-reduced-motion cuts it to nothing. Indicators turn with state: rotate-* classes and group-open:rotate-180 on a caret inside a .group. Single-line controls (buttons, selects, inputs) never wrap their text; in select-base, a <button> holding <selectedcontent> (grow min-w-0 with a truncate child) lets a long value end in an ellipsis before the caret. Carets are always the small icon size, in caret, the select picker and the examples. Borders start at zero width and a solid style on every element, as Tailwind's preflight does, so border width classes set only the width; text fields, textareas and selects keep a default one-border-width border, and hr draws its top border.",
+    "The reset keeps link underlines, zeroes button padding as Tailwind's preflight does, before the defaults layer gives bare buttons control padding (p-0 zeroes it again beside size-8, for an icon-only button), and adds a 2026 baseline: :where() selectors (no specificity), interpolate-size, text-size-adjust, font-synthesis none, headings set from the type roles (h1 heading-xl … h6 title-sm) unless a text-{size} class sizes them, in which case they read as text at that size (body face, normal tracking; add font-heading or a weight to change it), text-wrap balance/pretty, field-sizing content, accent and caret colours, a :focus-visible ring (the main accent, black on an accent band), :target scroll margin, [hidden] enforced, role=list, tabular table figures, ::backdrop, ::selection and ::placeholder (neutral-10, the same in every browser) from tokens, and reduced-motion handling, and a forced-colors (Windows High Contrast) block: controls and overlays keep an outline, selected, pressed and current items a Highlight outline, and checkboxes, radios, switches and sliders are redrawn in system colors. Focus: buttons, links and checkable controls get a 2px accent ring on :focus-visible, 2px out; text fields (text-like inputs, textarea, select) draw the same ring over their own border, a Highlight outline in forced colours. Native controls without a base appearance are themed in the reset: the file input's button looks like a secondary button, progress is an inverse-surface bar on a component track (with no value, a third of it moves from end to end), a range fills its track up to the thumb, mark takes the warning tint, and meter turns success, warning or danger from its low, high and optimum attributes; each gets system colours in forced colours. field-sizing-content and field-sizing-fixed size a field to its content or not (textareas grow by default). Controls share one recipe in utilities, enforced by tooling/checks/check.mjs: h-8 px-cap (or size-8 p-0), a border width (border-transparent on solid fills, never border-0), rounded-sm and a control type role. caret, on an icon box (icon caret), is the one disclosure chevron; select-base draws the same chevron as its picker icon, and both turn over when open. bg-dots paints a dot grid in currentColor (set the colour with fg-*), spaced by bg-dots-xs, -sm, -md or -lg. lens refracts the backdrop through an SVG displacement filter (id nowind-lens, a bend along the rim with an R/G/B fringe) when the page sets data-lens=\"on\" on the root; only Chromium applies an SVG filter in backdrop-filter, so the page sets it after checking the engine, and without it the material's own blur applies. Every interactive element (links, buttons, summaries, fields, labels and the button, tab, option, menuitem and switch roles) transitions its colours, opacity, shadow and transforms by default, at the motion duration and easing; prefers-reduced-motion cuts it to nothing. Indicators turn with state: rotate-* classes and group-open:rotate-180 on a caret inside a .group. Single-line controls (buttons, selects, inputs) never wrap their text; in select-base, a <button> holding <selectedcontent> (grow min-w-0 with a truncate child) lets a long value end in an ellipsis before the caret. Carets are always the small icon size, in caret, the select picker and the examples. Borders start at zero width and a solid style on every element, as Tailwind's preflight does, so border width classes set only the width; text fields, textareas and selects keep a default one-border-width border, and hr draws its top border.",
     "No outline-{colour} classes, no text-/border- classes for alpha steps, and no class that pairs a role with another property (no bg-fg-*, text-bg-*, bg-border-*). Text-color roles are named by their token alone: fg, fg-weak, fg-accent-1-weak.",
     "Tailwind v4 names where v4 renamed v3 ones: rounded-xs/sm, shadow-xs/sm, backdrop-blur-xs/sm; h-screen is 100vh with h-dvh/svh/lvh separate; a 2xl breakpoint; aliases max-w-prose and font-sans.",
     "Added: grid display, text-start/end, justify-evenly, items-baseline, tabular-nums, text-balance/pretty, w-fit, kicker and type-role classes.",

@@ -15,8 +15,8 @@ a{color:inherit;text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:.2em}
 main .lead{max-width:44rem;margin-block:.9rem 1.35rem;font-size:clamp(1rem,1.6vw,1.21rem)}
 .tools{background:var(--bg-page);padding-block:.75rem;position:sticky;inset-block-start:0;border-block:var(--rule);margin-block-end:1.4rem;z-index:2}
-.choice{display:flex;border:2px solid transparent;background:var(--neutral-4);border-radius:var(--radius-sm);corner-shape:var(--corner-shape)}
-.choice button,.zip{padding-block:0;cursor:pointer;border-radius:var(--radius-xs);corner-shape:var(--corner-shape);border:0;font:inherit;background:transparent;color:inherit}
+.choice{--_bw:2px;display:flex;border:2px solid transparent;background:var(--neutral-4);border-radius:var(--radius-sm);corner-shape:var(--corner-shape)}
+.choice button,.zip{--_cap-r:var(--radius-xs);padding-block:0;cursor:pointer;border-radius:var(--radius-xs);corner-shape:var(--corner-shape);border:0;font:inherit;background:transparent;color:inherit}
 .choice button[aria-pressed=true]{background:var(--neutral-12);color:var(--bg-page)}
 .zip{font:500 .85rem var(--font-mono);background:var(--neutral-3)}
 .choice button:hover,.zip:hover{box-shadow:inset 0 0 0 1px var(--neutral-8)}

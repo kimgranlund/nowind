@@ -21,7 +21,7 @@ Add a “Send invite” button to this page. Use a solid fill from the first acc
         id: "lookup", title: "Check utility classes and tokens",
         blocks: [
           `Find <code>bg-accent-1-9</code> in the <a href="${manifests}classes.manifest.json">class manifest</a>. It reads <code>--accent-1-9</code>. Look up that token in the <a href="${manifests}tokens.registry.json">token registry</a>. The matching text utility is <code>fg-accent-1-contrast</code>.`,
-          { file: "invite.html", lang: "HTML", source: '<button type="button" class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer">Send invite</button>' },
+          { file: "invite.html", lang: "HTML", source: '<button type="button" class="inline-flex items-center justify-center h-8 px-cap rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer">Send invite</button>' },
           { file: "Terminal", lang: "Shell", source: "npx -p nowind-ui@__VERSION__ nowind find bg-accent-1-9 --accent-1-9 --json" },
           'Change the accent in <a href="themes.html">your theme</a> and reload. The fill should change while the HTML stays the same. Run the <a href="cli.html#lint">page linter</a> to check the surrounding layout.',
         ],

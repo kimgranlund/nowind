@@ -10,7 +10,7 @@ import { runInNewContext } from "node:vm";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { classData, classHome, expandDefaults, lint, pageLint, readClasses } from "../src/lint.mjs";
+import { classData, classHome, expandDefaults, geometryAudit, lint, pageLint, readClasses } from "../src/lint.mjs";
 import { purgeContent } from "../src/purge.mjs";
 import { find } from "../src/find.mjs";
 
@@ -124,6 +124,29 @@ for (const [what, file, text, mode] of [["that isn't JSON", "manifests/classes.m
 // ---- The page lint ---------------------------------------------------------------------------------------------------
 
 test("the page lint runs the geometry audit", () => assert.match(lintCli("--page", `${FX}/page.html`).stdout, /geometryContract/));
+test("the defaults layer gives buttons and fields curvature-adjusted padding", () => {
+  for (const tag of ["button", "input", "select", "textarea"]) assert.match(expandDefaults(`<${tag}>`), /\bpx-cap\b/);
+});
+for (const [part, html, fixed] of [
+  ["nested button", '<button class="h-6 px-cap rounded-xs border">Save</button>', "px-2.5"],
+  ["small select", '<select class="h-7 px-cap rounded-3.5 border"></select>', "px-3.5"],
+  ["button", '<button class="h-8 px-cap rounded-sm border">Save</button>', "px-4"],
+  ["large field", '<div class="cursor-text h-9 ps-0 pe-cap rounded-4.5 border"><i class="icon size-9"></i><input class="p-0 border-0"></div>', "pe-4.5"],
+  ["segment", '<button class="h-full px-cap rounded-inner border-0">Month</button>', "px-3.5"],
+  ["text input", '<input class="h-8 px-cap rounded-sm border">', "px-4"],
+  ["wrapping button", '<button class="min-h-8 px-cap py-1 rounded-sm border">Save</button>', "px-4"],
+  ["textarea", '<textarea class="px-cap py-3 rounded-sm border"></textarea>', "px-4"],
+  ["chip", '<label class="h-6 px-cap rounded-full border"><input type="radio" class="sr-only">Daily</label>', "px-2.5"],
+  ["menu item", '<div role="menuitem" class="h-8 ps-cap pe-1 rounded-sm border">Settings</div>', "ps-4"],
+  ["tab", '<button role="tab" class="h-8 px-cap rounded-none">Open</button>', "px-4"],
+]) test(`the geometry audit requires cap padding instead of ${fixed} on ${part}`, () => {
+  same(geometryAudit([["fixture", html]]), []);
+  const problems = geometryAudit([["fixture", html.replace(/p[xse]-cap/, fixed)]]);
+  same(problems.map(([, , problem]) => problem.split(" (")[0]), [`padding ${fixed}`]);
+});
+test("the geometry audit leaves numeric padding on layouts, badges and icon cells", () => {
+  same(geometryAudit([["fixture", '<div class="px-4"><span class="h-6 px-2.5 rounded-full">Draft</span><button class="h-8 ps-0 pe-cap rounded-sm border"><i class="icon size-8 p-1.5"></i>Save</button></div>']]), []);
+});
 // A toast floats: an inverse status band that casts no shadow isn't held to the toast's padding and corner.
 for (const [what, cls, want] of [["an inverse status band", "", false], ["a toast, its shadow the difference,", " shadow-lg", true]])
   test(`the page lint ${want ? "holds" : "leaves"} ${what} ${want ? "to" : "out of"} the toast's geometry`, () => same(pageLint([{ file: "p.html", text: `<main><div role="status" class="p-6 bg-neutral-12 fg-neutral-1${cls}">Saved</div></main>` }]).problems.some((p) => /toast/.test(p)), want));

@@ -8,15 +8,30 @@ const step = (classes, name) => {
   return Number(value);
 };
 
-function sizesFor(contract) {
+// A track's border stays fixed in pixels as the spacing unit changes.
+function cap(classes, edge, track) {
+  if (!classes.split(" ").includes(edge + "-cap")) return step(classes, edge);
+  const height = step(track || classes, "h");
+  const rim = track ? step(track, "border") : 0;
+  const corner = classes.match(/\brounded-e-(\w+)/)?.[1] || classes.match(/\brounded-([\w.]+)/)?.[1];
+  const scale = ["sm", "xs", "inner"].includes(corner) ? 1 : step(classes, "rounded") / 4;
+  return { height, rim, scale, joined: corner === "xs" };
+}
+
+function capUnits({ height, rim, scale, joined }, unit, radius, factor, margin = 1) {
+  const h = height - 2 * rim / unit;
+  const r = radius * scale - factor * (joined ? margin : rim / unit);
+  return (h + Math.max(0, Math.min(r, h / 2)) / factor) / 3;
+}
+
+function sizesFor(contract, tokens) {
   const { root, props } = contract;
   const glyph = part => step(part.class, "size") - 2 * step(part.class, "p");
-  const registry = JSON.parse(readFileSync(new URL("../../../packages/core/generated/tokens.registry.json", import.meta.url)));
-  const token = name => registry.tokens.find(t => t.token === name).value;
+  const token = name => tokens.get(name);
   const iconBox = parseFloat(token("--icon-box")) / parseFloat(token("--spacing"));
   if (contract.id === "link") {
     const standalone = root.variants.kind.standalone;
-    const size = standalone.split(" ").find(name => name.startsWith("text-") && registry.tokens.some(t => t.token === "--" + name));
+    const size = standalone.split(" ").find(name => name.startsWith("text-") && tokens.has("--" + name));
     if (!size) throw Error("Missing standalone link type size in " + standalone);
     return {
       intro: `An inline link inherits the surrounding text size. A standalone link uses ${size} and leaves a gap before its optional arrow. Neither style sets a fixed height.`,
@@ -51,7 +66,7 @@ function sizesFor(contract) {
         ["Icon cell", iconBox],
         ["Icon", iconBox - 2 * step(tool.children[0].class, "p")],
         ["Icon to label", step(tool.class, "gap")],
-        ["Label end padding", step(tool.class, "pe")],
+        ["Label end padding", cap(tool.class, "pe", root.class)],
         ["Divider margin per side", step(tools.find(p => p.part === "divider").class, "mx")],
       ],
     };
@@ -73,16 +88,19 @@ function sizesFor(contract) {
   }
   if (contract.id === "button-group") {
     const button = root.children[0];
+    const [first, last] = [...render(contract, { label: "Files", buttons: [{ label: "Open" }, { label: "Save" }] })
+      .matchAll(/<button class="([^"]+)"/g)].map(match => match[1]);
     const icon = button.children.find(p => p.part === "icon");
     if (!root.class.split(" ").includes("gap-px")) throw Error("Update the button group gap in the geometry guide");
     return {
-      intro: "A 1 px gap separates neighboring buttons. Each label gets padding at its exposed ends. An icon occupies a square at the edge.",
+      intro: "A 1 px gap separates neighboring buttons. The tighter corners at each join give the label less padding there. An icon occupies a square at the edge.",
       rows: [
         ["Height", step(button.variants["item.iconOnly"].false, "h")],
         ["Icon button", step(button.variants["item.iconOnly"].true, "size")],
         ["Icon cell", step(icon.class, "size")],
         ["Icon", glyph(icon)],
-        ["Text padding", step(render(contract, contract.examples[0].props).match(/<button class="([^"]+)"/)[1], "pe")],
+        ["Outer padding", cap(last, "px")],
+        ["Joined padding", cap(first, "px")],
       ],
     };
   }
@@ -93,7 +111,7 @@ function sizesFor(contract) {
       intro: `The outer track reserves ${inset} px on each side. The selected segment fills the space inside that rim. Its width follows the label.`,
       rows: [
         ["Track height", step(root.class, "h")],
-        ["Side padding", step(segment.class, "px")],
+        ["Side padding", cap(segment.class, "px", root.class)],
         ["Label text", 4],
       ],
     };
@@ -138,7 +156,7 @@ function sizesFor(contract) {
         ["Menu button", step(key.class, "size")],
         ["Main icon", glyph(icon)],
         ["Caret", glyph(caret)],
-        ["End padding", step(main.class, "pe")],
+        ["End padding", cap(main.class, "pe")],
         ["Label text", 4],
       ],
     };
@@ -152,11 +170,11 @@ function sizesFor(contract) {
     return cls.includes("rounded-sm") ? radius : radius * step(cls, "rounded") / 4;
   };
   return {
-    sizes, radius,
+    sizes,
     rows: [
       ["Height", ...sizes.map(s => step(root.variants.size[s], "h"))],
       ["Corner", ...sizes.map(corner)],
-      ["Side padding", ...sizes.map(s => step(root.variants["size|!icon"][s], "px"))],
+      ["Side padding", ...sizes.map(s => cap(root.variants.size[s] + " " + root.variants["size|!icon"][s], "px"))],
       ["Icon cell", ...sizes.map(cell)],
       ...props.iconSize.values.map(k => [`Icon, ${k}`, ...sizes.map(s => cell(s) - 2 * step(icon.variants[`iconSize|size=${s}`][k], "p"))]),
       ["Label text", ...sizes.map(() => 4)],
@@ -167,7 +185,7 @@ function sizesFor(contract) {
 function control(key, label, choices, initial) {
   return `<div class="flex flex-col gap-2 min-w-0">
     <label for="geo-${key}" class="text-sm font-semibold">${label}</label>
-    <select id="geo-${key}" class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full">${choices.map(value => `<option value="${esc(value)}"${value === initial ? " selected" : ""}>${esc(value.length === 2 ? value : value[0].toUpperCase() + value.slice(1))}</option>`).join("")}</select>
+    <select id="geo-${key}" class="select-base h-8 ps-cap pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full">${choices.map(value => `<option value="${esc(value)}"${value === initial ? " selected" : ""}>${esc(value.length === 2 ? value : value[0].toUpperCase() + value.slice(1))}</option>`).join("")}</select>
   </div>`;
 }
 
@@ -175,7 +193,13 @@ export function geometry(contract) {
   if (!["button", "split-button", "button-group", "icon-button", "segmented", "action-menu",
     "link", "toolbar", "text-trigger", "context-menu"].includes(contract?.id)) return null;
   const split = contract.id === "split-button";
-  const { sizes = ["md"], rows, radius, intro: detail } = sizesFor(contract);
+  const registry = JSON.parse(readFileSync(new URL("../../../packages/core/generated/tokens.registry.json", import.meta.url)));
+  const tokens = new Map(registry.tokens.map(t => [t.token, t.value]));
+  const { sizes = ["md"], rows, intro: detail } = sizesFor(contract, tokens);
+  const radius = tokens.get("--radius-units");
+  const factor = tokens.get("--corner-factor");
+  const unitsAt = (value, unit) => typeof value === "number" ? value : capUnits(value, unit, radius, factor);
+  const round = value => Number(value.toFixed(2));
   const single = sizes.length === 1;
   const icons = detail ? [] : split ? ["leading", "none"] : ["none", ...contract.props.iconSize.values];
   const samples = {};
@@ -192,13 +216,19 @@ export function geometry(contract) {
     ? "The menu button is as wide as it is tall. Its caret has more padding than the main icon, so it looks smaller. The gap between buttons stays at 1 px as the text grows."
     : "As the button grows, the icon cell grows with it. Choose a larger icon to fill more of the same cell. With no icon, the label gets equal padding at both ends.");
   const explanation = "One spacing unit is a quarter of the text size. At 16 px, that’s 4 px per unit." +
-    (radius ? " The corner radius also depends on browser support for corner shapes." : "");
+    (rows.some(row => row.some(value => typeof value === "object"))
+      ? " Text padding is one third of the height plus one third of the effective radius. To get that radius, cap the corner radius at half the height and divide by the corner factor (" + factor + " for the default curve, 1 for round corners)."
+      : "");
   const columns = single ? ["Units", "Pixels"] : sizes;
   const td = "py-2 border-t border-neutral-5 tabular-nums";
-  const cell = (units, corner) => `<td class="${td}">${single ? "" : `<span class="block md:inline">${units}</span> `}<span data-u="${units}"${corner ? ` data-corner="${radius}"` : ''} class="fg-neutral-11 whitespace-nowrap">${units * 4}px</span></td>`;
+  const cell = (value, corner) => {
+    const units = unitsAt(value, 4);
+    const data = typeof value === "object" ? ` data-cap="${esc(JSON.stringify(value))}"` : corner ? ` data-corner="${radius}"` : "";
+    return `<td class="${td}">${single ? "" : `<span class="block md:inline">${round(units)}</span> `}<span data-u="${units}"${data} class="fg-neutral-11 whitespace-nowrap">${round(units * 4)}px</span></td>`;
+  };
   const row = ([title, ...values]) => `<tr>
     <th scope="row" class="ps-0 pe-2 text-sm text-start font-medium ${td}">${esc(title)}</th>
-    ${single ? `<td class="${td}">${values[0]}</td>` : ""}${values.map(u => cell(u, title === "Corner")).join("")}</tr>`;
+    ${single ? `<td class="${td}">${round(unitsAt(values[0], 4))}</td>` : ""}${values.map(u => cell(u, title === "Corner")).join("")}</tr>`;
   const html = `<p class="text-base max-w-text">${intro}</p>
   <div hidden data-diagram="${contract.id}" data-geometry="${esc(JSON.stringify(samples))}" class="flex flex-col gap-4">
     <div class="grid grid-cols-2 md:grid-cols-3 gap-3 items-start">
@@ -217,9 +247,12 @@ export function geometry(contract) {
     <thead><tr><th scope="col" class="ps-0 pe-2 py-2 font-medium text-start fg-neutral-11">${single ? "At" : "Units at"} <span data-f>16</span> px</th>${columns.map(s => `<th scope="col" class="py-2 font-medium text-start fg-neutral-11">${esc(s)}</th>`).join("")}</tr></thead>
     <tbody>${rows.map(row).join("\n")}</tbody>
   </table>`;
-  const mdColumns = single ? ["Units", "16 px text", "18 px text"] : sizes.map(s => s + " at 16 px text");
+  const mdColumns = single ? ["Units at 16 px", "16 px text", "18 px text"] : sizes.map(s => s + " at 16 px text");
   const mdRows = rows.map(([title, ...values]) => {
-    const entries = single ? [values[0], values[0] * 4 + " px", values[0] * 4.5 + " px"] : values.map(u => `${u} ${u === 1 ? "unit" : "units"} (${u * 4} px)`);
+    const units = values.map(value => unitsAt(value, 4));
+    const entries = single
+      ? [round(units[0]), round(units[0] * 4) + " px", round(unitsAt(values[0], 4.5) * 4.5) + " px"]
+      : units.map(u => `${round(u)} ${u === 1 ? "unit" : "units"} (${round(u * 4)} px)`);
     return `| ${title} | ${entries.join(" | ")} |`;
   });
   const markdown = [intro, "", explanation, "", `| Part | ${mdColumns.join(" | ")} |`, `|${" --- |".repeat(mdColumns.length + 1)}`, ...mdRows].join("\n");
@@ -228,7 +261,7 @@ export function geometry(contract) {
 
 // Run only on pages that supply a diagram. The example and the diagram share size and icon choices.
 // Text size belongs to the drawing alone so readers can compare it with the page at its current size.
-function mountGeometry() {
+function mountGeometry(capUnits) {
   const panel = document.querySelector("[data-geometry]");
   if (!panel) return;
   const samples = JSON.parse(panel.dataset.geometry);
@@ -364,10 +397,14 @@ function mountGeometry() {
     const table = panel.parentElement.querySelector("table");
     document.getElementById("geo-out").textContent = base + " px";
     table.querySelector("[data-f]").textContent = base;
-    const radiusUnits = parseFloat(getComputedStyle(main).getPropertyValue("--radius-units"));
+    const token = name => parseFloat(getComputedStyle(main).getPropertyValue(name));
+    const radiusUnits = token("--radius-units");
     for (const value of table.querySelectorAll("[data-u]")) {
       let units = Number(value.dataset.u);
-      if (value.hasAttribute("data-corner")) {
+      if (value.hasAttribute("data-cap")) {
+        units = capUnits(JSON.parse(value.dataset.cap), base / 4, radiusUnits, token("--corner-factor"), token("--margin-units"));
+        (value.previousElementSibling || value.parentElement.previousElementSibling).textContent = n(units);
+      } else if (value.hasAttribute("data-corner")) {
         // Browsers without corner-shape use the smaller radius fallback.
         units *= radiusUnits / Number(value.dataset.corner);
         value.previousElementSibling.textContent = n(units);
@@ -515,4 +552,4 @@ function mountGeometry() {
   draw();
 }
 
-export const geometryScript = `(${mountGeometry.toString()})();`;
+export const geometryScript = `(${mountGeometry.toString()})(${capUnits.toString()});`;

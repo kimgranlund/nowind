@@ -241,6 +241,16 @@ export function check(root, { until } = {}) {
     if (!css.includes(`--${seed}-seed: ${step.light.css === step.dark.css ? step.light.css : `light-dark(${step.light.css}, ${step.dark.css})`};`)) errors.push(`packages/core/src/theme/theme.colors.manifest.json: says ${name} is ${p.family}, but --${seed}-seed isn't ${p.family} ${n}. Fix: node tooling/build/palettes.mjs, and the palette's use and contrastNote.`);
   }
 
+  // The text edge uses the rendered corner, including a pill's height limit.
+  const reset = readFileSync(join(root, "packages/core/generated/reset.css"), "utf8");
+  if (!reset.includes("--_cap: calc((var(--_cap-h) + clamp(0px, var(--_cap-r), var(--_cap-h) / 2) / var(--_cap-k)) / 3)"))
+    errors.push("packages/core/generated/reset.css: text padding must use a third of the height and a third of the clamped, curve-adjusted radius. Fix: the cap formula in tooling/build/utilities.mjs.");
+  if (!reset.includes('@property --_cap-r { syntax: "<length>"; inherits: false; initial-value: 0px; }'))
+    errors.push("packages/core/generated/reset.css: normalize unitless zero radii to 0px before computing text padding.");
+  const utilities = readFileSync(join(root, "packages/core/generated/nowind.css"), "utf8");
+  if (!/\.corner-round \{[^}]*--_cap-side-k: 1/.test(utilities) ||
+      !["s", "e"].every(side => utilities.split(".rounded-" + side + "-sm {")[1]?.split("}")[0].includes("var(--_cap-side-k)")))
+    errors.push("packages/core/generated/nowind.css: corner-round must apply to both logical text edges.");
   // 2d. Nowind's own corners take the theme's curve and only they do: a radius sets corner-shape: var(--corner-shape)
   // beside it, a pill or a circle round, an inherited radius inherit; no rule on * sets it, so an author's circle stays
   // round. What a person presses takes the control face.
@@ -484,6 +494,9 @@ export const BREAKS = [
   ["a token deprecated in the release that removes it", "packages/core/src/theme/tokens.lock.json", deprecating({ token: "--F", since: "2.0.0", use: "--G", removeIn: "2.0.0" }), "so no release warns of it"],
   ["comment in theme CSS", "packages/core/src/theme/theme.colors.css", (s) => s.replace("--neutral-surface:", "/* note */ --neutral-surface:"), "has a comment"],
   ["a utility colour that reads no token", "packages/core/generated/nowind.css", (s) => s.replace(".appearance-none { appearance: none; }", ".appearance-none { appearance: none; color: #336699; }"), "sets a colour, #336699, that reads no token"],
+  ["a unitless zero that invalidates control padding", "packages/core/generated/reset.css", (s) => s.replace("@property --_cap-r", "@property --_lost-radius"), "normalize unitless zero radii"],
+  ["a round logical edge with the theme curve", "packages/core/generated/nowind.css", (s) => s.replace("--_cap-side-k: 1", "--_cap-side-k: var(--corner-factor)"), "corner-round must apply to both logical text edges"],
+  ["text padding that ignores the corner", "packages/core/generated/reset.css", (s) => s.replace("clamp(0px, var(--_cap-r), var(--_cap-h) / 2)", "0px"), "text padding must use a third"],
   ["a placeholder left to the browser", "packages/core/generated/reset.css", (s) => s.replace(/::placeholder \{[^}]*\}/, ""), "::placeholder takes no neutral step"],
   ["a chosen option's fill in the field", "packages/core/generated/nowind.css", (s) => s.replace("option:checked:not(selectedcontent *)", "option:checked"), "paints the value in the field too"],
   ["a field's edge that stops at bare fields", "packages/core/generated/nowind.css", (s) => s.replaceAll("var(--field-border, transparent)", "transparent"), "--field-border doesn't reach a field drawn"],
@@ -523,8 +536,8 @@ export const BREAKS = [
   ["README recipe row off its recipe", "README.md", (s) => s.replace("| `card` | `p-6 rounded-md border bg-neutral-0 border-transparent` |", "| `card` | `p-6 rounded-md border bg-neutral-1 border-transparent` |"), "row doesn't give the card recipe's stack"],
   ["README badge row off its recipe", "README.md", (s) => s.replace("h-6 shrink-0 px-2 rounded-full", "h-6 px-2 rounded-full"), "the Badge row doesn't give the badge badge-success recipe's stack"],
   ["README segment off its recipe", "README.md", (s) => s.replace("text-base font-medium cursor-pointer`", "font-medium`"), "the Segmented control row doesn't give the segment recipe's stack"],
-  ["README field example off its recipe", "README.md", (s) => s.replace("ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7", "ps-0 pe-4 rounded-sm border bg-neutral-1 hover:border-neutral-7"), "lacks the field recipe's border-transparent"],
-  ["README pattern row off its recipe", "README.md", (s) => s.replace('<select class="select-base h-8 ps-4 pe-0', '<select class="select-base h-8 px-4'), "the Select row doesn't give the select recipe's stack"],
+  ["README field example off its recipe", "README.md", (s) => s.replace("ps-0 pe-cap rounded-sm border border-transparent hover:border-neutral-7", "ps-0 pe-cap rounded-sm border bg-neutral-1 hover:border-neutral-7"), "lacks the field recipe's border-transparent"],
+  ["README pattern row off its recipe", "README.md", (s) => s.replace('<select class="select-base h-8 ps-cap pe-0', '<select class="select-base h-8 px-cap'), "the Select row doesn't give the select recipe's stack"],
   ["retired class whose replacement doesn't ship", "packages/core/generated/nowind.manifest.json", (s) => s.replace('"h-7 px-3.5"', '"h-7 px-33"'), "the core ships no px-33"],
   ["retired class that still ships", "packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-control"'), "retired names h-control, which still ships"],
   ["border width of all sides written after one side", "packages/core/generated/nowind.css", (s) => { const rule = /^  \.border-0 \{.*\n/m.exec(s)[0]; return s.replace(rule, "").replace(/^  \.border-t \{.*\n/m, (m) => m + rule); }, ".border-0 is written after a class for fewer sides"],

@@ -328,6 +328,8 @@ function docFiles() {
 }
 
 function checkSections() {
+  const version = JSON.parse(read("packages/core/package.json")).version;
+  const css = read("packages/core/dist/nowind.min.css");
   const generated = docFiles().map(f => "site/docs/" + f);
   assert.ok(generated.includes("site/docs/guide.html"));
   const hand = readdirSync(join(stagedRoot(), "site")).filter(f => f.endsWith(".html")).map(f => "site/" + f);
@@ -350,10 +352,22 @@ function checkSections() {
     }
     if (!built) continue;
     const file = path.slice("site/docs/".length);
-    if (!/^[bcpw]-/.test(file)) continue;
+    if (!/^[bcpw]-/.test(file)) {
+      if (version === "1.12.0") {
+        for (const [, snippet] of html.matchAll(/<pre [^>]*><code>([\s\S]*?)<\/code>/g))
+          assert.doesNotMatch(snippet, /\bp[xse]-cap\b/, file + " copies an unreleased utility");
+      }
+      continue;
+    }
     const example = html.split('<section id="example"')[1];
     assert.ok(example?.includes('href="docs-home.html#start"'), file);
-    assert.match(example, /nowind-ui@[\d.]+\/dist\/nowind\.min\.css/, file);
+    const setup = example.split("</section>")[0];
+    if (version === "1.12.0" && setup.includes('href=&quot;https://nowind.nonoun.io/packages/core/dist/nowind.min.css&quot;')) {
+      assert.doesNotMatch(setup, /nowind-ui@1\.12\.0\/dist\/nowind\.min\.css/, file);
+      for (const edge of ["px-cap", "ps-cap", "pe-cap"]) assert.ok(css.includes("." + edge + "{"), file + " needs " + edge);
+    } else {
+      assert.ok(setup.includes("nowind-ui@" + version + "/dist/nowind.min.css"), file);
+    }
     for (const [, source] of example.matchAll(/<figure data-doc-code [^>]*>[\s\S]*?<pre [^>]*><code>([\s\S]*?)<\/code>/g)) {
       assert.ok(!source.includes("../../packages/"), file);
       if (source.includes("controls(document)")) assert.match(source, /@nowind-ui\/a2ui@[\d.]+\/dist\/js\/a2ui\.bundle\.js/, file);
@@ -517,8 +531,8 @@ test("Night Shift shares ticket artwork and copyable theme inputs with all eight
     for (const page of ["index","lineup","visit","tickets","design-system"]) {
       const html = read(base+id+"/"+page+".html");
       assert.ok(html.includes(transition), id + "/" + page);
-      assert.match(html, /class="pass [^"]*h-8 ps-0 pe-4"[^>]*><span class="icon size-8 p-1.5 -ms-px"/);
-      assert.match(html, /class="cta [^"]*h-9 ps-4.5 pe-0"[^>]*>[^<]*<span class="icon size-9 p-2 -me-px"/);
+      assert.match(html, /class="pass [^"]*h-8 ps-0 pe-cap"[^>]*><span class="icon size-8 p-1.5 -ms-px"/);
+      assert.match(html, /class="cta [^"]*h-9 ps-cap pe-0"[^>]*>[^<]*<span class="icon size-9 p-2 -me-px"/);
       assert.ok(html.includes('href="theme.css"') && html.includes('content="noindex"'));
       assert.ok(html.includes('href="../'+id+'.zip"') && html.includes('href="design-system.html"'));
     }

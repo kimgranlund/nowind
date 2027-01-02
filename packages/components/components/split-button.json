@@ -67,7 +67,7 @@
       {
         "part": "main",
         "element": "button",
-        "class": "inline-flex items-center justify-center h-8 {?icon:ps-0:ps-4} pe-4 state border border-transparent text-base font-medium cursor-pointer rounded-s-sm rounded-e-xs",
+        "class": "inline-flex items-center justify-center h-8 {?icon:ps-0:ps-cap} pe-cap state border border-transparent text-base font-medium cursor-pointer rounded-s-sm rounded-e-xs",
         "variants": {
           "tone": {
             "primary": "bg-neutral-12 fg-neutral-1",
@@ -144,7 +144,7 @@
                 "part": "option",
                 "element": "button",
                 "each": "options",
-                "class": "flex items-center h-8 {?item.icon:ps-0:ps-4} pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12",
+                "class": "flex items-center h-8 {?item.icon:ps-0:ps-cap} pe-cap rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12",
                 "attrs": {
                   "type": "button",
                   "role": "menuitem",

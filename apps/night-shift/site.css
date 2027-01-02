@@ -28,8 +28,8 @@ header{min-height:clamp(4.25rem,7vw,6.5rem);gap:1rem}
 .links a{padding-block:.6rem}
 @media(max-width:960px){.links .system-link{display:none}}
 .links a:is(:hover,[aria-current]),.band a:hover,.download:hover{text-decoration:underline;text-underline-offset:.3em}
-.cta,.pass,.save,.plan button,.seats span{border-radius:var(--shape);border:1px solid transparent;font:650 1rem/1.2 var(--font-control);padding-block:0;gap:0}
-:is(.catnap,.moon-garden,.hot-wax) :is(.cta,.pass,.save,.plan button,.seats span){corner-shape:round}
+.cta,.pass,.save,.plan button,.seats span{--_cap-r:var(--shape);border-radius:var(--shape);corner-shape:var(--corner-shape);border:1px solid transparent;font:650 1rem/1.2 var(--font-control);padding-block:0;gap:0}
+:is(.catnap,.moon-garden,.hot-wax) :is(.cta,.pass,.save,.plan button,.seats span){--_cap-k:1;corner-shape:round}
 .cta,.pass{color:var(--button-fg);background:var(--button-bg)}
 .brand img{flex-shrink:0}
 .pass svg,.cta svg{width:100%;height:100%}

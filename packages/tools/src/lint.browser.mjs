@@ -8,16 +8,19 @@
 const split = (s) => (s || "").split(/\s+/).filter(Boolean);
 const meets = (a, b) => { for (const x of a) if (b.has(x)) return true; return false; };
 
-// The control ladder, one margin a step: each size's height, square, padding, gap and corner classes. xs is the nested
-// control and md the control; sm and lg are md scaled by their height (h-7 px-3.5 rounded-3.5, h-9 px-4.5 rounded-4.5).
+// Text edges use the cap computed from the height and corner. Icon cells have no padding on their side,
+// and an inset part (such as a nested button) keeps its one-step margin.
 const S = (...a) => new Set(a);
 const union = (...sets) => new Set(sets.flatMap((x) => [...x]));
 const minus = (a, b) => new Set([...a].filter((x) => !b.has(x)));
+const CAPS = S("px-cap", "ps-cap", "pe-cap", "ps-0", "pe-0", "p-0");
+const INSET_CAPS = union(CAPS, S("ps-1", "pe-1"));
+const PAD = (t) => /^p[xytbse]?-[a-z0-9]+(?:\.5)?$/.test(t);
 const LADDER = {
-  xs: { h: S("h-6", "min-h-6"), sq: S("size-6"), pad: S("px-2.5", "ps-2.5", "pe-2.5", "ps-0", "pe-0", "p-0"), gap: S("gap-0"), r: S("rounded-inner", "rounded-xs") },
-  md: { h: S("h-8", "min-h-8"), sq: S("size-8"), pad: S("px-4", "ps-4", "pe-4", "ps-1", "pe-1", "ps-0", "pe-0", "p-0"), gap: S("gap-1"), r: S("rounded-sm") },
-  sm: { h: S("h-7", "min-h-7"), sq: S("size-7"), pad: S("ps-0", "pe-0", "p-0", "ps-1", "pe-1", "px-3.5", "ps-3.5", "pe-3.5"), gap: S("gap-1"), r: S("rounded-3.5") },
-  lg: { h: S("h-9", "min-h-9"), sq: S("size-9"), pad: S("ps-0", "pe-0", "p-0", "ps-1", "pe-1", "px-4.5", "ps-4.5", "pe-4.5"), gap: S("gap-1"), r: S("rounded-4.5") },
+  xs: { h: S("h-6", "min-h-6"), sq: S("size-6"), pad: CAPS, gap: S("gap-0"), r: S("rounded-inner", "rounded-xs") },
+  md: { h: S("h-8", "min-h-8"), sq: S("size-8"), pad: INSET_CAPS, gap: S("gap-1"), r: S("rounded-sm") },
+  sm: { h: S("h-7", "min-h-7"), sq: S("size-7"), pad: INSET_CAPS, gap: S("gap-1"), r: S("rounded-3.5") },
+  lg: { h: S("h-9", "min-h-9"), sq: S("size-9"), pad: INSET_CAPS, gap: S("gap-1"), r: S("rounded-4.5") },
 };
 const SMALL = union(LADDER.xs.h, LADDER.xs.sq);
 const SIZED = new Set(Object.values(LADDER).flatMap((v) => [...v.h, ...v.sq]));
@@ -407,9 +410,9 @@ function attributes(text) {
 export function expandDefaults(html) {
   const { box } = data();
   const STACKS = {
-    button: "inline-flex items-center justify-center h-8 px-4 gap-1 rounded-sm border border-transparent bg-neutral-a2 font-medium",
-    field: "h-8 px-4 rounded-sm border w-full",
-    textarea: "px-4 rounded-sm border w-full",
+    button: "inline-flex items-center justify-center h-8 px-cap gap-1 rounded-sm border border-transparent bg-neutral-a2 font-medium",
+    field: "h-8 px-cap rounded-sm border w-full",
+    textarea: "px-cap rounded-sm border w-full",
     label: "block text-sm font-medium",
     th: "text-sm font-medium",
   };
@@ -612,7 +615,7 @@ function sameProperty(html, out) {
   for (const m of html.matchAll(/<(\w+)\b([^>]*?)\sclass="([^"]*)"([^>]*)>/g)) {
     const line = Number((/data-nw-line="(\d+)"/.exec(m[2] + m[4]) || [])[1]) || 0;
     const toks = split(m[3]).filter((t) => !t.startsWith("?") && !t.includes("*"));
-    const pads = toks.filter((t) => /^p[xytbse]?-[a-z0-9]+$/.test(t));
+    const pads = toks.filter(PAD);
     for (const a of pads) for (const b of pads) {
       const fa = a.split("-")[0], fb = b.split("-")[0];
       if (a !== b && fa in sides && (sides[fa].includes(fb) || (fb.length === 2 && sides[fa].includes(fb[1]))) && fa !== fb)
@@ -835,16 +838,16 @@ export function markupRules(html, where, { examples = false } = {}) {
       && (toks.some((t) => ["px-", "py-", "h-"].some((p) => t.startsWith(p)) && !(t === "h-full" && toks.includes("aspect-square"))) || !any(/^(?:p-[a-z0-9]+|size-[a-z0-9-]+|aspect-square)$/)))
       out.push(`${where}: an icon-only <${t0}> isn't square. Fix: size-8 p-0 or size-6 p-0 (or one padding on all sides), no px-/py-.`);
     if ((["button", "select"].includes(t0) || toks.includes("cursor-text") || (role && ["tab", "option", "menuitem"].includes(role[1]))) && toks.some((t) => t === "py-3" || t === "py-1") && any(/^p[xse]-.+$/))
-      out.push(`${where}: <${t0}> is sized by padding. Fix: a control takes the control geometry (h-8 px-4, h-6 px-2.5; size-8 p-0 or size-6 p-0 when it holds only an icon).`);
+      out.push(`${where}: <${t0}> is sized by padding. Fix: a control takes the control geometry (h-8 px-cap, h-6 px-cap; size-8 p-0 or size-6 p-0 when it holds only an icon).`);
     if (toks.includes("border") && any(new RegExp(`^py-${STEP}$`)) && /^\s*(?:<[^>]+>[^<]*<\/[^>]+>\s*|<[^/>][^>]*>\s*)?<(?:input|select|textarea)\b/.test(rest))
-      out.push(`${where}: a field box is sized by padding. Fix: the field box geometry (flex items-center gap-1 h-8 px-4 rounded-sm border … cursor-text) with a bare input inside, ps-0 before an icon cell.`);
+      out.push(`${where}: a field box is sized by padding. Fix: the field box geometry (flex items-center gap-1 h-8 px-cap rounded-sm border … cursor-text) with a bare input inside, ps-0 before an icon cell.`);
     const lead = /^\s*<i\b[^>]*class="([^"]*)"[^>]*><\/i>/.exec(rest);
     const cell = lead && split(lead[1]).includes("icon") && ["size-6", "size-7", "size-8", "size-9"].some((c) => split(lead[1]).includes(c));
     if (cell && any(/^p[sx]-(?!0$).+$/))
       out.push(`${where}: <${t0}> pads the side its icon cell already fills, so the glyph sits off its cell. Fix: ps-0 on that side; the cell covers the border with -ms-px.`);
     if (cell && any(/^gap-(0\.5|1|1\.5|2)$/) && !keepsGap(rest.split(`</${t0}>`)[0]) && !split(lead[1]).includes("-me-1"))
       out.push(`${where}: <${t0}> puts a gap beside its icon cell, which is its own space. Fix: drop the gap (or give it back with -me-1 on the cell where the control keeps one for its inner parts).`);
-    if (toks.some((t) => t === "px-4" || t === "px-2") && /^\s*<(?:i|span)\b[^>]*class="[^"]*\bicon\b/.test(rest))
+    if (toks.some((t) => ["px-4", "px-2", "px-cap", "ps-cap"].includes(t)) && /^\s*<(?:i|span)\b[^>]*class="[^"]*\bicon\b/.test(rest))
       out.push(`${where}: <${t0}> pads its icon edge like a text edge. Fix: at an icon edge pad nothing and make the icon a cell as tall as the control (ps-0 and icon size-8 p-1.5 -ms-px in an h-8 control).`);
     if (t0 !== "select" && any(/^(hover|active):bg-.+$/) && !any(/^(pressed|selected|current|open|expanded|has-checked):bg-.+$/))
       out.push(`${where}: <${t0}> tints its fill with hover:/active: bg variants. Fix: use state (keep bg variants only where a state changes the surface, such as current:bg-neutral-12).`);
@@ -1004,7 +1007,6 @@ export function typeAudit(sources) {
 // element] for each finding.
 export function geometryAudit(sources) {
   const H = (t) => /^(?:h-(full|header|[0-9.]+)|size-[0-9.]+|min-h-.+)$/.test(t);
-  const PAD = (t) => /^p[xytbse]?-[a-z0-9]+$/.test(t);
   const GAP = (t) => /^gap-[a-z0-9-]+$/.test(t) && !t.startsWith("gap-x-") && !t.startsWith("gap-y-");
   const RAD = (t) => /^(?:rounded(-[a-z]+)?|rounded-\d+(\.5)?)$/.test(t) && !/^(?:rounded-[se]-.+|rounded-[tblr]+-.+)$/.test(t);
   const anc = (n) => [...ancestors(n)];
@@ -1017,6 +1019,8 @@ export function geometryAudit(sources) {
     if (toks.has("scope") || anc(n).some((a) => a.toks.includes("scope"))) return null;
     if (t === "kbd") return "keycap";
     if (toks.has("border-2") && meets(LADDER.md.h) && ["group", "toolbar"].includes(role)) return "control box";
+    if (t === "label" && meets(SMALL) && n.kids.some((k) => k.tag === "input" && ["checkbox", "radio"].includes(k.attrs.type))) return "small control";
+    if ((t === "input" && !NOT_FIELD.includes(n.attrs.type)) || t === "textarea") return "text field";
     if (isCtrl(n) && subset(["p-0", "border-0"], toks)) return null;
     if (isCtrl(n) && anc(n).some((a) => ["th", "td"].includes(a.tag)) && !meets(SIZED)) return "control in a cell";
     if (isCtrl(n)) {
@@ -1048,11 +1052,12 @@ export function geometryAudit(sources) {
     "text trigger": [S("h-8"), S("px-0"), S("gap-0.5"), S("rounded-xs")],
     tab: [S("h-8"), L.md.pad, S("gap-1"), S("rounded-none", "rounded-t-sm")],
     "control in a cell": [null, S(), S("gap-0.5"), S()],
-    "field box": [L.md.h, U(L.md.pad, "pe-0"), L.md.gap, S("rounded-sm")],
+    "text field": [null, L.md.pad, null, null],
+    "field box": [L.md.h, L.md.pad, L.md.gap, S("rounded-sm")],
     "small control": [SMALL, L.xs.pad, L.xs.gap, S("rounded-inner", "rounded-xs", "rounded-full")],
     "control sm": [union(L.sm.h, L.sm.sq), L.sm.pad, L.sm.gap, U(L.sm.r, "rounded-full")],
     "control lg": [union(L.lg.h, L.lg.sq), L.lg.pad, L.lg.gap, U(L.lg.r, "rounded-full")],
-    "item in a control box": [S("h-full"), U(L.xs.pad, "ps-0", "pe-0", "ps-1", "pe-1", "pe-3.5", "px-3.5"), S("gap-0", "gap-0.5"), S("rounded-inner")],
+    "item in a control box": [S("h-full"), L.md.pad, S("gap-0", "gap-0.5"), S("rounded-inner")],
     "control box": [L.md.h, S(), S(), S("rounded-sm")],
     badge: [minus(SMALL, S("size-6")), S("px-2.5", "ps-0", "pe-0", "pe-2.5", "ps-2.5", "px-2"), S(), S("rounded-full")],
     "round marker": [SQUARE, S("p-0"), null, S("rounded-full")],
@@ -1079,10 +1084,10 @@ export function geometryAudit(sources) {
     const z = ["sm", "md", "lg"].find((x) => has(L[x].h, n.toks));
     const kids = n.kids.filter((k) => !k.toks.includes("sr-only") && !k.toks.includes("absolute") && k.attrs.type !== "hidden");
     if (!z || !kids.some(bare)) return [];
-    const found = [], text = [...L[z].pad].filter((t) => /^p[se]-/.test(t) && !/-[01]$/.test(t));
+    const found = [];
     const [cell] = L[z].sq;
     for (const [side, at, k] of [["ps", "start", kids[0]], ["pe", "end", kids.at(-1)]]) {
-      if (bare(k) && none(padOf(n.toks, side)) && none(padOf(k.toks, side))) found.push(`no padding at its ${at}, so its text touches the edge (contract: ${text.find((t) => t.startsWith(side))} on a side with text)`);
+      if (bare(k) && none(padOf(n.toks, side)) && none(padOf(k.toks, side))) found.push(`no padding at its ${at}, so its text touches the edge (contract: ${side}-cap on a side with text)`);
       if (["i", "span"].includes(k.tag) && k.toks.includes("icon") && !n.toks.includes("border-2") && !k.toks.includes(cell)) found.push(`the icon at its ${at} isn't a cell as tall as the field (contract: ${side}-0 on the field and ${cell} with a padding step on the icon)`);
     }
     return found;
@@ -1097,11 +1102,11 @@ export function geometryAudit(sources) {
       if (k === "field box") for (const z of ["sm", "lg"]) if (has(L[z].h, n.toks)) [hs, ps, gs, rs] = [L[z].h, L[z].pad, L[z].gap, L[z].r];
       if (k === "control" && anc(n).some((a) => a.toks.includes("border-2") && a.toks.length)) rs = U(rs, "rounded-inner");
       if (["control", "field box"].includes(k) && inTable(n))
-        out.push([where, k, "a full-size control inside a table (a cell, or the toolbar or footer of a table's frame) (contract: the small ladder, h-7 px-3.5 or size-7 p-0 with rounded-3.5, so it sits in a py-2 row) [rule: table-control]", lab]);
+        out.push([where, k, "a full-size control inside a table (a cell, or the toolbar or footer of a table's frame) (contract: the small ladder, h-7 px-cap or size-7 p-0 with rounded-3.5, so it sits in a py-2 row) [rule: table-control]", lab]);
       for (const [name, test, allowed] of [["height", H, hs], ["padding", PAD, ps], ["gap", GAP, gs], ["corner", RAD, rs]]) {
         if (allowed === null) continue;
         const ok = name === "padding" && k === "control" && n.toks.includes("min-h-8") ? U(allowed, "py-1") : allowed;
-        const bad = n.toks.filter((t) => test(t) && !ok.has(t));
+        const bad = n.toks.filter((t) => test(t) && !ok.has(t) && !(k === "text field" && /^p[ytb]-/.test(t)));
         if (bad.length) out.push([where, k, `${name} ${bad.join(" ")} (contract: ${sortCp(ok).join(" or ") || "none"})`, lab]);
       }
       if (k === "field box") for (const p of fieldEnds(n)) out.push([where, k, p, lab]);

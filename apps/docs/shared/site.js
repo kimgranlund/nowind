@@ -23,7 +23,7 @@
   dialog.innerHTML = `
     <div class="flex flex-col h-full">
       <div class="flex items-center gap-3 shrink-0 p-3">
-        <label class="flex items-center gap-1 grow min-w-0 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-a2 text-base cursor-text transition">
+        <label class="flex items-center gap-1 grow min-w-0 h-8 ps-0 pe-cap rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-a2 text-base cursor-text transition">
           <i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px -me-1 fg-neutral-11" aria-hidden="true"></i>
           <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list"
             placeholder="Search pages, components and classes" aria-label="Search"
@@ -32,7 +32,7 @@
         <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-neutral-12 cursor-pointer"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
       </div>
       <div class="shrink-0 px-3 pb-3 border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2">
-        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
+        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-cap rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
       </div></div>
       <ul id="search-results" role="listbox" aria-label="Results" class="list-none px-3 py-inset flex flex-col grow min-h-0 overflow-y-auto"></ul>
       <div class="flex flex-wrap items-center gap-6 shrink-0 px-6 py-3 border-t text-sm fg-neutral-11">
@@ -61,7 +61,7 @@
   }
 
   const row = (r, i, sub) => `<li role="option" id="search-${i}" aria-selected="${i === active}">
-      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-4 pe-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 selected:bg-neutral-12 selected:fg-neutral-1">
+      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-cap pe-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 selected:bg-neutral-12 selected:fg-neutral-1">
  <span class="grow min-w-0 truncate font-medium ${r[2] === "Class" ? "font-mono text-sm" : "text-base"}">${esc(r[0])}</span>
         ${sub ? `<span class="min-w-0 truncate text-sm opacity-70">${esc(sub)}</span>` : ""}
         <i class="icon ph ph-arrow-elbow-down-left ${i === active ? "" : "invisible"} size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i>
@@ -85,7 +85,7 @@
     hits = groups.flatMap(([, rs]) => rs);
     active = 0;
     let i = 0;
-    list.innerHTML = groups.map(([name, rs, sub]) => (filter ? "" : `<li role="presentation" class="px-4 pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">${esc(name)}</li>`) + rs.map((r) => row(r, i++, sub(r))).join("")).join("")
+    list.innerHTML = groups.map(([name, rs, sub]) => (filter ? "" : `<li role="presentation" class="px-cap rounded-sm pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">${esc(name)}</li>`) + rs.map((r) => row(r, i++, sub(r))).join("")).join("")
       || `<li role="presentation" class="px-4 py-6 text-base fg-neutral-11">No results for “${esc(input.value.trim())}”</li>`;
     input.setAttribute("aria-activedescendant", hits.length ? "search-0" : "");
     status.textContent = q ? `${hits.length === 60 ? "First 60" : hits.length} results` : `${rows.length} entries`;
@@ -448,7 +448,11 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         const kids = [...e.children].filter(visible);
         const shortStart = ps < pe, edge = shortStart ? kids[0] : kids[kids.length - 1];
         const explained = edge && (edge.matches(".icon, .h-6, .min-h-6, .size-6, .size-8, .size-7, .size-9, .size-10, .size-11, .h-6, .size-6, .size-7, .size-8, .size-10, .size-11, .h-full:not(input, textarea, select), .rounded-full, input, kbd, img, svg") || !!edge.querySelector(":scope > .icon:only-child"));
-        if (!explained) out.push({ rule: "padding-symmetry", where: where(e), detail: `start ${ps.toFixed(1)}px, end ${pe.toFixed(1)}px` });
+        // Joined controls can have a different radius at each text edge.
+        const capped = e.matches(".px-cap, .ps-cap.pe-cap");
+        const inset = radius => (r.height + Math.min(px(radius), r.height / 2) / (px(c.getPropertyValue("--corner-factor")) || 1)) / 3;
+        const joined = capped && Math.abs(ps - inset(c.borderStartStartRadius)) < 0.1 && Math.abs(pe - inset(c.borderStartEndRadius)) < 0.1;
+        if (!explained && !joined) out.push({ rule: "padding-symmetry", where: where(e), detail: `start ${ps.toFixed(1)}px, end ${pe.toFixed(1)}px` });
       }
       // baseline: text children side by side in a row, centred rather than baseline-aligned.
       if (c.display.includes("flex") && c.flexDirection === "row" && !isControl(e) && !e.closest("button, a, summary, [role=option], [role=menuitem]")) {
@@ -649,7 +653,7 @@ for (const figure of document.querySelectorAll("main[data-reading] figure[data-d
   }
   const copy = document.createElement("button");
   copy.type = "button";
-  copy.className = "inline-flex shrink-0 items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer";
+  copy.className = "inline-flex shrink-0 items-center h-8 ps-0 pe-cap rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer";
   copy.innerHTML = '<i class="icon ph ph-copy size-8 p-1.5 -ms-px" aria-hidden="true"></i><span>Copy</span>';
   copy.setAttribute("aria-label", "Copy " + filename);
   const status = document.createElement("span");

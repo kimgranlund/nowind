@@ -72,7 +72,7 @@
       {
         "part": "context",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-1 ps-4 pe-4 pt-6 select-none",
+        "class": "flex flex-wrap items-center gap-1 ps-cap pe-cap pt-6 select-none",
         "when": "chips",
         "attrs": {
           "role": "group",
@@ -102,7 +102,7 @@
       {
         "part": "input",
         "element": "textarea",
-        "class": "px-4 py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full",
+        "class": "px-cap py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full",
         "attrs": {
           "id": "{id}",
           "rows": "2",
@@ -208,7 +208,7 @@
               {
                 "part": "models-head",
                 "element": "span",
-                "class": "block ps-4 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11",
+                "class": "block ps-cap pe-cap pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11",
                 "attrs": {
                   "id": "{id}-models-head"
                 },
@@ -227,7 +227,7 @@
                     "part": "option",
                     "element": "button",
                     "each": "models",
-                    "class": "flex items-center justify-between gap-1 h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer selected:bg-neutral-12 selected:fg-neutral-1",
+                    "class": "flex items-center justify-between gap-1 h-8 ps-cap pe-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer selected:bg-neutral-12 selected:fg-neutral-1",
                     "attrs": {
                       "type": "button",
                       "role": "option",
@@ -267,7 +267,7 @@
               {
                 "part": "thinking",
                 "element": "div",
-                "class": "flex flex-col gap-2 px-4 pt-3 pb-3 border-t border-neutral-2",
+                "class": "flex flex-col gap-2 px-cap pt-3 pb-3 border-t border-neutral-2",
                 "when": "levels&step.max>0",
                 "children": [
                   {
