@@ -4,9 +4,9 @@
 
 To use Nowind, read the entry file of the current release on the CDN; no clone or install is needed:
 
-- [llms.txt](https://cdn.jsdelivr.net/npm/nowind-ui@1.12.0/llms.txt): what to load, every registry, whole example pages, the rules and the lint
-- [agents.json](https://cdn.jsdelivr.net/npm/nowind-ui@1.12.0/agents.json): the same as data
+- [llms.txt](https://cdn.jsdelivr.net/npm/nowind-ui@1.13.0/llms.txt): what to load, every registry, whole example pages, the rules and the lint
+- [agents.json](https://cdn.jsdelivr.net/npm/nowind-ui@1.13.0/agents.json): the same as data
 
-For component contracts and pattern trees, resolve each `file` from the package root. The index lives in `dist/` one directory deeper. For example, [the Button contract](https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.12.0/components/button.json) lives in `components/`.
+For component contracts and pattern trees, resolve each `file` from the package root. The index lives in `dist/` one directory deeper. For example, [the Button contract](https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.13.0/components/button.json) lives in `components/`.
 
 Every Nowind package carries the same two files at its root. To change Nowind itself, read AGENTS.md in this repository instead.

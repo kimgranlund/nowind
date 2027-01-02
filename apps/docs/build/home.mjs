@@ -27,9 +27,12 @@ export function headerActions(icons, map, close = null) {
       <a href="https://github.com/kimgranlund/nowind" class="${control} no-underline" aria-label="Nowind on GitHub">${icon("github-logo")}</a>`;
 }
 
+// The releases whose stylesheet has no px-cap, ps-cap or pe-cap. Add each release cut without them.
+export const WITHOUT_CAP = ["1.12.0", "1.13.0"];
+
 // The live preview uses this checkout. Copyable guides use the utilities in their pinned stylesheet.
 export function releasedMarkup(html, version) {
-  if (version !== "1.12.0") return html;
+  if (!WITHOUT_CAP.includes(version)) return html;
   return html.replace(/\bclass="([^"]*)"/g, (attr, classes) => {
     const size = classes.split(/\s+/).find(c => /^(?:h-(?:6|7|9|full)|field-(?:sm|lg))$/.test(c));
     const step = { "h-6": "2.5", "h-7": "3.5", "h-full": "3.5", "field-sm": "3.5", "h-9": "4.5", "field-lg": "4.5" }[size] ?? "4";

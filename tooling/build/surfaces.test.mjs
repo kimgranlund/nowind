@@ -15,6 +15,7 @@ import { PACKAGES } from "./packages.mjs";
 import { component_page, kind_index } from "../../apps/docs/build/templates.mjs";
 import { loadContracts } from "../checks/contracts.mjs";
 import { render, renderTree } from "../../packages/components/lib/render.mjs";
+import { WITHOUT_CAP } from "../../apps/docs/build/home.mjs";
 
 // A deterministic stand-in keeps unit checks browser-free. The Pages workflow renders and compares the real PNG.
 const testCard = (_dir, html) => Buffer.from(html);
@@ -369,7 +370,7 @@ function checkSections() {
     if (!built) continue;
     const file = path.slice("site/docs/".length);
     if (!/^[bcpw]-/.test(file)) {
-      if (version === "1.12.0") {
+      if (WITHOUT_CAP.includes(version)) {
         for (const [, snippet] of html.matchAll(/<pre [^>]*><code>([\s\S]*?)<\/code>/g))
           assert.doesNotMatch(snippet, /\bp[xse]-cap\b/, file + " copies an unreleased utility");
       }
@@ -378,8 +379,8 @@ function checkSections() {
     const example = html.split('<section id="example"')[1];
     assert.ok(example?.includes('href="docs-home.html#start"'), file);
     const setup = example.split("</section>")[0];
-    if (version === "1.12.0" && setup.includes('href=&quot;https://nowind.nonoun.io/packages/core/dist/nowind.min.css&quot;')) {
-      assert.doesNotMatch(setup, /nowind-ui@1\.12\.0\/dist\/nowind\.min\.css/, file);
+    if (WITHOUT_CAP.includes(version) && setup.includes('href=&quot;https://nowind.nonoun.io/packages/core/dist/nowind.min.css&quot;')) {
+      assert.ok(!setup.includes("nowind-ui@" + version + "/dist/nowind.min.css"), file);
       for (const edge of ["px-cap", "ps-cap", "pe-cap"]) assert.ok(css.includes("." + edge + "{"), file + " needs " + edge);
     } else {
       assert.ok(setup.includes("nowind-ui@" + version + "/dist/nowind.min.css"), file);
