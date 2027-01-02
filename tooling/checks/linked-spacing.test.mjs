@@ -714,3 +714,72 @@ test("linked-spacing-examples-v1, native controls, recipes, contracts and rollba
     assert.deepEqual(active.result.value, []);
   });
 });
+
+test("Linked reading line applies to the document or a region and rolls back", async () => {
+  const html = `<!doctype html><html style="--fluid:0;--body-line:2"><style>${read(core + "/nowind.min.css")}</style>
+    <body><p>Outside</p><main><p>Inside</p><button>Action</button></main></body></html>`;
+  await browser(html, async send => {
+    const { result, exceptionDetails } = await send("Runtime.evaluate", { returnByValue: true, expression: `(() => {
+      const lines = () => [...document.querySelectorAll("body, p, button")].map(el => {
+        const css = getComputedStyle(el);
+        return parseFloat(css.lineHeight) / parseFloat(css.fontSize);
+      });
+      const root = document.documentElement, main = document.querySelector("main");
+      const classic = lines();
+      root.dataset.spacing = "linked";
+      const linked = lines();
+      main.dataset.spacing = "linked";
+      main.style.setProperty("--body-line", "1.75");
+      const nested = lines();
+      delete root.dataset.spacing;
+      const regional = lines();
+      delete main.dataset.spacing;
+      return { classic, linked, nested, regional, restored: lines() };
+    })()` });
+    assert.ifError(exceptionDetails?.exception?.description);
+    const { classic, linked, nested, regional, restored } = result.value;
+    assert.deepEqual(linked, [2, 2, 2, 1.25]);
+    assert.deepEqual(nested, [2, 2, 1.75, 1.25]);
+    assert.deepEqual(regional, [1.5, 1.5, 1.75, 1.25]);
+    assert.deepEqual(restored, classic);
+  });
+});
+
+test("Linked Select options match the local field height and corner at every size", async () => {
+  const sizes = ["sm", "md", "lg"];
+  const fields = sizes.map(size => component("select", { id: size, label: "Format", size, options: ["Email", "Text"] }) +
+    `<select class="select${size === "md" ? "" : " select-" + size}"><option>Email</option><option>Text</option></select>`);
+  const html = `<!doctype html><style>${read(core + "/nowind.all.min.css")}</style>
+    <main class="scope" style="font-size:16px;--field-height:48px;--field-radius:11px">${fields.join("")}</main>`;
+  await browser(html, async send => {
+    const evaluate = async expression => {
+      const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, userGesture: true, returnByValue: true, awaitPromise: true });
+      assert.ifError(exceptionDetails?.exception?.description);
+      return result.value;
+    };
+    const closed = () => evaluate(`[...document.querySelectorAll("select")].map(el => [
+      el.getBoundingClientRect().height, getComputedStyle(el).borderTopLeftRadius,
+      getComputedStyle(el.options[0]).minBlockSize, getComputedStyle(el.options[0]).borderTopLeftRadius
+    ])`);
+    const classic = await closed();
+    assert.deepEqual(classic.map(row => row[0]), [28, 28, 32, 32, 36, 36]);
+    for (const dir of ["ltr", "rtl"]) {
+      await evaluate(`document.documentElement.dir = "${dir}"; document.querySelector("main").dataset.spacing = "linked"`);
+      assert.deepEqual(await closed(), classic.map(() => [48, "11px", "48px", "11px"]));
+      for (let i = 0; i < classic.length; i++) {
+        const drawn = await evaluate(`(async () => {
+          const el = document.querySelectorAll("select")[${i}];
+          el.showPicker();
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          return el.matches(":open") && [...el.options].map(o => [o.getBoundingClientRect().height, getComputedStyle(o).borderTopLeftRadius]);
+        })()`);
+        assert.deepEqual(drawn, [[48, "11px"], [48, "11px"]], dir + " picker " + i);
+        for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+      }
+      await evaluate('document.querySelector("main").style.removeProperty("--field-radius")');
+      assert.deepEqual(await closed(), classic.map(() => [48, "9px", "48px", "9px"]));
+      await evaluate('document.querySelector("main").style.setProperty("--field-radius", "11px"); delete document.querySelector("main").dataset.spacing');
+      assert.deepEqual(await closed(), classic);
+    }
+  });
+});

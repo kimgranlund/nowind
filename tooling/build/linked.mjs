@@ -30,7 +30,8 @@ export function linkedDefaults(buttons, fields) {
   const mixed = `:where(form:not([class]):has(> ${pair}))`;
   const item = ":not([hidden], .hidden, input[type=hidden], script, style, template)";
   return scope([
-    ':where([data-spacing="linked"]) { line-height: var(--body-line); }',
+    // The reset sets its own reading line on body, even under a linked html.
+    ':where([data-spacing="linked"], body) { line-height: var(--body-line); }',
     `${button} { ${localSize("button")}; padding-inline: var(--button-padding, var(--control-side-padding)); gap: var(--button-gap, var(--control-part-gap)); border-radius: var(--button-radius, var(--control-radius)); corner-shape: var(--corner-shape); line-height: var(--label-line); white-space: normal; overflow-wrap: anywhere; }`,
     ...ends(button),
     `${button} > :where(svg) { width: var(--icon-medium); height: var(--icon-medium); flex: none; }`,
@@ -75,6 +76,9 @@ export function linkedControls(pack) {
   const multiline = recipes ? ".textarea" : "[data-nw-field] > :where(textarea)";
   const field = recipes ? ".field" : '[data-nw-control="field"]';
   const select = recipes ? ".select" : ':is(select)[data-nw-control]';
+  // Match the specificity of the classic two-class size rules. The option
+  // and its picker inherit the same measurements from the select.
+  const picker = recipes ? ":is(.select, .select.select-sm, .select.select-lg)" : `${select}.select-base`;
   const size = (s) => recipes ? `:is(.btn-${s}, .icon-btn-${s}, .field-${s}, .select-${s})` : `[data-nw-size="${s}"]`;
   return scope([
     `${size("sm")} { --control-height-steps: 7; }`,
@@ -89,6 +93,7 @@ export function linkedControls(pack) {
     square(recipes ? ".icon-btn" : ':is([data-nw-control="icon"], [data-nw-control="nested"])'),
     `${field} > input { margin: 0; text-indent: 0; block-size: auto; flex: 1 1 0%; min-inline-size: 0; }`,
     `${select} { padding-inline-end: var(--control-icon-padding); }`,
+    `${picker} { --_option-h: var(--control-height); --_option-r: var(--control-radius); }`,
     `${select}::picker-icon { align-self: center; inline-size: var(--icon-small); block-size: var(--icon-small); mask-size: contain; }`,
     ...(recipes ? [] : [
       '[data-nw-layout="row"][data-nw-gap="auto"]:has(> :is([data-nw-control], [data-nw-field], [data-nw-joined]), > [data-a2ui-node] > :is([data-nw-control], [data-nw-field], [data-nw-joined])) { gap: var(--control-gap); }',
