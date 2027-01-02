@@ -2,14 +2,18 @@
   const head = document.querySelector("[data-home-header]");
   const bar = document.querySelector("[data-bar]");
   const summary = bar.querySelector("summary");
+  const menu = bar.querySelector("nav");
   const rail = document.querySelector("[data-rail]");
   const here = bar.querySelector("[data-here]");
   const links = [...document.querySelectorAll("[data-spy]")];
   const items = [...new Set(links.map(a => document.getElementById(a.hash.slice(1))).filter(Boolean))];
   let previous;
 
+  // The open menu pushes the article down but closes before an anchor jump.
+  const collapsedHeight = () => bar.offsetHeight - (bar.open ? menu.offsetHeight : 0);
+
   function sync() {
-    const start = head.offsetHeight + summary.offsetHeight + 20;
+    const start = head.offsetHeight + collapsedHeight() + 20;
     const current = items.find(el => "#" + el.id === location.hash);
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
     const active = atEnd && current && current.getBoundingClientRect().top >= start - 20
@@ -26,7 +30,7 @@
 
   function align() {
     document.documentElement.style.setProperty("--bar-offset", head.offsetHeight + "px");
-    document.documentElement.style.scrollPaddingTop = head.offsetHeight + summary.offsetHeight + 14 + "px";
+    document.documentElement.style.scrollPaddingTop = head.offsetHeight + collapsedHeight() + 14 + "px";
     sync();
   }
 
@@ -42,7 +46,7 @@
   bar.setAttribute("data-ready", "");
   const observer = new ResizeObserver(align);
   observer.observe(head);
-  observer.observe(summary);
+  observer.observe(bar);
   addEventListener("scroll", sync, { passive: true });
   addEventListener("hashchange", sync);
   align();

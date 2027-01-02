@@ -70,7 +70,7 @@ export function site_map_main(groups, href, icons) {
   const pressed = "inline-flex items-center justify-center h-full aspect-square p-0 rounded-full border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 cursor-pointer transition-colors";
   const view = (name, icon) => `<button type="button" data-map-view="${name.toLowerCase()}" aria-label="${name}" title="${name}" aria-pressed="false" class="${pressed}"><span class="icon" aria-hidden="true">${icons[icon]}</span></button>`;
   const tile = ({ path, name, about, html, wide }) => `<li><a href="${href(path)}" data-map-page data-about="${esc(about)}" class="block rounded-md fg-neutral-12 hover:fg-accent-1-11 no-underline transition-colors"><template>${html ? `<span data-map-real${wide ? "=wide" : ""}>${still(html)}</span>` : drawing(path)}</template><span data-map-name class="text-base">${name}</span></a></li>`;
-  return `<main id="content" class="tier-product px-3 sm:px-8 lg:px-10 xl:px-12" data-reading><div class="mx-auto max-w-7xl" data-map>
+  return `<main id="content" class="tier-product" data-reading><div data-home-wrap data-map>
   <div data-map-bar class="flex flex-wrap items-center gap-x-6 gap-y-2 py-4 bg-page">
     <h1 class="text-2xl font-bold font-display tracking-tight">Site map</h1>
     <label data-map-tools hidden class="flex flex-1 items-center h-8 min-w-0 ps-0 pe-cap rounded-full border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-a2 text-base cursor-text transition">

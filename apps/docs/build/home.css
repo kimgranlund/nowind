@@ -1,6 +1,3 @@
-[data-home-wrap]{width:min(92%,80rem);margin-inline:auto}
-[data-home-header]{padding-inline:0}
-[data-home-header] [data-home-wrap]{max-width:none}
 [data-home-hero]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:var(--space-xl);padding-block:clamp(var(--space-xl),7vw,8rem)}
 [data-home-hero] h1{font-size:clamp(var(--text-4xl),5.25vw,4.7rem);line-height:1.01;letter-spacing:-.028em;font-weight:700;max-width:16ch}
 #intro{line-height:1.5;letter-spacing:-.015em;max-width:42ch}
@@ -9,7 +6,7 @@
 [data-hue=orange] [data-home-dot]{background:var(--colors-orange-9)}
 [data-hue=crimson] [data-home-dot]{background:var(--colors-crimson-9)}
 [data-home-preview]{background-color:var(--neutral-2);background-image:radial-gradient(var(--neutral-a5) 1px,transparent 1px);background-size:var(--F) var(--F);background-position:center}
-[data-home-invite]{width:min(100%,25rem)}
+[data-home-invite]{width:100%}
 #sample button{white-space:nowrap}
 #demo code{overflow-wrap:anywhere}
 #link{scroll-margin-block-start:var(--space-lg)}
@@ -17,14 +14,12 @@
 @container (width < 27rem){
 [data-home-invite] [data-home-recipient]{flex-wrap:wrap}
 [data-home-invite] [data-home-recipient] p{font-size:var(--text-sm)}
-[data-home-preview]{padding:calc(3 * var(--spacing))}
 }
 @media(max-width:56rem){
 [data-home-hero]{grid-template-columns:100%;gap:var(--space-lg);padding-block:var(--space-xl)}
 [data-home-hero] h1{font-size:clamp(var(--text-4xl),10vw,var(--text-6xl));max-width:17ch}
 #intro{max-width:54ch}
 }
-@media(max-width:24rem){[data-home-wrap]{width:94%}}
 
 [data-home-snippet] code,#demo code{min-width:0;white-space:normal;overflow-wrap:anywhere}
 #demo [hidden]{display:none}
@@ -40,7 +35,6 @@
 #demo mark{color:var(--neutral-12);background:var(--accent-1-4);font-weight:600}
 #prompt-text{line-height:1.5}
 @container (width < 27rem){
-#demo [data-home-views],#demo [data-home-picker],#demo [data-home-declaration],#demo [data-home-source]{padding-inline:calc(4 * var(--spacing))}
 #demo [data-home-declaration]{padding-block:var(--spacing) calc(2 * var(--spacing))}
 [data-home-invite] [data-home-recipient]{margin-top:calc(2 * var(--spacing))}
 [data-home-invite] [role=status]{margin-top:calc(2 * var(--spacing))}

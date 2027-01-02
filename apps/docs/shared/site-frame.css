@@ -1,0 +1,4 @@
+:root{--site-width:min(92%,80rem)}
+@media(max-width:24rem){:root{--site-width:94%}}
+[data-home-header],body>footer{padding-inline:0}
+[data-home-wrap],body>footer{width:var(--site-width);max-width:none;margin-inline:auto}
