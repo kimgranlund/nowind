@@ -81,6 +81,7 @@ ${example.html}
 </div>
           </div>` },
           'The first button keeps the page’s color. The <code>palette</code> class recalculates the steps in the region, and <code>scope</code> does the same for sizes and element defaults. A scope sizes controls from its own font size. Set <code>--font-control</code> and <code>--bg-page</code> locally if those need to change.',
+          'The default border inherits through scopes and tiers. To match a local palette, set <code>--border: var(--neutral-7)</code> on its container.',
           'Before 1.12.0, use <code>scope</code> alone and set every step on <code>#partner</code>.',
         ],
       },
@@ -108,7 +109,7 @@ ${example.html}
       {
         id: "try", title: "Try your own theme", blocks: [
           themeStart + ' Each poster keeps its accent and swaps paper and ink between light and dark. Change the seeds and copy the CSS below the preview.',
-          "Size adjusts text, spacing and controls together. Transparent hides the default border and keeps its width.",
+          "Size adjusts text, spacing and controls together. Transparent sets <code>--border: transparent</code> and keeps the border width. A border color class still sets its own color.",
           ...lab(),
         ],
       },

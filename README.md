@@ -169,7 +169,7 @@ Fonts load from their own file, `packages/core/src/fonts.css` (`dist/nowind.font
 
 ### The included reset
 
-The reset (`packages/core/generated/reset.css`, the `nowind.reset` layer, every selector in `:where()`) sets `box-sizing`, zero-width solid borders in `--border` (neutral step 7), so `border` sets only a width, sizes unsized headings from the type roles, keeps link underlines, gives buttons, links and text fields a focus ring (a field's lies over its border), themes native form controls, transitions every interactive element and turns motion off for people who ask for less.
+The reset (`packages/core/generated/reset.css`, the `nowind.reset` layer, every selector in `:where()`) sets `box-sizing`, zero-width solid borders in `--border` (neutral step 7 by default), so `border` sets only a width, sizes unsized headings from the type roles, keeps link underlines, gives buttons, links and text fields a focus ring (a field's lies over its border), themes native form controls, transitions every interactive element and turns motion off for people who ask for less.
 
 ## For coding agents
 
@@ -705,7 +705,7 @@ Both live in `dist/js/nowind.plugins.mjs` with only Node's own modules and the p
 
 ## Customise
 
-Most changes are a token or two, set in `:root` in a stylesheet of your own. To change only part of the page, set them on a region that is a scope (`scope`, or a `tier-*` class): the colour roles (`bg-solid-accent-1`, `fg-accent-1`, …) and the element defaults (a submit button, a checked box) are worked out again on every scope, so a palette step changed there reaches them. `--font-control` and `--bg-page` aren't: a value set in `:root` holds everywhere, so a region with a mono face or greys of its own sets them as well. On a region that is not a scope, only the raw steps (`bg-neutral-12`) change. A `scope` also sizes its lengths from its own font size (`--F: 1em`), the same as the root's unless the region changes its text size.
+Most changes are a token or two, set in `:root` in a stylesheet of your own. To change only part of the page, set them on a region that is a scope (`scope`, or a `tier-*` class): the colour roles (`bg-solid-accent-1`, `fg-accent-1`, …) and the element defaults (a submit button, a checked box) are worked out again on every scope, so a palette step changed there reaches them. Scopes inherit `--font-control`, `--bg-page` and `--border`. Set `--border: transparent` on the root to hide default borders while keeping their width. Set `--border: var(--neutral-7)` on a nested palette to use its own border color. On a region that is not a scope, only the raw steps (`bg-neutral-12`) change. A `scope` also sizes its lengths from its own font size (`--F: 1em`), the same as the root's unless the region changes its text size.
 
 **Your colours.** One seed makes a palette, in light and dark:
 
@@ -772,7 +772,7 @@ That order settles two values on the same element. A child takes its parent's va
 
 Every token is one of three kinds, marked under `interface` in each manifest (`dist/manifests/`):
 
-- **Inputs** you may set: the seeds (`--accent-1-seed` … `--info-seed`, `--paper-seed`, `--ink-seed`), the palette steps (`--accent-1-1` … `--accent-1-12`, `--accent-1-a1` … `a12`, `--accent-1-contrast`, and the same for every palette), `--F`, `--fluid`, `--radius-units`, `--corner-shape`, `--corner-factor`, `--border-width`, the fonts (`--font-body`, `--font-heading`, `--font-display`, `--font-mono`, `--font-control`, `--font-field`), `--neutral-0`, `--bg-page`, `--state-*`, `--motion-duration`, `--motion-easing` and every element-default token (`--button-*`, `--field-*`, …).
+- **Inputs** you may set: the seeds (`--accent-1-seed` … `--info-seed`, `--paper-seed`, `--ink-seed`), the palette steps (`--accent-1-1` … `--accent-1-12`, `--accent-1-a1` … `a12`, `--accent-1-contrast`, and the same for every palette), `--F`, `--fluid`, `--radius-units`, `--corner-shape`, `--corner-factor`, `--border-width`, the fonts (`--font-body`, `--font-heading`, `--font-display`, `--font-mono`, `--font-control`, `--font-field`), `--neutral-0`, `--bg-page`, `--border`, `--state-*`, `--motion-duration`, `--motion-easing` and every element-default token (`--button-*`, `--field-*`, …).
 - **Public** tokens you may read with `var()`: the colour roles, each palette's `-contrast-white` and `-contrast-black`, the `--colors-{family}-{step}` library, the type, space, radius, shadow and motion scales, the type roles, the container levels and the breakpoints.
 - **Internal**: everything else (`--q`, every `*-factor` knob but `--corner-factor` and every `*-units` knob but `--radius-units`, the paint and glass tokens). They may change in any release.
 

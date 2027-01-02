@@ -121,6 +121,7 @@ function interfaceErrors(root) {
       if (inputs.has(d[1]) && !["--F", "--section-gap"].includes(d[1])) errors.push(`${f}: ${d[1]} is an input, but ${m[1].trim()} declares it again, so a value set on :root stops at a scope. Fix: declare it on :root alone.`);
   const example = join(root, "packages/core/examples/brand.css");
   if (existsSync(example)) for (const m of readFileSync(example, "utf8").matchAll(/(--[\w-]+)\s*:/g)) if (!inputs.has(m[1])) errors.push(`packages/core/examples/brand.css: sets ${m[1]}, which is not an input. Fix: set only the inputs the manifests mark (interface.inputs), or mark it.`);
+  for (const t of inputs) if (lock.public.includes(t)) errors.push(`${LOCK}: ${t} is an input but still listed as public only. Fix: node tooling/checks/check.mjs --lock-tokens.`);
   for (const t of [...inputs, ...pub]) if (!lock.inputs.includes(t) && !lock.public.includes(t)) errors.push(`${LOCK}: ${t} is marked ${inputs.has(t) ? "an input" : "public"} but is not in the lock. Fix: node tooling/checks/check.mjs --lock-tokens, which adds it (and never removes one).`);
   return errors;
 }
@@ -177,7 +178,9 @@ function registryErrors(root) {
   for (const t of want) {
     const r = by.get(t);
     if (!r) { errors.push(`${REGISTRY}: lacks ${t}, which ${LOCK} has. Fix: buildRegistry in tooling/build/tokens.mjs.`); continue; }
-    for (const k of ["kind", "derivation", "avoid", "instead"]) if (typeof r[k] !== "string" || !r[k]) errors.push(`${REGISTRY}: ${t} has no ${k}. Fix: buildRegistry in tooling/build/tokens.mjs.`);
+    const kind = lock.inputs.includes(t) ? "input" : "public";
+    if (r.kind !== kind) errors.push(`${REGISTRY}: ${t} must be marked ${kind} to match ${LOCK}. Fix: node tooling/build/tokens.mjs.`);
+    for (const k of ["derivation", "avoid", "instead"]) if (typeof r[k] !== "string" || !r[k]) errors.push(`${REGISTRY}: ${t} has no ${k}. Fix: buildRegistry in tooling/build/tokens.mjs.`);
     if (typeof r.scales?.base !== "boolean" || typeof r.scales?.viewport !== "boolean") errors.push(`${REGISTRY}: ${t} doesn't say whether it scales. Fix: buildRegistry in tooling/build/tokens.mjs.`);
   }
   return errors;
@@ -553,6 +556,13 @@ export const BREAKS = [
   ["a palette whose manifest names another family", "packages/core/src/theme/theme.colors.manifest.json", (s) => s.replace('"family": "orange"', '"family": "blue"'), "says accent-1 is blue"],
   ["DTCG token left unresolved", "packages/core/generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); j.spacing.$value = "calc(0.25 * var(--F))"; return JSON.stringify(j, null, 2) + "\n"; }, "--spacing's value isn't resolved"],
   ["DTCG tokens missing a lock token", "packages/core/generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); delete j.spacing; return JSON.stringify(j, null, 2) + "\n"; }, "lacks --spacing, which packages/core/src/theme/tokens.lock.json has"],
+  ["a promoted input left public only in the lock", LOCK, (s) => {
+    const lock = JSON.parse(s);
+    lock.inputs = lock.inputs.filter(t => t !== "--border");
+    lock.public.push("--border");
+    return JSON.stringify(lock);
+  }, "--border is an input but still listed as public only"],
+  ["registry drops a supported input", REGISTRY, (s) => s.replace('"token":"--border","kind":"input"', '"token":"--border","kind":"public"'), "--border must be marked input"],
   ["token registry missing a lock token", "packages/core/generated/tokens.registry.json", (s) => s.replace(/\n    \{"token":"--spacing",[^\n]*/, ""), "tokens.registry.json: lacks --spacing"],
   ["brand example setting an internal token", "packages/core/examples/brand.css", (s) => s.replace("--radius-units: 3;", "--radius-units: 3;\n  --q-slope: 2;"), "sets --q-slope, which is not an input"],
   ["a page colour that loses its hue in Chromium 159", "packages/core/src/theme/theme.colors.css", (s) => s.replace("oklab(from var(--paper-seed) calc(l * 0.766) calc(a * 0.6) calc(b * 0.6))", "oklch(from var(--paper-seed) calc(l * 0.766) calc(c * 0.6) h)"), "keeps a hue in oklch(from"],

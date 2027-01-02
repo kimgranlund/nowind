@@ -13,6 +13,8 @@
   const show = () => {
     for (const region of regions) {
       region.removeAttribute("style");
+      // Each preview stands in for a page root with its own neutral palette.
+      region.style.setProperty("--border", "var(--neutral-7)");
       for (const [name, value] of Object.entries(tokens)) region.style.setProperty(name, value);
       // The text steps read the root size, which a region can't change: the tiers' own offset carries it.
       if (tokens["font-size"]) region.style.setProperty("--tier-text", `calc(${tokens["font-size"]} - 1rem)`);
